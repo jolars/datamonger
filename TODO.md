@@ -6,19 +6,13 @@
 - [ ] Support the LIBSVM string format used by MNIST.
 - [x] Support SVMLight ranking files with `qid` fields.
 - [ ] Support Excel workbooks (`.xlsx`) such as UCI's Online Retail dataset.
-
-## Graphs and hypergraphs
-
-- [x] Wire graph and HIF decoding into `fetch_data()` in Python, R, and Julia.
-- [x] Add manifest and index schema 8 support to the clients, CLI, and registry tooling.
-- [x] Register the California, Delaware, and Texas road networks as graph `@2` datasets.
-- [x] Register XGI House committees as a hypergraph using the original HIF artifact.
-- [ ] Verify canonical digests and public fetches across Python, R, and Julia.
-  Check CLI metadata and artifact retrieval.
-- [ ] Release the compatible clients, including Julia's rebuilt native library,
-  then publish the registry with the new graph and hypergraph entries.
-- [ ] Check registry 1.7.0 publication for the existing road edge tables.
-  Its configured index download URL returned HTTP 404.
+- [ ] Expose the Rust core's headerless delimited-text support in registry
+  manifests. Use the declared column names and types in order.
+- [ ] Support selecting a named file from a ZIP artifact for decoding, such as
+  `YearPredictionMSD.txt` from UCI's Year Prediction MSD archive.
+- [ ] Support named splits that select row ranges from one table. Year
+  Prediction MSD uses the first 463,715 rows for training and the final
+  51,630 rows for testing.
 
 ## Datasets
 
