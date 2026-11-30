@@ -13,11 +13,11 @@ use std::slice;
 
 use datamonger_core::{
     artifact_reader, assemble_graph, assemble_hypergraph, canonical_sha256,
-    decode_delimited_with_options, decode_hif, decode_libsvm_split_version_with_options,
+    decode_delimited_with_layout, decode_hif, decode_libsvm_split_version_with_options,
     decode_libsvm_split_with_options, decode_libsvm_version_with_options,
     decode_libsvm_with_options, write_canonical, Column, Component, Compression, DataType,
-    DecodeOptions, DelimitedOptions, Error, ErrorKind, HifColumns, HifOptions, LabelType,
-    LibsvmOptions, Result, Shape, Values,
+    DecodeOptions, DelimitedLayout, DelimitedOptions, Error, ErrorKind, HifColumns, HifOptions,
+    LabelType, LibsvmOptions, Result, Shape, Values,
 };
 
 const JULIA_NUMBERS: DecodeOptions = DecodeOptions {
@@ -311,8 +311,23 @@ pub unsafe extern "C" fn dm_decode_delimited(
     artifact: DmArtifact,
     options: DmDelimitedOptions,
 ) -> *mut DmResult {
+    unsafe { dm_decode_delimited_v3(artifact, options, 1, 0) }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn dm_decode_delimited_v3(
+    artifact: DmArtifact,
+    options: DmDelimitedOptions,
+    header: u32,
+    skip_lines: u32,
+) -> *mut DmResult {
     boundary(|| {
         let kind = ErrorKind::UnsupportedDecoder;
+        let header = match header {
+            0 => false,
+            1 => true,
+            _ => return Err(invalid(kind, "header must be 0 or 1")),
+        };
         let columns = unsafe { borrow(options.columns, options.column_count, kind)? }
             .iter()
             .map(|c| {
@@ -334,9 +349,10 @@ pub unsafe extern "C" fn dm_decode_delimited(
             columns,
             missing_values,
         };
-        Ok(DmResult::new(decode_delimited_with_options(
+        Ok(DmResult::new(decode_delimited_with_layout(
             unsafe { reader(artifact)? },
             &options,
+            DelimitedLayout { header, skip_lines },
             JULIA_NUMBERS,
         )?))
     })
