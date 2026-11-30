@@ -171,3 +171,28 @@ end
         @test result.info.canonical_digest == bytes2hex(sha256(hex2bytes(case["expected_hex"])))
     end
 end
+
+@testset "Named row ranges from one ZIP member" begin
+    if get(ENV, "DM_REQUIRE_ZIP_MEMBERS", "") == "true" || Datamonger._supports_zip_members()
+        case = read_json("conformance", "row-range-splits.json")
+        mktempdir() do cache_dir
+            registry = seed_split_case(case, cache_dir)
+            reference = "conformance:row-range-splits@1"
+            result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+            @test collect(keys(result.data)) == ["Test / ~", "train", "empty"]
+            @test result.data["Test / ~"].count == [3, 4, 5]
+            @test ismissing(result.data["train"].count[2])
+            @test size(result.data["empty"]) == (0, 4)
+            @test Set(keys(result.info.artifact_digests)) == Set(["data"])
+            representation = case["manifest"]["representation"]
+            @test result.info.canonical_digest == only(representation["expect"]["verification"])["digest"]
+
+            representation["options"]["splits"][1]["stop"] = 6
+            registry = seed_split_case(case, cache_dir)
+            @test_throws DecodeError fetch_data(reference; registry, cache_dir,
+                                                offline=true, verify_decoded=false)
+        end
+    else
+        @test_skip Datamonger._supports_zip_members()
+    end
+end

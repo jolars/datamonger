@@ -213,7 +213,7 @@ function _artifact_coding(artifact, schema)
     coding = get(artifact, "compression", nothing)
     if coding == "zip"
         member = get(artifact, "member", nothing)
-        schema == 11 && member isa String && !isempty(member) && !occursin('\0', member) ||
+        schema in (11, 12) && member isa String && !isempty(member) && !occursin('\0', member) ||
             throw(UnsupportedDecoderError("invalid ZIP artifact declaration"))
         _supports_zip_members() ||
             throw(UnsupportedDecoderError("ZIP members require an updated native library"))

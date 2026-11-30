@@ -75,6 +75,11 @@ function _validate_libsvm_options(options::AbstractDict)
 end
 
 function decode_delimited(path, options::AbstractDict; compression="none", decoder_version=1)
+    components = _decode_delimited_components(path, options, compression, decoder_version)
+    return Decoded(_decoded_dataframe(components), components)
+end
+
+function _decode_delimited_components(path, options, compression, decoder_version)
     delimiter, names, types, missing_values, header, skip_lines = _validate_delimited_options(options, decoder_version)
     if decoder_version == 3 && !_supports_delimited_v3()
         throw(UnsupportedDecoderError("delimited-text version 3 requires an updated native artifact"))
@@ -96,8 +101,7 @@ function decode_delimited(path, options::AbstractDict; compression="none", decod
             ccall(_native_symbol(:dm_decode_delimited), Ptr{Cvoid},
                   (_NativeArtifact, _NativeDelimitedOptions), artifact, recipe)
         end
-        components = _with_native_result(_native_components, result)
-        return Decoded(_decoded_dataframe(components), components)
+        return _with_native_result(_native_components, result)
     end
 end
 
@@ -216,7 +220,7 @@ end
 
 function _sparse_label_setup(dataset, representation)
     fail(message) = throw(UnsupportedDecoderError(message))
-    get(dataset, "schema_version", nothing) in (9, 10, 11) &&
+    get(dataset, "schema_version", nothing) in (9, 10, 11, 12) &&
         get(dataset, "modality", nothing) == "tabular" &&
         get(representation, "decoder_version", nothing) === 1 ||
         fail("sparse label joins require manifest schema 9 and decoder version 1")
