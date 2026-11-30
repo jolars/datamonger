@@ -65,10 +65,11 @@ Version 2 follows [version 1](#delimited-text-version-1) and accepts either a co
 the delimiter. The same quoting, escaping, and canonical verification rules
 apply with each delimiter.
 
-## Delimited text layout in the Rust core
+## Delimited text version 3
 
-The core decoder supports two additional layout options, originally documented
-as delimited text version 3. The registry manifest schemas do not expose them.
+Manifest schema 10 adds `delimited-text` version 3 for standalone tables and
+children of `named-splits` version 1. Version 3 follows
+[version 2](#delimited-text-version-2) with two layout options.
 
 - `skip_lines` is an optional integer from 0 through 4294967295 and defaults
   to 0. Discard exactly this many leading physical lines before parsing the
@@ -77,8 +78,9 @@ as delimited text version 3. The registry manifest schemas do not expose them.
   the declared number of lines is an error.
 - `header` is a required boolean. If true, the first remaining record must
   match the declared column names. If false, every remaining record is a data
-  row and the manifest supplies the column names. A headerless input with no
-  remaining records produces zero-length components.
+  row. The decoder assigns the names and types from `columns` by position and
+  emits components in that order. A headerless input with no remaining records
+  produces zero-length components.
 
 For SNAP road networks such as `roadNet-CA`, use `skip_lines: 4` and
 `header: false` with two integer columns. The decoder retains source row
@@ -233,6 +235,8 @@ Manifest schema version 6 also allows
 [multilabel LIBSVM version 1](#multilabel-libsvm-version-1).
 Manifest schema version 7 also allows
 [SVMLight ranking version 1](#svmlight-ranking-version-1).
+Manifest schema version 10 also allows
+[delimited-text version 3](#delimited-text-version-3).
 
 For example, the outline below assembles two labeled sparse inputs and a table
 containing only test features. Replace each options placeholder with the
