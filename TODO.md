@@ -8,7 +8,7 @@
 - [ ] Support Excel workbooks (`.xlsx`) such as UCI's Online Retail dataset.
 - [x] Expose the Rust core's headerless delimited-text support in registry
   manifests. Use the declared column names and types in order.
-- [ ] Support selecting a named file from a ZIP artifact for decoding, such as
+- [x] Support selecting a named file from a ZIP artifact for decoding, such as
   `YearPredictionMSD.txt` from UCI's Year Prediction MSD archive.
 - [ ] Support named splits that select row ranges from one table. Year
   Prediction MSD uses the first 463,715 rows for training and the final
