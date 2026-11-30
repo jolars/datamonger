@@ -29,7 +29,7 @@ pub use canonical::{
     EMIT_BYTES,
 };
 pub use compression::{
-    artifact_reader, artifact_reader_with_options, decode_gzip_single_member,
+    artifact_reader, artifact_reader_with_options, decode_gzip_single_member, zip_member_reader,
     ArtifactReaderOptions, Compression,
 };
 pub use decode::{

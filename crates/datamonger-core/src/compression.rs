@@ -242,3 +242,177 @@ mod tests {
         }
     }
 }
+
+struct ZipDeflateReader<R> {
+    input: R,
+    decoder: flate2::Decompress,
+    finished: bool,
+}
+
+impl<R: BufRead> Read for ZipDeflateReader<R> {
+    fn read(&mut self, output: &mut [u8]) -> io::Result<usize> {
+        if output.is_empty() || self.finished {
+            return Ok(0);
+        }
+        loop {
+            let input = self.input.fill_buf()?;
+            let before_in = self.decoder.total_in();
+            let before_out = self.decoder.total_out();
+            let status = self
+                .decoder
+                .decompress(input, output, flate2::FlushDecompress::None)
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+            let consumed = (self.decoder.total_in() - before_in) as usize;
+            let produced = (self.decoder.total_out() - before_out) as usize;
+            self.input.consume(consumed);
+            if status == flate2::Status::StreamEnd {
+                if !self.input.fill_buf()?.is_empty() {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        "trailing bytes in ZIP Deflate member",
+                    ));
+                }
+                self.finished = true;
+                return Ok(produced);
+            }
+            if produced != 0 {
+                return Ok(produced);
+            }
+            if consumed == 0 {
+                return Err(io::Error::new(
+                    io::ErrorKind::UnexpectedEof,
+                    "incomplete ZIP Deflate member",
+                ));
+            }
+        }
+    }
+}
+
+struct ZipMemberReader {
+    reader: Box<dyn Read>,
+    remaining: u64,
+    crc: crc32fast::Hasher,
+    expected_crc: u32,
+}
+
+impl Read for ZipMemberReader {
+    fn read(&mut self, output: &mut [u8]) -> io::Result<usize> {
+        if output.is_empty() {
+            return Ok(0);
+        }
+        let count = self.reader.read(output)?;
+        if count as u64 > self.remaining || (count == 0 && self.remaining != 0) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "ZIP member size mismatch",
+            ));
+        }
+        self.remaining -= count as u64;
+        self.crc.update(&output[..count]);
+        if count == 0 && self.crc.clone().finalize() != self.expected_crc {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "ZIP member checksum mismatch",
+            ));
+        }
+        Ok(count)
+    }
+}
+
+/// Stream a named file from a verified ZIP artifact.
+pub fn zip_member_reader(file: std::fs::File, member: &str) -> Result<Box<dyn BufRead>> {
+    use std::io::{Seek, SeekFrom};
+    let error = |cause: &dyn std::fmt::Display| {
+        Error::new(
+            ErrorKind::Decode,
+            format!("cannot read ZIP member {member:?}: {cause}"),
+        )
+    };
+    let mut archive = zip::ZipArchive::new(file).map_err(|cause| error(&cause))?;
+    let directory_start = archive.central_directory_start();
+    let entry = archive.by_name(member).map_err(|cause| error(&cause))?;
+    let method = entry.compression();
+    if !entry.is_file()
+        || entry
+            .unix_mode()
+            .is_some_and(|mode| mode & 0o170000 == 0o040000)
+        || entry.encrypted()
+        || !matches!(
+            method,
+            zip::CompressionMethod::Stored | zip::CompressionMethod::Deflated
+        )
+    {
+        return Err(error(&"expected an unencrypted stored or Deflate file"));
+    }
+    let (start, compressed, remaining, expected_crc) = (
+        entry.data_start(),
+        entry.compressed_size(),
+        entry.size(),
+        entry.crc32(),
+    );
+    let central_header = entry.central_header_start();
+    drop(entry);
+    let mut file = archive.into_inner();
+    if start
+        .checked_add(compressed)
+        .is_none_or(|end| end > directory_start)
+    {
+        return Err(error(&"truncated member"));
+    }
+    // The ZIP library drops the file type bits for read-only DOS entries.
+    file.seek(SeekFrom::Start(central_header))?;
+    let mut header = [0; 42];
+    file.read_exact(&mut header)?;
+    if header[5] == 0 && header[38] & 0x10 != 0 {
+        return Err(error(&"expected a file, found a DOS directory"));
+    }
+    file.seek(SeekFrom::Start(start))?;
+    let bytes = file.take(compressed);
+    let reader: Box<dyn Read> = if method == zip::CompressionMethod::Deflated {
+        Box::new(ZipDeflateReader {
+            input: BufReader::new(bytes),
+            decoder: flate2::Decompress::new(false),
+            finished: false,
+        })
+    } else {
+        Box::new(bytes)
+    };
+    Ok(Box::new(BufReader::new(ZipMemberReader {
+        reader,
+        remaining,
+        crc: crc32fast::Hasher::new(),
+        expected_crc,
+    })))
+}
+
+#[cfg(test)]
+mod zip_tests {
+    use super::*;
+
+    #[test]
+    fn selects_named_members_and_checks_crc() {
+        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/conformance/artifacts");
+        let open = |member: &str| {
+            let file = std::fs::File::open(fixtures.join("named-members.zip")).unwrap();
+            zip_member_reader(file, member)
+        };
+        for name in ["small.libsvm", "small-test.svmlight"] {
+            let mut contents = Vec::new();
+            open(&format!("tables/{name}"))
+                .unwrap()
+                .read_to_end(&mut contents)
+                .unwrap();
+            assert_eq!(contents, std::fs::read(fixtures.join(name)).unwrap());
+        }
+        assert!(open("tables/SMALL.libsvm").is_err());
+
+        let mut reader = ZipMemberReader {
+            reader: Box::new(&b"data"[..]),
+            remaining: 4,
+            crc: crc32fast::Hasher::new(),
+            expected_crc: 0,
+        };
+        assert!(reader.read_to_end(&mut Vec::new()).is_err());
+    }
+}
