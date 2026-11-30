@@ -17,6 +17,7 @@ from datamonger._api import (
     _decode_leaf,
     _prepare_graph_representation,
     _prepare_representation,
+    _prepare_row_splits,
     _validate_components,
     _verification_record,
 )
@@ -43,7 +44,7 @@ from datamonger._models import (
 )
 from datamonger._registry import validate_registry_selector
 from datamonger._sparse_labels import decode_sparse_labels
-from datamonger._splits import assemble_splits, split_recipes
+from datamonger._splits import assemble_splits, decode_row_splits, split_recipes
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -191,7 +192,7 @@ def _read_index(path: Path, registry: Registry, root: Path) -> Mapping[str, Any]
         )
     if type(index.get("schema_version")) is not int or index.get(
         "schema_version"
-    ) not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11):
+    ) not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12):
         raise UnsupportedRegistryError(
             f"unsupported registry schema {index.get('schema_version')!r}"
         )
@@ -208,7 +209,7 @@ def _read_index(path: Path, registry: Registry, root: Path) -> Mapping[str, Any]
         schema = dataset.get("schema_version")
         if (
             type(schema) is not int
-            or schema not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
+            or schema not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
             or schema > index["schema_version"]
         ):
             raise UnsupportedRegistryError(
@@ -293,8 +294,19 @@ def _decode_dataset(
     representation = _mapping(dataset.get("representation"), "dataset representation")
     decoder = representation.get("decoder")
     decoded: Decoded
-    if decoder == "named-splits":
-        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9, 10, 11):
+    if decoder == "named-splits" and representation.get("decoder_version") == 2:
+        artifacts, options, compression, version, ranges = _prepare_row_splits(
+            dataset, representation
+        )
+        try:
+            path = artifact_paths[artifacts[0]["name"]]
+        except KeyError as error:
+            raise DecodedIntegrityError(
+                "no verified bytes for split artifact"
+            ) from error
+        decoded = decode_row_splits(path, options, compression, version, ranges)
+    elif decoder == "named-splits":
+        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9, 10, 11, 12):
             raise UnsupportedDecoderError("named-splits requires manifest schema 4")
         recipes = split_recipes(representation)
         children = []

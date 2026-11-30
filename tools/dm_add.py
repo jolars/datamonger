@@ -25,6 +25,7 @@ from datamonger._api import (
     _decode_leaf,
     _prepare_graph_representation,
     _prepare_representation,
+    _prepare_row_splits,
 )
 from datamonger._cache import DownloadedFile, download_unverified
 from datamonger._canonical import canonical_sha256
@@ -45,7 +46,7 @@ from datamonger._models import (
 )
 from datamonger._sparse_labels import decode_sparse_labels
 from datamonger._sparse_labels import input_roles as sparse_label_input_roles
-from datamonger._splits import assemble_splits, split_recipes
+from datamonger._splits import assemble_splits, decode_row_splits, split_recipes
 
 ROOT = Path(__file__).resolve().parents[1]
 _DERIVED_ARTIFACT_FIELDS = ("size", "sha256")
@@ -153,8 +154,8 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         names.add(name)
         compression = _string(artifact["compression"], f"artifact {name} compression")
         _artifact_compression(artifact)
-        if compression == "zip" and manifest["schema_version"] != 11:
-            raise ValueError("ZIP artifacts require manifest schema 11")
+        if compression == "zip" and manifest["schema_version"] not in (11, 12):
+            raise ValueError("ZIP artifacts require manifest schema 11 or later")
         if artifact["distribution"] == "metadata-only":
             raise ValueError(f"artifact {name} is metadata-only and cannot be authored")
         downloads = _sequence(artifact["downloads"], f"artifact {name} downloads")
@@ -183,7 +184,6 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         or (
             decoder
             in {
-                "named-splits",
                 "libsvm-multilabel",
                 "svmlight-ranking",
                 "graph-tables",
@@ -195,14 +195,16 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
     ):
         raise ValueError(
             "dm-add supports delimited-text versions 1 through 3, "
-            "libsvm and libsvm-split versions 1 and 2, and version 1 of named-splits, "
+            "libsvm, libsvm-split, and named-splits versions 1 and 2, and version 1 of "
             "libsvm-multilabel, svmlight-ranking, graph-tables, hif, and "
             "sparse-label-join"
         )
     inputs = _mapping(representation["inputs"], "representation.inputs")
     roles = {"train", "test"} if decoder == "libsvm-split" else {"data"}
-    if decoder == "named-splits":
-        if manifest["schema_version"] not in (4, 5, 6, 7, 8, 9, 10, 11):
+    if decoder == "named-splits" and representation["decoder_version"] == 2:
+        _prepare_row_splits(manifest, representation)
+    elif decoder == "named-splits":
+        if manifest["schema_version"] not in (4, 5, 6, 7, 8, 9, 10, 11, 12):
             raise ValueError("named-splits requires manifest schema 4")
         roles = {split["name"] for split in split_recipes(representation)}
     if decoder == "sparse-label-join":
@@ -393,6 +395,13 @@ def _decode(
             recipe["decoder_version"],
         )
 
+    if decoder == "named-splits" and representation["decoder_version"] == 2:
+        selected, options, compression, version, ranges = _prepare_row_splits(
+            manifest, representation
+        )
+        return decode_row_splits(
+            artifacts[selected[0]["name"]].path, options, compression, version, ranges
+        )
     if decoder == "named-splits":
         recipes = split_recipes(representation)
         children = []

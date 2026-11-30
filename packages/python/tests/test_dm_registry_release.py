@@ -149,12 +149,12 @@ def test_pending_check_reuses_manifests_and_decoded_indexes(
     index_builder = dm_registry_release.dm_index
     load_yaml = index_builder._load_yaml
     load_json = index_builder._load_json
-    manifest_loads: Counter[str] = Counter()
+    manifest_loads: Counter[Path] = Counter()
     index_loads: Counter[str] = Counter()
 
     def count_yaml(path: Path) -> Mapping[str, Any]:
         if "datasets" in path.parts:
-            manifest_loads[path.name] += 1
+            manifest_loads[path] += 1
         return load_yaml(path)
 
     def count_json(path: Path, contents: bytes | None = None) -> Mapping[str, Any]:

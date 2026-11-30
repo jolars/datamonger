@@ -509,13 +509,15 @@ def test_cli_force_replaces_output_atomically(
     assert yaml.safe_load(output_path.read_text(encoding="utf-8"))["name"] == "mixed"
 
 
+@pytest.mark.parametrize("fixture", ["named-splits", "row-range-splits"])
 def test_author_named_splits_from_shared_fixture(
-    tmp_path: Path, local_server: tuple[str, ServerState]
+    tmp_path: Path, local_server: tuple[str, ServerState], fixture: str
 ) -> None:
     import json
 
     corpus = ROOT / "tests/conformance"
-    case = json.loads((corpus / "named-splits.json").read_bytes())["cases"][0]
+    document = json.loads((corpus / f"{fixture}.json").read_bytes())
+    case = document["cases"][0] if fixture == "named-splits" else document
     dataset = case["manifest"]
     expected = copy.deepcopy(dataset["representation"]["expect"])
     base_url, state = local_server
@@ -530,8 +532,8 @@ def test_author_named_splits_from_shared_fixture(
     dataset["representation"].pop("expect")
     result = dm_add.build(write_draft(tmp_path, dataset))
     assert result.manifest["representation"]["expect"] == expected
-    assert "test/x1" in result.report
-    assert "validation/features" in result.report
+    assert expected["components"][0]["name"] in result.report
+    assert expected["components"][-1]["name"] in result.report
 
 
 @pytest.mark.parametrize("case_id", ["graph", "hif-undirected", "hif-directed"])
