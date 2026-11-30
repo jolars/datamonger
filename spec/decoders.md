@@ -314,6 +314,40 @@ exercise public client fetching, exact values and membership, feature-only and
 empty test tables, provider names, component bytes, malformed recipes, and
 verification failures.
 
+## Named splits version 2
+
+Manifest schema 12 adds named splits from one delimited table. Set
+`inputs.data` to the table artifact. Under `options`, declare one `table`
+recipe with `decoder: delimited-text`, its `decoder_version` (1, 2, or 3),
+and its complete `options`. Declare a nonempty, ordered `splits` array.
+Each entry has exactly `name`, `start`, and `stop`. Names are nonempty
+and unique.
+
+A split selects the rows from `start` up to but excluding `stop`. Count
+data rows from zero after processing the table's preamble and header.
+Bounds are exact integers from 0 through 2^53 − 1, and `start` must be
+at most `stop`. Equal bounds select an empty table. Ranges may overlap
+or leave rows unselected. Each split preserves source row order.
+
+For example, Year Prediction MSD defines these splits over the
+headerless `YearPredictionMSD.txt` member of the UCI archive.
+
+```yaml
+splits:
+  - {name: train, start: 0, stop: 463715}
+  - {name: test, start: 463715, stop: 515345}
+```
+
+Clients decode the entire table once and then select the rows. Invalid
+recipes fail as `unsupported-decoder`. Malformed source rows and bounds
+beyond the decoded row count fail as `decode`, even when decoded
+verification is disabled.
+
+Version 2 uses the same split containers, component name qualification,
+task roles, and canonical form as version 1. Component lengths must equal
+`stop - start` for their split. The artifact digest covers the full input,
+and the canonical digest covers the selected splits in recipe order.
+
 ## Graph tables and HIF version 1
 
 Manifest and index schema 8 add `graph-tables` and `hif` decoder version 1.

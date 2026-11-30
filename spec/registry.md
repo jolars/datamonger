@@ -216,8 +216,9 @@ Artifact compression is taken only from the manifest. It must not be inferred
 from a URL, media type, or filename. Retrieval verifies and caches the
 compressed artifact before a decoder removes `gzip` or `bzip2` compression.
 
-Manifest schema 11 also supports `compression: zip`. A ZIP artifact must
-declare a nonempty `member` containing the full, case-sensitive entry name.
+Starting with manifest schema 11, artifacts also support `compression: zip`.
+A ZIP artifact must declare a nonempty `member` containing the full,
+case-sensitive entry name.
 Other compression modes forbid `member`. For example, a CSV input can select
 `YearPredictionMSD.txt` from the UCI Year Prediction MSD archive. The artifact
 `format` describes the member, and the artifact size and digest describe the
