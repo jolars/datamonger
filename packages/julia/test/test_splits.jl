@@ -6,8 +6,8 @@ function seed_split_case(case, cache_dir, compression="none")
         bytes = read(joinpath(FIXTURES, "conformance", case["artifact_paths"][artifact["name"]]))
         if compression != "none"
             bytes = compressed_bytes(bytes, compression)
+            artifact["compression"] = compression
         end
-        artifact["compression"] = compression
         artifact["size"] = length(bytes)
         artifact["sha256"] = bytes2hex(sha256(bytes))
         write(joinpath(directory, artifact["sha256"]), bytes)
@@ -155,5 +155,19 @@ end
         end
     else
         @test_skip Datamonger._supports_sparse_label_join()
+    end
+end
+
+@testset "ZIP member public fetch" begin
+    case = read_json("conformance", "zip-members.json")
+    mktempdir() do cache_dir
+        registry = seed_split_case(case, cache_dir)
+        reference = "conformance:three-provider-splits@1"
+        if get(ENV, "DM_REQUIRE_ZIP_MEMBERS", "") != "true" && !Datamonger._supports_zip_members()
+            @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
+            return
+        end
+        result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+        @test result.info.canonical_digest == bytes2hex(sha256(hex2bytes(case["expected_hex"])))
     end
 end

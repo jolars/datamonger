@@ -30,14 +30,12 @@ end
 function _graph_setup(dataset, representation, decoder)
     graph = decoder == "graph-tables"
     modality = graph ? "graph" : "hypergraph"
-    get(dataset, "schema_version", nothing) in (8, 9, 10) && get(dataset, "modality", nothing) == modality &&
+    get(dataset, "schema_version", nothing) in (8, 9, 10, 11) && get(dataset, "modality", nothing) == modality &&
         get(representation, "decoder_version", nothing) === 1 ||
         _graph_error("graph and HIF recipes require manifest schema 8")
     roles = graph ? ("nodes", "edges") : ("data",)
     artifacts = _representation_artifacts(dataset, representation, roles)
-    compressions = [get(artifact, "compression", nothing) for artifact in artifacts]
-    all(c -> c in ("none", "gzip", "bzip2"), compressions) ||
-        _graph_error("unsupported graph artifact compression")
+    compressions = [_artifact_coding(artifact, dataset["schema_version"]) for artifact in artifacts]
     fields = graph ? roles : ("node_id", "edge_id", _HIF_TABLES...)
     options = _graph_fields(get(representation, "options", nothing), ("directed", fields...))
     directed = options["directed"]

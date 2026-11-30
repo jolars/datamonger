@@ -204,9 +204,32 @@ function _native_components(result)
     end)
 end
 
+function _supports_zip_members()
+    _native_symbol(:dm_abi_version)
+    return Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_supports_zip_members) != C_NULL
+end
+
+function _artifact_coding(artifact, schema)
+    coding = get(artifact, "compression", nothing)
+    if coding == "zip"
+        member = get(artifact, "member", nothing)
+        schema == 11 && member isa String && !isempty(member) && !occursin('\0', member) ||
+            throw(UnsupportedDecoderError("invalid ZIP artifact declaration"))
+        _supports_zip_members() ||
+            throw(UnsupportedDecoderError("ZIP members require an updated native library"))
+        return "zip:" * member
+    end
+    coding in ("none", "gzip", "bzip2") && !haskey(artifact, "member") ||
+        throw(UnsupportedDecoderError("invalid artifact compression or ZIP member"))
+    return coding
+end
+
+_zip_artifact_path(path, coding) =
+    startswith(coding, "zip:") ? string(path, '\0', SubString(coding, 5)) : path
+
 function _native_artifact(path::String, compression)
     tag = compression == "none" ? 0 : compression == "gzip" ? 1 :
-          compression == "bzip2" ? 2 :
+          compression == "bzip2" ? 2 : startswith(compression, "zip:") ? 3 :
           throw(UnsupportedDecoderError("unsupported artifact compression '$compression'"))
     return _NativeArtifact(_NativeBytes(path), tag)
 end
@@ -325,6 +348,7 @@ function _native_decode_hif(path::String, compression, directed, node_id, edge_i
         _native_hif_columns(hyperedges..., roots),
         _native_hif_columns(incidences..., roots),
     )
+    path = _zip_artifact_path(path, compression)
     result = GC.@preserve path roots ccall(
         _native_symbol(:dm_decode_hif), Ptr{Cvoid}, (_NativeArtifact, _NativeHifOptions),
         _native_artifact(path, compression), options,
