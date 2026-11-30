@@ -34,14 +34,14 @@ pub use compression::{
 };
 pub use decode::{
     decode_delimited, decode_delimited_with_control, decode_delimited_with_layout,
-    decode_delimited_with_options, decode_libsvm, decode_libsvm_multilabel_with_control,
-    decode_libsvm_split, decode_libsvm_split_version_with_control,
-    decode_libsvm_split_version_with_options, decode_libsvm_split_with_control,
-    decode_libsvm_split_with_options, decode_libsvm_version_with_control,
-    decode_libsvm_version_with_options, decode_libsvm_with_control, decode_libsvm_with_options,
-    decode_sparse_label_join, decode_svmlight_ranking_with_control, parse_binary64, Column,
-    DecodeOptions, DelimitedLayout, DelimitedOptions, LabelType, LibsvmMultilabelOptions,
-    LibsvmOptions,
+    decode_delimited_with_layout_and_control, decode_delimited_with_options, decode_libsvm,
+    decode_libsvm_multilabel_with_control, decode_libsvm_split,
+    decode_libsvm_split_version_with_control, decode_libsvm_split_version_with_options,
+    decode_libsvm_split_with_control, decode_libsvm_split_with_options,
+    decode_libsvm_version_with_control, decode_libsvm_version_with_options,
+    decode_libsvm_with_control, decode_libsvm_with_options, decode_sparse_label_join,
+    decode_svmlight_ranking_with_control, parse_binary64, Column, DecodeOptions, DelimitedLayout,
+    DelimitedOptions, LabelType, LibsvmMultilabelOptions, LibsvmOptions,
 };
 pub use error::{Error, ErrorKind, Result};
 pub use graph::{assemble_graph, assemble_hypergraph, decode_hif, HifColumns, HifOptions};

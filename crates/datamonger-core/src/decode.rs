@@ -408,7 +408,7 @@ pub fn decode_delimited_with_control<R: BufRead>(
     options: &DelimitedOptions,
     control: &mut impl Control,
 ) -> Result<Vec<Component>> {
-    decode_delimited_impl(
+    decode_delimited_with_layout_and_control(
         reader,
         options,
         DelimitedLayout::default(),
@@ -433,10 +433,11 @@ pub fn decode_delimited_with_layout<R: BufRead>(
     layout: DelimitedLayout,
     compatibility: DecodeOptions,
 ) -> Result<Vec<Component>> {
-    decode_delimited_impl(reader, options, layout, compatibility, &mut || Ok(()))
+    decode_delimited_with_layout_and_control(reader, options, layout, compatibility, &mut || Ok(()))
 }
 
-fn decode_delimited_impl<R: BufRead>(
+/// Decode delimited text with an explicit layout and cancellation checkpoints.
+pub fn decode_delimited_with_layout_and_control<R: BufRead>(
     reader: R,
     options: &DelimitedOptions,
     layout: DelimitedLayout,
@@ -458,10 +459,13 @@ fn decode_delimited_impl<R: BufRead>(
     }
     let missing: HashSet<&str> = options.missing_values.iter().map(String::as_str).collect();
     let mut records = Records::new(reader);
-    for _ in 0..layout.skip_lines {
+    for line in 1..=layout.skip_lines {
         records
             .next()?
             .ok_or_else(|| decode_error("delimited artifact ended in the preamble"))?;
+        if line % 1024 == 0 {
+            control.checkpoint()?;
+        }
     }
     if layout.header {
         let header = fields(

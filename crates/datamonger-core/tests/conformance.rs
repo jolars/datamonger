@@ -817,3 +817,29 @@ fn delimited_layout_skips_preamble_and_reads_headerless_rows() {
         .is_err());
     }
 }
+
+#[test]
+fn delimited_layout_checks_for_cancellation_during_the_preamble() {
+    let options = csv_options(&document("cases.json")["cases"][0]["recipe"]);
+    let preamble = b"metadata\n".repeat(1024);
+    let mut checkpoints = 0;
+    let error = decode_delimited_with_layout_and_control(
+        &preamble[..],
+        &options,
+        DelimitedLayout {
+            skip_lines: 1025,
+            header: false,
+        },
+        DecodeOptions::default(),
+        &mut || {
+            checkpoints += 1;
+            if checkpoints == 2 {
+                Err(Error::new(ErrorKind::Interrupted, "canceled"))
+            } else {
+                Ok(())
+            }
+        },
+    )
+    .unwrap_err();
+    assert_eq!(error.kind, ErrorKind::Interrupted);
+}
