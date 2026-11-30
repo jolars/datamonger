@@ -3,6 +3,8 @@ repository: jolars/datamonger
 
 datasets:
   datamonger:
+    bertinmahieux2011:
+      versions: ["1"]
     brca1:
       versions: ["1"]
     godlewski2023:

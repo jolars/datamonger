@@ -288,8 +288,8 @@ UCI publishes these editions under CC BY 4.0.
 - [ ] `triazines_scale`. Use the triazines data from Ross King's CC BY 4.0
   release, which also includes `pyrim`.
   [UCI Qualitative Structure Activity Relationships](https://archive.ics.uci.edu/dataset/85/qualitative+structure+activity+relationships)
-- [ ] `yearpredictionmsd`. Use the original audio features and artist-disjoint
-  split under CC BY 4.0.
+- [x] `yearpredictionmsd`. Use the original audio features and artist-disjoint
+  split under CC BY 4.0 as `datamonger:bertinmahieux2011@1`.
   [UCI Year Prediction MSD](https://archive.ics.uci.edu/dataset/203/yearpredictionmsd)
 
 #### Redistribution rights to verify for registered datasets

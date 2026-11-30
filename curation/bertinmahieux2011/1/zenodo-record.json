@@ -1,0 +1,26 @@
+{
+  "record_id": 24685343,
+  "doi": "10.5281/zenodo.24685343",
+  "record_url": "https://zenodo.org/records/24685343",
+  "status": "published",
+  "file_access": "public",
+  "license": "CC-BY-4.0",
+  "verified_at": "2026-11-30",
+  "files": {
+    "train.csv.gz": {
+      "url": "https://zenodo.org/api/records/24685343/files/train.csv.gz/content",
+      "size": 189968837,
+      "sha256": "4eeec4118e3348e7cafb63cedc3462b2d139a4df67afa87eede74c4349b9c5ae"
+    },
+    "test.csv.gz": {
+      "url": "https://zenodo.org/api/records/24685343/files/test.csv.gz/content",
+      "size": 21167931,
+      "sha256": "6721420a97e812d2005612ce6df83dcbe2ddf9c1cc217d821c21096456e1bb17"
+    },
+    "README.md": {
+      "url": "https://zenodo.org/api/records/24685343/files/README.md/content",
+      "size": 1170,
+      "sha256": "d0e201c00cfb33b908671fc6e42426d0d3161f9af6a5dd15d3631eabd4b46a31"
+    }
+  }
+}
