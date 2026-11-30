@@ -15,9 +15,9 @@ version from GitHub with pak:
 pak::pak("jolars/datamonger/packages/r")
 ```
 
-Installation requires Rust, Cargo, and xz. On Windows, you also need Rtools and
-the `x86_64-pc-windows-gnu` Rust target, which you can install with
-`rustup target add x86_64-pc-windows-gnu`.
+Installation requires Rust, Cargo, and xz. On Windows, install the Rtools build
+for your R installation. Run `rustup target add x86_64-pc-windows-gnu` for x64 R
+or `rustup target add aarch64-pc-windows-gnullvm` for ARM64 R.
 
 ## Getting started
 

@@ -1,8 +1,13 @@
-TARGET = $(subst 64,x86_64,$(subst 32,i686,$(WIN)))-pc-windows-gnu
+TARGET = @RUST_TARGET@
 TARGET_DIR = @TARGET_DIR@
 STATLIB = $(TARGET_DIR)/$(TARGET)/@LIBDIR@/libdatamonger_r.a
 # Modern Rust uses WaitOnAddress and WakeByAddress* from synchronization.
 PKG_LIBS = "$(STATLIB)" -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -lsynchronization
+
+# The GCC targets expect libgcc_eh. Rtools ARM64 uses LLVM.
+ifneq ($(TARGET),aarch64-pc-windows-gnullvm)
+LIBGCC_ENV = LIBRARY_PATH="$(LIBRARY_PATH);$(CURDIR)/.cargo/libgcc_mock"
+endif
 
 all: $(SHLIB) rust_clean
 
@@ -15,11 +20,13 @@ rust_build:
 		mkdir -p .cargo; \
 		cp rust/vendor-config.toml .cargo/config.toml; \
 	fi
+ifneq ($(TARGET),aarch64-pc-windows-gnullvm)
 	mkdir -p .cargo/libgcc_mock
 	$(AR) cr .cargo/libgcc_mock/libgcc_eh.a
-	@CARGO_HOME@ LIBRARY_PATH="$(LIBRARY_PATH);$(CURDIR)/.cargo/libgcc_mock" RUSTC=@RUSTC@ @CARGO@ @CORE_PATCH@ build --manifest-path rust/Cargo.toml --target-dir "$(TARGET_DIR)" --target $(TARGET) --lib @LOCKED@ @OFFLINE@ -j 2 @PROFILE@
+endif
+	@CARGO_HOME@ $(LIBGCC_ENV) RUSTC=@RUSTC@ @CARGO@ @CORE_PATCH@ build --manifest-path rust/Cargo.toml --target-dir "$(TARGET_DIR)" --target $(TARGET) --lib @LOCKED@ @OFFLINE@ -j 2 @PROFILE@
 	# Rust 1.82 ThinLTO leaves unresolved thread-local imports in the helper.
-	@CARGO_HOME@ CARGO_PROFILE_RELEASE_LTO=off LIBRARY_PATH="$(LIBRARY_PATH);$(CURDIR)/.cargo/libgcc_mock" RUSTC=@RUSTC@ @CARGO@ @CORE_PATCH@ run --manifest-path rust/Cargo.toml --target-dir "$(TARGET_DIR)" --target $(TARGET) --bin document @LOCKED@ @OFFLINE@ -j 2 @PROFILE@
+	@CARGO_HOME@ CARGO_PROFILE_RELEASE_LTO=off $(LIBGCC_ENV) RUSTC=@RUSTC@ @CARGO@ @CORE_PATCH@ run --manifest-path rust/Cargo.toml --target-dir "$(TARGET_DIR)" --target $(TARGET) --bin document @LOCKED@ @OFFLINE@ -j 2 @PROFILE@
 
 rust_clean: $(SHLIB)
 	rm -rf .cargo vendor @CLEAN_TARGET@

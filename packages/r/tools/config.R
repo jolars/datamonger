@@ -53,6 +53,17 @@ if (!vendored && !local_core && !nzchar(Sys.getenv("NOT_CRAN"))) {
   )
 }
 windows <- .Platform$OS.type == "windows"
+rust_target <- if (windows) {
+  switch(
+    R.version$arch,
+    aarch64 = "aarch64-pc-windows-gnullvm",
+    x86_64 = "x86_64-pc-windows-gnu",
+    i386 = "i686-pc-windows-gnu",
+    stop("Unsupported Windows R architecture: ", R.version$arch)
+  )
+} else {
+  ""
+}
 target_dir <- "rust/target"
 if (windows && !debug) {
   # MinGW cannot link the document helper when object paths exceed MAX_PATH.
@@ -78,6 +89,7 @@ replacements <- list(
   },
   "@PROFILE@" = if (debug) "" else "--release",
   "@LIBDIR@" = if (debug) "debug" else "release",
+  "@RUST_TARGET@" = rust_target,
   "@TARGET_DIR@" = target_dir,
   "@OFFLINE@" = if (vendored) "--offline" else "",
   "@CLEAN_TARGET@" = if (debug) "" else '"$(TARGET_DIR)"'

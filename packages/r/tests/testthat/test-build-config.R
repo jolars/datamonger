@@ -1,5 +1,5 @@
 test_that(
-  "Windows release builds keep Cargo objects outside the install path",
+  "Windows builds select the Rust target and keep release objects outside the install path",
   {
     config <- test_path("..", "..", "tools", "config.R")
     skip_if_not(
@@ -24,11 +24,19 @@ test_that(
       },
       add = TRUE
     )
-    for (windows in c(FALSE, TRUE)) {
+    targets <- c(
+      i386 = "i686-pc-windows-gnu",
+      x86_64 = "x86_64-pc-windows-gnu",
+      aarch64 = "aarch64-pc-windows-gnullvm"
+    )
+    for (arch in c("unix", names(targets))) {
+      windows <- arch != "unix"
       for (debug in c(FALSE, TRUE)) {
         env <- new.env(parent = baseenv())
         env$.Platform <- .Platform
         env$.Platform$OS.type <- if (windows) "windows" else "unix"
+        env$R.version <- R.version
+        env$R.version$arch <- arch
         env$Sys.getenv <- function(x, unset = "", ...) {
           if (identical(x, "DEBUG")) {
             return(if (debug) "1" else "")
@@ -46,6 +54,9 @@ test_that(
           if (windows) "src/Makevars.win" else "src/Makevars"
         )
         expect_false(any(grepl("@[A-Z_]+@", makevars)))
+        if (windows) {
+          expect_true(paste("TARGET =", targets[[arch]]) %in% makevars)
+        }
         if (windows && !debug) {
           target <- sub(
             "^TARGET_DIR = ",
