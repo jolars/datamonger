@@ -12,7 +12,15 @@ use crate::error::{Error, Result};
 
 pub const BUNDLED_INDEX: &[u8] = include_bytes!("../assets/index.json");
 const BUNDLED_SELECTOR: &[u8] = include_bytes!("../assets/selector.json");
-const SCHEMAS: [(&str, &str); 25] = [
+const SCHEMAS: [(&str, &str); 27] = [
+    (
+        "https://datamonger.dev/spec/schema/index-v12.schema.json",
+        include_str!("../assets/index-v12.schema.json"),
+    ),
+    (
+        "https://datamonger.dev/spec/schema/manifest-v12.schema.json",
+        include_str!("../assets/manifest-v12.schema.json"),
+    ),
     (
         "https://datamonger.dev/spec/schema/index-v11.schema.json",
         include_str!("../assets/index-v11.schema.json"),
@@ -574,6 +582,28 @@ mod tests {
         assert!(validate_schema(&index, "index").is_err());
         index["datasets"][0]["provenance"]["citations"][0]["recommended"] = json!(true);
         index["datasets"][0]["provenance"]["citation"] = json!("Ambiguous legacy citation.");
+        assert!(validate_schema(&index, "index").is_err());
+    }
+
+    #[test]
+    fn registry_schema_supports_named_row_ranges() {
+        let case: Value = serde_json::from_str(include_str!(
+            "../../../tests/conformance/row-range-splits.json"
+        ))
+        .unwrap();
+        let mut index = schema_test_index();
+        index["schema_version"] = json!(12);
+        index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .push(case["manifest"].clone());
+        validate_schema(&index, "index").unwrap();
+
+        index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .last_mut()
+            .unwrap()["representation"]["options"]["splits"][0]["start"] = json!(-1);
         assert!(validate_schema(&index, "index").is_err());
     }
 
