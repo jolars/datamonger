@@ -30,6 +30,8 @@ decoding require Datamonger FFI 0.4.0 or newer. See the [contributor
 guide](https://github.com/jolars/datamonger/blob/main/CONTRIBUTING.md) for
 testing with a local native build.
 
+On Windows 11 ARM64, use the x64 build of Julia through Prism emulation.
+
 ## Usage
 
 Load a dataset by its `source:name` reference:

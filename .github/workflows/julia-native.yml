@@ -25,6 +25,9 @@ jobs:
         include:
           - os: ubuntu-latest
             julia: "1.10"
+          - os: windows-11-arm
+            julia: "1"
+            arch: x64
     env:
       JULIA_PKG_USE_CLI_GIT: "true"
     defaults:
@@ -35,6 +38,7 @@ jobs:
       - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.julia }}
+          arch: ${{ matrix.arch || 'default' }}
       - name: Check shared fixtures
         run: diff -r tests/conformance packages/julia/test/fixtures/conformance
       - name: Test with the published JLL outside the checkout

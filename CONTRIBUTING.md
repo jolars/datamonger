@@ -199,9 +199,10 @@ content decoding remains Julia's responsibility, separate from native artifact
 decompression.
 
 CI tests the published JLL outside the checkout on stable Julia for Linux x86-64
-and ARM64, macOS Intel and Apple Silicon, and Windows x86-64. It also tests
-Julia 1.10 on Linux x86-64 and runs the Julia suite against the checkout's
-native library on Linux x86-64.
+and ARM64, macOS Intel and Apple Silicon, and Windows x86-64. On Windows ARM64
+it runs x64 Julia through Prism emulation. CI also tests Julia 1.10 on Linux
+x86-64 and runs the Julia suite against the checkout's native library on Linux
+x86-64.
 
 When a new decoder adds a native symbol, require its tests against the
 checkout's library and skip them in the published-JLL job until that JLL
