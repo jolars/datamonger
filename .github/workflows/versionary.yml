@@ -30,33 +30,58 @@ jobs:
     outputs:
       registry_tag: ${{ steps.registry.outputs.tag }}
     steps:
+      - name: Select the current main commit with successful CI
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)"
+          passed="$(gh run list --workflow ci.yml --branch main --commit "$sha" \
+            --event push --status success --limit 1 --json databaseId --jq 'length')"
+          if [[ "$passed" != 1 ]]; then
+            echo "Waiting for successful push CI on main commit $sha."
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              exit 1
+            fi
+            exit 0
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v7
+        if: steps.candidate.outputs.sha != ''
         with:
           fetch-depth: 0
           fetch-tags: true
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ steps.candidate.outputs.sha }}
           token: ${{ secrets.RELEASE_TOKEN || github.token }}
 
-      - name: Require successful CI for manual retries
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          passed="$(gh run list --workflow ci.yml --branch main --commit "$GITHUB_SHA" \
-            --event push --status success --limit 1 --json databaseId --jq 'length')"
-          if [[ "$passed" != 1 ]]; then
-            echo "CI must pass on this main commit before retrying release automation." >&2
-            exit 1
-          fi
-
       - uses: dtolnay/rust-toolchain@stable
+        if: steps.candidate.outputs.sha != ''
 
       - name: Install uv
+        if: steps.candidate.outputs.sha != ''
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
+      - name: Recheck main before running Versionary
+        id: current
+        if: steps.candidate.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+        run: |
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [[ "$sha" != "$CANDIDATE_SHA" ]]; then
+            echo "Main advanced to $sha during setup. Skipping release automation for $CANDIDATE_SHA."
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
       - id: versionary
+        if: steps.current.outputs.ready == 'true'
         uses: jolars/versionary@v1
         env:
+          RELEASE_BASE_SHA: ${{ steps.candidate.outputs.sha }}
           GIT_CONFIG_COUNT: "1"
           GIT_CONFIG_KEY_0: core.hooksPath
           GIT_CONFIG_VALUE_0: ${{ github.workspace }}/.github/versionary-hooks
@@ -92,18 +117,22 @@ jobs:
             });
 
       - uses: dtolnay/rust-toolchain@master
+        if: steps.versionary.outputs.review_requests != '' && steps.versionary.outputs.review_requests != '[]'
         with:
           toolchain: "1.82.0"
 
       - uses: r-lib/actions/setup-r@v2
+        if: steps.versionary.outputs.review_requests != '' && steps.versionary.outputs.review_requests != '[]'
         with:
           use-public-rspm: true
 
       - uses: r-lib/actions/setup-r-dependencies@v2
+        if: steps.versionary.outputs.review_requests != '' && steps.versionary.outputs.review_requests != '[]'
         with:
           packages: any::rextendr
 
       - name: Refresh R vendor archives in release PRs
+        if: steps.versionary.outputs.review_requests != '' && steps.versionary.outputs.review_requests != '[]'
         env:
           REVIEW_REQUESTS: ${{ steps.versionary.outputs.review_requests }}
           RUSTUP_TOOLCHAIN: "1.82.0"
@@ -130,6 +159,7 @@ jobs:
 
       - name: Select registry release tag
         id: registry
+        if: steps.versionary.outputs.release_targets != ''
         env:
           RELEASE_TARGETS: ${{ steps.versionary.outputs.release_targets }}
         run: |

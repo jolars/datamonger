@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -z "${RELEASE_BASE_SHA:-}" ]]; then
+  exit 0
+fi
+
+while read -r _ _ remote_ref _; do
+  if [[ "$remote_ref" == refs/heads/versionary/release-* ]]; then
+    main_ref="$(git ls-remote --exit-code "$1" refs/heads/main)"
+    main_sha="${main_ref%%$'\t'*}"
+    if [[ "$main_sha" != "$RELEASE_BASE_SHA" ]]; then
+      echo "Main advanced to $main_sha. Refusing to push $remote_ref from $RELEASE_BASE_SHA." >&2
+      exit 1
+    fi
+    exit 0
+  fi
+done
