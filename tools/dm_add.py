@@ -19,7 +19,9 @@ import dm_index
 import numpy as np
 import yaml
 
+from datamonger import _native
 from datamonger._api import (
+    _artifact_compression,
     _decode_leaf,
     _prepare_graph_representation,
     _prepare_representation,
@@ -47,7 +49,7 @@ from datamonger._splits import assemble_splits, split_recipes
 
 ROOT = Path(__file__).resolve().parents[1]
 _DERIVED_ARTIFACT_FIELDS = ("size", "sha256")
-_SUPPORTED_COMPRESSIONS = {"none", "gzip", "bzip2"}
+
 _SUPPORTED_DECODERS = {
     "delimited-text",
     "libsvm",
@@ -150,10 +152,9 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
             raise ValueError(f"artifact names must be unique: {name!r}")
         names.add(name)
         compression = _string(artifact["compression"], f"artifact {name} compression")
-        if compression not in _SUPPORTED_COMPRESSIONS:
-            raise ValueError(
-                f"artifact {name} has unsupported compression {compression!r}"
-            )
+        _artifact_compression(artifact)
+        if compression == "zip" and manifest["schema_version"] != 11:
+            raise ValueError("ZIP artifacts require manifest schema 11")
         if artifact["distribution"] == "metadata-only":
             raise ValueError(f"artifact {name} is metadata-only and cannot be authored")
         downloads = _sequence(artifact["downloads"], f"artifact {name} downloads")
@@ -201,7 +202,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
     inputs = _mapping(representation["inputs"], "representation.inputs")
     roles = {"train", "test"} if decoder == "libsvm-split" else {"data"}
     if decoder == "named-splits":
-        if manifest["schema_version"] not in (4, 5, 6, 7, 8, 9, 10):
+        if manifest["schema_version"] not in (4, 5, 6, 7, 8, 9, 10, 11):
             raise ValueError("named-splits requires manifest schema 4")
         roles = {split["name"] for split in split_recipes(representation)}
     if decoder == "sparse-label-join":
@@ -257,8 +258,22 @@ def _validate_file_compression(
 
 
 def _check_compression(
-    downloaded: DownloadedFile, declared: str, artifact_name: str, url: str
+    downloaded: DownloadedFile,
+    declared: str,
+    artifact_name: str,
+    url: str,
+    *,
+    member: str | None = None,
 ) -> None:
+    if declared == "zip":
+        assert member is not None
+        try:
+            _native.validate_zip_member(downloaded.path, member)
+        except DatamongerError as error:
+            raise ValueError(
+                f"invalid ZIP member {member!r} in artifact {artifact_name}: {error}"
+            ) from error
+        return
     actual = _detected_compression(downloaded.path)
     if actual != declared:
         if (
@@ -322,7 +337,9 @@ def _retrieve_artifacts(
             download = _mapping(raw_download, f"artifact {name} download")
             url = _string(download.get("url"), f"artifact {name} download URL")
             current = download_unverified(directory=directory, url=url)
-            _check_compression(current, declared, name, url)
+            _check_compression(
+                current, declared, name, url, member=artifact.get("member")
+            )
             if first is None:
                 first = current
             elif (current.size, current.sha256) != (first.size, first.sha256):

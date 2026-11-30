@@ -6,13 +6,17 @@ import gzip
 import hashlib
 import importlib.util
 import json
+import struct
 import sys
 import threading
+import zipfile
+import zlib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -549,3 +553,48 @@ def test_build_schema_8_graph_manifest(
 
     result = dm_add.build(write_draft(tmp_path, draft), root=ROOT)
     assert result.manifest["representation"]["expect"] == expected
+
+
+@pytest.mark.parametrize(
+    "fault", ["trailing", "overlap", "truncated", "corrupt", "directory", None]
+)
+def test_zip_authoring_uses_native_member_validation(
+    tmp_path: Path, fault: str | None
+) -> None:
+    filename = b"legacy.csv"
+    member = "tést.csv"
+    utf8_path = b"\x01" + struct.pack("<I", zlib.crc32(filename)) + member.encode()
+    info = zipfile.ZipInfo(filename.decode())
+    info.extra = struct.pack("<HH", 0x7075, len(utf8_path)) + utf8_path
+    info.create_system = 0
+    if fault == "directory":
+        info.external_attr = 0x11  # Directory and read-only, with no trailing slash.
+    path = tmp_path / "archive.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr(info, b"1,2\n", compress_type=zipfile.ZIP_DEFLATED)
+        if fault == "trailing":
+            archive.writestr("second.csv", b"3,4\n")
+    content = bytearray(path.read_bytes())
+    if fault in ("trailing", "overlap", "truncated"):
+        central = content.index(b"PK\x01\x02")
+        size = struct.unpack_from("<I", content, central + 20)[0]
+        if fault in ("trailing", "overlap"):
+            size += 1
+        else:
+            size -= 1
+        struct.pack_into("<I", content, central + 20, size)
+        path.write_bytes(content)
+    elif fault == "corrupt":
+        filename_size, extra_size = struct.unpack_from("<HH", content, 26)
+        content[30 + filename_size + extra_size] = 0xFF
+        path.write_bytes(content)
+    downloaded = SimpleNamespace(path=path)
+    if fault is None:
+        dm_add._check_compression(
+            downloaded, "zip", "data", "https://example.invalid", member=member
+        )
+    else:
+        with pytest.raises(ValueError, match="invalid ZIP member"):
+            dm_add._check_compression(
+                downloaded, "zip", "data", "https://example.invalid", member=member
+            )

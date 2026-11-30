@@ -680,7 +680,7 @@ def _validate_named_splits(dataset: Mapping[str, Any]) -> None:
 
 def _versioned_schema(record: Mapping[str, Any], name: str) -> str:
     version = record.get("schema_version")
-    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11):
         raise ValueError(f"unsupported {name} schema_version {version!r}")
     return f"{name}-v{version}.schema.json"
 
@@ -705,7 +705,8 @@ def _identity_projection(dataset: Mapping[str, Any]) -> object:
         artifacts.append(
             {
                 key: artifact[key]
-                for key in ("name", "size", "sha256", "format", "compression")
+                for key in ("name", "size", "sha256", "format", "compression", "member")
+                if key in artifact
             }
         )
     artifacts.sort(key=lambda artifact: cast(str, artifact["name"]))
