@@ -234,6 +234,9 @@ fn execute(cli: &Cli, terminal: &Terminal) -> Result<()> {
                         "  \x1b[36mDistribution:\x1b[0m {}",
                         artifact["distribution"].as_str().unwrap_or("")
                     ));
+                    if let Some(member) = artifact["member"].as_str() {
+                        terminal.out(format_args!("  ZIP member: {member}"));
+                    }
                     if let Some(preservation) = artifact["preservation"].as_str() {
                         terminal.out(format_args!(
                             "  \x1b[36mPreservation:\x1b[0m {preservation}"
@@ -535,6 +538,7 @@ fn output_path(root: &Path, dataset: &Value, artifact: &Value) -> PathBuf {
     {
         "gzip" => extension.push_str(".gz"),
         "bzip2" => extension.push_str(".bz2"),
+        "zip" => extension.push_str(".zip"),
         _ => {}
     }
     root.join(dataset["source"].as_str().expect("validated source"))

@@ -12,7 +12,15 @@ use crate::error::{Error, Result};
 
 pub const BUNDLED_INDEX: &[u8] = include_bytes!("../assets/index.json");
 const BUNDLED_SELECTOR: &[u8] = include_bytes!("../assets/selector.json");
-const SCHEMAS: [(&str, &str); 23] = [
+const SCHEMAS: [(&str, &str); 25] = [
+    (
+        "https://datamonger.dev/spec/schema/index-v11.schema.json",
+        include_str!("../assets/index-v11.schema.json"),
+    ),
+    (
+        "https://datamonger.dev/spec/schema/manifest-v11.schema.json",
+        include_str!("../assets/manifest-v11.schema.json"),
+    ),
     (
         "https://datamonger.dev/spec/schema/index-v10.schema.json",
         include_str!("../assets/index-v10.schema.json"),

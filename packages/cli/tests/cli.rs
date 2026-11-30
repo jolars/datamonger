@@ -399,3 +399,52 @@ fn schema_8_graph_fetch_gets_all_artifacts_unless_one_is_selected() {
     assert_eq!(report["artifacts"].as_array().unwrap().len(), 1);
     assert_eq!(report["artifacts"][0]["name"], "edges");
 }
+
+#[test]
+fn zip_artifact_exports_the_verified_archive() {
+    let dir = TempDir::new().unwrap();
+    let archive = include_bytes!("../../../tests/conformance/artifacts/named-members.zip");
+    let index = |base: &str| {
+        let bytes = include_bytes!("../../../tests/conformance/zip-members.json");
+        let mut fixture: Value = serde_json::from_slice(bytes).unwrap();
+        for artifact in fixture["manifest"]["artifacts"].as_array_mut().unwrap() {
+            artifact["downloads"] =
+                json!([{"kind": "upstream", "url": format!("{base}/archive.zip")}]);
+        }
+        serde_json::to_vec(&json!({
+            "schema_version": 11,
+            "release": "test-0001",
+            "defaults": [],
+            "datasets": [fixture["manifest"]],
+        }))
+        .unwrap()
+    };
+    let (base, server) = server(|base| vec![("", index(base)), ("", archive.to_vec())]);
+    let selector = fixture_selector(&dir, &index(&base), &base);
+    let output = command(
+        dir.path(),
+        &[
+            "--selector",
+            &selector,
+            "--cache-dir",
+            "cache",
+            "--json",
+            "fetch",
+            "conformance:three-provider-splits@1",
+            "--artifact",
+            "artifact-0",
+            "--output-dir",
+            "output",
+        ],
+    );
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    server.join().unwrap();
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let exported = report["artifacts"][0]["output_path"].as_str().unwrap();
+    assert!(exported.ends_with(".zip"));
+    assert_eq!(fs::read(dir.path().join(exported)).unwrap(), archive);
+}
