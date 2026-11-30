@@ -127,25 +127,37 @@
   hash = FALSE,
   decoder_version = 1L
 ) {
+  decoded <- .decode_delimited_components(
+    path, options, compression, hash, decoder_version
+  )
+  decoded$data <- .delimited_frame(decoded$components)
+  decoded
+}
+
+.decode_delimited_components <- function(
+  path, options, compression, hash, decoder_version
+) {
   options <- .validate_delimited_options(options, decoder_version)
   decoder <- if (identical(decoder_version, 3L)) {
     "delimited-text-v3"
   } else {
     "delimited-text"
   }
-  decoded <- .native_result(dm_decode(
+  .native_result(dm_decode(
     decoder,
     path,
     compression,
     options,
     hash
   ))
-  columns <- lapply(decoded$components, .public_vector)
-  names(columns) <- vapply(decoded$components, `[[`, character(1), "name")
-  decoded$data <- structure(
+}
+
+.delimited_frame <- function(components) {
+  columns <- lapply(components, .public_vector)
+  names(columns) <- vapply(components, `[[`, character(1), "name")
+  structure(
     columns,
     row.names = seq_along(columns[[1]]),
     class = "data.frame"
   )
-  decoded
 }

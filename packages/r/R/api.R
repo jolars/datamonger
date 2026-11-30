@@ -388,7 +388,22 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   }
 
   if (identical(decoder, "named-splits")) {
-    if (!(dataset$schema_version %in% 4:11)) {
+    if (identical(representation$decoder_version, 2L)) {
+      recipe <- .row_split_recipe(representation, dataset$schema_version)
+      child <- dataset
+      child$representation <- recipe$table
+      table <- .validate_representation(child)
+      .validate_delimited_options(table$options, recipe$table$decoder_version)
+      return(list(
+        representation = representation,
+        decoder = decoder,
+        ranges = recipe$ranges,
+        table = table,
+        artifacts = table$artifacts
+      ))
+    }
+
+    if (!(dataset$schema_version %in% 4:12)) {
       .abort_category(
         "unsupported-decoder",
         "named-splits requires manifest schema 4"
@@ -435,7 +450,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
     )
   }
 
-  if (identical(decoder_version, 3L) && !(dataset$schema_version %in% 10:11)) {
+  if (identical(decoder_version, 3L) && !(dataset$schema_version %in% 10:12)) {
     .abort_category(
       "unsupported-decoder",
       "delimited-text version 3 requires manifest schema 10"
@@ -444,7 +459,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
 
   if (
     identical(decoder_version, 2L) &&
-      !(dataset$schema_version %in% 5:11)
+      !(dataset$schema_version %in% 5:12)
   ) {
     .abort_category(
       "unsupported-decoder",
@@ -466,7 +481,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   if (identical(decoder, "svmlight-ranking")) {
     if (
       !identical(decoder_version, 1L) ||
-        !(dataset$schema_version %in% 7:11)
+        !(dataset$schema_version %in% 7:12)
     ) {
       .abort_category(
         "unsupported-decoder",
@@ -483,7 +498,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   if (identical(decoder, "libsvm-multilabel")) {
     if (
       !identical(decoder_version, 1L) ||
-        !(dataset$schema_version %in% 6:11)
+        !(dataset$schema_version %in% 6:12)
     ) {
       .abort_category(
         "unsupported-decoder",
@@ -746,7 +761,7 @@ fetch_data <- function(
   coding <- artifact$compression
   member <- artifact[["member"]]
   if (identical(coding, "zip")) {
-    if (schema == 11L && .is_scalar_character(member) && nzchar(member)) {
+    if (schema %in% 11:12 && .is_scalar_character(member) && nzchar(member)) {
       return(paste0("zip:", member))
     }
   } else if (.is_scalar_character(coding) &&

@@ -241,3 +241,39 @@ test_that("ZIP members public fetch shares one verified archive", {
     case$manifest$representation$expect$verification[[1]]$digest
   )
 })
+
+test_that("named row ranges select from one verified ZIP member", {
+  skip_if_not(dm_supports_zip_members())
+  case <- read_fixture_json("conformance", "row-range-splits.json")
+  cache_dir <- tempfile("datamonger-row-ranges-")
+  registry <- seed_decoder_case(case, cache_dir)
+  result <- fetch_data(
+    "conformance:row-range-splits@1",
+    registry = registry,
+    cache_dir = cache_dir,
+    offline = TRUE,
+    return_info = TRUE
+  )
+  expect_identical(names(result$data), c("Test / ~", "train", "empty"))
+  expect_identical(as.numeric(result$data[["Test / ~"]]$count), c(3, 4, 5))
+  expect_true(is.na(result$data$train$count[2]))
+  expect_identical(dim(result$data$empty), c(0L, 4L))
+  expect_identical(names(result$info$artifact_digests), "data")
+  expect_identical(
+    result$info$canonical_digest,
+    case$manifest$representation$expect$verification[[1]]$digest
+  )
+
+  case$manifest$representation$options$splits[[1]]$stop <- 6L
+  registry <- seed_decoder_case(case, cache_dir)
+  expect_error(
+    fetch_data(
+      "conformance:row-range-splits@1",
+      registry = registry,
+      cache_dir = cache_dir,
+      offline = TRUE,
+      verify_decoded = FALSE
+    ),
+    class = "datamonger_decode"
+  )
+})
