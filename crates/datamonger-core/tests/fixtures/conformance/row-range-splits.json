@@ -1,0 +1,204 @@
+{
+  "artifact_paths": {
+    "data": "artifacts/row-range-splits.zip"
+  },
+  "manifest": {
+    "artifacts": [
+      {
+        "compression": "zip",
+        "distribution": "upstream-only",
+        "downloads": [
+          {
+            "kind": "upstream",
+            "url": "https://example.invalid/row-range-splits.zip"
+          }
+        ],
+        "format": "csv",
+        "name": "data",
+        "sha256": "03db42bbed64b1a2959db428bc3500333821c3e396c829c3bed03dd61b78b621",
+        "size": 471,
+        "member": "tables/mixed.csv"
+      }
+    ],
+    "description": "Mixed-type CSV in a ZIP archive with named row ranges.",
+    "license": {
+      "identifier": "CC0-1.0",
+      "status": "known"
+    },
+    "modality": "tabular",
+    "name": "row-range-splits",
+    "provenance": {
+      "landing_page": "https://example.invalid/datamonger/conformance",
+      "provider": "Datamonger",
+      "retrieved_at": "2026-08-29",
+      "upstream_name": "row-range-splits.zip"
+    },
+    "representation": {
+      "decoder": "named-splits",
+      "decoder_version": 2,
+      "expect": {
+        "components": [
+          {
+            "name": "Test ~1 ~0/measurement",
+            "kind": "vector",
+            "type": "float64",
+            "length": 3
+          },
+          {
+            "name": "Test ~1 ~0/count",
+            "kind": "vector",
+            "type": "int64",
+            "length": 3
+          },
+          {
+            "name": "Test ~1 ~0/label",
+            "kind": "vector",
+            "type": "string",
+            "length": 3
+          },
+          {
+            "name": "Test ~1 ~0/enabled",
+            "kind": "vector",
+            "type": "bool",
+            "length": 3
+          },
+          {
+            "name": "train/measurement",
+            "kind": "vector",
+            "type": "float64",
+            "length": 3
+          },
+          {
+            "name": "train/count",
+            "kind": "vector",
+            "type": "int64",
+            "length": 3
+          },
+          {
+            "name": "train/label",
+            "kind": "vector",
+            "type": "string",
+            "length": 3
+          },
+          {
+            "name": "train/enabled",
+            "kind": "vector",
+            "type": "bool",
+            "length": 3
+          },
+          {
+            "name": "empty/measurement",
+            "kind": "vector",
+            "type": "float64",
+            "length": 0
+          },
+          {
+            "name": "empty/count",
+            "kind": "vector",
+            "type": "int64",
+            "length": 0
+          },
+          {
+            "name": "empty/label",
+            "kind": "vector",
+            "type": "string",
+            "length": 0
+          },
+          {
+            "name": "empty/enabled",
+            "kind": "vector",
+            "type": "bool",
+            "length": 0
+          }
+        ],
+        "verification": [
+          {
+            "algorithm": "sha256",
+            "canonical_form": 1,
+            "digest": "8e87076ed6986a5d7112d5414c257adfe7717825d765c3396e64c2f6877baf9d"
+          }
+        ]
+      },
+      "inputs": {
+        "data": "data"
+      },
+      "options": {
+        "table": {
+          "decoder": "delimited-text",
+          "decoder_version": 3,
+          "options": {
+            "columns": [
+              {
+                "name": "measurement",
+                "type": "float64"
+              },
+              {
+                "name": "count",
+                "type": "int64"
+              },
+              {
+                "name": "label",
+                "type": "string"
+              },
+              {
+                "name": "enabled",
+                "type": "bool"
+              }
+            ],
+            "delimiter": ";",
+            "encoding": "utf-8",
+            "escape": "double",
+            "header": false,
+            "missing_values": [
+              ""
+            ],
+            "quote": "\"",
+            "row_order": "source",
+            "skip_lines": 2
+          }
+        },
+        "splits": [
+          {
+            "name": "Test / ~",
+            "start": 2,
+            "stop": 5
+          },
+          {
+            "name": "train",
+            "start": 0,
+            "stop": 3
+          },
+          {
+            "name": "empty",
+            "start": 5,
+            "stop": 5
+          }
+        ]
+      }
+    },
+    "schema_version": 12,
+    "source": "conformance",
+    "title": "Named row-range splits",
+    "version": "1",
+    "tasks": [
+      {
+        "name": "default",
+        "type": "regression",
+        "splits": {
+          "Test / ~": {
+            "features": [
+              "Test ~1 ~0/measurement"
+            ],
+            "target": "Test ~1 ~0/count"
+          },
+          "train": {
+            "features": [
+              "train/measurement"
+            ],
+            "target": "train/count"
+          }
+        }
+      }
+    ]
+  }
+}
