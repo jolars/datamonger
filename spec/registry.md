@@ -34,7 +34,7 @@ index digest with the result.
 The following fields are identity-bearing:
 
 - `source`, `name`, and `version`;
-- each artifact's `name`, `size`, `sha256`, `format`, and `compression`; and
+- each artifact's `name`, `size`, `sha256`, `format`, `compression`, and `member` if present; and
 - the complete representation recipe: `decoder`, `decoder_version`, `inputs`,
   and `options`.
 
@@ -215,6 +215,19 @@ still satisfy the registered size and digest.
 Artifact compression is taken only from the manifest. It must not be inferred
 from a URL, media type, or filename. Retrieval verifies and caches the
 compressed artifact before a decoder removes `gzip` or `bzip2` compression.
+
+Manifest schema 11 also supports `compression: zip`. A ZIP artifact must
+declare a nonempty `member` containing the full, case-sensitive entry name.
+Other compression modes forbid `member`. For example, a CSV input can select
+`YearPredictionMSD.txt` from the UCI Year Prediction MSD archive. The artifact
+`format` describes the member, and the artifact size and digest describe the
+whole ZIP.
+
+Clients stream one stored or Deflate file into the decoder and check its
+uncompressed size and CRC-32. If the central directory repeats the exact name,
+the last entry wins. Missing entries, directories, symlinks, encrypted entries,
+unsupported methods, and malformed member data are decode errors. CLI exports
+contain the original ZIP bytes.
 
 ### Location fallback
 
