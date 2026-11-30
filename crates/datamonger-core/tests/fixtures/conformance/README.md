@@ -55,3 +55,8 @@ Python canonical encoder.
 and one test shard. Its expected digest covers the sparse values, document
 IDs, and lexicographically ordered label codes and was checked with the
 independent Python canonical encoder.
+
+`headerless-delimited.json` exercises delimited text version 3 through a
+schema 10 registry. Its semicolon-delimited artifact has two preamble lines
+and no header. It decodes to the same typed columns and canonical digest as
+`mixed.csv`.

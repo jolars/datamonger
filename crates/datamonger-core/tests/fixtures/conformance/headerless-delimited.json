@@ -1,0 +1,112 @@
+{
+  "artifact_paths": {
+    "data": "artifacts/headerless.csv"
+  },
+  "manifest": {
+    "artifacts": [
+      {
+        "compression": "none",
+        "distribution": "upstream-only",
+        "downloads": [
+          {
+            "kind": "upstream",
+            "url": "https://example.invalid/headerless.csv"
+          }
+        ],
+        "format": "csv",
+        "name": "data",
+        "sha256": "14e069f300d391b98174dfb83257a46fd6c87a052fad4d5eb5641a1edebb8f44",
+        "size": 144
+      }
+    ],
+    "description": "A headerless table with a preamble and mixed logical types.",
+    "license": {
+      "identifier": "CC0-1.0",
+      "status": "known"
+    },
+    "modality": "tabular",
+    "name": "headerless-delimited",
+    "provenance": {
+      "landing_page": "https://example.invalid/datamonger/conformance",
+      "provider": "Datamonger",
+      "retrieved_at": "2026-08-29",
+      "upstream_name": "headerless.csv"
+    },
+    "representation": {
+      "decoder": "delimited-text",
+      "decoder_version": 3,
+      "expect": {
+        "components": [
+          {
+            "kind": "vector",
+            "length": 5,
+            "name": "measurement",
+            "type": "float64"
+          },
+          {
+            "kind": "vector",
+            "length": 5,
+            "name": "count",
+            "type": "int64"
+          },
+          {
+            "kind": "vector",
+            "length": 5,
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "kind": "vector",
+            "length": 5,
+            "name": "enabled",
+            "type": "bool"
+          }
+        ],
+        "verification": [
+          {
+            "algorithm": "sha256",
+            "canonical_form": 1,
+            "digest": "e25d27e8b0008332d778cd48429a7c4f7af59411884092e52f120da63f26e726"
+          }
+        ]
+      },
+      "inputs": {
+        "data": "data"
+      },
+      "options": {
+        "columns": [
+          {
+            "name": "measurement",
+            "type": "float64"
+          },
+          {
+            "name": "count",
+            "type": "int64"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "enabled",
+            "type": "bool"
+          }
+        ],
+        "delimiter": ";",
+        "encoding": "utf-8",
+        "escape": "double",
+        "header": false,
+        "missing_values": [
+          ""
+        ],
+        "quote": "\"",
+        "row_order": "source",
+        "skip_lines": 2
+      }
+    },
+    "schema_version": 10,
+    "source": "conformance",
+    "title": "Headerless mixed types",
+    "version": "1"
+  }
+}
