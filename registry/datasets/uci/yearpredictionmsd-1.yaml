@@ -1,0 +1,1189 @@
+schema_version: 12
+source: uci
+name: yearpredictionmsd
+version: '1'
+title: Year Prediction MSD
+description: Song release-year regression from 12 timbre means and 78 timbre covariances,
+  with the original artist-disjoint train and test splits.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://archive.ics.uci.edu/dataset/203/yearpredictionmsd
+    steps:
+    - kind: aggregation
+      description: Compute 12 timbre means and 78 covariances over song segments.
+    - kind: split-selection
+      description: Use the first 463715 rows for training and the last 51630 rows for testing.
+  datamonger:
+    status: none
+    notes: Datamonger reads the original UCI archive and exposes the documented row ranges
+      as named splits.
+    evidence:
+    - spec/decoders.md#named-splits-version-2
+provenance:
+  provider: UCI Machine Learning Repository
+  upstream_name: Year Prediction MSD
+  upstream_id: '203'
+  upstream_version: sha256:06f801af323bb7798e800583acce4ea1ed2697ac12c23f4424aea0a7a3d09e11
+  landing_page: https://archive.ics.uci.edu/dataset/203/yearpredictionmsd
+  authors:
+  - Thierry Bertin-Mahieux
+  citations:
+  - role: dataset
+    citation: Bertin-Mahieux, T. (2011). Year Prediction MSD [Dataset]. UCI Machine Learning
+      Repository. https://doi.org/10.24432/C50K61.
+  retrieved_at: '2026-11-30'
+license:
+  status: known
+  identifier: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+  evidence: The UCI dataset page states that Year Prediction MSD is licensed under CC BY 4.0.
+artifacts:
+- name: data
+  format: csv
+  compression: zip
+  size: 211011981
+  sha256: 06f801af323bb7798e800583acce4ea1ed2697ac12c23f4424aea0a7a3d09e11
+  member: YearPredictionMSD.txt
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://archive.ics.uci.edu/static/public/203/yearpredictionmsd.zip
+representation:
+  decoder: named-splits
+  decoder_version: 2
+  inputs:
+    data: data
+  options:
+    table:
+      decoder: delimited-text
+      decoder_version: 3
+      options:
+        encoding: utf-8
+        delimiter: ','
+        header: false
+        quote: '"'
+        escape: double
+        missing_values: []
+        row_order: source
+        columns:
+        - name: year
+          type: int64
+        - name: timbre_mean_01
+          type: float64
+        - name: timbre_mean_02
+          type: float64
+        - name: timbre_mean_03
+          type: float64
+        - name: timbre_mean_04
+          type: float64
+        - name: timbre_mean_05
+          type: float64
+        - name: timbre_mean_06
+          type: float64
+        - name: timbre_mean_07
+          type: float64
+        - name: timbre_mean_08
+          type: float64
+        - name: timbre_mean_09
+          type: float64
+        - name: timbre_mean_10
+          type: float64
+        - name: timbre_mean_11
+          type: float64
+        - name: timbre_mean_12
+          type: float64
+        - name: timbre_covariance_01
+          type: float64
+        - name: timbre_covariance_02
+          type: float64
+        - name: timbre_covariance_03
+          type: float64
+        - name: timbre_covariance_04
+          type: float64
+        - name: timbre_covariance_05
+          type: float64
+        - name: timbre_covariance_06
+          type: float64
+        - name: timbre_covariance_07
+          type: float64
+        - name: timbre_covariance_08
+          type: float64
+        - name: timbre_covariance_09
+          type: float64
+        - name: timbre_covariance_10
+          type: float64
+        - name: timbre_covariance_11
+          type: float64
+        - name: timbre_covariance_12
+          type: float64
+        - name: timbre_covariance_13
+          type: float64
+        - name: timbre_covariance_14
+          type: float64
+        - name: timbre_covariance_15
+          type: float64
+        - name: timbre_covariance_16
+          type: float64
+        - name: timbre_covariance_17
+          type: float64
+        - name: timbre_covariance_18
+          type: float64
+        - name: timbre_covariance_19
+          type: float64
+        - name: timbre_covariance_20
+          type: float64
+        - name: timbre_covariance_21
+          type: float64
+        - name: timbre_covariance_22
+          type: float64
+        - name: timbre_covariance_23
+          type: float64
+        - name: timbre_covariance_24
+          type: float64
+        - name: timbre_covariance_25
+          type: float64
+        - name: timbre_covariance_26
+          type: float64
+        - name: timbre_covariance_27
+          type: float64
+        - name: timbre_covariance_28
+          type: float64
+        - name: timbre_covariance_29
+          type: float64
+        - name: timbre_covariance_30
+          type: float64
+        - name: timbre_covariance_31
+          type: float64
+        - name: timbre_covariance_32
+          type: float64
+        - name: timbre_covariance_33
+          type: float64
+        - name: timbre_covariance_34
+          type: float64
+        - name: timbre_covariance_35
+          type: float64
+        - name: timbre_covariance_36
+          type: float64
+        - name: timbre_covariance_37
+          type: float64
+        - name: timbre_covariance_38
+          type: float64
+        - name: timbre_covariance_39
+          type: float64
+        - name: timbre_covariance_40
+          type: float64
+        - name: timbre_covariance_41
+          type: float64
+        - name: timbre_covariance_42
+          type: float64
+        - name: timbre_covariance_43
+          type: float64
+        - name: timbre_covariance_44
+          type: float64
+        - name: timbre_covariance_45
+          type: float64
+        - name: timbre_covariance_46
+          type: float64
+        - name: timbre_covariance_47
+          type: float64
+        - name: timbre_covariance_48
+          type: float64
+        - name: timbre_covariance_49
+          type: float64
+        - name: timbre_covariance_50
+          type: float64
+        - name: timbre_covariance_51
+          type: float64
+        - name: timbre_covariance_52
+          type: float64
+        - name: timbre_covariance_53
+          type: float64
+        - name: timbre_covariance_54
+          type: float64
+        - name: timbre_covariance_55
+          type: float64
+        - name: timbre_covariance_56
+          type: float64
+        - name: timbre_covariance_57
+          type: float64
+        - name: timbre_covariance_58
+          type: float64
+        - name: timbre_covariance_59
+          type: float64
+        - name: timbre_covariance_60
+          type: float64
+        - name: timbre_covariance_61
+          type: float64
+        - name: timbre_covariance_62
+          type: float64
+        - name: timbre_covariance_63
+          type: float64
+        - name: timbre_covariance_64
+          type: float64
+        - name: timbre_covariance_65
+          type: float64
+        - name: timbre_covariance_66
+          type: float64
+        - name: timbre_covariance_67
+          type: float64
+        - name: timbre_covariance_68
+          type: float64
+        - name: timbre_covariance_69
+          type: float64
+        - name: timbre_covariance_70
+          type: float64
+        - name: timbre_covariance_71
+          type: float64
+        - name: timbre_covariance_72
+          type: float64
+        - name: timbre_covariance_73
+          type: float64
+        - name: timbre_covariance_74
+          type: float64
+        - name: timbre_covariance_75
+          type: float64
+        - name: timbre_covariance_76
+          type: float64
+        - name: timbre_covariance_77
+          type: float64
+        - name: timbre_covariance_78
+          type: float64
+    splits:
+    - name: train
+      start: 0
+      stop: 463715
+    - name: test
+      start: 463715
+      stop: 515345
+  expect:
+    components:
+    - name: train/year
+      kind: vector
+      type: int64
+      length: 463715
+    - name: train/timbre_mean_01
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_mean_02
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_mean_03
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_mean_04
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_mean_05
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_mean_06
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_mean_07
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_mean_08
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_mean_09
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_mean_10
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_mean_11
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_mean_12
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_01
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_02
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_03
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_04
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_05
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_06
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_07
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_08
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_09
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_10
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_11
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_12
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_13
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_14
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_15
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_16
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_17
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_18
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_19
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_20
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_21
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_22
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_23
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_24
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_25
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_26
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_27
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_28
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_29
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_30
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_31
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_32
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_33
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_34
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_35
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_36
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_37
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_38
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_39
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_40
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_41
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_42
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_43
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_44
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_45
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_46
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_47
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_48
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_49
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_50
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_51
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_52
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_53
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_54
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_55
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_56
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_57
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_58
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_59
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_60
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_61
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_62
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_63
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_64
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_65
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_66
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_67
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_68
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_69
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_70
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_71
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_72
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_73
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_74
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_75
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_76
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_77
+      kind: vector
+      type: float64
+      length: 463715
+    - name: train/timbre_covariance_78
+      kind: vector
+      type: float64
+      length: 463715
+    - name: test/year
+      kind: vector
+      type: int64
+      length: 51630
+    - name: test/timbre_mean_01
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_mean_02
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_mean_03
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_mean_04
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_mean_05
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_mean_06
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_mean_07
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_mean_08
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_mean_09
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_mean_10
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_mean_11
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_mean_12
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_01
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_02
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_03
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_04
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_05
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_06
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_07
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_08
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_09
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_10
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_11
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_12
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_13
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_14
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_15
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_16
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_17
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_18
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_19
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_20
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_21
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_22
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_23
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_24
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_25
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_26
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_27
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_28
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_29
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_30
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_31
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_32
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_33
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_34
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_35
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_36
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_37
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_38
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_39
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_40
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_41
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_42
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_43
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_44
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_45
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_46
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_47
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_48
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_49
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_50
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_51
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_52
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_53
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_54
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_55
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_56
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_57
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_58
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_59
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_60
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_61
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_62
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_63
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_64
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_65
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_66
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_67
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_68
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_69
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_70
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_71
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_72
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_73
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_74
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_75
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_76
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_77
+      kind: vector
+      type: float64
+      length: 51630
+    - name: test/timbre_covariance_78
+      kind: vector
+      type: float64
+      length: 51630
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 0951dcf1fed9f9a2c21b0c44aa1a15f31667a91cff51f133e63eae805ccb0b95
+tasks:
+- name: default
+  type: regression
+  splits:
+    train:
+      features:
+      - train/timbre_mean_01
+      - train/timbre_mean_02
+      - train/timbre_mean_03
+      - train/timbre_mean_04
+      - train/timbre_mean_05
+      - train/timbre_mean_06
+      - train/timbre_mean_07
+      - train/timbre_mean_08
+      - train/timbre_mean_09
+      - train/timbre_mean_10
+      - train/timbre_mean_11
+      - train/timbre_mean_12
+      - train/timbre_covariance_01
+      - train/timbre_covariance_02
+      - train/timbre_covariance_03
+      - train/timbre_covariance_04
+      - train/timbre_covariance_05
+      - train/timbre_covariance_06
+      - train/timbre_covariance_07
+      - train/timbre_covariance_08
+      - train/timbre_covariance_09
+      - train/timbre_covariance_10
+      - train/timbre_covariance_11
+      - train/timbre_covariance_12
+      - train/timbre_covariance_13
+      - train/timbre_covariance_14
+      - train/timbre_covariance_15
+      - train/timbre_covariance_16
+      - train/timbre_covariance_17
+      - train/timbre_covariance_18
+      - train/timbre_covariance_19
+      - train/timbre_covariance_20
+      - train/timbre_covariance_21
+      - train/timbre_covariance_22
+      - train/timbre_covariance_23
+      - train/timbre_covariance_24
+      - train/timbre_covariance_25
+      - train/timbre_covariance_26
+      - train/timbre_covariance_27
+      - train/timbre_covariance_28
+      - train/timbre_covariance_29
+      - train/timbre_covariance_30
+      - train/timbre_covariance_31
+      - train/timbre_covariance_32
+      - train/timbre_covariance_33
+      - train/timbre_covariance_34
+      - train/timbre_covariance_35
+      - train/timbre_covariance_36
+      - train/timbre_covariance_37
+      - train/timbre_covariance_38
+      - train/timbre_covariance_39
+      - train/timbre_covariance_40
+      - train/timbre_covariance_41
+      - train/timbre_covariance_42
+      - train/timbre_covariance_43
+      - train/timbre_covariance_44
+      - train/timbre_covariance_45
+      - train/timbre_covariance_46
+      - train/timbre_covariance_47
+      - train/timbre_covariance_48
+      - train/timbre_covariance_49
+      - train/timbre_covariance_50
+      - train/timbre_covariance_51
+      - train/timbre_covariance_52
+      - train/timbre_covariance_53
+      - train/timbre_covariance_54
+      - train/timbre_covariance_55
+      - train/timbre_covariance_56
+      - train/timbre_covariance_57
+      - train/timbre_covariance_58
+      - train/timbre_covariance_59
+      - train/timbre_covariance_60
+      - train/timbre_covariance_61
+      - train/timbre_covariance_62
+      - train/timbre_covariance_63
+      - train/timbre_covariance_64
+      - train/timbre_covariance_65
+      - train/timbre_covariance_66
+      - train/timbre_covariance_67
+      - train/timbre_covariance_68
+      - train/timbre_covariance_69
+      - train/timbre_covariance_70
+      - train/timbre_covariance_71
+      - train/timbre_covariance_72
+      - train/timbre_covariance_73
+      - train/timbre_covariance_74
+      - train/timbre_covariance_75
+      - train/timbre_covariance_76
+      - train/timbre_covariance_77
+      - train/timbre_covariance_78
+      target: train/year
+    test:
+      features:
+      - test/timbre_mean_01
+      - test/timbre_mean_02
+      - test/timbre_mean_03
+      - test/timbre_mean_04
+      - test/timbre_mean_05
+      - test/timbre_mean_06
+      - test/timbre_mean_07
+      - test/timbre_mean_08
+      - test/timbre_mean_09
+      - test/timbre_mean_10
+      - test/timbre_mean_11
+      - test/timbre_mean_12
+      - test/timbre_covariance_01
+      - test/timbre_covariance_02
+      - test/timbre_covariance_03
+      - test/timbre_covariance_04
+      - test/timbre_covariance_05
+      - test/timbre_covariance_06
+      - test/timbre_covariance_07
+      - test/timbre_covariance_08
+      - test/timbre_covariance_09
+      - test/timbre_covariance_10
+      - test/timbre_covariance_11
+      - test/timbre_covariance_12
+      - test/timbre_covariance_13
+      - test/timbre_covariance_14
+      - test/timbre_covariance_15
+      - test/timbre_covariance_16
+      - test/timbre_covariance_17
+      - test/timbre_covariance_18
+      - test/timbre_covariance_19
+      - test/timbre_covariance_20
+      - test/timbre_covariance_21
+      - test/timbre_covariance_22
+      - test/timbre_covariance_23
+      - test/timbre_covariance_24
+      - test/timbre_covariance_25
+      - test/timbre_covariance_26
+      - test/timbre_covariance_27
+      - test/timbre_covariance_28
+      - test/timbre_covariance_29
+      - test/timbre_covariance_30
+      - test/timbre_covariance_31
+      - test/timbre_covariance_32
+      - test/timbre_covariance_33
+      - test/timbre_covariance_34
+      - test/timbre_covariance_35
+      - test/timbre_covariance_36
+      - test/timbre_covariance_37
+      - test/timbre_covariance_38
+      - test/timbre_covariance_39
+      - test/timbre_covariance_40
+      - test/timbre_covariance_41
+      - test/timbre_covariance_42
+      - test/timbre_covariance_43
+      - test/timbre_covariance_44
+      - test/timbre_covariance_45
+      - test/timbre_covariance_46
+      - test/timbre_covariance_47
+      - test/timbre_covariance_48
+      - test/timbre_covariance_49
+      - test/timbre_covariance_50
+      - test/timbre_covariance_51
+      - test/timbre_covariance_52
+      - test/timbre_covariance_53
+      - test/timbre_covariance_54
+      - test/timbre_covariance_55
+      - test/timbre_covariance_56
+      - test/timbre_covariance_57
+      - test/timbre_covariance_58
+      - test/timbre_covariance_59
+      - test/timbre_covariance_60
+      - test/timbre_covariance_61
+      - test/timbre_covariance_62
+      - test/timbre_covariance_63
+      - test/timbre_covariance_64
+      - test/timbre_covariance_65
+      - test/timbre_covariance_66
+      - test/timbre_covariance_67
+      - test/timbre_covariance_68
+      - test/timbre_covariance_69
+      - test/timbre_covariance_70
+      - test/timbre_covariance_71
+      - test/timbre_covariance_72
+      - test/timbre_covariance_73
+      - test/timbre_covariance_74
+      - test/timbre_covariance_75
+      - test/timbre_covariance_76
+      - test/timbre_covariance_77
+      - test/timbre_covariance_78
+      target: test/year
+related:
+- id: datamonger:bertinmahieux2011@1
+  relation: same_upstream
+- id: libsvm:yearpredictionmsd@1
+  relation: same_upstream
