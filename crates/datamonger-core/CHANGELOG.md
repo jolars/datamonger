@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0](https://github.com/jolars/datamonger/compare/datamonger-core-v0.5.0...datamonger-core-v0.6.0) (2026-11-30)
+
+### Features
+
+- stream named ZIP artifact members ([`c05da8b`](https://github.com/jolars/datamonger/commit/c05da8bda0e0dc5b40eb2c86e9990dab52d0622b))
+- support cancellation with delimited layouts ([`ebd63da`](https://github.com/jolars/datamonger/commit/ebd63da63c4a0b3fa8c49f57507dd02300801800))
+
+### Bug Fixes
+
+- replace vulnerable ZIP and benchmark dependencies ([`c1f8c81`](https://github.com/jolars/datamonger/commit/c1f8c8114b46d77d0581364b6d5de9d6d8c3ecf4))
+
 ## [0.5.0](https://github.com/jolars/datamonger/compare/datamonger-core-v0.4.0...datamonger-core-v0.5.0) (2026-11-27)
 
 ### Features

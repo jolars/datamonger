@@ -1,11 +1,11 @@
 {
   "manifest-version": 1,
   "path": "crates/datamonger-ffi",
-  "baseline-sha": "f8678694a29fb4cfb936437ca440022e25bf1847",
+  "baseline-sha": "6419491acc56fc4c59c0179632de2c7f5360213b",
   "release-target": {
     "path": "crates/datamonger-ffi",
-    "version": "0.5.0",
-    "tag": "datamonger-ffi-v0.5.0",
+    "version": "0.6.0",
+    "tag": "datamonger-ffi-v0.6.0",
     "dependencies": [
       "crates/datamonger-core"
     ]
