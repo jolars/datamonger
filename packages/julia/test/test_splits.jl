@@ -17,6 +17,25 @@ function seed_split_case(case, cache_dir, compression="none")
     return reseal_index(index, cache_dir)
 end
 
+@testset "headerless delimited public fetch" begin
+    case = read_json("conformance", "headerless-delimited.json")
+    mktempdir() do cache_dir
+        registry = seed_split_case(case, cache_dir, "bzip2")
+        reference = "conformance:headerless-delimited@1"
+        if get(ENV, "DM_REQUIRE_DELIMITED_V3", "") != "true" && !Datamonger._supports_delimited_v3()
+            @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
+            return
+        end
+        result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+        table = result.data
+        @test names(table) == ["measurement", "count", "label", "enabled"]
+        @test Tuple(table[1, :]) == (1.5, 1, "alpha", true)
+        @test eltype(table.count) == Union{Missing,Int64}
+        @test ismissing(table[2, :count])
+        @test result.info.canonical_digest == case["manifest"]["representation"]["expect"]["verification"][1]["digest"]
+    end
+end
+
 @testset "provider-named splits" begin
     document = read_json("conformance", "named-splits.json")
     for case in document["cases"], compression in ("none", "gzip", "bzip2")

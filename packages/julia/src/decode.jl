@@ -1,13 +1,22 @@
-function _validate_delimited_options(options::AbstractDict)
+function _validate_delimited_options(options::AbstractDict, decoder_version=1)
+    decoder_version isa Integer && !(decoder_version isa Bool) && decoder_version in (1, 2, 3) ||
+        throw(UnsupportedDecoderError("unsupported delimited-text version"))
     required = Set(["encoding", "delimiter", "header", "quote", "escape", "row_order", "columns"])
     allowed = union(required, Set(["missing_values"]))
+    decoder_version == 3 && push!(allowed, "skip_lines")
     keys_set = Set(String.(keys(options)))
     issubset(required, keys_set) && issubset(keys_set, allowed) ||
         throw(UnsupportedDecoderError("invalid delimited-text option fields"))
-    options["encoding"] == "utf-8" && options["header"] === true &&
+    options["encoding"] == "utf-8" &&
         options["quote"] == "\"" && options["escape"] == "double" &&
         options["row_order"] == "source" ||
         throw(UnsupportedDecoderError("unsupported delimited-text options"))
+    header = options["header"]
+    header isa Bool && (decoder_version == 3 || header) ||
+        throw(UnsupportedDecoderError("unsupported header option"))
+    skip_lines = get(options, "skip_lines", 0)
+    skip_lines isa Integer && !(skip_lines isa Bool) && 0 <= skip_lines <= typemax(UInt32) ||
+        throw(UnsupportedDecoderError("skip_lines must be an unsigned 32-bit integer"))
     delimiter_string = options["delimiter"]
     delimiter_string in (",", ";", "\t") ||
         throw(UnsupportedDecoderError("unsupported delimiter"))
@@ -35,7 +44,7 @@ function _validate_delimited_options(options::AbstractDict)
         throw(UnsupportedDecoderError("missing_values must be an array of strings"))
     length(unique(missing_values)) == length(missing_values) ||
         throw(UnsupportedDecoderError("missing values must be unique"))
-    return (only(codeunits(delimiter_string)), names, types, Set(String.(missing_values)))
+    return (only(codeunits(delimiter_string)), names, types, Set(String.(missing_values)), header, UInt32(skip_lines))
 end
 
 function _validate_libsvm_options(options::AbstractDict)
@@ -65,8 +74,11 @@ function _validate_libsvm_options(options::AbstractDict)
     return (Int(feature_count), String(label_type), target_name)
 end
 
-function decode_delimited(path, options::AbstractDict; compression="none")
-    delimiter, names, types, missing_values = _validate_delimited_options(options)
+function decode_delimited(path, options::AbstractDict; compression="none", decoder_version=1)
+    delimiter, names, types, missing_values, header, skip_lines = _validate_delimited_options(options, decoder_version)
+    if decoder_version == 3 && !_supports_delimited_v3()
+        throw(UnsupportedDecoderError("delimited-text version 3 requires an updated native artifact"))
+    end
     path = String(path)
     missing_strings = collect(missing_values)
     missing_views = _NativeBytes.(missing_strings)
@@ -75,8 +87,14 @@ function decode_delimited(path, options::AbstractDict; compression="none")
     GC.@preserve path names missing_strings missing_views columns begin
         recipe = _NativeDelimitedOptions(delimiter, pointer(columns), length(columns),
                                          pointer(missing_views), length(missing_views))
-        result = ccall(_native_symbol(:dm_decode_delimited), Ptr{Cvoid},
-                       (_NativeArtifact, _NativeDelimitedOptions), artifact, recipe)
+        result = if decoder_version == 3
+            ccall(_native_symbol(:dm_decode_delimited_v3), Ptr{Cvoid},
+                  (_NativeArtifact, _NativeDelimitedOptions, UInt32, UInt32),
+                  artifact, recipe, header, skip_lines)
+        else
+            ccall(_native_symbol(:dm_decode_delimited), Ptr{Cvoid},
+                  (_NativeArtifact, _NativeDelimitedOptions), artifact, recipe)
+        end
         components = _with_native_result(_native_components, result)
         return Decoded(_decoded_dataframe(components), components)
     end
@@ -192,7 +210,7 @@ end
 
 function _sparse_label_setup(dataset, representation)
     fail(message) = throw(UnsupportedDecoderError(message))
-    get(dataset, "schema_version", nothing) === 9 &&
+    get(dataset, "schema_version", nothing) in (9, 10) &&
         get(dataset, "modality", nothing) == "tabular" &&
         get(representation, "decoder_version", nothing) === 1 ||
         fail("sparse label joins require manifest schema 9 and decoder version 1")

@@ -217,8 +217,9 @@ function _validate_representation(dataset)
     decoder = get(representation, "decoder", nothing)
     decoder in ("graph-tables", "hif") && return _graph_setup(dataset, representation, decoder)
     decoder == "sparse-label-join" && return _sparse_label_setup(dataset, representation)
+    schema_version = get(dataset, "schema_version", nothing)
     if decoder == "named-splits"
-        get(dataset, "schema_version", nothing) in (4, 5, 6, 7, 8, 9) ||
+        schema_version in (4, 5, 6, 7, 8, 9, 10) ||
             throw(UnsupportedDecoderError("named-splits requires manifest schema 4"))
         recipes = _split_recipes(representation)
         children = map(recipes) do recipe
@@ -234,21 +235,26 @@ function _validate_representation(dataset)
                 children=children, artifacts=vcat([child.artifacts for child in children]...))
     end
     decoder_version = get(representation, "decoder_version", nothing)
-    decoder_version isa Integer && !(decoder_version isa Bool) && decoder_version in (1, 2) &&
+    supported_versions = decoder == "delimited-text" ? (1, 2, 3) : (1, 2)
+    decoder_version isa Integer && !(decoder_version isa Bool) && decoder_version in supported_versions &&
         decoder in ("delimited-text", "libsvm", "libsvm-split", "libsvm-multilabel", "svmlight-ranking") ||
-        throw(UnsupportedDecoderError(
-            "Julia supports delimited-text, LIBSVM, and LIBSVM split versions 1 and 2",
-        ))
-    decoder_version == 2 && !(get(dataset, "schema_version", nothing) in (5, 6, 7, 8, 9)) &&
-        throw(UnsupportedDecoderError("decoder version 2 requires manifest schema 5 or 6"))
+        throw(UnsupportedDecoderError("unsupported decoder or version"))
+    if decoder_version == 3
+        schema_version == 10 ||
+            throw(UnsupportedDecoderError("delimited-text version 3 requires manifest schema 10"))
+        _supports_delimited_v3() ||
+            throw(UnsupportedDecoderError("delimited-text version 3 requires an updated native artifact"))
+    end
+    decoder_version == 2 && !(schema_version in (5, 6, 7, 8, 9, 10)) &&
+        throw(UnsupportedDecoderError("decoder version 2 requires manifest schema 5 or later"))
     if decoder == "svmlight-ranking"
-        decoder_version == 1 && get(dataset, "schema_version", nothing) in (7, 8, 9) ||
+        decoder_version == 1 && schema_version in (7, 8, 9, 10) ||
             throw(UnsupportedDecoderError("SVMLight ranking requires manifest schema 7 and decoder version 1"))
         _supports_svmlight_ranking() ||
             throw(UnsupportedDecoderError("SVMLight ranking requires an updated native artifact"))
     end
     if decoder == "libsvm-multilabel"
-        decoder_version == 1 && get(dataset, "schema_version", nothing) in (6, 7, 8, 9) ||
+        decoder_version == 1 && schema_version in (6, 7, 8, 9, 10) ||
             throw(UnsupportedDecoderError("multilabel LIBSVM version 1 requires manifest schema 6"))
         _supports_libsvm_multilabel() ||
             throw(UnsupportedDecoderError("multilabel LIBSVM requires an updated native artifact"))
@@ -270,7 +276,7 @@ function _validate_representation(dataset)
     if decoder == "delimited-text"
         only(formats) in ("csv", "tsv") ||
             throw(UnsupportedDecoderError("delimited-text requires CSV or TSV"))
-        delimiters = only(formats) == "csv" ? (decoder_version == 2 ? (",", ";") : (",",)) : ("\t",)
+        delimiters = only(formats) == "csv" ? (decoder_version >= 2 ? (",", ";") : (",",)) : ("\t",)
         get(options, "delimiter", nothing) in delimiters ||
             throw(UnsupportedDecoderError("artifact format and delimiter disagree"))
     else

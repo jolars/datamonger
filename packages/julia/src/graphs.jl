@@ -30,7 +30,7 @@ end
 function _graph_setup(dataset, representation, decoder)
     graph = decoder == "graph-tables"
     modality = graph ? "graph" : "hypergraph"
-    get(dataset, "schema_version", nothing) in (8, 9) && get(dataset, "modality", nothing) == modality &&
+    get(dataset, "schema_version", nothing) in (8, 9, 10) && get(dataset, "modality", nothing) == modality &&
         get(representation, "decoder_version", nothing) === 1 ||
         _graph_error("graph and HIF recipes require manifest schema 8")
     roles = graph ? ("nodes", "edges") : ("data",)
@@ -46,7 +46,7 @@ function _graph_setup(dataset, representation, decoder)
         for (role, artifact) in zip(roles, artifacts)
             table = options[role]
             table isa AbstractDict || _graph_error("expected graph table options")
-            delimiter, _, _, _ = _validate_delimited_options(table)
+            delimiter = first(_validate_delimited_options(table))
             format = get(artifact, "format", nothing)
             ((format == "csv" && delimiter == UInt8(',')) ||
                 (format == "tsv" && delimiter == UInt8('\t'))) ||

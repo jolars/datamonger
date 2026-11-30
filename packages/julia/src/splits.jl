@@ -17,7 +17,7 @@ function _split_recipes(representation)
         name isa String && !isempty(name) && !(name in names) ||
             fail("split names must be nonempty and unique")
         push!(names, name)
-        typeof(split["decoder_version"]) === Int && split["decoder_version"] in (1, 2) && split["decoder"] in ("delimited-text", "libsvm", "libsvm-multilabel", "svmlight-ranking") &&
+        typeof(split["decoder_version"]) === Int && split["decoder_version"] in (1, 2, 3) && split["decoder"] in ("delimited-text", "libsvm", "libsvm-multilabel", "svmlight-ranking") &&
             split["options"] isa AbstractDict || fail("unsupported split decoder recipe")
     end
     inputs = get(representation, "inputs", nothing)
@@ -48,7 +48,8 @@ function _decode_setup(setup, paths)
     elseif setup.decoder in ("graph-tables", "hif")
         return _decode_graph(setup, paths)
     elseif setup.decoder == "delimited-text"
-        return decode_delimited(paths[1], setup.options; compression=setup.compressions[1])
+        return decode_delimited(paths[1], setup.options; compression=setup.compressions[1],
+                                decoder_version=setup.representation["decoder_version"])
     elseif setup.decoder == "svmlight-ranking"
         return decode_svmlight_ranking(paths[1], setup.options; compression=setup.compressions[1])
     elseif setup.decoder == "libsvm-multilabel"
