@@ -20,8 +20,8 @@ module.exports = function checkJuliaRegistrationJll(sha) {
           "--project=packages/julia",
           "-e",
           "using Pkg; Pkg.instantiate(); using Datamonger; " +
-            "isdefined(Datamonger, :_supports_sparse_label_join) && " +
-            "!Datamonger._supports_sparse_label_join() && exit(42)",
+            "any(name -> isdefined(Datamonger, name) && !getfield(Datamonger, name)(), " +
+            "(:_supports_sparse_label_join, :_supports_delimited_v3)) && exit(42)",
         ],
         { cwd: checkout, env, stdio: "inherit" },
       );
