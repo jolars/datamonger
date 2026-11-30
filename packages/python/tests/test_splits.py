@@ -18,7 +18,12 @@ from datamonger._canonical import canonical_bytes
 from datamonger._decode import decode_delimited_text
 from datamonger._decode_libsvm import decode_libsvm
 from datamonger._splits import assemble_splits
-from datamonger.errors import DecodedIntegrityError, UnsupportedDecoderError
+from datamonger.errors import (
+    DecodedIntegrityError,
+    DecodeError,
+    OfflineError,
+    UnsupportedDecoderError,
+)
 
 DOCUMENT = json.loads((CORPUS / "named-splits.json").read_bytes())
 
@@ -48,7 +53,9 @@ def seed(case: dict[str, Any], cache: Path, compression: str = "none") -> Regist
         elif compression == "bzip2":
             contents = bz2.compress(contents)
         artifact.update(
-            compression=compression,
+            compression=artifact["compression"]
+            if compression == "none"
+            else compression,
             size=len(contents),
             sha256=hashlib.sha256(contents).hexdigest(),
         )
@@ -389,3 +396,101 @@ def test_sparse_label_join_public_fetch(tmp_path: Path) -> None:
             cache_dir=tmp_path,
             offline=True,
         )
+
+
+@pytest.mark.parametrize("member", [None, "tables/SMALL.libsvm"])
+def test_zip_members_public_fetch(tmp_path: Path, member: str | None) -> None:
+    case = json.loads((CORPUS / "zip-members.json").read_bytes())
+    if member is not None:
+        case["manifest"]["artifacts"][0]["member"] = member
+    dm_index.validate_manifest(case["manifest"])
+    registry = seed(case, tmp_path)
+    if member is not None:
+        with pytest.raises(DecodeError, match="ZIP member"):
+            fetch_data(
+                "conformance:three-provider-splits@1",
+                registry=registry,
+                cache_dir=tmp_path,
+                offline=True,
+                return_info=True,
+            )
+    else:
+        result = fetch_data(
+            "conformance:three-provider-splits@1",
+            registry=registry,
+            cache_dir=tmp_path,
+            offline=True,
+            return_info=True,
+        )
+        assert isinstance(result, FetchResult)
+        assert (
+            result.info.canonical_digest
+            == hashlib.sha256(bytes.fromhex(case["expected_hex"])).hexdigest()
+        )
+
+
+def test_zip_member_is_required_and_part_of_dataset_identity() -> None:
+    case = json.loads((CORPUS / "zip-members.json").read_bytes())
+    original = case["manifest"]
+    changed = copy.deepcopy(original)
+    artifact = changed["artifacts"][0]
+    artifact["member"] = "unrelated.txt"
+    dm_index.validate_manifest(changed)
+    with pytest.raises(ValueError, match="identity-bearing"):
+        dm_index._compare_dataset(changed, original, "test-0001", [])
+    del artifact["member"]
+    with pytest.raises(ValueError, match="member"):
+        dm_index.validate_manifest(changed)
+    artifact["compression"] = "gzip"
+    artifact["member"] = "unrelated.txt"
+    with pytest.raises(ValueError, match="member"):
+        dm_index.validate_manifest(changed)
+
+
+def test_zip_archive_digest_is_verified_before_decoding(tmp_path: Path) -> None:
+    case = json.loads((CORPUS / "zip-members.json").read_bytes())
+    registry = seed(case, tmp_path)
+    digest = case["manifest"]["artifacts"][0]["sha256"]
+    path = tmp_path / "objects/sha256" / digest
+    data = path.read_bytes()
+    path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+    with pytest.raises(OfflineError):
+        fetch_data(
+            "conformance:three-provider-splits@1",
+            registry=registry,
+            cache_dir=tmp_path,
+            offline=True,
+        )
+
+
+def test_zip_member_checksum_is_verified_before_returning_data(tmp_path: Path) -> None:
+    case = json.loads((CORPUS / "zip-members.json").read_bytes())
+    archive = bytearray((CORPUS / "artifacts/named-members.zip").read_bytes())
+    # Change the stored member's central-directory CRC without changing its data.
+    name = b"tables/small-test.svmlight"
+    entry = archive.rindex(name) - 46
+    assert archive[entry : entry + 4] == b"PK\x01\x02"
+    archive[entry + 16] ^= 1
+    (tmp_path / "corrupt.zip").write_bytes(archive)
+    case["artifact_paths"] = dict.fromkeys(
+        case["artifact_paths"], str(tmp_path / "corrupt.zip")
+    )
+    registry = seed(case, tmp_path)
+    with pytest.raises(DecodeError, match="ZIP member checksum mismatch"):
+        fetch_data(
+            "conformance:three-provider-splits@1",
+            registry=registry,
+            cache_dir=tmp_path,
+            offline=True,
+        )
+
+
+@pytest.mark.parametrize("distribution", ["upstream-only", "metadata-only"])
+def test_zip_schema_preserves_download_requirements(distribution: str) -> None:
+    case = json.loads((CORPUS / "zip-members.json").read_bytes())
+    artifact = case["manifest"]["artifacts"][0]
+    artifact["distribution"] = distribution
+    if distribution == "upstream-only":
+        artifact["downloads"] = []
+    with pytest.raises(ValueError, match="downloads"):
+        dm_index.validate_manifest(case["manifest"])

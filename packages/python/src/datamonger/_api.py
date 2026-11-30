@@ -143,6 +143,13 @@ def _artifacts_for_representation(
             f"representation inputs must be exactly {list(roles)!r}"
         )
     artifacts = _artifacts(dataset)
+    if dataset.get("schema_version") != 11 and any(
+        artifact.get("compression") == "zip" or "member" in artifact
+        for artifact in artifacts
+    ):
+        raise UnsupportedDecoderError(
+            "ZIP artifact compression requires manifest schema 11"
+        )
     selected: list[Mapping[str, Any]] = []
     for role in roles:
         artifact_name = _string(inputs.get(role), f"representation.inputs.{role}")
@@ -163,16 +170,26 @@ def _libsvm_compression(artifact: Mapping[str, Any]) -> str:
         raise UnsupportedDecoderError(
             "LIBSVM decoding requires a LIBSVM or SVMLight artifact"
         )
+    return _artifact_compression(artifact)
+
+
+def _artifact_compression(artifact: Mapping[str, Any]) -> str:
     compression = artifact.get("compression")
-    if not isinstance(compression, str) or compression not in {
-        "none",
-        "gzip",
-        "bzip2",
-    }:
-        raise UnsupportedDecoderError(
-            f"unsupported LIBSVM compression: {compression!r}"
-        )
-    return compression
+    member = artifact.get("member")
+    if (
+        compression == "zip"
+        and isinstance(member, str)
+        and member
+        and "\0" not in member
+    ):
+        return "zip:" + member
+    if (
+        "member" not in artifact
+        and isinstance(compression, str)
+        and compression in ("none", "gzip", "bzip2")
+    ):
+        return compression
+    raise UnsupportedDecoderError("invalid artifact compression or ZIP member")
 
 
 @contextmanager
@@ -536,7 +553,7 @@ def _prepare_graph_representation(
     decoder_version = representation.get("decoder_version")
     modality = "graph" if decoder == "graph-tables" else "hypergraph"
     if (
-        dataset.get("schema_version") not in (8, 9, 10)
+        dataset.get("schema_version") not in (8, 9, 10, 11)
         or dataset.get("modality") != modality
         or (type(decoder_version) is not int or decoder_version != 1)
     ):
@@ -548,7 +565,7 @@ def _prepare_graph_representation(
         decoder,
         artifacts,
         options,
-        tuple(artifact["compression"] for artifact in artifacts),
+        tuple(_artifact_compression(artifact) for artifact in artifacts),
     )
 
 
@@ -560,7 +577,7 @@ def _prepare_representation(
     schema_version = dataset.get("schema_version")
     if decoder == "sparse-label-join":
         if (
-            schema_version not in (9, 10)
+            schema_version not in (9, 10, 11)
             or dataset.get("modality") != "tabular"
             or type(decoder_version) is not int
             or decoder_version != 1
@@ -576,7 +593,7 @@ def _prepare_representation(
             decoder,
             artifacts,
             options,
-            tuple(artifact["compression"] for artifact in artifacts),
+            tuple(_artifact_compression(artifact) for artifact in artifacts),
         )
     supported_versions = (1, 2, 3) if decoder == "delimited-text" else (1, 2)
     if (
@@ -593,25 +610,25 @@ def _prepare_representation(
     ):
         raise UnsupportedDecoderError("unsupported decoder or version")
 
-    if decoder_version == 2 and schema_version not in (5, 6, 7, 8, 9, 10):
+    if decoder_version == 2 and schema_version not in (5, 6, 7, 8, 9, 10, 11):
         raise UnsupportedDecoderError(
             "decoder version 2 requires manifest schema 5 or later"
         )
 
-    if decoder_version == 3 and schema_version != 10:
+    if decoder_version == 3 and schema_version not in (10, 11):
         raise UnsupportedDecoderError(
             "delimited-text version 3 requires manifest schema 10"
         )
 
     if decoder == "libsvm-multilabel" and (
-        decoder_version != 1 or schema_version not in (6, 7, 8, 9, 10)
+        decoder_version != 1 or schema_version not in (6, 7, 8, 9, 10, 11)
     ):
         raise UnsupportedDecoderError(
             "multilabel LIBSVM version 1 requires manifest schema 6"
         )
 
     if decoder == "svmlight-ranking" and (
-        decoder_version != 1 or schema_version not in (7, 8, 9, 10)
+        decoder_version != 1 or schema_version not in (7, 8, 9, 10, 11)
     ):
         raise UnsupportedDecoderError(
             "SVMLight ranking version 1 requires manifest schema 7"
@@ -624,7 +641,6 @@ def _prepare_representation(
     if decoder == "delimited-text":
         artifact = artifacts[0]
         artifact_format = artifact.get("format")
-        compression = artifact.get("compression")
         if artifact_format not in {"csv", "tsv"}:
             raise UnsupportedDecoderError(
                 "delimited-text requires a CSV or TSV artifact"
@@ -634,15 +650,7 @@ def _prepare_representation(
             delimiters = (",", ";")
         if options.get("delimiter") not in delimiters:
             raise UnsupportedDecoderError("artifact format and delimiter disagree")
-        if not isinstance(compression, str) or compression not in {
-            "none",
-            "gzip",
-            "bzip2",
-        }:
-            raise UnsupportedDecoderError(
-                f"unsupported delimited-text compression: {compression!r}"
-            )
-        compressions = (compression,)
+        compressions = (_artifact_compression(artifact),)
     else:
         compressions = tuple(_libsvm_compression(artifact) for artifact in artifacts)
     return str(decoder), tuple(artifacts), options, compressions
@@ -784,7 +792,7 @@ def fetch_data(
     recipes: tuple[Mapping[str, Any], ...] = ()
     decoder = representation.get("decoder")
     if decoder == "named-splits":
-        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9, 10):
+        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9, 10, 11):
             raise UnsupportedDecoderError("named-splits requires manifest schema 4")
         recipes = split_recipes(representation)
         inputs = _object(representation.get("inputs"), "representation.inputs")

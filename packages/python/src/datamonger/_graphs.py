@@ -47,9 +47,6 @@ def _hif_columns(
 def validate_graph_options(
     decoder: str, value: object, artifacts: Sequence[Mapping[str, Any]]
 ) -> Mapping[str, Any]:
-    for artifact in artifacts:
-        if artifact.get("compression") not in ("none", "gzip", "bzip2"):
-            raise UnsupportedDecoderError("unsupported graph artifact compression")
     if decoder == "graph-tables":
         options = _object(value, {"directed", "nodes", "edges"})
         for role, artifact in zip(("nodes", "edges"), artifacts, strict=True):

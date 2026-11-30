@@ -42,7 +42,6 @@ def input_roles(options: Mapping[str, Any]) -> tuple[str, ...]:
 def validate_artifacts(artifacts: Sequence[Mapping[str, Any]]) -> None:
     if len({artifact["name"] for artifact in artifacts}) != len(artifacts) or any(
         artifact.get("format") != ("label-assignments" if index == 0 else "id-sparse")
-        or artifact.get("compression") not in ("none", "gzip", "bzip2")
         for index, artifact in enumerate(artifacts)
     ):
         raise UnsupportedDecoderError("invalid sparse label join artifacts")

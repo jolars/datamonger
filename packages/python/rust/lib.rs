@@ -29,21 +29,26 @@ fn data_type(value: &str) -> PyResult<core::DataType> {
     }
 }
 
-fn compression(value: &str) -> PyResult<core::Compression> {
+fn compression(value: &str) -> core::Result<core::Compression> {
     match value {
         "none" => Ok(core::Compression::None),
         "gzip" => Ok(core::Compression::Gzip),
         "bzip2" => Ok(core::Compression::Bzip2),
-        _ => Err(UnsupportedDecoderError::new_err(format!(
-            "unsupported compression: {value:?}"
-        ))),
+        _ => Err(core::Error::new(
+            core::ErrorKind::UnsupportedDecoder,
+            format!("unsupported compression: {value:?}"),
+        )),
     }
 }
 
-fn reader(path: PathBuf, coding: core::Compression) -> core::Result<Box<dyn std::io::BufRead>> {
+fn reader(path: PathBuf, coding: &str) -> core::Result<Box<dyn std::io::BufRead>> {
+    if let Some(member) = coding.strip_prefix("zip:") {
+        return core::zip_member_reader(File::open(path)?, member);
+    }
+    let compression = compression(coding)?;
     Ok(core::artifact_reader_with_options(
         File::open(path)?,
-        coding,
+        compression,
         core::ArtifactReaderOptions {
             gzip_zero_padding: true,
             bzip2_trailing_data: true,
@@ -152,7 +157,6 @@ fn decode_delimited(
     compression: &str,
     layout: (bool, u32),
 ) -> PyResult<Vec<Py<PyAny>>> {
-    let coding = self::compression(compression)?;
     let options = core::DelimitedOptions {
         columns: columns
             .into_iter()
@@ -174,7 +178,7 @@ fn decode_delimited(
     let (header, skip_lines) = layout;
     let layout = core::DelimitedLayout { header, skip_lines };
     let components = run(py, |control| {
-        reader(path, coding)
+        reader(path, compression)
             .and_then(|reader| {
                 core::decode_delimited_with_layout_and_control(
                     reader,
@@ -209,7 +213,7 @@ fn decode_libsvm(
         target_name,
     };
     let decode = |(path, coding): (PathBuf, String)| {
-        let compression = compression(&coding)?;
+        let compression = coding.as_str();
         run(py, |control| {
             reader(path, compression)
                 .and_then(|reader| {
@@ -255,9 +259,8 @@ fn decode_libsvm_multilabel(
         label_index_base,
         target_name,
     };
-    let compression = compression(coding)?;
     let components = run(py, |control| {
-        reader(path, compression)
+        reader(path, coding)
             .and_then(|reader| {
                 core::decode_libsvm_multilabel_with_control(reader, &options, &mut || {
                     control.checkpoint()
@@ -279,14 +282,10 @@ fn decode_sparse_label_join(
     feature_count: u64,
     label_count: u64,
 ) -> PyResult<Vec<Py<PyAny>>> {
-    let inputs = inputs
-        .into_iter()
-        .map(|(path, coding)| Ok((path, compression(&coding)?)))
-        .collect::<PyResult<Vec<_>>>()?;
     let components = run(py, |control| {
         let readers = inputs
             .into_iter()
-            .map(|(path, coding)| reader(path, coding))
+            .map(|(path, coding)| reader(path, &coding))
             .collect::<core::Result<_>>()?;
         core::decode_sparse_label_join(
             readers,
@@ -317,9 +316,8 @@ fn decode_svmlight_ranking(
         },
         target_name,
     };
-    let compression = compression(coding)?;
     let components = run(py, |control| {
-        reader(path, compression)
+        reader(path, coding)
             .and_then(|reader| {
                 core::decode_svmlight_ranking_with_control(
                     reader,
@@ -513,13 +511,27 @@ fn decode_hif(
         hyperedges: columns(hyperedges)?,
         incidences: columns(incidences)?,
     };
-    let coding = self::compression(compression)?;
     let components = run(py, |_| {
-        reader(path, coding)
+        reader(path, compression)
             .and_then(|reader| core::decode_hif(reader, &options))
             .map_err(|error| artifact_error(error, compression))
     })?;
     to_python(py, components)
+}
+
+#[pyfunction]
+fn validate_zip_member(py: Python<'_>, path: PathBuf, member: &str) -> PyResult<()> {
+    run(py, |control| {
+        let mut reader = core::zip_member_reader(File::open(path)?, member)?;
+        loop {
+            control.checkpoint()?;
+            let count = reader.fill_buf()?.len();
+            if count == 0 {
+                return Ok(());
+            }
+            reader.consume(count);
+        }
+    })
 }
 
 #[pymodule]
@@ -528,6 +540,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(decode_hif, module)?)?;
     module.add_function(wrap_pyfunction!(decode_delimited, module)?)?;
     module.add_function(wrap_pyfunction!(decode_libsvm, module)?)?;
+    module.add_function(wrap_pyfunction!(validate_zip_member, module)?)?;
     module.add_function(wrap_pyfunction!(decode_svmlight_ranking, module)?)?;
     module.add_function(wrap_pyfunction!(decode_sparse_label_join, module)?)?;
     module.add_function(wrap_pyfunction!(decode_libsvm_multilabel, module)?)?;
