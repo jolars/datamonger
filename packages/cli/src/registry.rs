@@ -12,7 +12,15 @@ use crate::error::{Error, Result};
 
 pub const BUNDLED_INDEX: &[u8] = include_bytes!("../assets/index.json");
 const BUNDLED_SELECTOR: &[u8] = include_bytes!("../assets/selector.json");
-const SCHEMAS: [(&str, &str); 21] = [
+const SCHEMAS: [(&str, &str); 23] = [
+    (
+        "https://datamonger.dev/spec/schema/index-v10.schema.json",
+        include_str!("../assets/index-v10.schema.json"),
+    ),
+    (
+        "https://datamonger.dev/spec/schema/manifest-v10.schema.json",
+        include_str!("../assets/manifest-v10.schema.json"),
+    ),
     (
         "https://datamonger.dev/spec/schema/index-v9.schema.json",
         include_str!("../assets/index-v9.schema.json"),
@@ -418,6 +426,43 @@ mod tests {
         index["datasets"][position]["schema_version"] = json!(5);
         index["datasets"][position]["representation"]["decoder_version"] = json!(3);
         assert!(validate_schema(&index, "index").is_err());
+    }
+
+    #[test]
+    fn delimited_layout_requires_manifest_schema_10_and_decoder_version_3() {
+        let case: Value = serde_json::from_str(include_str!(
+            "../../../tests/conformance/headerless-delimited.json"
+        ))
+        .unwrap();
+        let mut index = schema_test_index();
+        index["schema_version"] = json!(10);
+        index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .push(case["manifest"].clone());
+        validate_schema(&index, "index").unwrap();
+        validate_index_semantics(&index).unwrap();
+
+        let dataset = index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .last_mut()
+            .unwrap();
+        dataset["schema_version"] = json!(9);
+        assert!(validate_schema(dataset, "manifest").is_err());
+        dataset["schema_version"] = json!(10);
+        let representation = &mut dataset["representation"];
+        representation["decoder_version"] = json!(2);
+        representation["options"]["header"] = json!(true);
+        assert!(validate_schema(dataset, "manifest").is_err());
+        let options = dataset["representation"]["options"]
+            .as_object_mut()
+            .unwrap();
+        options.remove("skip_lines");
+        options.insert("header".into(), json!(false));
+        assert!(validate_schema(dataset, "manifest").is_err());
+        dataset["representation"]["options"]["header"] = json!(true);
+        validate_schema(dataset, "manifest").unwrap();
     }
 
     #[test]
