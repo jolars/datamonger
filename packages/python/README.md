@@ -22,9 +22,9 @@ newer:
 python -m pip install datamonger
 ```
 
-Prebuilt wheels are available for Linux, macOS, and Windows. Installing a wheel
-requires no Rust compiler. Source builds require a stable Rust toolchain and a C
-linker.
+Prebuilt wheels are available for Linux, macOS, and Windows, including Windows
+ARM64. Installing a wheel requires no Rust compiler. Source builds require a
+stable Rust toolchain and a C linker.
 
 ## Usage
 
