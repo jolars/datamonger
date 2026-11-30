@@ -272,7 +272,27 @@ fn data_type(tag: u32, kind: ErrorKind) -> Result<DataType> {
         _ => Err(invalid(kind, "invalid logical type")),
     }
 }
+#[no_mangle]
+pub extern "C" fn dm_supports_zip_members() -> u32 {
+    1
+}
+
 unsafe fn reader(artifact: DmArtifact) -> Result<Box<dyn std::io::BufRead>> {
+    if artifact.compression == 3 {
+        let descriptor = unsafe { text(artifact.path, ErrorKind::Decode)? };
+        let (path, member) = descriptor
+            .split_once('\0')
+            .filter(|(path, member)| {
+                !path.is_empty() && !member.is_empty() && !member.contains('\0')
+            })
+            .ok_or_else(|| {
+                invalid(
+                    ErrorKind::UnsupportedDecoder,
+                    "invalid ZIP artifact descriptor",
+                )
+            })?;
+        return datamonger_core::zip_member_reader(File::open(path)?, member);
+    }
     let compression = match artifact.compression {
         0 => Compression::None,
         1 => Compression::Gzip,
