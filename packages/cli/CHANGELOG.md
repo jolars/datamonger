@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0](https://github.com/jolars/datamonger/compare/datamonger-v0.8.0...datamonger-v0.9.0) (2026-11-30)
+
+### Features
+
+- support registry schema 12 in the CLI ([`5f3721e`](https://github.com/jolars/datamonger/commit/5f3721e4ade5ffe49d9760f957f0a1b978c450eb))
+- support ZIP artifacts in the CLI ([`58d96b0`](https://github.com/jolars/datamonger/commit/58d96b04fcdb598bf7e03c9ed3cd7f405ba3c49a))
+- support registry schema 10 in the CLI ([`7d22eb1`](https://github.com/jolars/datamonger/commit/7d22eb1d3e6cb53bbcbbb4278a57e7ec3a920b09))
+
 ## [0.8.0](https://github.com/jolars/datamonger/compare/datamonger-v0.7.0...datamonger-v0.8.0) (2026-11-27)
 
 ### Features

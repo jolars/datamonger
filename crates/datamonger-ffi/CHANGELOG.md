@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0](https://github.com/jolars/datamonger/compare/datamonger-ffi-v0.5.0...datamonger-ffi-v0.6.0) (2026-11-30)
+
+### Features
+
+- support ZIP artifact members in the C ABI ([`af5d0e6`](https://github.com/jolars/datamonger/commit/af5d0e6b1da0aeaea29e6edde2824b78e05517f2))
+- expose delimited layouts through the C ABI ([`0553b1f`](https://github.com/jolars/datamonger/commit/0553b1f59805690243c4329bca8222c3e2ebbf1e))
+
+### Dependencies
+
+- updated crates/datamonger-core to v0.6.0
+
 ## [0.5.0](https://github.com/jolars/datamonger/compare/datamonger-ffi-v0.4.0...datamonger-ffi-v0.5.0) (2026-11-27)
 
 ### Features
