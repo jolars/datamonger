@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.9.0](https://github.com/jolars/datamonger/compare/registry-v1.8.0...registry-v1.9.0) (2026-11-30)
+
+### Features
+
+- **registry:** add UCI Year Prediction MSD ([`1f9432a`](https://github.com/jolars/datamonger/commit/1f9432a8d12cc33808bf48debe6c77164256a3e3))
+- **registry:** add Year Prediction MSD ([`3d1198c`](https://github.com/jolars/datamonger/commit/3d1198cddf8a022609ac4ff9f592bfd60c3e5de6))
+- **registry:** add Yeoh2002 expression data ([`9fae65e`](https://github.com/jolars/datamonger/commit/9fae65eda92d4bca1304b1fc4c3ed4cfb60204fa))
+- **registry:** add RCV1-v2 topics ([`5d8c85f`](https://github.com/jolars/datamonger/commit/5d8c85f49eb543282a7d86c42b00c0ec399be3ae))
+- **registry:** add UCI URL Reputation dataset ([`fdf2fef`](https://github.com/jolars/datamonger/commit/fdf2fefa19c28ec333c5d9fd7dda7a69bef87eff))
+
 ## [1.8.0](https://github.com/jolars/datamonger/compare/registry-v1.7.0...registry-v1.8.0) (2026-11-22)
 
 ### Features
