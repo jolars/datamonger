@@ -9,6 +9,7 @@ def decode_delimited(
     missing_values: Sequence[str],
     delimiter: str,
     compression: str,
+    layout: tuple[bool, int],
 ) -> list[LogicalValueComponent]: ...
 def decode_libsvm(
     train: tuple[Path, str],

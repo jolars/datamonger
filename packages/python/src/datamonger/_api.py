@@ -536,7 +536,7 @@ def _prepare_graph_representation(
     decoder_version = representation.get("decoder_version")
     modality = "graph" if decoder == "graph-tables" else "hypergraph"
     if (
-        dataset.get("schema_version") not in (8, 9)
+        dataset.get("schema_version") not in (8, 9, 10)
         or dataset.get("modality") != modality
         or (type(decoder_version) is not int or decoder_version != 1)
     ):
@@ -557,9 +557,10 @@ def _prepare_representation(
 ) -> tuple[str, tuple[Mapping[str, Any], ...], Mapping[str, Any], tuple[str, ...]]:
     decoder = representation.get("decoder")
     decoder_version = representation.get("decoder_version")
+    schema_version = dataset.get("schema_version")
     if decoder == "sparse-label-join":
         if (
-            dataset.get("schema_version") != 9
+            schema_version not in (9, 10)
             or dataset.get("modality") != "tabular"
             or type(decoder_version) is not int
             or decoder_version != 1
@@ -577,9 +578,10 @@ def _prepare_representation(
             options,
             tuple(artifact["compression"] for artifact in artifacts),
         )
+    supported_versions = (1, 2, 3) if decoder == "delimited-text" else (1, 2)
     if (
         type(decoder_version) is not int
-        or decoder_version not in (1, 2)
+        or decoder_version not in supported_versions
         or decoder
         not in {
             "delimited-text",
@@ -589,25 +591,27 @@ def _prepare_representation(
             "svmlight-ranking",
         }
     ):
+        raise UnsupportedDecoderError("unsupported decoder or version")
+
+    if decoder_version == 2 and schema_version not in (5, 6, 7, 8, 9, 10):
         raise UnsupportedDecoderError(
-            "the Python client supports delimited-text, LIBSVM, and "
-            "LIBSVM split versions 1 and 2"
+            "decoder version 2 requires manifest schema 5 or later"
         )
 
-    if decoder_version == 2 and dataset.get("schema_version") not in (5, 6, 7, 8, 9):
+    if decoder_version == 3 and schema_version != 10:
         raise UnsupportedDecoderError(
-            "decoder version 2 requires manifest schema 5 or 6"
+            "delimited-text version 3 requires manifest schema 10"
         )
 
     if decoder == "libsvm-multilabel" and (
-        decoder_version != 1 or dataset.get("schema_version") not in (6, 7, 8, 9)
+        decoder_version != 1 or schema_version not in (6, 7, 8, 9, 10)
     ):
         raise UnsupportedDecoderError(
             "multilabel LIBSVM version 1 requires manifest schema 6"
         )
 
     if decoder == "svmlight-ranking" and (
-        decoder_version != 1 or dataset.get("schema_version") not in (7, 8, 9)
+        decoder_version != 1 or schema_version not in (7, 8, 9, 10)
     ):
         raise UnsupportedDecoderError(
             "SVMLight ranking version 1 requires manifest schema 7"
@@ -626,7 +630,7 @@ def _prepare_representation(
                 "delimited-text requires a CSV or TSV artifact"
             )
         delimiters: tuple[str, ...] = (",",) if artifact_format == "csv" else ("\t",)
-        if artifact_format == "csv" and decoder_version == 2:
+        if artifact_format == "csv" and decoder_version >= 2:
             delimiters = (",", ";")
         if options.get("delimiter") not in delimiters:
             raise UnsupportedDecoderError("artifact format and delimiter disagree")
@@ -660,7 +664,12 @@ def _decode_leaf(
     | DecodedRankingSparseDataset
 ):
     if decoder == "delimited-text":
-        return decode_delimited_text(paths[0], options, compression=compressions[0])
+        return decode_delimited_text(
+            paths[0],
+            options,
+            compression=compressions[0],
+            decoder_version=decoder_version,
+        )
     if decoder == "svmlight-ranking":
         return decode_svmlight_ranking(
             paths[0],
@@ -775,7 +784,7 @@ def fetch_data(
     recipes: tuple[Mapping[str, Any], ...] = ()
     decoder = representation.get("decoder")
     if decoder == "named-splits":
-        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9):
+        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9, 10):
             raise UnsupportedDecoderError("named-splits requires manifest schema 4")
         recipes = split_recipes(representation)
         inputs = _object(representation.get("inputs"), "representation.inputs")

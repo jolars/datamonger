@@ -150,6 +150,7 @@ fn decode_delimited(
     missing_values: Vec<String>,
     delimiter: &str,
     compression: &str,
+    layout: (bool, u32),
 ) -> PyResult<Vec<Py<PyAny>>> {
     let coding = self::compression(compression)?;
     let options = core::DelimitedOptions {
@@ -170,10 +171,18 @@ fn decode_delimited(
         },
         missing_values,
     };
+    let (header, skip_lines) = layout;
+    let layout = core::DelimitedLayout { header, skip_lines };
     let components = run(py, |control| {
         reader(path, coding)
             .and_then(|reader| {
-                core::decode_delimited_with_control(reader, &options, &mut || control.checkpoint())
+                core::decode_delimited_with_layout_and_control(
+                    reader,
+                    &options,
+                    layout,
+                    core::DecodeOptions::default(),
+                    &mut || control.checkpoint(),
+                )
             })
             .map_err(|error| artifact_error(error, compression))
     })?;

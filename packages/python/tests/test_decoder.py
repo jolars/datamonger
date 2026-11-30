@@ -125,6 +125,28 @@ def test_header_and_row_width_are_validated(tmp_path: Path) -> None:
         decode_delimited_text(short_row, options)
 
 
+def test_headerless_table_can_be_empty_after_the_preamble(tmp_path: Path) -> None:
+    path = tmp_path / "preamble-only.csv"
+    path.write_bytes(b"# preamble\n")
+    options = OPTIONS | {"header": False, "skip_lines": 1}
+    decoded = decode_delimited_text(path, options, decoder_version=3)
+    assert decoded.data.shape == (0, 4)
+    assert list(decoded.data) == ["measurement", "count", "label", "enabled"]
+    with pytest.raises(DecodeError, match="preamble"):
+        decode_delimited_text(path, options | {"skip_lines": 2}, decoder_version=3)
+
+
+@pytest.mark.parametrize(
+    "skip_lines",
+    [True, None, -1, 1.5, 2**32],
+)
+def test_delimited_v3_rejects_invalid_skip_lines(skip_lines: object) -> None:
+    with pytest.raises(UnsupportedDecoderError, match="skip_lines"):
+        decode_delimited_text(
+            FIXTURE, OPTIONS | {"skip_lines": skip_lines}, decoder_version=3
+        )
+
+
 @pytest.mark.parametrize(
     ("logical_type", "raw", "message"),
     [

@@ -10,7 +10,7 @@ from typing import Any
 
 import pandas as pd
 import pytest
-from conftest import CORPUS
+from conftest import CORPUS, EXPECTED_DIGEST
 from test_dm_index import dm_index, make_release, prepare_root
 
 from datamonger import DatasetSplits, FetchResult, Registry, SparseDataset, fetch_data
@@ -65,6 +65,52 @@ def seed(case: dict[str, Any], cache: Path, compression: str = "none") -> Regist
     registries.mkdir(parents=True, exist_ok=True)
     (registries / digest).write_bytes(contents)
     return Registry(index["release"], digest, "https://example.invalid/index")
+
+
+def test_headerless_public_fetch(tmp_path: Path) -> None:
+    case = json.loads((CORPUS / "headerless-delimited.json").read_bytes())
+    dm_index.validate_manifest(case["manifest"])
+    registry = seed(case, tmp_path, "bzip2")
+    result = fetch_data(
+        "conformance:headerless-delimited@1",
+        registry=registry,
+        cache_dir=tmp_path,
+        offline=True,
+        return_info=True,
+    )
+    assert result.info.canonical_digest == EXPECTED_DIGEST
+    assert isinstance(result.data, pd.DataFrame)
+    assert list(result.data) == ["measurement", "count", "label", "enabled"]
+    assert result.data.iloc[0].tolist() == [1.5, 1, "alpha", True]
+    assert result.data.dtypes.astype(str).tolist() == [
+        "Float64",
+        "Int64",
+        "string",
+        "boolean",
+    ]
+
+
+def test_headerless_named_split_public_fetch(tmp_path: Path) -> None:
+    case = copy.deepcopy(DOCUMENT["cases"][0])
+    dataset = case["manifest"]
+    dataset["schema_version"] = 10
+    split = dataset["representation"]["options"]["splits"][-1]
+    # Skip the column labels in the existing fixture to use its data as-is.
+    split["decoder_version"] = 3
+    split["options"].update(header=False, skip_lines=1)
+    dm_index.validate_manifest(dataset)
+    registry = seed(case, tmp_path)
+    result = fetch_data(
+        "conformance:three-provider-splits@1",
+        registry=registry,
+        cache_dir=tmp_path,
+        offline=True,
+        return_info=True,
+    )
+    assert (
+        result.info.canonical_digest
+        == hashlib.sha256(bytes.fromhex(case["expected_hex"])).hexdigest()
+    )
 
 
 @pytest.mark.parametrize("case", DOCUMENT["cases"], ids=lambda c: c["id"])

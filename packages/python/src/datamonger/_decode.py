@@ -44,15 +44,23 @@ def decode_delimited_text(
     options: Mapping[str, object],
     *,
     compression: str = "none",
+    decoder_version: int = 1,
 ) -> DecodedTable:
     """Decode a delimited-text representation."""
 
-    columns, missing_values, delimiter = delimited_options(options)
+    columns, missing_values, delimiter, layout = delimited_options(
+        options, decoder_version
+    )
     components = cast(
         tuple[LogicalComponent, ...],
         tuple(
             _native.decode_delimited(
-                Path(path), columns, sorted(missing_values), delimiter, compression
+                Path(path),
+                columns,
+                sorted(missing_values),
+                delimiter,
+                compression,
+                layout,
             )
         ),
     )

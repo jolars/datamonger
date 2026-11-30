@@ -606,11 +606,17 @@ def test_fetch_data_holds_a_reader_lease_while_decoding(
     decode = _api.decode_delimited_text
 
     def decode_while_cleaner_checks(
-        path: Path, options: Mapping[str, Any], *, compression: str
+        path: Path,
+        options: Mapping[str, Any],
+        *,
+        compression: str,
+        decoder_version: int,
     ) -> DecodedTable:
         with _cleaner_lease(tmp_path, "objects", digest) as acquired:
             assert not acquired
-        return decode(path, options, compression=compression)
+        return decode(
+            path, options, compression=compression, decoder_version=decoder_version
+        )
 
     monkeypatch.setattr(_api, "decode_delimited_text", decode_while_cleaner_checks)
 
@@ -1586,7 +1592,11 @@ def test_unsupported_dataset_record_schema_is_rejected(
 
 @pytest.mark.parametrize(
     ("version", "message"),
-    [(2, "requires manifest schema 5"), (3, "versions 1 and 2")],
+    [
+        (2, "requires manifest schema 5"),
+        (3, "requires manifest schema 10"),
+        (4, "unsupported decoder or version"),
+    ],
 )
 def test_unsupported_decoder_version_is_classified_before_artifact_retrieval(
     local_server: tuple[str, ServerState], tmp_path: Path, version: int, message: str

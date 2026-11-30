@@ -13,13 +13,12 @@ LabelType = Literal["float64", "int64"]
 
 _QUOTE = '"'
 _SUPPORTED_DELIMITERS = {",", ";", "\t"}
-_SUPPORTED_OPTIONS = {
+_REQUIRED_DELIMITED_OPTIONS = {
     "encoding",
     "delimiter",
     "header",
     "quote",
     "escape",
-    "missing_values",
     "row_order",
     "columns",
 }
@@ -60,12 +59,17 @@ def _parse_columns(
 
 def delimited_options(
     options: Mapping[str, object],
-) -> tuple[tuple[tuple[str, LogicalType], ...], frozenset[str], str]:
-    unknown = set(options) - _SUPPORTED_OPTIONS
+    decoder_version: int = 1,
+) -> tuple[tuple[tuple[str, LogicalType], ...], frozenset[str], str, tuple[bool, int]]:
+    if type(decoder_version) is not int or decoder_version not in (1, 2, 3):
+        raise UnsupportedDecoderError("unsupported delimited-text version")
+    allowed = _REQUIRED_DELIMITED_OPTIONS | {"missing_values"}
+    if decoder_version == 3:
+        allowed.add("skip_lines")
+    unknown = set(options) - allowed
     if unknown:
         raise UnsupportedDecoderError(f"unsupported decoder options: {sorted(unknown)}")
-    required = _SUPPORTED_OPTIONS - {"missing_values"}
-    missing = required - set(options)
+    missing = _REQUIRED_DELIMITED_OPTIONS - set(options)
     if missing:
         raise UnsupportedDecoderError(f"missing decoder options: {sorted(missing)}")
     expected = {
@@ -77,8 +81,12 @@ def delimited_options(
     for key, value in expected.items():
         if options[key] != value:
             raise UnsupportedDecoderError(f"unsupported {key}: {options[key]!r}")
-    if options["header"] is not True:
-        raise UnsupportedDecoderError(f"unsupported header: {options['header']!r}")
+    header = options["header"]
+    if not isinstance(header, bool) or (decoder_version != 3 and not header):
+        raise UnsupportedDecoderError(f"unsupported header: {header!r}")
+    skip_lines = options.get("skip_lines", 0)
+    if type(skip_lines) is not int or not 0 <= skip_lines <= 2**32 - 1:
+        raise UnsupportedDecoderError("skip_lines must be an unsigned 32-bit integer")
     delimiter = options["delimiter"]
     if not isinstance(delimiter, str) or delimiter not in _SUPPORTED_DELIMITERS:
         raise UnsupportedDecoderError(f"unsupported delimiter: {delimiter!r}")
@@ -95,6 +103,7 @@ def delimited_options(
         _parse_columns(options),
         frozenset(typed_missing_values),
         delimiter,
+        (header, skip_lines),
     )
 
 

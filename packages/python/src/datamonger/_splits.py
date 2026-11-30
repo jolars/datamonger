@@ -54,7 +54,7 @@ def split_recipes(representation: Mapping[str, Any]) -> tuple[Mapping[str, Any],
             split["decoder"]
             not in ("delimited-text", "libsvm", "libsvm-multilabel", "svmlight-ranking")
             or type(split["decoder_version"]) is not int
-            or split["decoder_version"] not in (1, 2)
+            or split["decoder_version"] not in (1, 2, 3)
             or not isinstance(split["options"], Mapping)
         ):
             raise fail("unsupported split decoder recipe")

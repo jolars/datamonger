@@ -56,7 +56,7 @@ def validate_graph_options(
             table = options[role]
             if not isinstance(table, Mapping):
                 raise UnsupportedDecoderError("expected graph table options")
-            _, _, delimiter = delimited_options(table)
+            _, _, delimiter, _ = delimited_options(table)
             if {"csv": ",", "tsv": "\t"}.get(str(artifact.get("format"))) != delimiter:
                 raise UnsupportedDecoderError(
                     "graph table format and delimiter disagree"
