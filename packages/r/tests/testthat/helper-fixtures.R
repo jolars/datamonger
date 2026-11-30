@@ -89,9 +89,9 @@ seed_decoder_case <- function(case, cache_dir, compression = "none") {
     path <- fixture_path("conformance", case$artifact_paths[[artifact$name]])
     if (!identical(compression, "none")) {
       path <- compress_fixture(path, compression)
+      artifact$compression <- compression
     }
     contents <- readBin(path, "raw", n = file.info(path)$size)
-    artifact$compression <- compression
     artifact$size <- length(contents)
     artifact$sha256 <- digest::digest(
       contents,

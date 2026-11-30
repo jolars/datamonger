@@ -29,7 +29,8 @@
         identical(parsed$schema_version, 7L) ||
         identical(parsed$schema_version, 8L) ||
         identical(parsed$schema_version, 9L) ||
-        identical(parsed$schema_version, 10L))
+        identical(parsed$schema_version, 10L) ||
+        identical(parsed$schema_version, 11L))
   ) {
     return(list(release = NULL, references = list()))
   }

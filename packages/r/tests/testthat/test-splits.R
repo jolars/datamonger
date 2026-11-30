@@ -226,3 +226,18 @@ test_that("sparse label joins preserve shard order and document IDs", {
   expect_equal(as.matrix(result$data$train$response), rbind(c(0, 1), c(1, 1)))
   expect_identical(result$info$verification, "decoded")
 })
+
+test_that("ZIP members public fetch shares one verified archive", {
+  skip_if_not(dm_supports_zip_members())
+  case <- read_fixture_json("conformance", "zip-members.json")
+  cache_dir <- tempfile("datamonger-zip-")
+  registry <- seed_decoder_case(case, cache_dir)
+  result <- fetch_data(
+    "conformance:three-provider-splits@1",
+    registry = registry, cache_dir = cache_dir, offline = TRUE, return_info = TRUE
+  )
+  expect_identical(
+    result$info$canonical_digest,
+    case$manifest$representation$expect$verification[[1]]$digest
+  )
+})

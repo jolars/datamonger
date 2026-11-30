@@ -125,6 +125,15 @@ fn compression(value: &str) -> core::Result<core::Compression> {
 }
 
 fn reader(path: &str, coding: &str) -> core::Result<Box<dyn std::io::BufRead>> {
+    if let Some(_member) = coding.strip_prefix("zip:") {
+        #[cfg(zip_members)]
+        return core::zip_member_reader(File::open(path)?, _member);
+        #[cfg(not(zip_members))]
+        return Err(core::Error::new(
+            core::ErrorKind::UnsupportedDecoder,
+            "ZIP members require an updated native library",
+        ));
+    }
     Ok(core::artifact_reader(
         File::open(path)?,
         compression(coding)?,
@@ -582,9 +591,15 @@ fn dm_supports_sparse_label_join() -> bool {
     cfg!(sparse_label_join)
 }
 
+#[extendr]
+fn dm_supports_zip_members() -> bool {
+    cfg!(zip_members)
+}
+
 extendr_module! {
     mod datamonger;
     fn dm_decode;
+    fn dm_supports_zip_members;
     fn dm_supports_sparse_label_join;
     fn dm_supports_libsvm_v2;
     fn dm_supports_libsvm_multilabel;

@@ -9,20 +9,15 @@
   graph <- identical(decoder, "graph-tables")
   modality <- if (graph) "graph" else "hypergraph"
   fail <- function(message) .abort_category("unsupported-decoder", message)
-  if (!(dataset$schema_version %in% 8:10) ||
+  if (!(dataset$schema_version %in% 8:11) ||
       !identical(dataset$modality, modality) ||
       !identical(representation$decoder_version, 1L)) {
     fail("graph and HIF recipes require manifest schema 8")
   }
   roles <- if (graph) c("nodes", "edges") else "data"
   artifacts <- .representation_artifacts(dataset, representation, roles)
-  compressions <- vapply(artifacts, function(a) {
-    if (!.is_scalar_character(a$compression) ||
-        !(a$compression %in% c("none", "gzip", "bzip2"))) {
-      fail("unsupported graph artifact compression")
-    }
-    a$compression
-  }, character(1))
+  compressions <- vapply(artifacts, .artifact_coding, character(1),
+    schema = dataset$schema_version)
   options <- representation$options
   tables <- c("nodes", "hyperedges", "incidences")
   fields <- if (graph) roles else c("node_id", "edge_id", tables)

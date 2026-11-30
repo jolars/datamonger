@@ -1,6 +1,6 @@
 .sparse_label_setup <- function(dataset, representation) {
   fail <- function(message) .abort_category("unsupported-decoder", message)
-  if (!(dataset$schema_version %in% 9:10) ||
+  if (!(dataset$schema_version %in% 9:11) ||
       !identical(dataset$modality, "tabular") ||
       !identical(representation$decoder_version, 1L)) {
     fail("sparse label joins require manifest schema 9 and decoder version 1")
@@ -37,10 +37,10 @@
   artifacts <- .representation_artifacts(dataset, representation, roles)
   names <- vapply(artifacts, `[[`, character(1), "name")
   formats <- vapply(artifacts, `[[`, character(1), "format")
-  compressions <- vapply(artifacts, `[[`, character(1), "compression")
+  compressions <- vapply(artifacts, .artifact_coding, character(1),
+    schema = dataset$schema_version)
   if (anyDuplicated(names) ||
-      !identical(formats, c("label-assignments", rep("id-sparse", length(roles) - 1L))) ||
-      !all(compressions %in% c("none", "gzip", "bzip2"))) {
+      !identical(formats, c("label-assignments", rep("id-sparse", length(roles) - 1L)))) {
     fail("invalid sparse label join artifacts")
   }
   list(

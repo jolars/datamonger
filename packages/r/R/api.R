@@ -388,7 +388,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   }
 
   if (identical(decoder, "named-splits")) {
-    if (!(dataset$schema_version %in% 4:10)) {
+    if (!(dataset$schema_version %in% 4:11)) {
       .abort_category(
         "unsupported-decoder",
         "named-splits requires manifest schema 4"
@@ -435,7 +435,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
     )
   }
 
-  if (identical(decoder_version, 3L) && !identical(dataset$schema_version, 10L)) {
+  if (identical(decoder_version, 3L) && !(dataset$schema_version %in% 10:11)) {
     .abort_category(
       "unsupported-decoder",
       "delimited-text version 3 requires manifest schema 10"
@@ -444,7 +444,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
 
   if (
     identical(decoder_version, 2L) &&
-      !(dataset$schema_version %in% 5:10)
+      !(dataset$schema_version %in% 5:11)
   ) {
     .abort_category(
       "unsupported-decoder",
@@ -466,7 +466,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   if (identical(decoder, "svmlight-ranking")) {
     if (
       !identical(decoder_version, 1L) ||
-        !(dataset$schema_version %in% 7:10)
+        !(dataset$schema_version %in% 7:11)
     ) {
       .abort_category(
         "unsupported-decoder",
@@ -483,7 +483,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   if (identical(decoder, "libsvm-multilabel")) {
     if (
       !identical(decoder_version, 1L) ||
-        !(dataset$schema_version %in% 6:10)
+        !(dataset$schema_version %in% 6:11)
     ) {
       .abort_category(
         "unsupported-decoder",
@@ -509,17 +509,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   compressions <- vapply(
     artifacts,
     function(artifact) {
-      compression <- .require_string(
-        artifact$compression,
-        "artifact compression"
-      )
-      if (!(compression %in% c("none", "gzip", "bzip2"))) {
-        .abort_category(
-          "unsupported-decoder",
-          "unsupported artifact compression"
-        )
-      }
-      compression
+      .artifact_coding(artifact, dataset$schema_version)
     },
     character(1)
   )
@@ -749,4 +739,20 @@ fetch_data <- function(
     ))
   }
   decoded$data
+}
+
+
+.artifact_coding <- function(artifact, schema) {
+  coding <- artifact$compression
+  member <- artifact[["member"]]
+  if (identical(coding, "zip")) {
+    if (schema == 11L && .is_scalar_character(member) && nzchar(member)) {
+      return(paste0("zip:", member))
+    }
+  } else if (.is_scalar_character(coding) &&
+             coding %in% c("none", "gzip", "bzip2") &&
+             !("member" %in% names(artifact))) {
+    return(coding)
+  }
+  .abort_category("unsupported-decoder", "invalid artifact compression or ZIP member")
 }
