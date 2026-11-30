@@ -6,7 +6,7 @@
 - [ ] Support the LIBSVM string format used by MNIST.
 - [x] Support SVMLight ranking files with `qid` fields.
 - [ ] Support Excel workbooks (`.xlsx`) such as UCI's Online Retail dataset.
-- [ ] Expose the Rust core's headerless delimited-text support in registry
+- [x] Expose the Rust core's headerless delimited-text support in registry
   manifests. Use the declared column names and types in order.
 - [ ] Support selecting a named file from a ZIP artifact for decoding, such as
   `YearPredictionMSD.txt` from UCI's Year Prediction MSD archive.
