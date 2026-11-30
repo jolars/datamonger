@@ -600,3 +600,26 @@ def test_zip_authoring_uses_native_member_validation(
             dm_add._check_compression(
                 downloaded, "zip", "data", "https://example.invalid", member=member
             )
+
+
+@pytest.mark.parametrize("prefix", [b"", b"archive prelude"])
+def test_zip_authoring_reads_cp437_names_with_zip64_local_headers(
+    tmp_path: Path, prefix: bytes
+) -> None:
+    path = tmp_path / "archive.zip"
+    with (
+        zipfile.ZipFile(path, "w") as archive,
+        archive.open("resume.csv", "w", force_zip64=True) as member,
+    ):
+        member.write(b"1,2\n")
+    # Replace the ASCII name with its legacy encoding in both ZIP headers.
+    path.write_bytes(
+        prefix + path.read_bytes().replace(b"resume.csv", b"r\x82sum\x82.csv")
+    )
+    dm_add._check_compression(
+        SimpleNamespace(path=path),
+        "zip",
+        "data",
+        "https://example.invalid",
+        member="résumé.csv",
+    )

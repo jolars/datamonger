@@ -319,56 +319,145 @@ impl Read for ZipMemberReader {
     }
 }
 
+struct ZipFile {
+    file: rawzip::FileReader,
+    prefix: u64,
+}
+
+impl rawzip::ReaderAt for ZipFile {
+    fn read_at(&self, output: &mut [u8], offset: u64) -> io::Result<usize> {
+        let offset = offset
+            .checked_add(self.prefix)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "invalid ZIP offset"))?;
+        self.file.read_at(output, offset)
+    }
+}
+
+fn open_zip(file: std::fs::File, buffer: &mut [u8]) -> Result<rawzip::ZipArchive<ZipFile>> {
+    use rawzip::ReaderAt;
+
+    let length = file.metadata()?.len();
+    let locator = rawzip::ZipLocator::new();
+    let file = ZipFile {
+        file: file.into(),
+        prefix: 0,
+    };
+    let invalid = |error: rawzip::Error| Error::new(ErrorKind::Decode, error.to_string());
+    let archive = locator
+        .locate_in_reader(file, buffer, length)
+        .map_err(|(_, error)| invalid(error))?;
+    let end_record = archive.eocd_offset();
+    let mut footer = [0; 22];
+    archive.get_ref().read_exact_at(&mut footer, end_record)?;
+    let declared = u32::from_le_bytes(footer[16..20].try_into().unwrap());
+    let entries_on_disk = u16::from_le_bytes(footer[8..10].try_into().unwrap());
+    if declared == u32::MAX || entries_on_disk == u16::MAX {
+        return Ok(archive);
+    }
+    let prefix = archive
+        .directory_offset()
+        .saturating_sub(u64::from(declared));
+    if prefix == 0 {
+        return Ok(archive);
+    }
+
+    // Rebase the reader to avoid rawzip 0.4's unchecked addition of the
+    // archive prefix to ZIP64 entry offsets.
+    let mut file = archive.into_inner();
+    file.prefix = prefix;
+    let archive = locator
+        .locate_in_reader(file, buffer, length - prefix)
+        .map_err(|(_, error)| invalid(error))?;
+    if archive.directory_offset() != u64::from(declared)
+        || archive.eocd_offset().checked_add(prefix) != Some(end_record)
+    {
+        return Err(Error::new(ErrorKind::Decode, "invalid ZIP prefix"));
+    }
+    Ok(archive)
+}
+
 /// Stream a named file from a verified ZIP artifact.
 pub fn zip_member_reader(file: std::fs::File, member: &str) -> Result<Box<dyn BufRead>> {
+    use codepage_437::{BorrowFromCp437, CP437_CONTROL};
+    use rawzip::{extra_fields::ExtraFieldId, CompressionMethod, ReaderAt};
+    use std::borrow::Cow;
     use std::io::{Seek, SeekFrom};
+
     let error = |cause: &dyn std::fmt::Display| {
         Error::new(
             ErrorKind::Decode,
             format!("cannot read ZIP member {member:?}: {cause}"),
         )
     };
-    let mut archive = zip::ZipArchive::new(file).map_err(|cause| error(&cause))?;
-    let directory_start = archive.central_directory_start();
-    let entry = archive.by_name(member).map_err(|cause| error(&cause))?;
-    let method = entry.compression();
-    if !entry.is_file()
-        || entry
-            .unix_mode()
-            .is_some_and(|mode| mode & 0o170000 == 0o040000)
-        || entry.encrypted()
+    // Each central-directory record can contain three u16-length fields.
+    let mut buffer = vec![0; 46 + 3 * usize::from(u16::MAX)];
+    let archive = open_zip(file, &mut buffer).map_err(|cause| error(&cause))?;
+    let mut selected = None;
+    let mut entries = archive.entries(&mut buffer);
+    for _ in 0..archive.entries_hint() {
+        let entry = entries
+            .next_entry()
+            .map_err(|cause| error(&cause))?
+            .ok_or_else(|| error(&"truncated ZIP central directory"))?;
+        let raw_name = entry.file_path().as_bytes();
+        let unicode_name = entry.extra_fields().find_map(|(id, field)| {
+            if id == ExtraFieldId::INFO_ZIP_UNICODE_PATH && field.len() >= 5 && field[0] == 1 {
+                let crc = u32::from_le_bytes(field[1..5].try_into().unwrap());
+                if crc == crc32fast::hash(raw_name) {
+                    return std::str::from_utf8(&field[5..]).ok();
+                }
+            }
+            None
+        });
+        if unicode_name.is_some_and(|name| name != member)
+            || (unicode_name.is_none() && raw_name.is_ascii() && raw_name != member.as_bytes())
+        {
+            continue;
+        }
+        let mut header = [0; 10];
+        archive
+            .get_ref()
+            .read_exact_at(&mut header, entry.central_directory_offset())?;
+        let flags = u16::from_le_bytes([header[8], header[9]]);
+        let name = match unicode_name {
+            Some(name) => Cow::Borrowed(name),
+            None if flags & 0x800 != 0 => String::from_utf8_lossy(raw_name),
+            None => Cow::borrow_from_cp437(raw_name, &CP437_CONTROL),
+        };
+        if name == member {
+            selected = Some((
+                entry.wayfinder(),
+                entry.compression_method(),
+                entry.is_dir()
+                    || name.ends_with(['/', '\\'])
+                    || matches!(entry.mode().value() & 0o170000, 0o040000 | 0o120000),
+                flags & 1 != 0,
+                entry.crc32(),
+            ));
+        }
+    }
+    let (entry, method, special, encrypted, expected_crc) =
+        selected.ok_or_else(|| error(&"member not found"))?;
+    if special
+        || encrypted
         || !matches!(
             method,
-            zip::CompressionMethod::Stored | zip::CompressionMethod::Deflated
+            CompressionMethod::Store | CompressionMethod::Deflate
         )
     {
         return Err(error(&"expected an unencrypted stored or Deflate file"));
     }
-    let (start, compressed, remaining, expected_crc) = (
-        entry.data_start(),
-        entry.compressed_size(),
-        entry.size(),
-        entry.crc32(),
-    );
-    let central_header = entry.central_header_start();
-    drop(entry);
-    let mut file = archive.into_inner();
-    if start
-        .checked_add(compressed)
-        .is_none_or(|end| end > directory_start)
-    {
+    let remaining = entry.uncompressed_size_hint();
+    let entry = archive.get_entry(entry).map_err(|cause| error(&cause))?;
+    let (start, end) = entry.compressed_data_range();
+    if end > archive.directory_offset() {
         return Err(error(&"truncated member"));
     }
-    // The ZIP library drops the file type bits for read-only DOS entries.
-    file.seek(SeekFrom::Start(central_header))?;
-    let mut header = [0; 42];
-    file.read_exact(&mut header)?;
-    if header[5] == 0 && header[38] & 0x10 != 0 {
-        return Err(error(&"expected a file, found a DOS directory"));
-    }
-    file.seek(SeekFrom::Start(start))?;
-    let bytes = file.take(compressed);
-    let reader: Box<dyn Read> = if method == zip::CompressionMethod::Deflated {
+    let ZipFile { file, prefix } = archive.into_inner();
+    let mut file = file.into_inner();
+    file.seek(SeekFrom::Start(start + prefix))?;
+    let bytes = file.take(end - start);
+    let reader: Box<dyn Read> = if method == CompressionMethod::Deflate {
         Box::new(ZipDeflateReader {
             input: BufReader::new(bytes),
             decoder: flate2::Decompress::new(false),

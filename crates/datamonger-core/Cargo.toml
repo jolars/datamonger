@@ -13,9 +13,8 @@ categories = ["encoding", "science"]
 include = ["src/**", "benches/**", "tests/**", "README.md", "LICENSE", "Cargo.toml", "Cargo.lock"]
 
 [dependencies]
-zip = { version = "~5.0.1", default-features = false, features = ["deflate-flate2"] }
-# ZIP accepts any indexmap 2 release, including releases above our MSRV.
-indexmap = "~2.13.1"
+codepage-437 = "0.1.0"
+rawzip = "0.4.4"
 crc32fast = "1"
 bzip2 = "0.6.1"
 flate2 = { version = "1.1.10", default-features = false, features = ["rust_backend"] }
@@ -24,7 +23,10 @@ sha2 = "0.10.9"
 serde_json = { version = "1.0", features = ["float_roundtrip"] }
 
 [dev-dependencies]
-criterion = { version = "0.4", default-features = false }
+# Pin Criterion's argument parser to versions that support Rust 1.82.
+clap = { version = "~4.5.61", default-features = false }
+clap_lex = "~1.0.0"
+criterion = { version = "~0.7.0", default-features = false }
 csv = "1.4"
 
 [lints.rust]
