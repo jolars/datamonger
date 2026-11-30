@@ -1,16 +1,25 @@
-.validate_delimited_options <- function(options) {
+.validate_delimited_options <- function(options, decoder_version = 1L) {
+  if (
+    !is.integer(decoder_version) ||
+      length(decoder_version) != 1L ||
+      !(decoder_version %in% 1:3)
+  ) {
+    .abort_category("unsupported-decoder", "unsupported delimited-text version")
+  }
   .require_object(options, "decoder options", "datamonger_unsupported_decoder")
-  supported <- c(
+  required <- c(
     "encoding",
     "delimiter",
     "header",
     "quote",
     "escape",
-    "missing_values",
     "row_order",
     "columns"
   )
-  required <- setdiff(supported, "missing_values")
+  supported <- c(required, "missing_values")
+  if (identical(decoder_version, 3L)) {
+    supported <- c(supported, "skip_lines")
+  }
   unknown <- setdiff(names(options), supported)
   missing <- setdiff(required, names(options))
   if (length(unknown)) {
@@ -27,7 +36,6 @@
   }
   expected <- list(
     encoding = "utf-8",
-    header = TRUE,
     quote = "\"",
     escape = "double",
     row_order = "source"
@@ -39,6 +47,19 @@
         paste0("unsupported ", name, " option")
       )
     }
+  }
+  if (
+    !.is_scalar_logical(options$header) ||
+      (!identical(decoder_version, 3L) && !options$header)
+  ) {
+    .abort_category("unsupported-decoder", "unsupported header option")
+  }
+  skip_lines <- if ("skip_lines" %in% names(options)) options$skip_lines else 0L
+  if (!.is_exact_number(skip_lines) || skip_lines > 2^32 - 1) {
+    .abort_category(
+      "unsupported-decoder",
+      "skip_lines must be an unsigned 32-bit integer"
+    )
   }
   if (
     !.is_scalar_character(options$delimiter) ||
@@ -93,7 +114,9 @@
   list(
     columns = parsed,
     missing_values = unlist(missing_values, use.names = FALSE),
-    delimiter = options$delimiter
+    delimiter = options$delimiter,
+    header = options$header,
+    skip_lines = skip_lines
   )
 }
 
@@ -101,11 +124,17 @@
   path,
   options,
   compression = "none",
-  hash = FALSE
+  hash = FALSE,
+  decoder_version = 1L
 ) {
-  options <- .validate_delimited_options(options)
+  options <- .validate_delimited_options(options, decoder_version)
+  decoder <- if (identical(decoder_version, 3L)) {
+    "delimited-text-v3"
+  } else {
+    "delimited-text"
+  }
   decoded <- .native_result(dm_decode(
-    "delimited-text",
+    decoder,
     path,
     compression,
     options,

@@ -387,6 +387,23 @@ fn dm_decode(
                 &delimited_options(&options)?,
                 &mut control,
             )?,
+            "delimited-text-v3" => {
+                let layout = core::DelimitedLayout {
+                    header: flag(&options, "header")?,
+                    skip_lines: u32::try_from(dimension(&options, "skip_lines")?)
+                        .map_err(|_| invalid("skip_lines exceeds uint32"))?,
+                };
+                // The published core exposes this layout without a control callback.
+                control()?;
+                let components = core::decode_delimited_with_layout(
+                    reader(&paths[0], &compressions[0])?,
+                    &delimited_options(&options)?,
+                    layout,
+                    core::DecodeOptions::default(),
+                )?;
+                control()?;
+                components
+            }
             #[cfg(sparse_label_join)]
             "sparse-label-join" => {
                 let readers = paths

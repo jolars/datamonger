@@ -388,7 +388,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   }
 
   if (identical(decoder, "named-splits")) {
-    if (!(dataset$schema_version %in% c(4L, 5L, 6L, 7L, 8L, 9L))) {
+    if (!(dataset$schema_version %in% 4:10)) {
       .abort_category(
         "unsupported-decoder",
         "named-splits requires manifest schema 4"
@@ -414,9 +414,12 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
     ))
   }
 
+  decoder_version <- representation$decoder_version
+  supported_versions <- if (identical(decoder, "delimited-text")) 1:3 else 1:2
   if (
-    !(identical(representation$decoder_version, 1L) ||
-      identical(representation$decoder_version, 2L)) ||
+    !is.integer(decoder_version) ||
+      length(decoder_version) != 1L ||
+      !(decoder_version %in% supported_versions) ||
       !(decoder %in%
         c(
           "delimited-text",
@@ -428,22 +431,29 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   ) {
     .abort_category(
       "unsupported-decoder",
-      "R supports delimited-text, LIBSVM, and LIBSVM split versions 1 and 2"
+      "unsupported decoder or version"
+    )
+  }
+
+  if (identical(decoder_version, 3L) && !identical(dataset$schema_version, 10L)) {
+    .abort_category(
+      "unsupported-decoder",
+      "delimited-text version 3 requires manifest schema 10"
     )
   }
 
   if (
-    identical(representation$decoder_version, 2L) &&
-      !(dataset$schema_version %in% c(5L, 6L, 7L, 8L, 9L))
+    identical(decoder_version, 2L) &&
+      !(dataset$schema_version %in% 5:10)
   ) {
     .abort_category(
       "unsupported-decoder",
-      "decoder version 2 requires manifest schema 5 or 6"
+      "decoder version 2 requires manifest schema 5 or later"
     )
   }
 
   if (
-    identical(representation$decoder_version, 2L) &&
+    identical(decoder_version, 2L) &&
       !identical(decoder, "delimited-text") &&
       !dm_supports_libsvm_v2()
   ) {
@@ -455,8 +465,8 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
 
   if (identical(decoder, "svmlight-ranking")) {
     if (
-      !identical(representation$decoder_version, 1L) ||
-        !(dataset$schema_version %in% c(7L, 8L, 9L))
+      !identical(decoder_version, 1L) ||
+        !(dataset$schema_version %in% 7:10)
     ) {
       .abort_category(
         "unsupported-decoder",
@@ -472,8 +482,8 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   }
   if (identical(decoder, "libsvm-multilabel")) {
     if (
-      !identical(representation$decoder_version, 1L) ||
-        !(dataset$schema_version %in% c(6L, 7L, 8L, 9L))
+      !identical(decoder_version, 1L) ||
+        !(dataset$schema_version %in% 6:10)
     ) {
       .abort_category(
         "unsupported-decoder",
@@ -530,7 +540,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
     delimiters <- if (identical(formats[[1]], "csv")) "," else "\t"
     if (
       identical(formats[[1]], "csv") &&
-        identical(representation$decoder_version, 2L)
+      decoder_version >= 2L
     ) {
       delimiters <- c(",", ";")
     }

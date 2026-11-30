@@ -1,3 +1,27 @@
+test_that("headerless delimited fetch uses the declared column layout", {
+  case <- read_fixture_json("conformance", "headerless-delimited.json")
+  cache_dir <- tempfile("datamonger-headerless-")
+  registry <- seed_decoder_case(case, cache_dir, "gzip")
+  result <- fetch_data(
+    "conformance:headerless-delimited@1",
+    registry = registry,
+    cache_dir = cache_dir,
+    offline = TRUE,
+    return_info = TRUE
+  )
+  table <- result$data
+  expect_identical(names(table), c("measurement", "count", "label", "enabled"))
+  expect_identical(table$measurement[1], 1.5)
+  expect_s3_class(table$count, "datamonger_int64")
+  expect_identical(as.numeric(table$count[1]), 1)
+  expect_identical(table$label[1], "alpha")
+  expect_true(table$enabled[1])
+  expect_identical(
+    result$info$canonical_digest,
+    case$manifest$representation$expect$verification[[1]]$digest
+  )
+})
+
 test_that(
   "named splits preserve provider names, membership, and absent labels",
   {

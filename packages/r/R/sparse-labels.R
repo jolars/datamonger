@@ -1,6 +1,6 @@
 .sparse_label_setup <- function(dataset, representation) {
   fail <- function(message) .abort_category("unsupported-decoder", message)
-  if (!identical(dataset$schema_version, 9L) ||
+  if (!(dataset$schema_version %in% 9:10) ||
       !identical(dataset$modality, "tabular") ||
       !identical(representation$decoder_version, 1L)) {
     fail("sparse label joins require manifest schema 9 and decoder version 1")

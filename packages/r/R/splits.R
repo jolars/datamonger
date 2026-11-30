@@ -47,7 +47,8 @@
 
     if (
       !(identical(split$decoder_version, 1L) ||
-        identical(split$decoder_version, 2L)) ||
+        identical(split$decoder_version, 2L) ||
+        identical(split$decoder_version, 3L)) ||
         !.is_scalar_character(split$decoder) ||
         !(split$decoder %in%
           c(
@@ -106,7 +107,8 @@
       paths[[1]],
       setup$options,
       setup$compressions[[1]],
-      hash = hash
+      hash = hash,
+      decoder_version = setup$representation$decoder_version
     ),
     `svmlight-ranking` = .decode_svmlight_ranking(
       paths[[1]],
