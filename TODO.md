@@ -10,7 +10,7 @@
   manifests. Use the declared column names and types in order.
 - [x] Support selecting a named file from a ZIP artifact for decoding, such as
   `YearPredictionMSD.txt` from UCI's Year Prediction MSD archive.
-- [ ] Support named splits that select row ranges from one table. Year
+- [x] Support named splits that select row ranges from one table. Year
   Prediction MSD uses the first 463,715 rows for training and the final
   51,630 rows for testing.
 
