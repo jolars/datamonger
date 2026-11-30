@@ -1,0 +1,49 @@
+{
+  "dataset": "datamonger:kohavi1996@1",
+  "prepared_at": "2026-11-30",
+  "environment": {
+    "python": "3.14.7",
+    "zlib": "1.3.2"
+  },
+  "source": {
+    "url": "https://archive.ics.uci.edu/static/public/2/adult.zip",
+    "size": 620237,
+    "sha256": "7537312dd56c2b98035880805ce99e68183a30ee468aa5329d6df0fbb3cc21bb",
+    "members": {
+      "adult.data": "5b00264637dbfec36bdeaab5676b0b309ff9eb788d63554ca0a249491c86603d",
+      "adult.test": "a2a9044bc167a35b2361efbabec64e89d69ce82d9790d2980119aac5fd7e9c05",
+      "adult.names": "c248284c0b5de30c9e1958d6cdd168a34a654758b620e68f46aefa83fc0a576a"
+    }
+  },
+  "splits": {
+    "train": {
+      "file": "train.csv.gz",
+      "size": 422548,
+      "sha256": "67d3823917b92dd5d30bf9b13c27bf71d914d126a3dc8bcf1e321dbe17740345",
+      "rows": 32561,
+      "labels": {"<=50K": 24720, ">50K": 7841},
+      "missing": {"workclass": 1836, "occupation": 1843, "native-country": 583},
+      "rows_with_missing_values": 2399
+    },
+    "test": {
+      "file": "test.csv.gz",
+      "size": 212014,
+      "sha256": "abc4b0e04f3ea38ce549bc51c9237dd87d72dc0951a1dac99c4101ec3f706203",
+      "rows": 16281,
+      "labels": {"<=50K": 12435, ">50K": 3846},
+      "missing": {"workclass": 963, "occupation": 966, "native-country": 274},
+      "rows_with_missing_values": 1221
+    }
+  },
+  "verification": {
+    "canonical_form": 1,
+    "algorithm": "sha256",
+    "digest": "a446f4cf36821465a20c67b37bd5ec7b752e857017344cc26ae46dc78459aa17",
+    "checks": [
+      "Both data members and the names file matched the standalone UCI downloads byte for byte.",
+      "Two conversions produced identical gzip files.",
+      "Decoded values and validity matched an independent parse of every source field in original row order.",
+      "The Datamonger and reference Python canonical encoders agreed."
+    ]
+  }
+}

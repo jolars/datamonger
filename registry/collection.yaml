@@ -13,6 +13,8 @@ datasets:
       versions: ["2"]
     guyon2004-madelon:
       versions: ["1"]
+    kohavi1996:
+      versions: ["1"]
     koussounadis2014:
       versions: ["1"]
     ma2009:

@@ -1,0 +1,307 @@
+schema_version: 5
+source: datamonger
+name: kohavi1996
+version: '1'
+title: 'Adult: original UCI train and test splits'
+description: Census income classification with all records and the original UCI split membership,
+  order, and missing values.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://archive.ics.uci.edu/ml/machine-learning-databases/adult/adult.names
+    steps:
+    - kind: filter
+      description: Select 1994 Census records satisfying AAGE > 16, AGI > 100, AFNLWGT > 1,
+        and HRSWK > 0.
+    - kind: encode
+      description: Bin annual income at $50,000, change U.S. to US, and represent unknown
+        values with question marks.
+    - kind: split
+      description: Use MLC++ GenCVFiles for a random two-thirds training and one-third test
+        split.
+  datamonger:
+    status: none
+    evidence:
+    - curation/kohavi1996/1/prepare.py
+    notes: Add headers and gzip compression. Remove the preamble, blank lines, spaces after
+      delimiters, and the terminal period on test labels. Retain all records and missing markers
+      in their original split and order.
+provenance:
+  provider: Datamonger; derived from UCI Machine Learning Repository
+  upstream_name: Adult
+  upstream_id: '2'
+  retrieved_at: '2026-11-30'
+  upstream_version: sha256:7537312dd56c2b98035880805ce99e68183a30ee468aa5329d6df0fbb3cc21bb
+  landing_page: https://archive.ics.uci.edu/dataset/2/adult
+  authors:
+  - Barry Becker
+  - Ronny Kohavi
+  citations:
+  - citation: Becker, B. & Kohavi, R. (1996). Adult [Dataset]. UCI Machine Learning Repository.
+      https://doi.org/10.24432/C5XW20.
+    role: dataset
+  - citation: 'Kohavi, R. (1996). Scaling Up the Accuracy of Naive-Bayes Classifiers: a Decision-Tree
+      Hybrid. KDD. https://cdn.aaai.org/KDD/1996/KDD96-033.pdf.'
+    role: paper
+  - citation: 'Adult: original UCI train and test splits (Datamonger representation, version
+      1). https://doi.org/10.5281/zenodo.24696966.'
+    role: dataset
+license:
+  status: known
+  identifier: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+  evidence: UCI licenses Adult under CC BY 4.0. https://archive.ics.uci.edu/dataset/2/adult
+  reviewed_by: Codex (automated source review)
+  reviewed_at: '2026-11-30'
+artifacts:
+- name: train
+  format: csv
+  compression: gzip
+  size: 422548
+  sha256: 67d3823917b92dd5d30bf9b13c27bf71d914d126a3dc8bcf1e321dbe17740345
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/records/24696966/files/train.csv.gz?download=1
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.24696966
+    evidence: The published Zenodo record permits anonymous access. All three file downloads
+      matched the staged sizes and SHA-256 digests. See curation/kohavi1996/1/zenodo-record.json.
+    reviewed_by: Codex (automated deposit and source review)
+    reviewed_at: '2026-11-30'
+- name: test
+  format: csv
+  compression: gzip
+  size: 212014
+  sha256: abc4b0e04f3ea38ce549bc51c9237dd87d72dc0951a1dac99c4101ec3f706203
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/records/24696966/files/test.csv.gz?download=1
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.24696966
+    evidence: The published Zenodo record permits anonymous access. All three file downloads
+      matched the staged sizes and SHA-256 digests. See curation/kohavi1996/1/zenodo-record.json.
+    reviewed_by: Codex (automated deposit and source review)
+    reviewed_at: '2026-11-30'
+representation:
+  decoder: named-splits
+  decoder_version: 1
+  inputs:
+    train: train
+    test: test
+  options:
+    splits:
+    - name: train
+      decoder: delimited-text
+      decoder_version: 1
+      options: &id001
+        encoding: utf-8
+        delimiter: ','
+        header: true
+        quote: '"'
+        escape: double
+        row_order: source
+        missing_values:
+        - '?'
+        columns:
+        - name: age
+          type: int64
+        - name: workclass
+          type: string
+        - name: fnlwgt
+          type: int64
+        - name: education
+          type: string
+        - name: education-num
+          type: int64
+        - name: marital-status
+          type: string
+        - name: occupation
+          type: string
+        - name: relationship
+          type: string
+        - name: race
+          type: string
+        - name: sex
+          type: string
+        - name: capital-gain
+          type: int64
+        - name: capital-loss
+          type: int64
+        - name: hours-per-week
+          type: int64
+        - name: native-country
+          type: string
+        - name: income
+          type: string
+    - name: test
+      decoder: delimited-text
+      decoder_version: 1
+      options: *id001
+  expect:
+    components:
+    - name: train/age
+      kind: vector
+      type: int64
+      length: 32561
+    - name: train/workclass
+      kind: vector
+      type: string
+      length: 32561
+    - name: train/fnlwgt
+      kind: vector
+      type: int64
+      length: 32561
+    - name: train/education
+      kind: vector
+      type: string
+      length: 32561
+    - name: train/education-num
+      kind: vector
+      type: int64
+      length: 32561
+    - name: train/marital-status
+      kind: vector
+      type: string
+      length: 32561
+    - name: train/occupation
+      kind: vector
+      type: string
+      length: 32561
+    - name: train/relationship
+      kind: vector
+      type: string
+      length: 32561
+    - name: train/race
+      kind: vector
+      type: string
+      length: 32561
+    - name: train/sex
+      kind: vector
+      type: string
+      length: 32561
+    - name: train/capital-gain
+      kind: vector
+      type: int64
+      length: 32561
+    - name: train/capital-loss
+      kind: vector
+      type: int64
+      length: 32561
+    - name: train/hours-per-week
+      kind: vector
+      type: int64
+      length: 32561
+    - name: train/native-country
+      kind: vector
+      type: string
+      length: 32561
+    - name: train/income
+      kind: vector
+      type: string
+      length: 32561
+    - name: test/age
+      kind: vector
+      type: int64
+      length: 16281
+    - name: test/workclass
+      kind: vector
+      type: string
+      length: 16281
+    - name: test/fnlwgt
+      kind: vector
+      type: int64
+      length: 16281
+    - name: test/education
+      kind: vector
+      type: string
+      length: 16281
+    - name: test/education-num
+      kind: vector
+      type: int64
+      length: 16281
+    - name: test/marital-status
+      kind: vector
+      type: string
+      length: 16281
+    - name: test/occupation
+      kind: vector
+      type: string
+      length: 16281
+    - name: test/relationship
+      kind: vector
+      type: string
+      length: 16281
+    - name: test/race
+      kind: vector
+      type: string
+      length: 16281
+    - name: test/sex
+      kind: vector
+      type: string
+      length: 16281
+    - name: test/capital-gain
+      kind: vector
+      type: int64
+      length: 16281
+    - name: test/capital-loss
+      kind: vector
+      type: int64
+      length: 16281
+    - name: test/hours-per-week
+      kind: vector
+      type: int64
+      length: 16281
+    - name: test/native-country
+      kind: vector
+      type: string
+      length: 16281
+    - name: test/income
+      kind: vector
+      type: string
+      length: 16281
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: a446f4cf36821465a20c67b37bd5ec7b752e857017344cc26ae46dc78459aa17
+tasks:
+- name: default
+  type: classification
+  splits:
+    train:
+      target: train/income
+      features:
+      - train/age
+      - train/workclass
+      - train/education
+      - train/education-num
+      - train/marital-status
+      - train/occupation
+      - train/relationship
+      - train/race
+      - train/sex
+      - train/capital-gain
+      - train/capital-loss
+      - train/hours-per-week
+      - train/native-country
+    test:
+      target: test/income
+      features:
+      - test/age
+      - test/workclass
+      - test/education
+      - test/education-num
+      - test/marital-status
+      - test/occupation
+      - test/relationship
+      - test/race
+      - test/sex
+      - test/capital-gain
+      - test/capital-loss
+      - test/hours-per-week
+      - test/native-country

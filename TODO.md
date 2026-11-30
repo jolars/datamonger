@@ -258,9 +258,9 @@ UCI publishes these editions under CC BY 4.0.
 
 #### Already registered through LIBSVM
 
-- [ ] `a1a` through `a9a`. Curate one Adult release from the original Census
-  Income data under CC BY 4.0.
-  [UCI Adult](https://archive.ics.uci.edu/dataset/2/adult)
+- [x] `a1a` through `a9a`. The curated Adult release preserves the original
+  Census Income splits under CC BY 4.0.
+  [Datamonger release](https://doi.org/10.5281/zenodo.24696966)
 - [ ] `cadata`. Assemble a California housing table directly from the public
   1990 Census block-group data.
   [Census Summary Tape File 3A](https://www2.census.gov/census_1990/1990STF3.html),
