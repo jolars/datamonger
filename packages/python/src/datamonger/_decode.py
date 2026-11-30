@@ -48,10 +48,22 @@ def decode_delimited_text(
 ) -> DecodedTable:
     """Decode a delimited-text representation."""
 
+    components = decode_delimited_components(
+        path, options, compression, decoder_version
+    )
+    return DecodedTable(data=_make_dataframe(components), components=components)
+
+
+def decode_delimited_components(
+    path: Pathish,
+    options: Mapping[str, object],
+    compression: str,
+    decoder_version: int,
+) -> tuple[LogicalComponent, ...]:
     columns, missing_values, delimiter, layout = delimited_options(
         options, decoder_version
     )
-    components = cast(
+    return cast(
         tuple[LogicalComponent, ...],
         tuple(
             _native.decode_delimited(
@@ -64,4 +76,3 @@ def decode_delimited_text(
             )
         ),
     )
-    return DecodedTable(data=_make_dataframe(components), components=components)

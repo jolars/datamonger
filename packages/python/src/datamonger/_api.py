@@ -21,6 +21,7 @@ from datamonger._decode_libsvm import (
     decode_libsvm_split,
     decode_svmlight_ranking,
 )
+from datamonger._decoder_options import delimited_options
 from datamonger._errors import (
     ArtifactIntegrityError,
     ArtifactSelectionError,
@@ -63,7 +64,13 @@ from datamonger._sparse_labels import input_roles as sparse_label_input_roles
 from datamonger._sparse_labels import (
     validate_artifacts as validate_sparse_label_artifacts,
 )
-from datamonger._splits import assemble_splits, split_recipes
+from datamonger._splits import (
+    RowSplit,
+    assemble_splits,
+    decode_row_splits,
+    row_split_recipe,
+    split_recipes,
+)
 from datamonger._validate import (
     require_array,
     require_integer,
@@ -143,12 +150,12 @@ def _artifacts_for_representation(
             f"representation inputs must be exactly {list(roles)!r}"
         )
     artifacts = _artifacts(dataset)
-    if dataset.get("schema_version") != 11 and any(
+    if dataset.get("schema_version") not in (11, 12) and any(
         artifact.get("compression") == "zip" or "member" in artifact
         for artifact in artifacts
     ):
         raise UnsupportedDecoderError(
-            "ZIP artifact compression requires manifest schema 11"
+            "ZIP artifact compression requires manifest schema 11 or later"
         )
     selected: list[Mapping[str, Any]] = []
     for role in roles:
@@ -553,7 +560,7 @@ def _prepare_graph_representation(
     decoder_version = representation.get("decoder_version")
     modality = "graph" if decoder == "graph-tables" else "hypergraph"
     if (
-        dataset.get("schema_version") not in (8, 9, 10, 11)
+        dataset.get("schema_version") not in (8, 9, 10, 11, 12)
         or dataset.get("modality") != modality
         or (type(decoder_version) is not int or decoder_version != 1)
     ):
@@ -577,7 +584,7 @@ def _prepare_representation(
     schema_version = dataset.get("schema_version")
     if decoder == "sparse-label-join":
         if (
-            schema_version not in (9, 10, 11)
+            schema_version not in (9, 10, 11, 12)
             or dataset.get("modality") != "tabular"
             or type(decoder_version) is not int
             or decoder_version != 1
@@ -610,25 +617,25 @@ def _prepare_representation(
     ):
         raise UnsupportedDecoderError("unsupported decoder or version")
 
-    if decoder_version == 2 and schema_version not in (5, 6, 7, 8, 9, 10, 11):
+    if decoder_version == 2 and schema_version not in (5, 6, 7, 8, 9, 10, 11, 12):
         raise UnsupportedDecoderError(
             "decoder version 2 requires manifest schema 5 or later"
         )
 
-    if decoder_version == 3 and schema_version not in (10, 11):
+    if decoder_version == 3 and schema_version not in (10, 11, 12):
         raise UnsupportedDecoderError(
             "delimited-text version 3 requires manifest schema 10"
         )
 
     if decoder == "libsvm-multilabel" and (
-        decoder_version != 1 or schema_version not in (6, 7, 8, 9, 10, 11)
+        decoder_version != 1 or schema_version not in (6, 7, 8, 9, 10, 11, 12)
     ):
         raise UnsupportedDecoderError(
             "multilabel LIBSVM version 1 requires manifest schema 6"
         )
 
     if decoder == "svmlight-ranking" and (
-        decoder_version != 1 or schema_version not in (7, 8, 9, 10, 11)
+        decoder_version != 1 or schema_version not in (7, 8, 9, 10, 11, 12)
     ):
         raise UnsupportedDecoderError(
             "SVMLight ranking version 1 requires manifest schema 7"
@@ -654,6 +661,18 @@ def _prepare_representation(
     else:
         compressions = tuple(_libsvm_compression(artifact) for artifact in artifacts)
     return str(decoder), tuple(artifacts), options, compressions
+
+
+def _prepare_row_splits(
+    dataset: Mapping[str, Any], representation: Mapping[str, Any]
+) -> tuple[
+    tuple[Mapping[str, Any], ...], Mapping[str, Any], str, int, tuple[RowSplit, ...]
+]:
+    table, ranges = row_split_recipe(representation, dataset.get("schema_version"))
+    _, artifacts, options, compressions = _prepare_representation(dataset, table)
+    version = _integer(table["decoder_version"], "decoder version")
+    delimited_options(options, version)
+    return artifacts, options, compressions[0], version, ranges
 
 
 def _decode_leaf(
@@ -790,9 +809,20 @@ def fetch_data(
     preprocessing = preprocessing_metadata(dataset)
     representation = _object(dataset.get("representation"), "dataset.representation")
     recipes: tuple[Mapping[str, Any], ...] = ()
+    setups: tuple[
+        tuple[str, tuple[Mapping[str, Any], ...], Mapping[str, Any], tuple[str, ...]],
+        ...,
+    ]
+    ranges: tuple[RowSplit, ...] = ()
+    table_version = 0
     decoder = representation.get("decoder")
-    if decoder == "named-splits":
-        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9, 10, 11):
+    if decoder == "named-splits" and representation.get("decoder_version") == 2:
+        table_artifacts, table_options, compression, table_version, ranges = (
+            _prepare_row_splits(dataset, representation)
+        )
+        setups = (("delimited-text", table_artifacts, table_options, (compression,)),)
+    elif decoder == "named-splits":
+        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9, 10, 11, 12):
             raise UnsupportedDecoderError("named-splits requires manifest schema 4")
         recipes = split_recipes(representation)
         inputs = _object(representation.get("inputs"), "representation.inputs")
@@ -832,6 +862,13 @@ def fetch_data(
                 )
                 for artifact in child_artifacts
             )
+            if ranges:
+                children.append(
+                    decode_row_splits(
+                        paths[0], options, compressions[0], table_version, ranges
+                    )
+                )
+                continue
             if decoder == "sparse-label-join":
                 children.append(decode_sparse_labels(paths, options, compressions))
                 continue

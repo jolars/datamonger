@@ -494,3 +494,98 @@ def test_zip_schema_preserves_download_requirements(distribution: str) -> None:
         artifact["downloads"] = []
     with pytest.raises(ValueError, match="downloads"):
         dm_index.validate_manifest(case["manifest"])
+
+
+def row_range_case() -> dict[str, Any]:
+    return json.loads((CORPUS / "row-range-splits.json").read_bytes())
+
+
+def test_row_range_registry_and_public_fetch(tmp_path: Path) -> None:
+    case = row_range_case()
+    dataset = case["manifest"]
+    prepare_root(tmp_path)
+    release = make_release(tmp_path, [dataset], [])
+    index_bytes, _ = dm_index.build(release, root=tmp_path)
+    assert json.loads(index_bytes)["schema_version"] == 12
+
+    registry = seed(case, tmp_path)
+    result = fetch_data(
+        "conformance:row-range-splits@1",
+        registry=registry,
+        cache_dir=tmp_path,
+        offline=True,
+        return_info=True,
+    )
+    data = result.data
+    assert isinstance(data, DatasetSplits)
+    assert list(data) == ["Test / ~", "train", "empty"]
+    assert data["train"]["label"].tolist() == ["alpha", "quoted, value", 'says "hello"']
+    assert data["Test / ~"]["count"].tolist() == [3, 4, 5]
+    assert pd.isna(data["train"]["count"].iloc[1])
+    assert data["empty"].shape == (0, 4)
+    assert result.info.artifact_digests == {"data": dataset["artifacts"][0]["sha256"]}
+    assert (
+        result.info.canonical_digest
+        == (dataset["representation"]["expect"]["verification"][0]["digest"])
+    )
+
+
+@pytest.mark.parametrize("bad_start", [-1, 1.5, True, 2**53, 6])
+def test_invalid_row_range_fails_before_retrieval(
+    tmp_path: Path, bad_start: object
+) -> None:
+    case = row_range_case()
+    case["manifest"]["representation"]["options"]["splits"][0]["start"] = bad_start
+    with pytest.raises(ValueError):
+        dm_index.validate_manifest(case["manifest"])
+    registry = seed(case, tmp_path)
+    (tmp_path / "objects/sha256" / case["manifest"]["artifacts"][0]["sha256"]).unlink()
+    with pytest.raises(UnsupportedDecoderError, match="invalid row range"):
+        fetch_data(
+            "conformance:row-range-splits@1",
+            registry=registry,
+            cache_dir=tmp_path,
+            offline=True,
+            verify_decoded=False,
+        )
+
+
+@pytest.mark.parametrize("fault", ["duplicate", "bounds", "unselected", "digest"])
+def test_row_range_errors(tmp_path: Path, fault: str) -> None:
+    case = row_range_case()
+    dataset = case["manifest"]
+    representation = dataset["representation"]
+    ranges = representation["options"]["splits"]
+    if fault == "duplicate":
+        ranges[1]["name"] = ranges[0]["name"]
+        error = UnsupportedDecoderError
+    elif fault == "bounds":
+        ranges[0]["stop"] = 6
+        error = DecodeError
+    elif fault == "unselected":
+        dataset["artifacts"][0]["member"] = "bad.csv"
+        error = DecodeError
+    else:
+        representation["expect"]["verification"][0]["digest"] = "0" * 64
+        error = DecodedIntegrityError
+    registry = seed(case, tmp_path)
+    with pytest.raises(error):
+        fetch_data(
+            "conformance:row-range-splits@1",
+            registry=registry,
+            cache_dir=tmp_path,
+            offline=True,
+            verify_decoded=fault == "digest",
+        )
+
+
+@pytest.mark.parametrize(
+    "field, value", [("length", 4), ("type", "string"), ("name", "x")]
+)
+def test_row_range_manifest_checks_component_expectations(
+    field: str, value: object
+) -> None:
+    dataset = row_range_case()["manifest"]
+    dataset["representation"]["expect"]["components"][0][field] = value
+    with pytest.raises(ValueError):
+        dm_index.validate_manifest(dataset)
