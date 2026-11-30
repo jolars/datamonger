@@ -388,7 +388,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
         if artifact_format not in {"csv", "tsv"}:
             raise ValueError("delimited-text requires a CSV or TSV artifact")
         delimiters: tuple[str, ...] = (",",) if artifact_format == "csv" else ("\t",)
-        if artifact_format == "csv" and representation["decoder_version"] == 2:
+        if artifact_format == "csv" and representation["decoder_version"] >= 2:
             delimiters = (",", ";")
         if options.get("delimiter") not in delimiters:
             raise ValueError("artifact format and delimiter disagree")
@@ -680,7 +680,7 @@ def _validate_named_splits(dataset: Mapping[str, Any]) -> None:
 
 def _versioned_schema(record: Mapping[str, Any], name: str) -> str:
     version = record.get("schema_version")
-    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10):
         raise ValueError(f"unsupported {name} schema_version {version!r}")
     return f"{name}-v{version}.schema.json"
 

@@ -127,15 +127,22 @@ def write_draft(tmp_path: Path, draft: dict[str, Any]) -> Path:
     return path
 
 
+@pytest.mark.parametrize("header", [True, False])
 def test_build_derives_and_validates_delimited_manifest(
-    tmp_path: Path, local_server: tuple[str, ServerState]
+    tmp_path: Path, local_server: tuple[str, ServerState], header: bool
 ) -> None:
     base_url, state = local_server
+    draft = delimited_draft(base_url)
     contents = FIXTURE.read_bytes()
+    if not header:
+        contents = contents.split(b"\n", 1)[1]
+        draft["schema_version"] = 10
+        draft["representation"]["decoder_version"] = 3
+        draft["representation"]["options"]["header"] = False
     state.bodies["/mixed.csv"] = contents
 
     result = dm_add.build(
-        write_draft(tmp_path, delimited_draft(base_url)),
+        write_draft(tmp_path, draft),
         root=ROOT,
         retrieved_at=date(2026, 9, 5),
     )

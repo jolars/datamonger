@@ -174,10 +174,11 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         "representation",
     )
     decoder = _string(representation["decoder"], "representation.decoder")
+    supported_versions = (1, 2, 3) if decoder == "delimited-text" else (1, 2)
     if (
         decoder not in _SUPPORTED_DECODERS
         or type(representation["decoder_version"]) is not int
-        or representation["decoder_version"] not in (1, 2)
+        or representation["decoder_version"] not in supported_versions
         or (
             decoder
             in {
@@ -192,15 +193,15 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         )
     ):
         raise ValueError(
-            "dm-add supports delimited-text, libsvm, and libsvm-split "
-            "versions 1 and 2. It also supports version 1 of named-splits, "
+            "dm-add supports delimited-text versions 1 through 3, "
+            "libsvm and libsvm-split versions 1 and 2, and version 1 of named-splits, "
             "libsvm-multilabel, svmlight-ranking, graph-tables, hif, and "
             "sparse-label-join"
         )
     inputs = _mapping(representation["inputs"], "representation.inputs")
     roles = {"train", "test"} if decoder == "libsvm-split" else {"data"}
     if decoder == "named-splits":
-        if manifest["schema_version"] not in (4, 5, 6, 7, 8, 9):
+        if manifest["schema_version"] not in (4, 5, 6, 7, 8, 9, 10):
             raise ValueError("named-splits requires manifest schema 4")
         roles = {split["name"] for split in split_recipes(representation)}
     if decoder == "sparse-label-join":

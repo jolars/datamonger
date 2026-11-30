@@ -389,12 +389,18 @@ def test_upstream_verification_workflow_is_scheduled_and_opens_issues() -> None:
     assert "gh issue comment" in workflow
 
 
+@pytest.mark.parametrize("schema_version", [4, 10])
 def test_canary_verifies_named_splits_from_shared_fixture(
-    tmp_path: Path, local_server: tuple[str, ServerState]
+    tmp_path: Path, local_server: tuple[str, ServerState], schema_version: int
 ) -> None:
     corpus = ROOT / "tests/conformance"
     case = json.loads((corpus / "named-splits.json").read_bytes())["cases"][0]
     dataset = case["manifest"]
+    if schema_version == 10:
+        dataset["schema_version"] = 10
+        split = dataset["representation"]["options"]["splits"][-1]
+        split["decoder_version"] = 3
+        split["options"].update(header=False, skip_lines=1)
     base_url, state = local_server
     for artifact in dataset["artifacts"]:
         route = f"/{artifact['name']}"
@@ -402,7 +408,9 @@ def test_canary_verifies_named_splits_from_shared_fixture(
             (corpus / case["artifact_paths"][artifact["name"]]).read_bytes()
         )
         artifact["downloads"] = [{"kind": "upstream", "url": base_url + route}]
-    selector = _selector(tmp_path, base_url, state, [dataset], schema_version=4)
+    selector = _selector(
+        tmp_path, base_url, state, [dataset], schema_version=schema_version
+    )
     result = dm_canary.check(selector, root=ROOT)
     assert result.ok
     checks = [check for check in result.checks if check.kind == "dataset"]
