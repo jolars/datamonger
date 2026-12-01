@@ -33,9 +33,9 @@ registry_selector(release, index_sha256, index_url; schema_version=1) =
     Registry(release, index_sha256, index_url, schema_version)
 
 const BUNDLED_REGISTRY = Registry(
-    "1.7.0",
-    "0837dbe2f30bb1235de74b6bd4075aec46ff065ad9d5a408df4cec7a7178fa6e",
-    "https://github.com/jolars/datamonger/releases/download/registry-v1.7.0/index.json",
+    "1.9.0",
+    "bea311f882e32144834591edda0a0cecdd602bedee6fddb0463393f9e166d2de",
+    "https://github.com/jolars/datamonger/releases/download/registry-v1.9.0/index.json",
 )
 
 const _SESSION_REGISTRY = Ref{Union{Nothing,Registry}}(nothing)
