@@ -13,6 +13,7 @@ datasets:
       versions: ["2"]
     guyon2004-madelon:
       versions: ["1"]
+    # UCI Adult with the original training and test splits.
     kohavi1996:
       versions: ["1"]
     koussounadis2014:
