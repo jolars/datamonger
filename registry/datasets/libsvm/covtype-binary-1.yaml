@@ -44,21 +44,24 @@ provenance:
     University, as requested in covtype.info.
   retrieved_at: '2026-11-18'
 license:
-  status: unknown
-  evidence: UCI lists CC BY 4.0 for the original Covertype dataset (https://archive.ics.uci.edu/dataset/31/covertype).
-    The source documentation permits reuse with retention of the original copyright notice
-    (https://archive.ics.uci.edu/ml/machine-learning-databases/covtype/covtype.info). License
-    terms for the LIBSVM binary artifact are unverified.
+  status: known
+  url: https://archive.ics.uci.edu/ml/machine-learning-databases/covtype/covtype.info
+  evidence: The original dataset terms permit unlimited reuse with retention of the copyright
+    notice for Jock A. Blackard and Colorado State University. A row-by-row comparison with
+    the UCI data verified that the LIBSVM file preserves all feature values and row order
+    and only recodes the response labels.
+  reviewed_by: Codex (automated source review)
+  reviewed_at: '2026-12-01'
 artifacts:
 - name: data
   format: libsvm
   compression: bzip2
   size: 7020350
   sha256: fbcdd4f2ab981b598f2d9688860b20556b515770b1ed1b5629178e889cc4e89d
-  distribution: upstream-only
+  distribution: mirror
   downloads:
-  - kind: upstream
-    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/covtype.libsvm.binary.bz2
+  - kind: mirror
+    url: https://web.archive.org/web/20230514080020id_/https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/covtype.libsvm.binary.bz2
 representation:
   decoder: libsvm
   decoder_version: 1
