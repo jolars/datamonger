@@ -73,6 +73,7 @@ def test_counts_follow_tasks_and_splits(catalog_root: Path) -> None:
             "type": "classification",
             "split": None,
             "samples": 150,
+            "columns": 5,
             "predictors": 4,
         }
     ]
@@ -86,6 +87,7 @@ def test_counts_follow_tasks_and_splits(catalog_root: Path) -> None:
             "type": "classification",
             "split": "test",
             "samples": 1186,
+            "columns": 181,
             "predictors": 180,
         },
         {
@@ -93,17 +95,52 @@ def test_counts_follow_tasks_and_splits(catalog_root: Path) -> None:
             "type": "classification",
             "split": "train",
             "samples": 2000,
+            "columns": 181,
             "predictors": 180,
         },
     ]
     assert entries["dna_scale"]["storage"] == "sparse"
     assert entries["wholesale-customers"]["tasks"] == []
     assert entries["wholesale-customers"]["dimensions"] == [
-        {"task": None, "type": None, "split": None, "samples": 440, "predictors": None}
+        {
+            "task": None,
+            "type": None,
+            "split": None,
+            "samples": 440,
+            "columns": 8,
+            "predictors": None,
+        }
     ]
     page = outputs[Path("libsvm/dna_scale/1.md")].decode()
-    assert "| default | classification | test | 1,186 | 180 |" in page
-    assert "| default | classification | train | 2,000 | 180 |" in page
+    assert "| default | classification | test | 1,186 | 181 | 180 |" in page
+    assert "| default | classification | train | 2,000 | 181 | 180 |" in page
+
+
+def test_catalog_reports_graph_and_hypergraph_structure(catalog_root: Path) -> None:
+    index = read_index(catalog_root)
+    index["schema_version"] = 8
+    graphs = json.loads((ROOT / "tests/conformance/graphs.json").read_bytes())
+    for case in graphs["cases"]:
+        manifest = case["manifest"]
+        index["datasets"].append(manifest)
+        index["defaults"].append(
+            {key: manifest[key] for key in ("source", "name", "version")}
+        )
+    write_snapshot(catalog_root, index)
+    outputs = dm_catalog.generate(catalog_root)
+
+    catalog = json.loads(outputs[Path("catalog.json")])
+    entries = {entry["name"]: entry for entry in catalog["datasets"]}
+    assert entries["graph"]["modality"] == "graph"
+    assert entries["graph"]["dimensions"][0]["edges"] == 2
+    assert entries["hif-undirected"]["modality"] == "hypergraph"
+    assert entries["hif-undirected"]["dimensions"][0]["hyperedges"] == 1
+    browser = outputs[Path("index.md")].decode()
+    assert "| Structure |" in browser
+    assert "150 rows · 5 columns" in browser
+    assert "2 nodes · 2 edges" in browser
+    assert "2 nodes · 1 hyperedge" in browser
+    assert "| Nodes | Edges |" in outputs[Path("conformance/graph/1.md")].decode()
 
 
 def test_uses_bundled_snapshot_and_keeps_search_projection_small(
@@ -145,15 +182,20 @@ def test_feature_only_split_counts(
         if e["name"] == name
     )
     samples, predictors = (150, 4) if name == "iris" else (1186, 180)
+    columns = predictors + 1
     assert entry["dimensions"][0] == {
         "task": "default",
         "type": "classification",
         "split": "test",
         "samples": samples,
+        "columns": columns,
         "predictors": predictors,
     }
     page = outputs[Path(dataset["source"]) / name / "1.md"].decode()
-    assert f"| default | classification | test | {samples:,} | {predictors} |" in page
+    assert (
+        f"| default | classification | test | {samples:,} | {columns} | {predictors} |"
+        in page
+    )
 
 
 @pytest.mark.parametrize("split", [False, True])
@@ -178,10 +220,11 @@ def test_target_only_task_counts(catalog_root: Path, split: bool) -> None:
             "type": "classification",
             "split": "test" if split else None,
             "samples": 150,
+            "columns": 5,
             "predictors": None,
         }
     ]
-    assert "| 150 | Unknown |" in outputs[Path("uci/iris/1.md")].decode()
+    assert "| 150 | 5 | Unknown |" in outputs[Path("uci/iris/1.md")].decode()
 
 
 @pytest.mark.parametrize("name", ["iris", "dna_scale"])

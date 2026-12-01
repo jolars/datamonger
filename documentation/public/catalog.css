@@ -8,6 +8,7 @@
   background: var(--surface);
 }
 .catalog-field { display: grid; align-content: start; gap: .3rem; min-width: 0; }
+.catalog-field[hidden] { display: none; }
 .catalog-field > label { color: var(--muted); font-size: .8rem; font-weight: 600; }
 .catalog-field input, .catalog-field select {
   width: 100%;
@@ -50,7 +51,7 @@
 .catalog-availability { display: block; margin-top: .2rem; color: var(--muted); font-size: .75rem; white-space: normal; }
 .catalog-table p { margin: 0; }
 @media (min-width: 1100px) {
-  .catalog-categories { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .catalog-categories { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
   .catalog-ranges { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 500px) {

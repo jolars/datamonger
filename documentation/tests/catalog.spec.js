@@ -59,16 +59,81 @@ test('filters dimensions, handles split ranges, and sorts numerically', async ({
   expect(datasets).toHaveLength(4);
   await page.route('**/datasets/catalog.json', route => route.fulfill({ json: { ...catalog, datasets } }));
   await openCatalog(page, '/datasets/?min_samples=1000&max_samples=2000');
+  await expect(page.getByLabel('Data type', { exact: true })).toHaveCount(0);
+  await expect(table(page).getByRole('columnheader', { name: 'Rows', exact: true })).toBeVisible();
+  await expect(table(page).getByRole('columnheader', { name: 'Columns', exact: true })).toBeVisible();
+  await expect(table(page).getByRole('columnheader', { name: 'Feature columns', exact: true })).toBeVisible();
   await expect(results(page)).toHaveText(['DNA Scale']);
   await expect(table(page)).toContainText('1,186–2,000');
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await page.getByText('Filter by dimensions', { exact: true }).click();
-  await page.getByLabel('Shape', { exact: true }).selectOption('wide');
-  await page.getByLabel('Sort by', { exact: true }).selectOption('samples-asc');
+  await page.getByLabel('Shape', { exact: true }).selectOption({ label: 'More feature columns than rows (p > n)' });
+  await page.getByLabel('Sort by', { exact: true }).selectOption({ label: 'Rows: low to high' });
   await expect(results(page)).toHaveText([
     'Colon Cancer', 'Trim32 expression in rat eye tissue', 'BRCA1 expression in TCGA breast cancer samples',
   ]);
   expect(new URL(page.url()).searchParams.get('shape')).toBe('wide');
+  expect(new URL(page.url()).searchParams.get('sort')).toBe('samples-asc');
+});
+
+test('filters and sorts structure within each data type', async ({ page }) => {
+  const iris = defaults.find(entry => entry.name === 'iris');
+  const dimension = { task: null, type: null, split: null };
+  const datasets = [
+    iris,
+    { ...iris, id: 'test:large@1', title: 'Large graph', modality: 'graph',
+      dimensions: [{ ...dimension, nodes: 100, edges: 500 }] },
+    { ...iris, id: 'test:small@1', title: 'Small graph', modality: 'graph',
+      dimensions: [{ ...dimension, nodes: 10, edges: 20 }] },
+    { ...iris, id: 'test:hif@1', title: 'Hypergraph', modality: 'hypergraph',
+      dimensions: [{ ...dimension, nodes: 1000, hyperedges: 2000 }] },
+  ];
+  await page.route('**/datasets/catalog.json', route => route.fulfill({ json: { ...catalog, datasets } }));
+  await openCatalog(page);
+  const type = page.getByLabel('Data type', { exact: true });
+  const sort = page.getByLabel('Sort by', { exact: true });
+  await expect(table(page).getByRole('columnheader', { name: 'Structure' })).toBeVisible();
+  await expect(table(page)).toContainText('150 rows · 5 columns');
+  await expect(table(page)).toContainText('100 nodes · 500 edges');
+  await expect(sort.locator('option[value="nodes-desc"]')).toBeDisabled();
+  await expect(sort.locator('option[value="size-desc"]')).toBeEnabled();
+  await expect(page.getByText('Filter by dimensions', { exact: true })).toBeHidden();
+
+  await type.selectOption('graph');
+  await sort.selectOption('nodes-asc');
+  await expect(results(page)).toHaveText(['Small graph', 'Large graph']);
+  await page.getByText('Filter by dimensions', { exact: true }).click();
+  await page.getByLabel('Minimum edges', { exact: true }).fill('100');
+  await expect(results(page)).toHaveText(['Large graph']);
+  await page.reload();
+  await expect(type).toHaveValue('graph');
+  await expect(page.getByLabel('Minimum edges', { exact: true })).toHaveValue('100');
+  await expect(results(page)).toHaveText(['Large graph']);
+
+  await type.selectOption('hypergraph');
+  await expect(page.getByLabel('Minimum edges', { exact: true })).toBeHidden();
+  await expect(page.getByLabel('Minimum hyperedges', { exact: true })).toBeVisible();
+  await expect(results(page)).toHaveText(['Hypergraph']);
+  expect(new URL(page.url()).searchParams.has('min_edges')).toBe(false);
+  await type.selectOption('');
+  await expect(sort).toHaveValue('relevance');
+  await expect(results(page)).toHaveCount(4);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL(/\/datasets\/$/);
+
+  await openCatalog(page, '/datasets/?min_samples=100&sort=predictors-desc');
+  await expect(type).toHaveValue('tabular');
+  await expect(results(page)).toHaveText(['Iris']);
+  await page.getByLabel('Minimum columns', { exact: true }).fill('5');
+  await expect(results(page)).toHaveText(['Iris']);
+  await page.getByLabel('Minimum feature columns', { exact: true }).fill('5');
+  await expect(results(page)).toHaveCount(0);
+
+  await openCatalog(page, '/datasets/?min_columns=5&sort=columns-desc');
+  await expect(type).toHaveValue('tabular');
+  await expect(sort).toHaveValue('columns-desc');
+  await expect(page.getByLabel('Minimum columns', { exact: true })).toHaveValue('5');
+  await expect(results(page)).toHaveText(['Iris']);
 });
 
 test('requires all numeric filters and the task filter to match the same task', async ({ page }) => {
@@ -83,7 +148,7 @@ test('requires all numeric filters and the task filter to match the same task', 
   await page.route('**/datasets/catalog.json', route => route.fulfill({ json: { ...catalog, datasets: [entry] } }));
   await openCatalog(page, '/datasets/?min_samples=50&min_predictors=50');
   await expect(results(page)).toHaveCount(0);
-  await page.getByLabel('Minimum predictors', { exact: true }).fill('');
+  await page.getByLabel('Minimum feature columns', { exact: true }).fill('');
   await expect(results(page)).toHaveText(['Different tasks']);
   await page.getByLabel('Task', { exact: true }).selectOption('classification');
   await expect(results(page)).toHaveCount(0);
@@ -130,9 +195,15 @@ test('ignores malformed URL values and reports contradictory ranges', async ({ p
   await expect(results(page)).toHaveCount(defaults.length);
   await expect(page.getByLabel('Task', { exact: true })).toHaveValue('');
   await page.getByText('Filter by dimensions', { exact: true }).click();
-  await page.getByLabel('Minimum samples', { exact: true }).fill('100');
-  await page.getByLabel('Maximum samples', { exact: true }).fill('10');
-  await expect(page.locator('.catalog-status[role="status"]')).toHaveText('Minimum samples must not exceed maximum samples.');
+  for (const dimension of ['rows', 'feature columns']) {
+    const min = page.getByLabel(`Minimum ${dimension}`, { exact: true });
+    const max = page.getByLabel(`Maximum ${dimension}`, { exact: true });
+    await min.fill('100');
+    await max.fill('10');
+    await expect(page.locator('.catalog-status[role="status"]')).toHaveText(`Minimum ${dimension} must not exceed maximum ${dimension}.`);
+    await min.fill('');
+    await max.fill('');
+  }
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(results(page)).toHaveCount(defaults.length);
 });
@@ -186,9 +257,13 @@ test('provides catalog navigation, details, and examples without JavaScript', as
   const contentWidth = await page.locator('.page-content').evaluate(element => element.getBoundingClientRect().width);
   const mainWidth = await page.locator('main').evaluate(element => element.getBoundingClientRect().width);
   expect(mainWidth).toBeCloseTo(contentWidth, 0);
+  await expect(page.getByRole('columnheader', { name: 'Rows', exact: true })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Feature columns', exact: true })).toBeVisible();
   await expect(page.locator('main table').getByRole('link')).toHaveCount(defaults.length);
   await page.locator('main table').getByRole('link', { name: 'Iris', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Iris', exact: true })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Rows', exact: true })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Feature columns', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Python', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'R', exact: true })).toBeVisible();
   const metadata = await page.getByRole('link', { name: 'complete registry record', exact: true }).getAttribute('href');

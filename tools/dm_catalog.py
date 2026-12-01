@@ -10,7 +10,7 @@ import re
 import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, Literal, TypedDict, cast
+from typing import Any, Literal, NotRequired, TypedDict, cast
 from urllib.parse import quote, urlsplit
 
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
@@ -20,6 +20,20 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SELECTOR = Path("packages/cli/assets/selector.json")
 DEFAULT_OUTPUT = Path("documentation/generated/datasets")
 COMPONENT_LIMIT = 30
+CountField = Literal["samples", "columns", "predictors", "nodes", "edges", "hyperedges"]
+STRUCTURE_FIELDS: dict[str, tuple[CountField, ...]] = {
+    "tabular": ("samples", "columns", "predictors"),
+    "graph": ("nodes", "edges"),
+    "hypergraph": ("nodes", "hyperedges"),
+}
+DIMENSION_LABELS = {
+    "samples": "Rows",
+    "columns": "Columns",
+    "predictors": "Feature columns",
+    "nodes": "Nodes",
+    "edges": "Edges",
+    "hyperedges": "Hyperedges",
+}
 
 
 class Dimension(TypedDict):
@@ -28,6 +42,10 @@ class Dimension(TypedDict):
     split: str | None
     samples: int | None
     predictors: int | None
+    columns: NotRequired[int | None]
+    nodes: NotRequired[int | None]
+    edges: NotRequired[int | None]
+    hyperedges: NotRequired[int | None]
 
 
 class Entry(TypedDict):
@@ -39,6 +57,7 @@ class Entry(TypedDict):
     description: str
     authors: list[str]
     tasks: list[str]
+    modality: str
     dimensions: list[Dimension]
     storage: str
     download_bytes: int | None
@@ -94,11 +113,62 @@ def load_snapshot(
 
 
 def dimensions(dataset: Mapping[str, Any]) -> list[Dimension]:
-    """Keep each task's feature count and each split's sample count together."""
+    """Keep counts for each task and split together."""
+    representation = dataset["representation"]
     components = {
         component["name"]: component
-        for component in dataset["representation"]["expect"]["components"]
+        for component in representation["expect"]["components"]
     }
+    modality = dataset["modality"]
+    if modality != "tabular":
+        counts = {
+            "nodes": components.get("nodes/id", {}).get("length"),
+        }
+        if modality == "graph":
+            counts["edges"] = components.get("edges/source", {}).get("length")
+        else:
+            counts["hyperedges"] = components.get("hyperedges/id", {}).get("length")
+        return [
+            {
+                "task": task["name"] if task else None,
+                "type": task["type"] if task else None,
+                "split": split or None,
+                "samples": None,
+                "predictors": None,
+                "nodes": counts["nodes"],
+                "edges": counts.get("edges"),
+                "hyperedges": counts.get("hyperedges"),
+            }
+            for task in dataset.get("tasks", []) or [None]
+            for split in (sorted(task.get("splits", {"": task})) if task else [""])
+        ]
+
+    decoder = representation["decoder"]
+    split_prefixes = {"": ""}
+    if decoder == "libsvm-split":
+        split_prefixes = {"train": "train_", "test": "test_"}
+    elif decoder == "sparse-label-join":
+        split_prefixes = {"train": "train/", "test": "test/"}
+    elif decoder == "named-splits":
+        split_prefixes = {
+            name: name.replace("~", "~0").replace("/", "~1") + "/"
+            for name in (split["name"] for split in representation["options"]["splits"])
+        }
+
+    shapes: dict[str, tuple[int | None, int | None]] = {}
+    for split, prefix in split_prefixes.items():
+        table = [
+            component
+            for name, component in components.items()
+            if name.startswith(prefix)
+        ]
+        lengths = {
+            component.get("length", component.get("rows")) for component in table
+        }
+        rows = lengths.pop() if len(lengths) == 1 else None
+        columns = sum(component.get("columns", 1) for component in table)
+        shapes[split] = (rows, columns if rows is not None else None)
+
     result: list[Dimension] = []
     for task in dataset.get("tasks", []):
         for split, binding in sorted(task.get("splits", {"": task}).items()):
@@ -113,31 +183,29 @@ def dimensions(dataset: Mapping[str, Any]) -> list[Dimension]:
             if sample_name is None:
                 sample_name = features[0] if isinstance(features, list) else features
             sample_component = components[sample_name]
+            rows = sample_component.get("length", sample_component.get("rows"))
+            table_rows, columns = shapes.get(split, shapes.get("", (None, None)))
             result.append(
                 {
                     "task": task["name"],
                     "type": task["type"],
                     "split": split or None,
-                    "samples": sample_component.get(
-                        "length", sample_component.get("rows")
-                    ),
+                    "samples": rows,
+                    "columns": columns if rows == table_rows else None,
                     "predictors": predictors,
                 }
             )
     if not result:
-        # A representation has variables, but only a task identifies predictors.
-        lengths = {
-            component.get("length", component.get("rows"))
-            for component in components.values()
-        }
-        result.append(
+        result.extend(
             {
                 "task": None,
                 "type": None,
-                "split": None,
-                "samples": lengths.pop() if len(lengths) == 1 else None,
+                "split": split or None,
+                "samples": rows,
+                "columns": columns,
                 "predictors": None,
             }
+            for split, (rows, columns) in sorted(shapes.items())
         )
     return result
 
@@ -156,6 +224,7 @@ def summarize(dataset: Mapping[str, Any], *, default: bool) -> Entry:
         "description": dataset["description"],
         "authors": dataset["provenance"].get("authors", []),
         "tasks": sorted({task["type"] for task in dataset.get("tasks", [])}),
+        "modality": dataset["modality"],
         "dimensions": dimensions(dataset),
         "storage": (
             "sparse"
@@ -219,11 +288,11 @@ def _count(value: int | None) -> str:
     return f"{value:,}" if value is not None else "Unknown"
 
 
-def _range(entry: Entry, field: Literal["samples", "predictors"]) -> str:
+def _range(entry: Entry, field: CountField) -> str:
     values = {
-        dimension[field]
+        dimension.get(field)
         for dimension in entry["dimensions"]
-        if dimension[field] is not None
+        if dimension.get(field) is not None
     }
     counts = cast(set[int], values)
     if not counts:
@@ -242,7 +311,15 @@ def _size(value: int | None) -> str:
     return f"{value:,} B"
 
 
+def _structure(entry: Entry, field: CountField) -> str:
+    count = _range(entry, field)
+    label = DIMENSION_LABELS[field].lower()
+    return f"{count} {label.removesuffix('s') if count == '1' else label}"
+
+
 def browser_page(entries: Sequence[Entry], selector: Mapping[str, Any]) -> str:
+    tabular_only = all(entry["modality"] == "tabular" for entry in entries)
+    tabular_fields = STRUCTURE_FIELDS["tabular"]
     rows = [
         [
             _link(
@@ -252,8 +329,17 @@ def browser_page(entries: Sequence[Entry], selector: Mapping[str, Any]) -> str:
             ),
             _text(entry["source"]),
             ", ".join(entry["tasks"]) or "No task specified",
-            _range(entry, "samples"),
-            _range(entry, "predictors"),
+            *(
+                [_range(entry, field) for field in tabular_fields]
+                if tabular_only
+                else [
+                    " · ".join(
+                        _structure(entry, field)
+                        for field in STRUCTURE_FIELDS[entry["modality"]]
+                        if field != "predictors"
+                    )
+                ]
+            ),
             _size(entry["download_bytes"]),
             _text(entry["license"]),
         ]
@@ -276,15 +362,18 @@ def browser_page(entries: Sequence[Entry], selector: Mapping[str, Any]) -> str:
                 "Dataset",
                 "Source",
                 "Task",
-                "Samples",
-                "Predictors",
+                *(
+                    [DIMENSION_LABELS[field] for field in tabular_fields]
+                    if tabular_only
+                    else ["Structure"]
+                ),
                 "Download",
                 "License",
             ],
             rows,
         )
-        + "\n\nCounts refer to individual tasks and splits. A range shows differences "
-        "between them. Predictor counts exclude targets and identifiers. "
+        + "\n\nTabular counts are shown per task and split. A range shows differences "
+        "between them. Feature column counts follow the task's input selection. "
         "Unknown values have not been established by the registry. "
         "Download sizes include all registered artifacts in their distributed form.\n"
     )
@@ -355,6 +444,7 @@ def dataset_page(
     errata: Sequence[Mapping[str, Any]],
 ) -> str:
     """Render human-readable metadata without expanding wide variable lists."""
+    fields = STRUCTURE_FIELDS[entry["modality"]]
     lines = [
         "---\nlayout: full\n---",
         f"# {_text(entry['title'])}",
@@ -368,23 +458,24 @@ def dataset_page(
         _prose(entry["description"]),
         "## Dimensions and tasks",
         _table(
-            ["Task", "Type", "Split", "Samples", "Predictors"],
+            ["Task", "Type", "Split", *(DIMENSION_LABELS[field] for field in fields)],
             [
                 [
                     _text(dimension["task"] or "No task specified"),
                     _text(dimension["type"] or "—"),
                     _text(dimension["split"] or "—"),
-                    _count(dimension["samples"]),
-                    _count(dimension["predictors"]),
+                    *(_count(dimension.get(field)) for field in fields),
                 ]
                 for dimension in entry["dimensions"]
             ],
         ),
-        "Predictor counts follow each task's feature selection and exclude targets "
-        "and identifiers. Sample counts are reported separately for each split.",
-        _retrieval(entry, selector),
-        "## Representation and variables",
     ]
+    if entry["modality"] == "tabular":
+        lines.append(
+            "Rows and columns describe the decoded table for each split. "
+            "Feature columns count the inputs selected by each task."
+        )
+    lines.extend([_retrieval(entry, selector), "## Representation and variables"])
     representation = dataset["representation"]
     components = representation["expect"]["components"]
     lines.extend(

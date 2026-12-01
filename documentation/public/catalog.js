@@ -14,6 +14,17 @@
     ['metadata-only', 'Metadata only'],
   ]);
   const maxReportAge = 48 * 60 * 60 * 1000;
+  const modalityLabels = { tabular: 'Tabular', graph: 'Graph', hypergraph: 'Hypergraph' };
+  const dimensionLabels = {
+    samples: 'Rows', columns: 'Columns', predictors: 'Feature columns',
+    nodes: 'Nodes', edges: 'Edges', hyperedges: 'Hyperedges',
+  };
+  const dimensionFields = {
+    tabular: ['samples', 'columns', 'predictors'],
+    graph: ['nodes', 'edges'],
+    hypergraph: ['nodes', 'hyperedges'],
+  };
+  const modalityOf = entry => entry.modality ?? 'tabular';
   let catalogPromise;
   let availabilityPromise;
   let current;
@@ -68,11 +79,16 @@
     availabilityLabels.get(report?.datasets?.[id]) ?? 'Unknown';
   const checkedAt = report => `${checkDate.format(Date.parse(report.checked_at))} UTC`;
   const countRange = (dimensions, field) => {
-    const values = dimensions.map(dimension => dimension[field]).filter(value => value !== null);
+    const values = dimensions.map(dimension => dimension[field]).filter(value => value != null);
     if (!values.length) return 'Unknown';
     const low = Math.min(...values);
     const high = Math.max(...values);
     return low === high ? formatNumber.format(low) : `${formatNumber.format(low)}–${formatNumber.format(high)}`;
+  };
+  const structureCount = (dimensions, field) => {
+    const count = countRange(dimensions, field);
+    const label = dimensionLabels[field].toLowerCase();
+    return `${count} ${count === '1' ? label.slice(0, -1) : label}`;
   };
   const size = bytes => {
     if (bytes === null) return 'Unknown';
@@ -149,24 +165,36 @@
     query.autocomplete = 'off';
     const categories = element('div', undefined, 'catalog-categories');
     form.append(categories);
+    const modalities = [...new Set(entries.map(modalityOf))];
+    const tabularOnly = modalities.length === 1 && modalities[0] === 'tabular';
+    const availableFields = [...new Set(modalities.flatMap(modality => dimensionFields[modality]))];
+    if (!tabularOnly) {
+      select('Data type', 'modality', [
+        ['', 'All data types'],
+        ...Object.entries(modalityLabels).filter(([modality]) => modalities.includes(modality)),
+      ], categories);
+    }
     select('Source', 'source', [['', 'All sources'], ...values('source').map(value => [value, value])], categories);
     select('Task', 'task', [['', 'All tasks'], ...[...new Set(entries.flatMap(entry => entry.tasks))].sort().map(value => [value, value]), ['unspecified', 'No task specified']], categories);
     select('Representation', 'storage', [['', 'Any'], ...values('storage').map(value => [value, value])], categories);
     select('License', 'license', [['', 'All licenses'], ...values('license').map(value => [value, value])], categories);
-    select('Sort by', 'sort', [
+    const sortControl = select('Sort by', 'sort', [
       ['relevance', 'Relevance'], ['name', 'Name (A–Z)'],
-      ['samples-asc', 'Samples: low to high'], ['samples-desc', 'Samples: high to low'],
-      ['predictors-asc', 'Predictors: low to high'], ['predictors-desc', 'Predictors: high to low'],
+      ...availableFields.flatMap(field => [
+        [`${field}-asc`, `${dimensionLabels[field]}: low to high`],
+        [`${field}-desc`, `${dimensionLabels[field]}: high to low`],
+      ]),
       ['size-asc', 'Download: small to large'], ['size-desc', 'Download: large to small'],
     ], categories);
     const advanced = element('details', undefined, 'catalog-dimensions');
     advanced.append(element('summary', 'Filter by dimensions'));
     const ranges = element('div', undefined, 'catalog-ranges');
     advanced.append(ranges);
-    for (const [name, label] of [
-      ['min_samples', 'Minimum samples'], ['max_samples', 'Maximum samples'],
-      ['min_predictors', 'Minimum predictors'], ['max_predictors', 'Maximum predictors'],
-    ]) {
+    const rangeFields = availableFields.flatMap(field => [
+      [`min_${field}`, `Minimum ${dimensionLabels[field].toLowerCase()}`],
+      [`max_${field}`, `Maximum ${dimensionLabels[field].toLowerCase()}`],
+    ]);
+    for (const [name, label] of rangeFields) {
       const input = field(label, name, element('input'), ranges);
       input.type = 'number';
       input.min = '0';
@@ -175,7 +203,9 @@
       input.placeholder = 'Any';
       input.inputMode = 'numeric';
     }
-    select('Shape', 'shape', [['', 'Any shape'], ['wide', 'More predictors than samples (p > n)']], ranges);
+    if (modalities.includes('tabular')) {
+      select('Shape', 'shape', [['', 'Any shape'], ['wide', 'More feature columns than rows (p > n)']], ranges);
+    }
     form.append(advanced);
     const actions = element('div', undefined, 'catalog-actions');
     if (entries.some(entry => !entry.default)) {
@@ -191,13 +221,30 @@
 
     const value = name => controls.get(name)?.value || '';
     const number = name => value(name) === '' ? null : Number(value(name));
-    const matchingDimensions = entry => entry.dimensions.filter(dimension => {
+    const selectedModality = () => tabularOnly ? 'tabular' : value('modality');
+    const syncDimensionControls = fields => {
+      const active = new Set(fields.flatMap(field => [`min_${field}`, `max_${field}`]));
+      if (selectedModality() === 'tabular') active.add('shape');
+      for (const [name, input] of controls) {
+        if (input.type !== 'number' && name !== 'shape') continue;
+        input.parentElement.hidden = input.disabled = !active.has(name);
+        if (input.disabled) input.value = '';
+      }
+      advanced.hidden = !fields.length;
+      for (const option of sortControl.options) {
+        const [field] = option.value.split('-');
+        const available = !availableFields.includes(field) || fields.includes(field);
+        option.hidden = option.disabled = !available;
+      }
+      if (!sortControl.value || sortControl.selectedOptions[0].disabled) sortControl.value = 'relevance';
+    };
+    const matchingDimensions = (entry, fields) => entry.dimensions.filter(dimension => {
       if (value('task') && (dimension.type || 'unspecified') !== value('task')) return false;
-      for (const field of ['samples', 'predictors']) {
+      for (const field of fields) {
         const min = number(`min_${field}`);
         const max = number(`max_${field}`);
-        if (min !== null && (dimension[field] === null || dimension[field] < min)) return false;
-        if (max !== null && (dimension[field] === null || dimension[field] > max)) return false;
+        if (min !== null && (dimension[field] == null || dimension[field] < min)) return false;
+        if (max !== null && (dimension[field] == null || dimension[field] > max)) return false;
       }
       return value('shape') !== 'wide' || (
         dimension.predictors !== null && dimension.samples !== null && dimension.predictors > dimension.samples
@@ -205,10 +252,19 @@
     });
     const restore = () => {
       const params = new URL(location.href).searchParams;
+      const savedCount = value => /^\d+$/.test(value) && Number(value) <= Number.MAX_SAFE_INTEGER;
+      const tabularLink = !params.has('modality') && (
+        params.get('shape') === 'wide' ||
+        dimensionFields.tabular.some(field =>
+          savedCount(params.get(`min_${field}`)) ||
+          savedCount(params.get(`max_${field}`)) ||
+          [`${field}-asc`, `${field}-desc`].includes(params.get('sort'))
+        )
+      );
       for (const [name, input] of controls) {
-        const saved = params.get(name) || '';
+        const saved = (name === 'modality' && tabularLink ? 'tabular' : params.get(name)) || '';
         if (input.type === 'checkbox') input.checked = saved === '1';
-        else if (input.type === 'number') input.value = /^\d+$/.test(saved) && Number(saved) <= Number.MAX_SAFE_INTEGER ? saved : '';
+        else if (input.type === 'number') input.value = savedCount(saved) ? saved : '';
         else if (input.tagName === 'SELECT') input.value = Array.from(input.options).some(option => option.value === saved) ? saved : input.options[0].value;
         else input.value = saved;
       }
@@ -226,29 +282,38 @@
       history.replaceState(history.state, '', url);
     };
     const render = (updateUrl = true) => {
+      const modality = selectedModality();
+      const fields = dimensionFields[modality] || [];
+      syncDimensionControls(fields);
       if (!form.checkValidity()) {
         status.textContent = 'Enter nonnegative whole numbers for dimensions.';
         return;
       }
-      for (const field of ['samples', 'predictors']) {
+      for (const field of fields) {
         if (number(`min_${field}`) !== null && number(`max_${field}`) !== null && number(`min_${field}`) > number(`max_${field}`)) {
-          status.textContent = `Minimum ${field} must not exceed maximum ${field}.`;
+          const label = dimensionLabels[field].toLowerCase();
+          status.textContent = `Minimum ${label} must not exceed maximum ${label}.`;
           return;
         }
       }
       const text = value('q').trim();
       const scores = text ? new Map(search.search(text).map(result => [result.id, result.score])) : null;
       const available = entries.filter(entry => controls.get('versions')?.checked || entry.default);
+      const dimensionsByEntry = new Map();
       const matches = available.filter(entry =>
         (!scores || scores.has(entry.id)) &&
+        (!modality || modality === modalityOf(entry)) &&
         (!value('source') || value('source') === entry.source) &&
         (!value('storage') || value('storage') === entry.storage) &&
-        (!value('license') || value('license') === entry.license) &&
-        matchingDimensions(entry).length > 0
-      );
+        (!value('license') || value('license') === entry.license)
+      ).filter(entry => {
+        const dimensions = matchingDimensions(entry, fields);
+        dimensionsByEntry.set(entry, dimensions);
+        return dimensions.length > 0;
+      });
       const sortValue = (entry, field) => {
         if (field === 'size') return entry.download_bytes;
-        const values = matchingDimensions(entry).map(dimension => dimension[field]).filter(value => value !== null);
+        const values = dimensionsByEntry.get(entry).map(dimension => dimension[field]).filter(value => value != null);
         return values.length ? Math.min(...values) : null;
       };
       matches.sort((a, b) => {
@@ -268,7 +333,12 @@
       });
       const head = element('thead');
       const header = element('tr');
-      for (const title of ['Dataset', 'Source', 'Task', 'Samples', 'Predictors', 'Download', 'License']) {
+      const headers = [
+        'Dataset', 'Source', 'Task',
+        ...(fields.length ? fields.map(field => dimensionLabels[field]) : ['Structure']),
+        'Download', 'License',
+      ];
+      for (const title of headers) {
         const cell = element('th', title);
         cell.scope = 'col';
         header.append(cell);
@@ -276,7 +346,7 @@
       head.append(header);
       const body = element('tbody');
       for (const entry of matches) {
-        const dimensions = matchingDimensions(entry);
+        const dimensions = dimensionsByEntry.get(entry);
         const row = element('tr');
         const title = element('td');
         const link = element('a', entry.title);
@@ -286,7 +356,11 @@
         for (const text of [
           entry.source,
           [...new Set(dimensions.map(dimension => dimension.type || 'No task specified'))].join(', '),
-          countRange(dimensions, 'samples'), countRange(dimensions, 'predictors'),
+          ...(fields.length ? fields.map(field => countRange(dimensions, field)) : [
+            dimensionFields[modalityOf(entry)].filter(field => field !== 'predictors').map(field =>
+              structureCount(dimensions, field)
+            ).join(' · '),
+          ]),
         ]) row.append(element('td', text));
         const download = element('td', size(entry.download_bytes));
         const badge = element('span', availabilityLabel(availability, entry.id), 'catalog-availability');
@@ -298,7 +372,7 @@
       if (!matches.length) {
         const row = element('tr');
         const cell = element('td', 'No datasets match these filters. Try fewer filters or a different search.');
-        cell.colSpan = 7;
+        cell.colSpan = headers.length;
         row.append(cell);
         body.append(row);
       }
