@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/jolars/datamonger/compare/datamonger-python-v0.4.0...datamonger-python-v0.5.0) (2026-12-01)
+
+### Features
+
+- bundle registry 1.10.0 (#95) ([`e2b2983`](https://github.com/jolars/datamonger/commit/e2b29835425090201bf737e6f544a2be4c84bfac))
+- bundle registry 1.9.0 (#93) ([`9545f4c`](https://github.com/jolars/datamonger/commit/9545f4cfac9d0612e9316fde68e96f04c360526d))
+- decode named row-range splits in Python ([`95b723a`](https://github.com/jolars/datamonger/commit/95b723a1613b86f42313267872d8dd07509dd5f4))
+- decode ZIP artifact members in Python ([`ea3b039`](https://github.com/jolars/datamonger/commit/ea3b0392bcb03a38162b6229fc0a5e909c1a7565))
+- fetch headerless delimited tables in Python ([`5c252d9`](https://github.com/jolars/datamonger/commit/5c252d9a16bd52fe2b6313185ff54b9ee99ed049))
+- fetch sparse label joins in Python ([`a40a745`](https://github.com/jolars/datamonger/commit/a40a745cc8647002011afca897f85c1e96288a0c))
+
 ## [0.4.0](https://github.com/jolars/datamonger/compare/datamonger-python-v0.3.0...datamonger-python-v0.4.0) (2026-11-23)
 
 ### Features
