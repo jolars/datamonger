@@ -132,7 +132,7 @@ test('ignores malformed URL values and reports contradictory ranges', async ({ p
   await page.getByText('Filter by dimensions', { exact: true }).click();
   await page.getByLabel('Minimum samples', { exact: true }).fill('100');
   await page.getByLabel('Maximum samples', { exact: true }).fill('10');
-  await expect(page.locator('.catalog-status')).toHaveText('Minimum samples must not exceed maximum samples.');
+  await expect(page.locator('.catalog-status[role="status"]')).toHaveText('Minimum samples must not exceed maximum samples.');
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(results(page)).toHaveCount(defaults.length);
 });
@@ -154,26 +154,26 @@ test('shows recently checked download status in the catalog and detail', async (
     },
   }));
   await openCatalog(page, '/datasets/?q=iris');
-  await expect(page.locator('.catalog-availability')).toHaveText('Reachable with link issues');
+  await expect(page.locator('.catalog-availability[data-availability-id="uci:iris@1"]')).toHaveText('Reachable with link issues');
   await expect(page.getByText(/Download locations checked .+ UTC/)).toBeVisible();
-  await results(page).click();
+  await table(page).getByRole('link', { name: 'Iris', exact: true }).click();
   await expect(page.locator('main [data-index-sha256]'))
     .toContainText(/Reachable with link issues\. Checked .+ UTC/);
 });
 
-for (const reason of ['different registry', 'expired check']) {
-  test(`shows unknown availability for a ${reason}`, async ({ page }) => {
+for (const reason of ['stale report', 'different snapshot']) {
+  test(`shows unknown availability with a ${reason}`, async ({ page }) => {
     await page.route('**/datasets/availability.json', route => route.fulfill({
       json: {
         schema_version: 1,
-        index_sha256: reason === 'different registry' ? 'different' : catalog.registry.index_sha256,
-        checked_at: reason === 'expired check' ? '2000-01-01T00:00:00Z' : new Date().toISOString(),
+        index_sha256: reason === 'different snapshot' ? 'different' : catalog.registry.index_sha256,
+        checked_at: reason === 'stale report' ? '2000-01-01T00:00:00Z' : new Date().toISOString(),
         datasets: { 'uci:iris@1': 'reachable' },
       },
     }));
     await openCatalog(page, '/datasets/?q=iris');
     await expect(page.getByText('Download availability is unknown for this registry.')).toBeVisible();
-    await expect(page.locator('.catalog-availability')).toHaveText('Unknown');
+    await expect(page.locator('.catalog-availability[data-availability-id="uci:iris@1"]')).toHaveText('Unknown');
   });
 }
 
