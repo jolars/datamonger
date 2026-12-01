@@ -271,15 +271,18 @@ def test_versionary_target_must_agree_with_version_file(registry_root: Path) -> 
         dm_registry_release.prepare(registry_root)
 
 
-def test_pending_check_rejects_a_stale_collection(registry_root: Path) -> None:
+def test_collection_changes_only_invalidate_pending_snapshots(
+    registry_root: Path,
+) -> None:
     bump(registry_root)
     dm_registry_release.prepare(registry_root)
     path = registry_root / "registry/collection.yaml"
     source = yaml.safe_load(path.read_text())
     del source["datasets"]["uci"]["iris"]
     path.write_text(yaml.safe_dump(source))
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"release\.yaml"):
         dm_registry_release.check(registry_root, pending=True)
+    dm_registry_release.check(registry_root)
 
 
 def test_check_rejects_a_stale_latest_selector(registry_root: Path) -> None:

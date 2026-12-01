@@ -54,7 +54,7 @@ jobs:
             exit 1
           fi
           release_directory="registry/releases/$version"
-          uv run --project packages/python python tools/dm_registry_release.py check --pending
+          uv run --locked --project packages/python python tools/dm_registry_release.py check
           expected_url="https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/index.json"
           if [[ "$(jq -r .index_url "$release_directory/selector.json")" != "$expected_url" ]]; then
             echo "Selector does not match this repository and release tag." >&2
@@ -120,6 +120,7 @@ jobs:
 
       - name: Verify the published selector and upstream data
         id: canary
+        shell: bash
         env:
           RELEASE_DIRECTORY: ${{ steps.metadata.outputs.directory }}
         run: |
