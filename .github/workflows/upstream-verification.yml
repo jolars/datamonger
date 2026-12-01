@@ -40,6 +40,7 @@ jobs:
         run: uv sync --locked --all-groups
       - name: Re-fetch and verify upstream data
         id: canary
+        shell: bash
         continue-on-error: true
         run: |
           uv run python ../../tools/dm_canary.py \

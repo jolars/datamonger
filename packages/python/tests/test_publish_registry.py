@@ -129,3 +129,42 @@ def test_only_current_registry_gets_latest_badge(
     assert any(call[:2] == ["release", "edit"] for call in calls) == (
         current_release == "1.1.0"
     )
+
+
+@pytest.mark.parametrize("valid", [True, False])
+def test_public_index_must_match_the_selector(
+    publisher: tuple[dict[str, str], Path], valid: bool
+) -> None:
+    env, state = publisher
+    body = ROOT / "registry/releases/2026.09/index.json"
+    binary = state.with_name("curl")
+    binary.write_text(
+        f"#!{sys.executable}\n"
+        """import os
+import sys
+from pathlib import Path
+
+args = sys.argv[1:]
+assert args[-1].endswith("/index.json")
+Path(args[args.index("--output") + 1]).write_bytes(
+    Path(os.environ["PUBLIC_INDEX"]).read_bytes()
+)
+"""
+    )
+    binary.chmod(0o755)
+    env["PUBLIC_INDEX"] = str(body if valid else body.with_name("selector.json"))
+    script = next(
+        step["run"]
+        for step in WORKFLOW["jobs"]["publish"]["steps"]
+        if step.get("name") == "Verify the public index"
+    )
+
+    result = subprocess.run(
+        ["bash", "-euo", "pipefail", "-c", script],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert (result.returncode == 0) == valid, result.stderr

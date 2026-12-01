@@ -372,9 +372,9 @@ reviewed mirror locations and the digests of the bytes served there.
 
 6. Commit the registry change with `feat(registry): ...` or
    `fix(registry): ...`. Versionary prepares the release PR and its generated
-   snapshot. Review and independently verify the new records before merging that
-   PR; the publisher re-fetches manifests before publishing and runs the canary
-   against the published asset afterward.
+   snapshot. Review and independently verify the new records before merging
+   that PR. The publisher checks the public index against its selector. The
+   scheduled checks monitor upstream downloads independently.
 
 A release-scoped metadata improvement may retain a dataset version only when it
 obeys the [release evolution rules](https://github.com/jolars/datamonger/blob/main/spec/registry.md#release-evolution).

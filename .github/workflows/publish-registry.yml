@@ -68,29 +68,6 @@ jobs:
           echo "directory=$release_directory" >> "$GITHUB_OUTPUT"
           echo "draft=$(jq -r .isDraft <<< "$release")" >> "$GITHUB_OUTPUT"
 
-      - name: Reverify draft inputs against upstream data
-        if: steps.metadata.outputs.draft == 'true'
-        env:
-          RELEASE_DIRECTORY: ${{ steps.metadata.outputs.directory }}
-        run: |
-          uv run --project packages/python python - <<'PY'
-          import os
-          from pathlib import Path
-          import subprocess
-          import sys
-          import yaml
-
-          source = yaml.safe_load(
-              (Path(os.environ["RELEASE_DIRECTORY"]) / "release.yaml").read_text()
-          )
-          for manifest in source["manifests"]:
-              subprocess.run(
-                  [sys.executable, "tools/dm_add.py", manifest],
-                  check=True,
-                  stdout=subprocess.DEVNULL,
-              )
-          PY
-
       - name: Attach and verify the immutable index
         env:
           RELEASE_DIRECTORY: ${{ steps.metadata.outputs.directory }}
@@ -118,18 +95,18 @@ jobs:
         if: steps.metadata.outputs.draft == 'true'
         run: gh release edit "$RELEASE_TAG" --draft=false --latest=false
 
-      - name: Verify the published selector and upstream data
-        id: canary
-        shell: bash
+      - name: Verify the public index
         env:
           RELEASE_DIRECTORY: ${{ steps.metadata.outputs.directory }}
         run: |
-          uv run --project packages/python python tools/dm_canary.py \
-            "$RELEASE_DIRECTORY/selector.json" | tee "$RUNNER_TEMP/dm-canary.md"
-
-      - name: Publish canary summary
-        if: always() && steps.canary.outcome != 'skipped'
-        run: cat "$RUNNER_TEMP/dm-canary.md" >> "$GITHUB_STEP_SUMMARY"
+          selector="$RELEASE_DIRECTORY/selector.json"
+          index="$RUNNER_TEMP/public-registry-index.json"
+          url="$(jq -er .index_url "$selector")"
+          digest="$(jq -er .index_sha256 "$selector")"
+          curl --fail --silent --show-error --location \
+            --retry 4 --retry-all-errors --retry-max-time 30 --max-time 60 \
+            --output "$index" "$url"
+          printf '%s  %s\n' "$digest" "$index" | sha256sum --check
 
       - name: Mark the current stable registry as latest
         env:

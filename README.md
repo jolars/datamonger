@@ -11,7 +11,8 @@ CLI provides verified downloads for use with other tools.
 
 Each dataset has a versioned record describing its source, format, provenance,
 license, and citations. You can pin the registry and dataset version to keep an
-analysis reproducible.
+analysis reproducible. An uncached download depends on the availability of its
+registered sources.
 
 ## Installation
 
