@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.10.0](https://github.com/jolars/datamonger/compare/registry-v1.9.0...registry-v1.10.0) (2026-12-01)
+
+### Features
+
+- **registry:** queue Adult after the repaired 1.9 snapshot ([`768944a`](https://github.com/jolars/datamonger/commit/768944a31d5f50829b12c2ef98266e7ffad6210e))
+
 ## [1.9.0](https://github.com/jolars/datamonger/compare/registry-v1.8.0...registry-v1.9.0) (2026-11-30)
 
 ### Features
