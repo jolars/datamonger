@@ -3,7 +3,19 @@
   const initialized = new WeakSet();
   const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
   const formatNumber = new Intl.NumberFormat('en-US');
+  const checkDate = new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC',
+  });
+  const availabilityLabels = new Map([
+    ['reachable', 'Reachable'],
+    ['degraded', 'Reachable with link issues'],
+    ['unavailable', 'Unavailable'],
+    ['unknown', 'Check inconclusive'],
+    ['metadata-only', 'Metadata only'],
+  ]);
+  const maxReportAge = 48 * 60 * 60 * 1000;
   let catalogPromise;
+  let availabilityPromise;
   let current;
 
   const element = (tag, text, className) => {
@@ -34,7 +46,7 @@
           },
         });
         search.addAll(catalog.datasets);
-        return { entries: catalog.datasets, search };
+        return { entries: catalog.datasets, search, indexDigest: catalog.registry.index_sha256 };
       }).catch(error => {
         catalogPromise = undefined;
         throw error;
@@ -42,6 +54,19 @@
     }
     return catalogPromise;
   };
+  const loadAvailability = async indexDigest => {
+    availabilityPromise ??= fetch(new URL('datasets/availability.json', assets), {
+      signal: AbortSignal.timeout(10000),
+    }).then(response => response.ok ? response.json() : null).catch(() => null);
+    const report = await availabilityPromise;
+    if (report?.schema_version !== 1 || report.index_sha256 !== indexDigest ||
+        !report.datasets || typeof report.datasets !== 'object' || Array.isArray(report.datasets)) return null;
+    const age = Date.now() - Date.parse(report.checked_at);
+    return age >= 0 && age <= maxReportAge ? report : null;
+  };
+  const availabilityLabel = (report, id) =>
+    availabilityLabels.get(report?.datasets?.[id]) ?? 'Unknown';
+  const checkedAt = report => `${checkDate.format(Date.parse(report.checked_at))} UTC`;
   const countRange = (dimensions, field) => {
     const values = dimensions.map(dimension => dimension[field]).filter(value => value !== null);
     if (!values.length) return 'Unknown';
@@ -58,6 +83,17 @@
   };
 
   const initialize = async () => {
+    const detail = document.querySelector('main [data-availability-id][data-index-sha256]');
+    if (detail) {
+      if (initialized.has(detail)) return;
+      initialized.add(detail);
+      const report = await loadAvailability(detail.dataset.indexSha256);
+      detail.textContent = report
+        ? `Download status — ${availabilityLabel(report, detail.dataset.availabilityId)}. Checked ${checkedAt(report)}.`
+        : 'Download availability is unknown for this registry.';
+      detail.hidden = false;
+      return;
+    }
     const heading = document.querySelector('main #browse-datasets');
     const table = heading?.nextElementSibling;
     if (table?.tagName !== 'TABLE' || initialized.has(heading)) return;
@@ -65,9 +101,9 @@
     const status = element('p', 'Loading dataset search…', 'catalog-status');
     status.setAttribute('role', 'status');
     heading.after(status);
-    let entries, search;
+    let entries, search, indexDigest;
     try {
-      ({ entries, search } = await loadCatalog());
+      ({ entries, search, indexDigest } = await loadCatalog());
     } catch {
       if (heading.isConnected) status.textContent = 'Search could not load. Browse the table below, or reload the page to try again.';
       initialized.delete(heading);
@@ -78,6 +114,10 @@
     document.querySelector('main').classList.add('catalog-page');
     table.classList.add('catalog-table');
     table.setAttribute('aria-label', 'Dataset search results');
+    let availability;
+    const availabilityNote = element('p', undefined, 'catalog-status');
+    availabilityNote.hidden = true;
+    table.before(availabilityNote);
     const form = element('form', undefined, 'catalog-filters');
     form.setAttribute('role', 'search');
     form.setAttribute('aria-label', 'Dataset filters');
@@ -247,8 +287,12 @@
           entry.source,
           [...new Set(dimensions.map(dimension => dimension.type || 'No task specified'))].join(', '),
           countRange(dimensions, 'samples'), countRange(dimensions, 'predictors'),
-          size(entry.download_bytes), entry.license,
         ]) row.append(element('td', text));
+        const download = element('td', size(entry.download_bytes));
+        const badge = element('span', availabilityLabel(availability, entry.id), 'catalog-availability');
+        badge.dataset.availabilityId = entry.id;
+        download.append(badge);
+        row.append(download, element('td', entry.license));
         body.append(row);
       }
       if (!matches.length) {
@@ -267,6 +311,15 @@
     form.addEventListener('reset', () => { setTimeout(() => { advanced.open = false; render(); }, 0); });
     current = { restore: () => { restore(); render(false); } };
     current.restore();
+    availability = await loadAvailability(indexDigest);
+    if (!table.isConnected) return;
+    availabilityNote.textContent = availability
+      ? `Download locations checked ${checkedAt(availability)}. Datamonger verifies the files when you fetch them.`
+      : 'Download availability is unknown for this registry.';
+    availabilityNote.hidden = false;
+    for (const badge of table.querySelectorAll('[data-availability-id]')) {
+      badge.textContent = availabilityLabel(availability, badge.dataset.availabilityId);
+    }
   };
   document.addEventListener('diplodocus:before-page-change', () => { current = undefined; });
   document.addEventListener('diplodocus:page-change', initialize);

@@ -47,6 +47,7 @@
 .catalog-table td:first-child { min-width: 12rem; }
 .catalog-table td:nth-child(n+4) { white-space: nowrap; }
 .catalog-id { display: block; margin-top: .2rem; color: var(--muted); font-family: var(--font-code); font-size: .7rem; overflow-wrap: anywhere; }
+.catalog-availability { display: block; margin-top: .2rem; color: var(--muted); font-size: .75rem; white-space: normal; }
 .catalog-table p { margin: 0; }
 @media (min-width: 1100px) {
   .catalog-categories { grid-template-columns: repeat(5, minmax(0, 1fr)); }

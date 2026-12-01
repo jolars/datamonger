@@ -1,8 +1,10 @@
 """Install the catalog data, dependencies, and shared markup."""
 
 import argparse
+import json
 from contextlib import suppress
 from functools import partial
+from html import escape
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from shutil import copy2
@@ -19,6 +21,16 @@ def install(documentation: Path) -> None:
         raise SystemExit(
             "Generate the dataset catalog with python tools/dm_catalog.py."
         )
+    catalog = json.loads((generated / "catalog.json").read_bytes())
+    digest = escape(catalog["registry"]["index_sha256"])
+    dataset_pages = {
+        site
+        / "datasets"
+        / entry["source"]
+        / entry["name"]
+        / f"{entry['version']}.html": entry["id"]
+        for entry in catalog["datasets"]
+    }
     minisearch = documentation / "node_modules/minisearch"
     if not (minisearch / "dist/es/index.js").is_file():
         raise SystemExit(
@@ -37,7 +49,16 @@ def install(documentation: Path) -> None:
             html = before + after.removeprefix("\n")
         if "</head>" not in html:
             raise ValueError(f"Missing </head> in {page}")
-        page.write_text(html.replace("</head>", block + "</head>", 1), encoding="utf-8")
+        html = html.replace("</head>", block + "</head>", 1)
+        if page in dataset_pages and "data-availability-id=" not in html:
+            if "</h1>" not in html:
+                raise ValueError(f"Missing dataset title in {page}")
+            status = (
+                f'<p class="catalog-status" hidden data-index-sha256="{digest}" '
+                f'data-availability-id="{escape(dataset_pages[page])}"></p>'
+            )
+            html = html.replace("</h1>", "</h1>" + status, 1)
+        page.write_text(html, encoding="utf-8")
 
     copy2(minisearch / "dist/es/index.js", site / "minisearch.js")
     copy2(minisearch / "LICENSE.txt", site / "minisearch.LICENSE.txt")

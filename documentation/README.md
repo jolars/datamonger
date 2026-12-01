@@ -102,6 +102,14 @@ Generated catalog files are never edited manually. The generator removes only
 stale files listed in its previous output inventory. No dataset artifact is
 downloaded or included in the website.
 
+The [dataset availability workflow](../.github/workflows/dataset-availability.yml)
+probes the catalog's bundled snapshot daily at 03:17 UTC and when the bundle
+changes. It requests one byte from each distinct location and publishes the
+results at `/datasets/availability.json`. The catalog and dataset pages show
+results from the matching snapshot for up to 48 hours after the check.
+Reachability indicates that the registered locations responded. Clients verify
+full files when they download them.
+
 Generator regression tests run as part of `devenv test`. After building the
 site, run the browser tests with:
 
@@ -124,6 +132,12 @@ requests. Each push to `main` deploys the generated files as Worker static
 assets to `datamonger.dev`. A manual workflow dispatch from `main` can retry a
 failed deployment. The site requires no running Datamonger client or dataset
 source.
+
+The availability workflow writes its latest report to
+`automation/dataset-availability`. The Worker serves the report independently
+of site deploys. Run **Dataset availability** from `main` to refresh it manually.
+The [weekly canary](../.github/workflows/upstream-verification.yml) continues
+to verify artifact digests and decoded values.
 
 Set these GitHub repository secrets before the first deployment:
 

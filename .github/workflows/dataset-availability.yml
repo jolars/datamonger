@@ -1,0 +1,55 @@
+name: Dataset availability
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - packages/cli/assets/selector.json
+      - tools/dm_availability.py
+      - .github/workflows/dataset-availability.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dataset-availability
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.11"
+      - name: Check catalog download locations
+        run: |
+          uv sync --locked --no-install-project --project packages/python
+          uv run --no-sync --project packages/python python tools/dm_availability.py \
+            > "$RUNNER_TEMP/availability.json"
+          jq -r '.datasets | to_entries | group_by(.value)[] | "- \(.[0].value): \(length)"' \
+            "$RUNNER_TEMP/availability.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish the report
+        run: |
+          branch="refs/heads/automation/dataset-availability"
+          checkout="$RUNNER_TEMP/availability-report"
+          remote="$(git ls-remote --heads origin "$branch")"
+          if [[ -n "$remote" ]]; then
+            git fetch --depth=1 origin "$branch"
+            git worktree add --detach "$checkout" FETCH_HEAD
+          else
+            git worktree add --orphan -b dataset-availability "$checkout"
+          fi
+          cp "$RUNNER_TEMP/availability.json" "$checkout/availability.json"
+          cd "$checkout"
+          git add availability.json
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'chore: update dataset availability report'
+          git push origin "HEAD:$branch"

@@ -1,0 +1,112 @@
+from __future__ import annotations
+
+import importlib.util
+import sys
+from email.message import Message
+from io import BytesIO
+from pathlib import Path
+from unittest.mock import MagicMock
+from urllib.error import HTTPError
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parents[3] / "tools"
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+SPEC = importlib.util.spec_from_file_location(
+    "dm_availability", TOOLS / "dm_availability.py"
+)
+assert SPEC is not None and SPEC.loader is not None
+dm_availability = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(dm_availability)
+
+
+@pytest.mark.parametrize(
+    ("artifacts", "expected"),
+    [
+        ([["reachable"], ["reachable"]], "reachable"),
+        ([["missing", "reachable"], ["reachable"]], "degraded"),
+        ([["missing", "missing"], ["reachable"]], "unavailable"),
+        ([["missing", "unknown"], ["reachable"]], "unknown"),
+        ([[]], "metadata-only"),
+    ],
+)
+def test_availability_requires_a_location_for_each_artifact(
+    artifacts: list[list[str]], expected: str
+) -> None:
+    locations = {
+        f"https://example.org/{index}/{number}": status
+        for index, artifact in enumerate(artifacts)
+        for number, status in enumerate(artifact)
+    }
+    records = [
+        {
+            "distribution": "upstream-only" if artifact else "metadata-only",
+            "downloads": [
+                {"url": f"https://example.org/{index}/{number}"}
+                for number in range(len(artifact))
+            ],
+        }
+        for index, artifact in enumerate(artifacts)
+    ]
+    assert dm_availability.dataset_status(records, locations) == expected
+
+
+def test_probe_limits_response_reads_and_retries_transient_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    url = "https://example.org/data"
+    response = MagicMock()
+    response.status = 200
+    response.headers = Message()
+    response.geturl.return_value = url
+    response.read.return_value = b"x"
+    response.__enter__.return_value = response
+    headers = Message()
+    headers["Retry-After"] = "2"
+    opener = MagicMock(
+        side_effect=[HTTPError(url, 429, "rate limited", headers, BytesIO()), response]
+    )
+    sleep = MagicMock()
+    monkeypatch.setattr(dm_availability, "urlopen", opener)
+    monkeypatch.setattr(dm_availability.time, "sleep", sleep)
+
+    assert dm_availability.probe(url) == "reachable"
+    assert opener.call_args.args[0].get_header("Range") == "bytes=0-0"
+    response.read.assert_called_once_with(1)
+    response.__exit__.assert_called_once()
+    sleep.assert_called_once_with(2)
+
+
+def test_probe_reports_missing_files_without_retry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    url = "https://example.org/missing"
+    opener = MagicMock(side_effect=HTTPError(url, 404, "missing", Message(), BytesIO()))
+    monkeypatch.setattr(dm_availability, "urlopen", opener)
+
+    assert dm_availability.probe(url) == "missing"
+    opener.assert_called_once()
+
+
+def test_report_reuses_shared_locations(monkeypatch: pytest.MonkeyPatch) -> None:
+    url = "https://example.org/data"
+    probe = MagicMock(return_value="reachable")
+    monkeypatch.setattr(dm_availability, "probe", probe)
+    datasets = [
+        {
+            "source": "fixture",
+            "name": "repeated",
+            "version": version,
+            "artifacts": [
+                {"distribution": "upstream-only", "downloads": [{"url": url}]}
+            ],
+        }
+        for version in ("1", "2")
+    ]
+
+    assert dm_availability.check_datasets(datasets) == {
+        "fixture:repeated@1": "reachable",
+        "fixture:repeated@2": "reachable",
+    }
+    probe.assert_called_once_with(url)

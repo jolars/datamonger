@@ -144,6 +144,39 @@ test('keeps the static table available if search metadata fails to load', async 
   await expect(page.locator('main table').getByRole('link')).toHaveCount(defaults.length);
 });
 
+test('shows recently checked download status in the catalog and detail', async ({ page }) => {
+  await page.route('**/datasets/availability.json', route => route.fulfill({
+    json: {
+      schema_version: 1,
+      index_sha256: catalog.registry.index_sha256,
+      checked_at: new Date().toISOString(),
+      datasets: { 'uci:iris@1': 'degraded' },
+    },
+  }));
+  await openCatalog(page, '/datasets/?q=iris');
+  await expect(page.locator('.catalog-availability')).toHaveText('Reachable with link issues');
+  await expect(page.getByText(/Download locations checked .+ UTC/)).toBeVisible();
+  await results(page).click();
+  await expect(page.locator('main [data-index-sha256]'))
+    .toContainText(/Reachable with link issues\. Checked .+ UTC/);
+});
+
+for (const reason of ['different registry', 'expired check']) {
+  test(`shows unknown availability for a ${reason}`, async ({ page }) => {
+    await page.route('**/datasets/availability.json', route => route.fulfill({
+      json: {
+        schema_version: 1,
+        index_sha256: reason === 'different registry' ? 'different' : catalog.registry.index_sha256,
+        checked_at: reason === 'expired check' ? '2000-01-01T00:00:00Z' : new Date().toISOString(),
+        datasets: { 'uci:iris@1': 'reachable' },
+      },
+    }));
+    await openCatalog(page, '/datasets/?q=iris');
+    await expect(page.getByText('Download availability is unknown for this registry.')).toBeVisible();
+    await expect(page.locator('.catalog-availability')).toHaveText('Unknown');
+  });
+}
+
 test('provides catalog navigation, details, and examples without JavaScript', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
@@ -172,6 +205,7 @@ test('fits a narrow screen and loads search assets only on the catalog', async (
   await page.goto('/');
   expect(requests).not.toContain('/minisearch.js');
   expect(requests).not.toContain('/datasets/catalog.json');
+  expect(requests).not.toContain('/datasets/availability.json');
   await openCatalog(page);
   await expect(results(page)).toHaveCount(defaults.length);
   expect(requests).toContain('/minisearch.js');

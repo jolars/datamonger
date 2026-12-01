@@ -1,15 +1,46 @@
 const repository = "jolars/datamonger";
 const installer = "datamonger-installer.sh";
 const stableCliTag = /^datamonger-v\d+\.\d+\.\d+$/;
+const availabilityPath = "/datasets/availability.json";
+const availabilityUrl =
+  `https://raw.githubusercontent.com/${repository}/refs/heads/automation/dataset-availability/availability.json`;
+
+async function datasetAvailability(method) {
+  try {
+    const response = await fetch(availabilityUrl, {
+      method,
+      signal: AbortSignal.timeout(8000),
+      cf: { cacheEverything: true, cacheTtlByStatus: { "200": 300, "400-599": 0 } },
+    });
+    if (response.ok) {
+      return new Response(response.body, {
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=300",
+        },
+      });
+    }
+    if (response.status === 404) {
+      return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+    }
+  } catch (error) {
+    console.error("Could not load the dataset availability report", error);
+  }
+  return new Response(null, { status: 502, headers: { "Cache-Control": "no-store" } });
+}
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname !== "/install") {
+    const path = new URL(request.url).pathname;
+    if (path !== "/install" && path !== availabilityPath) {
       return env.ASSETS.fetch(request);
     }
 
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+    }
+    if (path === availabilityPath) {
+      return datasetAvailability(request.method);
     }
 
     try {
