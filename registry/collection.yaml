@@ -13,9 +13,6 @@ datasets:
       versions: ["2"]
     guyon2004-madelon:
       versions: ["1"]
-    # UCI Adult with the original training and test splits.
-    kohavi1996:
-      versions: ["1"]
     koussounadis2014:
       versions: ["1"]
     ma2009:
@@ -74,10 +71,6 @@ datasets:
       versions: ["1"]
     duke:
       versions: ["1"]
-    e2006-log1p:
-      versions: ["1"]
-    e2006-tfidf:
-      versions: ["1"]
     glass_scale:
       versions: ["1"]
     heart_scale:
@@ -91,8 +84,6 @@ datasets:
     news20:
       versions: ["1"]
     news20-binary:
-      versions: ["1"]
-    rcv1-binary:
       versions: ["1"]
     real-sim:
       versions: ["1"]

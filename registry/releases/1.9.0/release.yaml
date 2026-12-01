@@ -35,8 +35,6 @@ manifests:
 - registry/datasets/libsvm/covtype-binary-1.yaml
 - registry/datasets/libsvm/dna_scale-1.yaml
 - registry/datasets/libsvm/duke-1.yaml
-- registry/datasets/libsvm/e2006-log1p-1.yaml
-- registry/datasets/libsvm/e2006-tfidf-1.yaml
 - registry/datasets/libsvm/glass_scale-1.yaml
 - registry/datasets/libsvm/heart_scale-1.yaml
 - registry/datasets/libsvm/leukemia-1.yaml
@@ -44,7 +42,6 @@ manifests:
 - registry/datasets/libsvm/mushrooms-1.yaml
 - registry/datasets/libsvm/news20-1.yaml
 - registry/datasets/libsvm/news20-binary-1.yaml
-- registry/datasets/libsvm/rcv1-binary-1.yaml
 - registry/datasets/libsvm/real-sim-1.yaml
 - registry/datasets/libsvm/scene-classification-1.yaml
 - registry/datasets/libsvm/triazines_scale-1.yaml
@@ -162,12 +159,6 @@ defaults:
   name: duke
   version: '1'
 - source: libsvm
-  name: e2006-log1p
-  version: '1'
-- source: libsvm
-  name: e2006-tfidf
-  version: '1'
-- source: libsvm
   name: glass_scale
   version: '1'
 - source: libsvm
@@ -187,9 +178,6 @@ defaults:
   version: '1'
 - source: libsvm
   name: news20-binary
-  version: '1'
-- source: libsvm
-  name: rcv1-binary
   version: '1'
 - source: libsvm
   name: real-sim
