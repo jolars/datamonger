@@ -233,14 +233,21 @@ def test_candidate_release_preserves_its_curated_snapshot() -> None:
     } == identities
 
 
-def test_collection_contains_every_curated_dataset() -> None:
+def test_manifests_are_selected_or_referenced_by_a_release() -> None:
     collection, identities = dm_index.load_collection(ROOT)
-    paths = sorted(
+    paths = {
         path.relative_to(ROOT).as_posix()
         for path in (ROOT / "registry/datasets").glob("*/*.yaml")
-    )
-    assert collection["manifests"] == paths
-    for path in paths:
+    }
+    selected = set(collection["manifests"])
+    historical = {
+        manifest
+        for release in (ROOT / "registry/releases").glob("*/release.yaml")
+        for manifest in dm_index.load_yaml(release)["manifests"]
+    }
+    assert selected <= paths
+    assert paths - selected <= historical
+    for path in selected:
         manifest = dm_index.load_yaml(ROOT / path)
         assert identities[path] == (
             manifest["source"],
