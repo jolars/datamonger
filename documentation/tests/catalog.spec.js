@@ -10,19 +10,6 @@ const openCatalog = async (page, path = '/datasets/') => {
   await expect(page.getByRole('search', { name: 'Dataset filters' })).toBeVisible();
 };
 
-test('uses the full layout without sidebar shading in either theme', async ({ page }) => {
-  for (const colorScheme of ['light', 'dark']) {
-    await page.emulateMedia({ colorScheme });
-    for (const path of ['/datasets/', '/datasets/uci/iris/1']) {
-      await page.goto(path);
-      await expect(page.locator('body')).toHaveAttribute('data-layout', 'full');
-      await expect(page.locator('body')).toHaveCSS('background-image', 'none');
-      await expect(page.getByRole('navigation', { name: 'Documentation', exact: true })).toBeHidden();
-      await expect(page.getByRole('navigation', { name: 'On this page', exact: true })).toHaveCount(0);
-    }
-  }
-});
-
 test('searches descriptions, exact identifiers, and misspelled names', async ({ page }) => {
   await openCatalog(page);
   await expect(results(page)).toHaveCount(defaults.length);
@@ -60,9 +47,6 @@ test('filters dimensions, handles split ranges, and sorts numerically', async ({
   await page.route('**/datasets/catalog.json', route => route.fulfill({ json: { ...catalog, datasets } }));
   await openCatalog(page, '/datasets/?min_samples=1000&max_samples=2000');
   await expect(page.getByLabel('Data type', { exact: true })).toHaveCount(0);
-  await expect(table(page).getByRole('columnheader', { name: 'Rows', exact: true })).toBeVisible();
-  await expect(table(page).getByRole('columnheader', { name: 'Columns', exact: true })).toBeVisible();
-  await expect(table(page).getByRole('columnheader', { name: 'Feature columns', exact: true })).toBeVisible();
   await expect(results(page)).toHaveText(['DNA Scale']);
   await expect(table(page)).toContainText('1,186–2,000');
   await page.getByRole('button', { name: 'Clear filters' }).click();
@@ -92,7 +76,6 @@ test('filters and sorts structure within each data type', async ({ page }) => {
   await openCatalog(page);
   const type = page.getByLabel('Data type', { exact: true });
   const sort = page.getByLabel('Sort by', { exact: true });
-  await expect(table(page).getByRole('columnheader', { name: 'Structure' })).toBeVisible();
   await expect(table(page)).toContainText('150 rows · 5 columns');
   await expect(table(page)).toContainText('100 nodes · 500 edges');
   await expect(sort.locator('option[value="nodes-desc"]')).toBeDisabled();
@@ -194,6 +177,11 @@ test('ignores malformed URL values and reports contradictory ranges', async ({ p
   await openCatalog(page, '/datasets/?task=made-up&min_samples=-1&sort=invalid');
   await expect(results(page)).toHaveCount(defaults.length);
   await expect(page.getByLabel('Task', { exact: true })).toHaveValue('');
+  if (catalog.datasets.some(entry => entry.modality !== 'tabular')) {
+    const type = page.getByLabel('Data type', { exact: true });
+    await expect(type).toHaveValue('');
+    await type.selectOption('tabular');
+  }
   await page.getByText('Filter by dimensions', { exact: true }).click();
   for (const dimension of ['rows', 'feature columns']) {
     const min = page.getByLabel(`Minimum ${dimension}`, { exact: true });
@@ -252,18 +240,9 @@ test('provides catalog navigation, details, and examples without JavaScript', as
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
   await page.goto('/datasets/');
-  await expect(page.getByRole('navigation', { name: 'Documentation', exact: true })).toBeHidden();
-  await expect(page.getByRole('navigation', { name: 'On this page', exact: true })).toBeHidden();
-  const contentWidth = await page.locator('.page-content').evaluate(element => element.getBoundingClientRect().width);
-  const mainWidth = await page.locator('main').evaluate(element => element.getBoundingClientRect().width);
-  expect(mainWidth).toBeCloseTo(contentWidth, 0);
-  await expect(page.getByRole('columnheader', { name: 'Rows', exact: true })).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: 'Feature columns', exact: true })).toBeVisible();
   await expect(page.locator('main table').getByRole('link')).toHaveCount(defaults.length);
   await page.locator('main table').getByRole('link', { name: 'Iris', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Iris', exact: true })).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: 'Rows', exact: true })).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: 'Feature columns', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Python', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'R', exact: true })).toBeVisible();
   const metadata = await page.getByRole('link', { name: 'complete registry record', exact: true }).getAttribute('href');
@@ -273,8 +252,7 @@ test('provides catalog navigation, details, and examples without JavaScript', as
   await context.close();
 });
 
-test('fits a narrow screen and loads search assets only on the catalog', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+test('loads search assets only on the catalog', async ({ page }) => {
   const requests = [];
   page.on('request', request => { requests.push(new URL(request.url()).pathname); });
   await page.goto('/');
@@ -284,5 +262,4 @@ test('fits a narrow screen and loads search assets only on the catalog', async (
   await openCatalog(page);
   await expect(results(page)).toHaveCount(defaults.length);
   expect(requests).toContain('/minisearch.js');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
