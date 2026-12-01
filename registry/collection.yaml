@@ -62,6 +62,8 @@ datasets:
       versions: ["1"]
     a9a:
       versions: ["1"]
+    australian:
+      versions: ["1"]
     cadata:
       versions: ["1"]
     colon-cancer:

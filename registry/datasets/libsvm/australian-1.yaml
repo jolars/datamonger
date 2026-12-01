@@ -1,0 +1,89 @@
+schema_version: 5
+source: libsvm
+name: australian
+version: '1'
+title: Statlog Australian Credit Approval
+description: Anonymized credit card applications for binary approval classification. This
+  LIBSVM file contains the unscaled values for six numeric and eight numerically encoded categorical
+  attributes, with no predefined split.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://archive.ics.uci.edu/dataset/143/statlog%2Baustralian%2Bcredit%2Bapproval
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#australian
+    steps:
+    - kind: feature-encoding
+      description: The Statlog dataset represents categorical attributes with numeric codes.
+    - kind: imputation
+      description: The Statlog producers replaced missing categorical values with the attribute
+        mode and missing numeric values with the attribute mean.
+    - kind: label-mapping
+      description: The LIBSVM file maps UCI data-file labels 0 and 1 to -1 and +1.
+    notes: LIBSVM feature values match the UCI data file after conversion to single precision
+      and formatting to six decimal places.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: australian
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#australian
+  authors:
+  - Ross Quinlan
+  citations:
+  - citation: Quinlan, R. (1987). Statlog (Australian Credit Approval) [Dataset]. UCI Machine
+      Learning Repository. https://doi.org/10.24432/C59012.
+    role: dataset
+  retrieved_at: '2026-12-01'
+license:
+  status: known
+  identifier: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+  evidence: UCI licenses the Statlog Australian Credit Approval dataset under CC BY 4.0 (https://archive.ics.uci.edu/dataset/143/statlog%2Baustralian%2Bcredit%2Bapproval).
+    Row-by-row comparison verified that the LIBSVM file encodes the UCI data with numeric
+    rounding and recoded class labels.
+artifacts:
+- name: data
+  format: libsvm
+  compression: none
+  size: 115308
+  sha256: e11b85d6265a6cc8d07e3200fc04557009e6e2407331ea8d7910eddf199c2d1a
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/australian
+representation:
+  decoder: libsvm
+  decoder_version: 2
+  inputs:
+    data: data
+  options:
+    index_base: 1
+    feature_count: 14
+    duplicate_features: error
+    label_type: int64
+    row_order: source
+    target_name: response
+  expect:
+    components:
+    - name: features
+      kind: sparse_matrix
+      type: float64
+      rows: 690
+      columns: 14
+    - name: response
+      kind: vector
+      type: int64
+      length: 690
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 04e3c9dd65817db17f0fb49bc666dd8888e25365f71065962492027aabd81b19
+tasks:
+- name: default
+  type: classification
+  features: features
+  target: response

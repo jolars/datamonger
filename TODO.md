@@ -29,7 +29,7 @@ Register these catalog entries under the `libsvm` source. See the
 
 #### Binary classification
 
-- [ ] `australian`
+- [x] `australian`
 - [ ] `avazu`
 - [ ] `breast-cancer`
 - [ ] `cod-rna`
