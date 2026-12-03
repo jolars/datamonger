@@ -442,3 +442,33 @@ Clients return named training and test splits. Each split exposes
 `features`, `response`, `label_index_base` (0), `document_id`, and
 `label_codes`. Julia and R use one-based native matrix indexing. Tasks refer
 to the feature and response matrices by split.
+
+## RDS version 1
+
+Manifest schema 13 adds the top-level `rds` decoder version 1 for tabular
+datasets. The sole input role is `data`, with artifact format `rds`. The
+manifest declares compression in the usual way, including when a gzip file
+has an `.rds` suffix. The decompressed stream must contain one XDR object
+in R serialization version 2 or 3 and end after that object.
+
+The options are `layout` and an ordered, nonempty `components` array.
+Each selector has a unique output `name` and a `path` of exact, case-sensitive
+member names. Each path segment must resolve to one list member. An empty path
+selects a root atomic vector or matrix. For example, a selector for `X` can
+use `{"name":"features","path":["X"]}`. A matrix selector may add
+`"axis":"rows"` or `"axis":"columns"` to emit that axis's names as a
+string vector. The selected axis must have names.
+
+The `table` layout selects equal-length vector columns directly from a root
+data frame and returns a native data frame. The `arrays` layout returns
+vectors and matrices keyed by the output names. Table row names and matrix
+axis names carry no implicit components. Matrices use row-major logical order
+for canonical form 1, preserving their R coordinates.
+
+The decoder supports R logical, integer, double, and character values, along
+with base compact integer and real sequences and deferred integer-to-string
+coercions. Factors yield their level labels. R missing values clear the
+validity bit, while ordinary NaN retains a set validity bit. Infinite values
+fail decoding. Strings support ASCII, UTF-8, and Latin-1. Unsupported
+serialized records, unsupported selected classes, and missing or ambiguous
+members fail decoding.
