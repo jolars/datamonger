@@ -70,9 +70,9 @@
 #' recommended together. Optional roles describe a dataset, paper, or
 #' collection; roles do not imply recommendations.
 #'
-#' @param name A bare dataset name, `source:name`, or `source:name@version`.
-#' @param source Dataset source. Required for bare names; omit for qualified
-#'   references.
+#' @param name A dataset reference in `source:name` or `source:name@version`
+#'   form. You can drop the `datamonger:` prefix for curated datasets.
+#' @param source An explicit dataset source. Supply it with a bare dataset name.
 #' @param version Exact dataset version. Omit when embedded in `name`. An
 #'   omitted version selects the registry default.
 #' @param registry A strong selector, or `NULL` for the active selector.

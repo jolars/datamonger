@@ -361,46 +361,44 @@ active_registry <- function(project_dir = getwd()) {
     .abort_category("unknown-dataset", "invalid dataset reference")
   }
 
-  if (grepl(":|@", name)) {
-    pattern <- paste0(
-      "\\A([a-z0-9][a-z0-9._-]*):([a-z0-9][a-z0-9._-]*)",
-      "(?:@([A-Za-z0-9][A-Za-z0-9._+-]*))?\\z"
+  if (!grepl(":", name, fixed = TRUE)) {
+    if (is.null(source)) {
+      name <- paste0("datamonger:", name)
+    } else if (!grepl("@", name, fixed = TRUE)) {
+      return(list(source = source, name = name, version = version))
+    }
+  }
+
+  pattern <- paste0(
+    "\\A([a-z0-9][a-z0-9._-]*):([a-z0-9][a-z0-9._-]*)",
+    "(?:@([A-Za-z0-9][A-Za-z0-9._+-]*))?\\z"
+  )
+  matched <- regmatches(name, regexec(pattern, name, perl = TRUE))[[1]]
+
+  if (length(matched) == 0L) {
+    .abort_category("unknown-dataset", "invalid dataset reference")
+  }
+
+  if (!is.null(source)) {
+    stop(
+      "source must be omitted for a qualified dataset reference",
+      call. = FALSE
     )
-
-    matched <- regmatches(name, regexec(pattern, name, perl = TRUE))[[1]]
-
-    if (length(matched) == 0L) {
-      .abort_category("unknown-dataset", "invalid dataset reference")
-    }
-
-    if (!is.null(source)) {
-      stop(
-        "source must be omitted for a qualified dataset reference",
-        call. = FALSE
-      )
-    }
-
-    embedded_version <- if (nzchar(matched[[4]])) matched[[4]] else NULL
-
-    if (!is.null(embedded_version) && !is.null(version)) {
-      stop(
-        "version must be omitted when the reference includes it",
-        call. = FALSE
-      )
-    }
-
-    return(list(
-      source = matched[[2]],
-      name = matched[[3]],
-      version = embedded_version %||% version
-    ))
   }
 
-  if (is.null(source)) {
-    stop("source is required for a bare dataset name", call. = FALSE)
+  embedded_version <- if (nzchar(matched[[4]])) matched[[4]] else NULL
+  if (!is.null(embedded_version) && !is.null(version)) {
+    stop(
+      "version must be omitted when the reference includes it",
+      call. = FALSE
+    )
   }
 
-  list(source = source, name = name, version = version)
+  list(
+    source = matched[[2]],
+    name = matched[[3]],
+    version = embedded_version %||% version
+  )
 }
 
 .resolve_dataset <- function(index, source, name, version = NULL) {

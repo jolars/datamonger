@@ -1,25 +1,40 @@
 test_that("dataset references select the same data, artifacts, and metadata", {
   cache_dir <- tempfile("datamonger-cache-")
   seeded <- seed_conformance_cache(cache_dir)
+  index <- seeded$index
+  curated <- index$datasets[[1]]
+  curated$source <- "datamonger"
+  index$datasets <- c(index$datasets, list(curated))
+  curated$version <- "2"
+  index$datasets <- c(index$datasets, list(curated))
+  index$defaults <- c(
+    index$defaults,
+    list(list(source = "datamonger", name = "mixed_csv", version = "2"))
+  )
+  registry <- reseal_index(index, cache_dir)
   selections <- list(
-    list(name = "mixed_csv", source = "conformance"),
-    list(name = "conformance:mixed_csv"),
-    list(name = "conformance:mixed_csv", version = "1"),
-    list(name = "conformance:mixed_csv@1")
+    list("datamonger:mixed_csv@2", name = "mixed_csv"),
+    list("datamonger:mixed_csv@1", name = "mixed_csv", version = "1"),
+    list("datamonger:mixed_csv@1", name = "mixed_csv@1"),
+    list("conformance:mixed_csv@1", name = "mixed_csv", source = "conformance"),
+    list("conformance:mixed_csv@1", name = "conformance:mixed_csv"),
+    list("conformance:mixed_csv@1", name = "conformance:mixed_csv", version = "1"),
+    list("conformance:mixed_csv@1", name = "conformance:mixed_csv@1")
   )
   for (selection in selections) {
     arguments <- c(
-      selection,
-      list(registry = seeded$selector, cache_dir = cache_dir, offline = TRUE)
+      selection[-1L],
+      list(registry = registry, cache_dir = cache_dir, offline = TRUE)
     )
     info <- do.call(data_info, arguments)
     result <- do.call(fetch_data, c(arguments, list(return_info = TRUE)))
     artifact <- do.call(fetch_artifact, arguments)
-    expect_identical(info$dataset_id, "conformance:mixed_csv@1")
+    expect_identical(info$dataset_id, selection[[1L]])
     expect_identical(result$info$dataset_id, info$dataset_id)
-    expect_identical(info$source, "conformance")
-    expect_identical(info$name, "mixed_csv")
-    expect_identical(info$version, "1")
+    expect_identical(
+      paste0(info$source, ":", info$name, "@", info$version),
+      info$dataset_id
+    )
     expect_identical(result$info$verification, "decoded")
     expect_identical(dim(result$data), c(5L, 4L))
     expect_identical(
@@ -36,7 +51,7 @@ test_that("ambiguous arguments fail before registry loading", {
     "https://example.invalid/index"
   )
   selections <- list(
-    list(name = "mixed_csv"),
+    list(name = "mixed_csv@1", version = "1"),
     list(name = "conformance:mixed_csv", source = "conformance"),
     list(name = "conformance:mixed_csv", source = "other"),
     list(name = "conformance:mixed_csv@1", version = "1"),
@@ -76,7 +91,8 @@ test_that("malformed references fail as unknown datasets", {
     "conformance:mixed_csv\n",
     "Conformance:mixed_csv",
     "conformance:mixed/csv",
-    "mixed_csv@1"
+    "mixed_csv@",
+    "mixed_csv@1@2"
   )
   for (operation in list(fetch_data, data_info, fetch_artifact)) {
     for (reference in references) {
@@ -93,10 +109,15 @@ test_that("malformed references fail as unknown datasets", {
   }
 })
 
-test_that("qualified references preserve resolution errors", {
+test_that("unknown dataset references fail within the requested source", {
   cache_dir <- tempfile("datamonger-cache-")
   seeded <- seed_conformance_cache(cache_dir)
-  for (reference in c("conformance:missing", "conformance:mixed_csv@2")) {
+  for (reference in c(
+    "mixed_csv",
+    "mixed_csv@1",
+    "conformance:missing",
+    "conformance:mixed_csv@2"
+  )) {
     expect_error(
       data_info(
         reference,

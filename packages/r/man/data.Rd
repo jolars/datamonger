@@ -40,10 +40,10 @@ data_info(
 list_data(registry = NULL, cache_dir = NULL, offline = FALSE)
 }
 \arguments{
-\item{name}{A bare dataset name, \code{source:name}, or \code{source:name@version}.}
+\item{name}{A dataset reference in \code{source:name} or \code{source:name@version}
+form. You can drop the \verb{datamonger:} prefix for curated datasets.}
 
-\item{source}{The dataset source. Required for bare names; omit it for
-qualified references, even if the values would agree.}
+\item{source}{An explicit dataset source. Supply it with a bare dataset name.}
 
 \item{version}{An exact version. Omit it when the reference embeds a version,
 even if the values would agree. If neither form supplies a version, resolve

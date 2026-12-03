@@ -580,9 +580,9 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
 #' SHA-256 verification cannot be disabled. Decoded verification is enabled by
 #' default and may be disabled only explicitly.
 #'
-#' @param name A bare dataset name, `source:name`, or `source:name@version`.
-#' @param source The dataset source. Required for bare names; omit it for
-#'   qualified references, even if the values would agree.
+#' @param name A dataset reference in `source:name` or `source:name@version`
+#'   form. You can drop the `datamonger:` prefix for curated datasets.
+#' @param source An explicit dataset source. Supply it with a bare dataset name.
 #' @param version An exact version. Omit it when the reference embeds a version,
 #'   even if the values would agree. If neither form supplies a version, resolve
 #'   the registry default.

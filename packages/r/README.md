@@ -34,6 +34,9 @@ The reference `"uci:iris"` combines the source and dataset name. You can also
 write `fetch_data("iris", source = "uci")`. The first call downloads the data;
 later calls verify and reuse the cached files.
 
+You can omit the `datamonger:` prefix for curated datasets, as in
+`fetch_data("kohavi1996")`.
+
 Iris is returned as a data frame. Sparse datasets, such as those from LIBSVM,
 return a sparse feature matrix and a response vector:
 

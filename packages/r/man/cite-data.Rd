@@ -16,10 +16,10 @@ cite_data(
 )
 }
 \arguments{
-\item{name}{A bare dataset name, \code{source:name}, or \code{source:name@version}.}
+\item{name}{A dataset reference in \code{source:name} or \code{source:name@version}
+form. You can drop the \verb{datamonger:} prefix for curated datasets.}
 
-\item{source}{Dataset source. Required for bare names; omit for qualified
-references.}
+\item{source}{An explicit dataset source. Supply it with a bare dataset name.}
 
 \item{version}{Exact dataset version. Omit when embedded in \code{name}. An
 omitted version selects the registry default.}
