@@ -196,3 +196,36 @@ end
         @test_skip Datamonger._supports_zip_members()
     end
 end
+
+@testset "RDS fetch verifies tables and named arrays" begin
+    for case in read_json("conformance", "rds.json")["cases"]
+        mktempdir() do cache_dir
+            registry = seed_split_case(case, cache_dir, "gzip")
+            name = case["manifest"]["name"]
+            reference = "conformance:$name@1"
+            if get(ENV, "DM_REQUIRE_RDS", "") != "true" && !Datamonger._supports_rds()
+                @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
+                return
+            end
+            result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+            @test result.info.canonical_digest == case["manifest"]["representation"]["expect"]["verification"][1]["digest"]
+            if name == "rds-table"
+                @test result.data isa DataFrame
+                @test ismissing(result.data.score[1])
+                @test isnan(result.data.score[2])
+            else
+                @test isequal(result.data["X"], [1 3 missing; 2 4 6])
+                @test result.data["columns"] == ["a", "b", "c"]
+            end
+        end
+    end
+end
+
+
+@testset "All-missing RDS arrays retain their decoded element type" begin
+    component = Datamonger.LogicalDenseMatrix("x", "float64", 1, 2, [0.0, 0.0], [false, false])
+    matrix = Datamonger._rds_array(component)
+    @test eltype(matrix) == Union{Missing,Float64}
+    matrix[1, 2] = 4.5
+    @test isequal(matrix, [missing 4.5])
+end

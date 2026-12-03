@@ -44,6 +44,8 @@ function _decode_setup(setup, paths)
             append!(components, [_rename_component(c, _split_component_name(name, c.name)) for c in child.components])
         end
         return Decoded(DatasetSplits(names, data), Tuple(components))
+    elseif setup.decoder == "rds"
+        return _decode_rds(setup, paths[1])
     elseif setup.decoder == "sparse-label-join"
         return _decode_sparse_labels(setup, paths)
     elseif setup.decoder in ("graph-tables", "hif")
@@ -65,7 +67,7 @@ end
 
 function _row_split_recipe(representation, schema_version)
     fail(message) = throw(UnsupportedDecoderError(message))
-    schema_version === 12 || fail("named-splits version 2 requires manifest schema 12")
+    schema_version in (12, 13) || fail("named-splits version 2 requires manifest schema 12")
     options = get(representation, "options", nothing)
     options isa AbstractDict && Set(keys(options)) == Set(["table", "splits"]) ||
         fail("named-splits version 2 requires table and splits options")

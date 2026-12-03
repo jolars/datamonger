@@ -213,7 +213,7 @@ function _artifact_coding(artifact, schema)
     coding = get(artifact, "compression", nothing)
     if coding == "zip"
         member = get(artifact, "member", nothing)
-        schema in (11, 12) && member isa String && !isempty(member) && !occursin('\0', member) ||
+        schema in (11, 12, 13) && member isa String && !isempty(member) && !occursin('\0', member) ||
             throw(UnsupportedDecoderError("invalid ZIP artifact declaration"))
         _supports_zip_members() ||
             throw(UnsupportedDecoderError("ZIP members require an updated native library"))
@@ -352,6 +352,32 @@ function _native_decode_hif(path::String, compression, directed, node_id, edge_i
     result = GC.@preserve path roots ccall(
         _native_symbol(:dm_decode_hif), Ptr{Cvoid}, (_NativeArtifact, _NativeHifOptions),
         _native_artifact(path, compression), options,
+    )
+    return _with_native_result(_native_components, result)
+end
+
+function _supports_rds()
+    _native_symbol(:dm_abi_version)
+    return Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_decode_rds_v1) != C_NULL &&
+           Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_validate_rds_v1) != C_NULL
+end
+
+function _validate_rds_options(options::String)
+    _supports_rds() ||
+        throw(UnsupportedDecoderError("RDS requires an updated native artifact"))
+    result = GC.@preserve options ccall(
+        _native_symbol(:dm_validate_rds_v1), Ptr{Cvoid}, (_NativeBytes,),
+        _NativeBytes(options),
+    )
+    _with_native_result(_native_components, result)
+    return nothing
+end
+
+function _native_decode_rds(path::String, compression, options::String)
+    path = _zip_artifact_path(path, compression)
+    result = GC.@preserve path options ccall(
+        _native_symbol(:dm_decode_rds_v1), Ptr{Cvoid}, (_NativeArtifact, _NativeBytes),
+        _native_artifact(path, compression), _NativeBytes(options),
     )
     return _with_native_result(_native_components, result)
 end

@@ -56,6 +56,7 @@ jobs:
           DM_REQUIRE_SPARSE_LABEL_JOIN: "true"
           DM_REQUIRE_DELIMITED_V3: "true"
           DM_REQUIRE_ZIP_MEMBERS: "true"
+          DM_REQUIRE_RDS: "true"
         if: matrix.os == 'ubuntu-latest' && matrix.julia == '1'
         run: |
           julia tools/dm_julia_core.jl

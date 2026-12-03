@@ -220,7 +220,7 @@ end
 
 function _sparse_label_setup(dataset, representation)
     fail(message) = throw(UnsupportedDecoderError(message))
-    get(dataset, "schema_version", nothing) in (9, 10, 11, 12) &&
+    get(dataset, "schema_version", nothing) in (9, 10, 11, 12, 13) &&
         get(dataset, "modality", nothing) == "tabular" &&
         get(representation, "decoder_version", nothing) === 1 ||
         fail("sparse label joins require manifest schema 9 and decoder version 1")
@@ -270,4 +270,36 @@ function _decode_sparse_labels(setup, paths)
         end
         return Decoded(DatasetSplits(["train", "test"], data), components)
     end
+end
+
+function _rds_setup(dataset, representation)
+    dataset["schema_version"] === 13 && get(dataset, "modality", nothing) == "tabular" &&
+        get(representation, "decoder_version", nothing) === 1 ||
+        throw(UnsupportedDecoderError("RDS version 1 requires a schema 13 tabular manifest"))
+    artifacts = _representation_artifacts(dataset, representation, ["data"])
+    artifact = only(artifacts)
+    get(artifact, "format", nothing) == "rds" ||
+        throw(UnsupportedDecoderError("RDS requires an rds artifact"))
+    options = get(representation, "options", nothing)
+    encoded = JSON3.write(options)
+    _validate_rds_options(encoded)
+    return (; representation, decoder="rds", artifacts, options, encoded,
+        compression=_artifact_coding(artifact, dataset["schema_version"]))
+end
+
+function _rds_array(component)
+    T = eltype(component.values)
+    values = all(component.valid) ? component.values :
+        Union{Missing,T}[valid ? value : missing for (value, valid) in zip(component.values, component.valid)]
+    if component isa LogicalDenseMatrix
+        return permutedims(reshape(values, component.columns, component.rows))
+    end
+    return values
+end
+
+function _decode_rds(setup, path)
+    components = Tuple(_native_decode_rds(path, setup.compression, setup.encoded))
+    data = setup.options["layout"] == "table" ? _decoded_dataframe(components) :
+        Dict(component.name => _rds_array(component) for component in components)
+    return Decoded(data, components)
 end
