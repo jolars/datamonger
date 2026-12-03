@@ -96,7 +96,10 @@ def row_split_recipe(
     representation: Mapping[str, Any], schema_version: object
 ) -> tuple[Mapping[str, Any], tuple[RowSplit, ...]]:
     fail = UnsupportedDecoderError
-    if schema_version != 12 or type(representation.get("decoder_version")) is not int:
+    if (
+        schema_version not in (12, 13)
+        or type(representation.get("decoder_version")) is not int
+    ):
         raise fail("named-splits version 2 requires manifest schema 12")
     options = representation.get("options")
     if not isinstance(options, Mapping) or set(options) != {"table", "splits"}:

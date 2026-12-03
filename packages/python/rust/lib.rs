@@ -4,7 +4,7 @@ use std::fs::File;
 use std::path::PathBuf;
 
 use datamonger_core as core;
-use numpy::{IntoPyArray, PyReadonlyArray1};
+use numpy::{IntoPyArray, PyReadonlyArray1, PyUntypedArrayMethods};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyTuple};
@@ -140,11 +140,41 @@ fn to_python(py: Python<'_>, components: Vec<core::Component>) -> PyResult<Vec<P
                         values,
                     ))?
                 }
-                core::Shape::Dense { .. } => unreachable!("decoders produce vectors or CSR"),
+                core::Shape::Dense { rows, columns } => {
+                    models.getattr("LogicalDenseMatrix")?.call1((
+                        component.name,
+                        logical_type,
+                        rows,
+                        columns,
+                        values,
+                        component.valid.into_pyarray(py),
+                    ))?
+                }
             };
             Ok(result.unbind())
         })
         .collect()
+}
+
+#[pyfunction]
+fn validate_rds_options(options: &str) -> PyResult<()> {
+    core::RdsOptions::from_json_str(options)
+        .map(|_| ())
+        .map_err(decode_error)
+}
+
+#[pyfunction]
+fn decode_rds_v1(
+    py: Python<'_>,
+    path: PathBuf,
+    compression: &str,
+    options: &str,
+) -> PyResult<Vec<Py<PyAny>>> {
+    let options = core::RdsOptions::from_json_str(options).map_err(decode_error)?;
+    let components = run(py, |control| {
+        core::decode_rds_v1(reader(path, compression)?, &options, control)
+    })?;
+    to_python(py, components)
 }
 
 #[pyfunction]
@@ -335,13 +365,13 @@ fn decode_svmlight_ranking(
 }
 
 fn array<T: numpy::Element + Copy>(value: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
+    let array = value.extract::<PyReadonlyArray1<'_, T>>()?;
+    // NumPy may use an unaligned sentinel pointer for an empty allocation.
+    if array.is_empty() {
+        return Ok(Vec::new());
+    }
     // Iterate in logical order so sliced and noncontiguous arrays stay valid.
-    Ok(value
-        .extract::<PyReadonlyArray1<'_, T>>()?
-        .as_array()
-        .iter()
-        .copied()
-        .collect())
+    Ok(array.as_array().iter().copied().collect())
 }
 
 fn from_python(components: &Bound<'_, PyAny>) -> PyResult<Vec<core::Component>> {
@@ -537,6 +567,8 @@ fn validate_zip_member(py: Python<'_>, path: PathBuf, member: &str) -> PyResult<
 #[pymodule]
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(assemble_graph, module)?)?;
+    module.add_function(wrap_pyfunction!(validate_rds_options, module)?)?;
+    module.add_function(wrap_pyfunction!(decode_rds_v1, module)?)?;
     module.add_function(wrap_pyfunction!(decode_hif, module)?)?;
     module.add_function(wrap_pyfunction!(decode_delimited, module)?)?;
     module.add_function(wrap_pyfunction!(decode_libsvm, module)?)?;

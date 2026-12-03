@@ -40,6 +40,7 @@ from datamonger._models import (
     DecodedGraph,
     DecodedMultilabelSparseDataset,
     DecodedRankingSparseDataset,
+    DecodedRds,
     DecodedSparseDataset,
     DecodedSparseDatasetSplit,
     DecodedSplits,
@@ -47,12 +48,14 @@ from datamonger._models import (
     FetchInfo,
     FetchResult,
     LogicalComponent,
+    LogicalDenseMatrix,
     LogicalSparseMatrix,
     LogicalValueComponent,
     Pathish,
     Registry,
 )
 from datamonger._preprocessing import preprocessing_metadata
+from datamonger._rds import decode_rds, validate_rds_options
 from datamonger._registry import (
     load_registry,
     parse_dataset_reference,
@@ -150,7 +153,7 @@ def _artifacts_for_representation(
             f"representation inputs must be exactly {list(roles)!r}"
         )
     artifacts = _artifacts(dataset)
-    if dataset.get("schema_version") not in (11, 12) and any(
+    if dataset.get("schema_version") not in (11, 12, 13) and any(
         artifact.get("compression") == "zip" or "member" in artifact
         for artifact in artifacts
     ):
@@ -500,6 +503,14 @@ def _validate_components(
                 and expectation.get("type") == component.logical_type
                 and expectation.get("length") == len(component.values)
             )
+        elif isinstance(component, LogicalDenseMatrix):
+            matches = (
+                expectation.get("kind") == "dense_matrix"
+                and expectation.get("name") == component.name
+                and expectation.get("type") == component.logical_type
+                and expectation.get("rows") == component.rows
+                and expectation.get("columns") == component.columns
+            )
         elif isinstance(component, LogicalSparseMatrix):
             if expectation.get("kind") != "sparse_matrix":
                 raise DecodedIntegrityError(
@@ -560,7 +571,7 @@ def _prepare_graph_representation(
     decoder_version = representation.get("decoder_version")
     modality = "graph" if decoder == "graph-tables" else "hypergraph"
     if (
-        dataset.get("schema_version") not in (8, 9, 10, 11, 12)
+        dataset.get("schema_version") not in (8, 9, 10, 11, 12, 13)
         or dataset.get("modality") != modality
         or (type(decoder_version) is not int or decoder_version != 1)
     ):
@@ -582,9 +593,27 @@ def _prepare_representation(
     decoder = representation.get("decoder")
     decoder_version = representation.get("decoder_version")
     schema_version = dataset.get("schema_version")
+    if decoder == "rds":
+        if (
+            schema_version != 13
+            or type(decoder_version) is not int
+            or decoder_version != 1
+            or dataset.get("modality") != "tabular"
+        ):
+            raise UnsupportedDecoderError(
+                "RDS version 1 requires a schema 13 tabular manifest"
+            )
+        artifacts = _artifacts_for_representation(dataset, representation, ("data",))
+        if artifacts[0].get("format") != "rds":
+            raise UnsupportedDecoderError("RDS requires an rds artifact")
+        options = require_mapping(
+            representation.get("options"), "RDS options", UnsupportedDecoderError
+        )
+        validate_rds_options(options)
+        return decoder, artifacts, options, (_artifact_compression(artifacts[0]),)
     if decoder == "sparse-label-join":
         if (
-            schema_version not in (9, 10, 11, 12)
+            schema_version not in (9, 10, 11, 12, 13)
             or dataset.get("modality") != "tabular"
             or type(decoder_version) is not int
             or decoder_version != 1
@@ -617,25 +646,25 @@ def _prepare_representation(
     ):
         raise UnsupportedDecoderError("unsupported decoder or version")
 
-    if decoder_version == 2 and schema_version not in (5, 6, 7, 8, 9, 10, 11, 12):
+    if decoder_version == 2 and schema_version not in (5, 6, 7, 8, 9, 10, 11, 12, 13):
         raise UnsupportedDecoderError(
             "decoder version 2 requires manifest schema 5 or later"
         )
 
-    if decoder_version == 3 and schema_version not in (10, 11, 12):
+    if decoder_version == 3 and schema_version not in (10, 11, 12, 13):
         raise UnsupportedDecoderError(
             "delimited-text version 3 requires manifest schema 10"
         )
 
     if decoder == "libsvm-multilabel" and (
-        decoder_version != 1 or schema_version not in (6, 7, 8, 9, 10, 11, 12)
+        decoder_version != 1 or schema_version not in (6, 7, 8, 9, 10, 11, 12, 13)
     ):
         raise UnsupportedDecoderError(
             "multilabel LIBSVM version 1 requires manifest schema 6"
         )
 
     if decoder == "svmlight-ranking" and (
-        decoder_version != 1 or schema_version not in (7, 8, 9, 10, 11, 12)
+        decoder_version != 1 or schema_version not in (7, 8, 9, 10, 11, 12, 13)
     ):
         raise UnsupportedDecoderError(
             "SVMLight ranking version 1 requires manifest schema 7"
@@ -685,11 +714,14 @@ def _decode_leaf(
     compute_digest: bool = False,
 ) -> (
     DecodedTable
+    | DecodedRds
     | DecodedSparseDataset
     | DecodedSparseDatasetSplit
     | DecodedMultilabelSparseDataset
     | DecodedRankingSparseDataset
 ):
+    if decoder == "rds":
+        return decode_rds(paths[0], compressions[0], options)
     if decoder == "delimited-text":
         return decode_delimited_text(
             paths[0],
@@ -822,7 +854,7 @@ def fetch_data(
         )
         setups = (("delimited-text", table_artifacts, table_options, (compression,)),)
     elif decoder == "named-splits":
-        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9, 10, 11, 12):
+        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13):
             raise UnsupportedDecoderError("named-splits requires manifest schema 4")
         recipes = split_recipes(representation)
         inputs = _object(representation.get("inputs"), "representation.inputs")
@@ -851,6 +883,7 @@ def fetch_data(
             | DecodedMultilabelSparseDataset
             | DecodedRankingSparseDataset
             | DecodedGraph
+            | DecodedRds
             | DecodedSplits
         ] = []
         for child_index, (decoder, child_artifacts, options, compressions) in enumerate(
@@ -896,6 +929,7 @@ def fetch_data(
             | DecodedSparseDatasetSplit
             | DecodedSplits
             | DecodedGraph
+            | DecodedRds
         )
         if recipes:
             single_children = []

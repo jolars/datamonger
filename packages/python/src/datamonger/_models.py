@@ -204,8 +204,12 @@ class DecodedGraph:
     components: tuple[LogicalComponent, ...]
 
 
+RdsArrays: TypeAlias = dict[str, npt.NDArray[Any]]
+
+
 DatasetData: TypeAlias = (
-    pd.DataFrame
+    RdsArrays
+    | pd.DataFrame
     | GraphDataset
     | HypergraphDataset
     | SparseDataset
@@ -418,6 +422,12 @@ class LogicalDenseMatrix:
 LogicalValueComponent: TypeAlias = (
     LogicalComponent | LogicalDenseMatrix | LogicalSparseMatrix
 )
+
+
+@dataclass(frozen=True)
+class DecodedRds:
+    data: pd.DataFrame | RdsArrays
+    components: tuple[LogicalComponent | LogicalDenseMatrix, ...]
 
 
 @dataclass(frozen=True)

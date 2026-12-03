@@ -1,7 +1,11 @@
 from collections.abc import Sequence
 from pathlib import Path
 
-from datamonger._models import LogicalComponent, LogicalValueComponent
+from datamonger._models import (
+    LogicalComponent,
+    LogicalDenseMatrix,
+    LogicalValueComponent,
+)
 
 def decode_delimited(
     path: Path,
@@ -50,3 +54,9 @@ def decode_sparse_label_join(
     feature_count: int,
     label_count: int,
 ) -> list[LogicalValueComponent]: ...
+def validate_rds_options(options: str) -> None: ...
+def decode_rds_v1(
+    path: Path,
+    compression: str,
+    options: str,
+) -> list[LogicalComponent | LogicalDenseMatrix]: ...
