@@ -99,14 +99,13 @@ tasks:
         done
 
   test:cli:
-    desc: Check the standalone CLI and its reference
+    desc: Check the standalone CLI
     cmds:
       - |
         cd packages/cli
         cargo fmt --check
         cargo clippy --locked --all-targets -- -D warnings
         cargo test --locked
-        cargo run --locked --example generate_cli_docs -- --check
 
   test:fixtures:
     desc: Check shared conformance fixtures

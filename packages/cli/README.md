@@ -59,9 +59,5 @@ datamonger --selector .datamonger/selector.json list
 
 A selector fixes an index by SHA-256. Treat a selector obtained through an
 untrusted channel as untrusted; the checksum alone does not authenticate its
-publisher. See the [command-line
-reference](https://github.com/jolars/datamonger/blob/main/documentation/pages/cli-reference.md)
-for every command and option. It is generated from the clap definitions with
-clapdown; see
-[CONTRIBUTING.md](https://github.com/jolars/datamonger/blob/main/CONTRIBUTING.md#development-environment)
-for the regeneration command.
+publisher. For every command and option, see the
+[command-line reference](https://datamonger.dev/cli-reference).

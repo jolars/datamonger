@@ -120,7 +120,7 @@ presentation:
     built-with: true
 repositories:
   - id: datamonger
-    path: ..
+    path: .
     url: https://github.com/jolars/datamonger
 packages:
   - id: python
@@ -168,6 +168,21 @@ content:
     format: gfm
     execution:
       mode: never
+  - id: cli-reference
+    repository: datamonger
+    path: documentation/pages/cli-reference.md
+    mount: ""
+    generate:
+      command: [cargo, run, --locked, --quiet, --package, datamonger, --example, generate_cli_docs]
+    incremental:
+      extra-inputs:
+        - Cargo.toml
+        - Cargo.lock
+        - rust-toolchain.toml
+        - .cargo/config.toml
+        - packages/cli/Cargo.toml
+        - packages/cli/src/cli.rs
+        - packages/cli/examples/generate_cli_docs.rs
   - id: contributing
     owner: project
     repository: datamonger

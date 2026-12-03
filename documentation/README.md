@@ -4,11 +4,8 @@ Diplodocus builds the site at <https://datamonger.dev/> from authored guides,
 Python, R, and Julia API sources, and R package documents. Nine concepts connect
 equivalent operations across all three language clients.
 
-The [CLI reference](pages/cli-reference.md) is generated from the CLI's clap
-definitions with clapdown and committed with the authored guides. Regenerate it
-with
-`cargo run --locked --manifest-path packages/cli/Cargo.toml --example generate_cli_docs`
-after changing commands or help text. CI checks that the reference is current.
+On every documentation build, Diplodocus uses clapdown to render the CLI's
+clap definitions as the [command-line reference](https://datamonger.dev/cli-reference).
 
 ## Local preview
 
@@ -31,7 +28,7 @@ julia tools/dm_julia_core.jl
 julia --project=packages/julia -e 'using Pkg; Pkg.instantiate()'
 R CMD INSTALL --library=/tmp/datamonger-docs-library packages/r
 python tools/dm_catalog.py
-diplodocus build --config documentation/diplodocus.yaml --output documentation/site
+diplodocus build --output documentation/site
 npm ci --ignore-scripts --prefix documentation
 task docs:serve
 ```

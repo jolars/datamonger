@@ -217,7 +217,6 @@ Focused CLI commands from `packages/cli` are:
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
-cargo run --locked --example generate_cli_docs -- --check
 ```
 
 The CLI publishes to crates.io as `datamonger`. Its package includes the source,
@@ -226,11 +225,10 @@ fixtures and run before publication. To verify the packaged crate locally, run
 `cargo publish --locked --dry-run` from `packages/cli` (add `--allow-dirty` when
 testing uncommitted changes).
 
-The CLI reference is generated from `packages/cli/src/cli.rs` with clapdown.
-After changing commands or help text, run
-`cargo run --locked --example generate_cli_docs` from `packages/cli` and commit
-`documentation/pages/cli-reference.md`. CI and `devenv test` check that it is
-current.
+The documentation build generates the CLI reference from
+`packages/cli/src/cli.rs` with clapdown. To inspect the Markdown directly, run
+`cargo run --locked --quiet --package datamonger --example generate_cli_docs`
+from the repository root.
 
 From `packages/python`, run the live proof-registry test separately:
 

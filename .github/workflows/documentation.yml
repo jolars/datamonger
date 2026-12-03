@@ -71,7 +71,7 @@ jobs:
       - name: Generate dataset catalog
         run: uv run --no-sync --project packages/python python tools/dm_catalog.py
       - name: Build documentation site
-        run: uv run --no-sync --project packages/python diplodocus build --config documentation/diplodocus.yaml --output documentation/site
+        run: uv run --no-sync --project packages/python diplodocus build --output documentation/site
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
