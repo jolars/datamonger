@@ -74,9 +74,9 @@ presentation:
           provenance, and citations before downloading data.
       - title: Data frames and sparse matrices
         description: >-
-          Load tabular data and sparse features in Python, R, or Julia.
-          Datamonger checks that the clients decode the same values and
-          preserves registered train and test splits.
+          Load tabular data and sparse features in Python, R, Julia, or your
+          terminal. Datamonger checks that the clients decode the same values
+          and preserves registered train and test splits.
       - title: Versioned datasets and registries
         description: >-
           Pin a dataset version and a registry snapshot so you can retrieve and
