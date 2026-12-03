@@ -507,3 +507,44 @@ fn zip_artifact_exports_the_verified_archive() {
     assert!(exported.ends_with(".zip"));
     assert_eq!(fs::read(dir.path().join(exported)).unwrap(), archive);
 }
+
+#[test]
+fn schema_13_workspace_fetch_verifies_the_artifact() {
+    let dir = TempDir::new().unwrap();
+    let artifact = include_bytes!("../../../tests/conformance/artifacts/workspace-arrays.rda");
+    let index = |base: &str| {
+        let cases: Value =
+            serde_json::from_str(include_str!("../../../tests/conformance/rdata.json")).unwrap();
+        let mut dataset = cases["cases"][1]["manifest"].clone();
+        dataset["artifacts"][0]["downloads"][0]["url"] = json!(format!("{base}/workspace.rda"));
+        serde_json::to_vec(&json!({
+            "schema_version": 13,
+            "release": "test-0001",
+            "datasets": [dataset],
+            "defaults": [],
+        }))
+        .unwrap()
+    };
+    let (base, server) = server(|base| vec![("", index(base)), ("", artifact.to_vec())]);
+    let selector = fixture_selector(&dir, &index(&base), &base);
+    let output = command(
+        dir.path(),
+        &[
+            "--selector",
+            &selector,
+            "--cache-dir",
+            dir.path().join("cache").to_str().unwrap(),
+            "--json",
+            "fetch",
+            "conformance:workspace-arrays@1",
+        ],
+    );
+    server.join().unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["artifacts"][0]["sha256"], sha256(artifact));
+}
