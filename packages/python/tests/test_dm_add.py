@@ -623,3 +623,32 @@ def test_zip_authoring_reads_cp437_names_with_zip64_local_headers(
         "https://example.invalid",
         member="résumé.csv",
     )
+
+
+def test_build_derives_rds_manifest(
+    tmp_path: Path, local_server: tuple[str, ServerState]
+) -> None:
+    base_url, state = local_server
+    corpus = ROOT / "tests" / "conformance"
+    case = json.loads((corpus / "rds.json").read_bytes())["cases"][1]
+    draft = case["manifest"]
+    artifact = draft["artifacts"][0]
+    contents = gzip.compress(
+        (corpus / case["artifact_paths"][artifact["name"]]).read_bytes(), mtime=0
+    )
+    state.bodies["/arrays.rds"] = contents
+    artifact.update(
+        compression="gzip",
+        downloads=[{"kind": "upstream", "url": f"{base_url}/arrays.rds"}],
+    )
+    del artifact["size"], artifact["sha256"]
+    expected = draft["representation"].pop("expect")
+
+    result = dm_add.build(write_draft(tmp_path, draft), root=ROOT)
+    assert result.manifest["representation"]["expect"] == expected
+    assert "row 0: 0:1 1:3 2:<missing>" in result.report
+    assert "row 1: 0:2 1:4 2:6" in result.report
+    assert (
+        result.manifest["artifacts"][0]["sha256"]
+        == hashlib.sha256(contents).hexdigest()
+    )

@@ -35,6 +35,7 @@ from datamonger._models import (
     DecodedGraph,
     DecodedMultilabelSparseDataset,
     DecodedRankingSparseDataset,
+    DecodedRds,
     DecodedSparseDataset,
     DecodedSparseDatasetSplit,
     DecodedSplits,
@@ -61,6 +62,7 @@ _SUPPORTED_DECODERS = {
     "graph-tables",
     "hif",
     "sparse-label-join",
+    "rds",
 }
 _SAMPLE_ROWS = 3
 _SPARSE_SAMPLE_VALUES = 8
@@ -74,6 +76,7 @@ Decoded = (
     | DecodedSparseDatasetSplit
     | DecodedSplits
     | DecodedGraph
+    | DecodedRds
 )
 
 
@@ -154,7 +157,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         names.add(name)
         compression = _string(artifact["compression"], f"artifact {name} compression")
         _artifact_compression(artifact)
-        if compression == "zip" and manifest["schema_version"] not in (11, 12):
+        if compression == "zip" and manifest["schema_version"] not in (11, 12, 13):
             raise ValueError("ZIP artifacts require manifest schema 11 or later")
         if artifact["distribution"] == "metadata-only":
             raise ValueError(f"artifact {name} is metadata-only and cannot be authored")
@@ -189,6 +192,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
                 "graph-tables",
                 "hif",
                 "sparse-label-join",
+                "rds",
             }
             and representation["decoder_version"] != 1
         )
@@ -196,15 +200,15 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         raise ValueError(
             "dm-add supports delimited-text versions 1 through 3, "
             "libsvm, libsvm-split, and named-splits versions 1 and 2, and version 1 of "
-            "libsvm-multilabel, svmlight-ranking, graph-tables, hif, and "
-            "sparse-label-join"
+            "libsvm-multilabel, svmlight-ranking, graph-tables, hif, "
+            "sparse-label-join, and rds"
         )
     inputs = _mapping(representation["inputs"], "representation.inputs")
     roles = {"train", "test"} if decoder == "libsvm-split" else {"data"}
     if decoder == "named-splits" and representation["decoder_version"] == 2:
         _prepare_row_splits(manifest, representation)
     elif decoder == "named-splits":
-        if manifest["schema_version"] not in (4, 5, 6, 7, 8, 9, 10, 11, 12):
+        if manifest["schema_version"] not in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13):
             raise ValueError("named-splits requires manifest schema 4")
         roles = {split["name"] for split in split_recipes(representation)}
     if decoder == "sparse-label-join":
@@ -225,6 +229,8 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
                 f"{artifact_name!r}"
             )
     _mapping(representation["options"], "representation.options")
+    if decoder == "rds":
+        _prepare_representation(manifest, representation)
     return manifest
 
 
@@ -379,6 +385,7 @@ def _decode(
         recipe: Mapping[str, Any],
     ) -> (
         DecodedTable
+        | DecodedRds
         | DecodedSparseDataset
         | DecodedSparseDatasetSplit
         | DecodedMultilabelSparseDataset
@@ -412,7 +419,7 @@ def _decode(
                     "inputs": {"data": representation["inputs"][recipe["name"]]},
                 },
             )
-            assert not isinstance(child, DecodedSparseDatasetSplit)
+            assert not isinstance(child, (DecodedSparseDatasetSplit, DecodedRds))
             children.append(child)
         return assemble_splits(recipes, children)
     return decode(representation)
@@ -504,6 +511,18 @@ def _component_report(component: LogicalValueComponent) -> list[str]:
             ]
             if end - start > _SPARSE_SAMPLE_VALUES:
                 pairs.append("...")
+            lines.append(f"    row {row}: {' '.join(pairs) if pairs else '(empty)'}")
+    else:
+        for row in _sample_indices(component.rows):
+            pairs = []
+            for column in _sample_indices(component.columns):
+                index = row * component.columns + column
+                value = (
+                    _scalar(component.values[index])
+                    if component.valid[index]
+                    else "<missing>"
+                )
+                pairs.append(f"{column}:{value}")
             lines.append(f"    row {row}: {' '.join(pairs) if pairs else '(empty)'}")
     return lines
 

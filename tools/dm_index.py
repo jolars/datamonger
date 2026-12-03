@@ -416,6 +416,9 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
                 raise ValueError(
                     "sparse label join artifact format disagrees with its role"
                 )
+    elif decoder == "rds":
+        if artifact_by_name[inputs["data"]]["format"] != "rds":
+            raise ValueError("RDS requires an rds artifact")
     elif decoder == "hif":
         if artifact_by_name[inputs["data"]]["format"] != "hif":
             raise ValueError("HIF requires a HIF artifact")
@@ -494,6 +497,25 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             raise ValueError(
                 "sparse label join components disagree with the decoder recipe"
             )
+    elif decoder == "rds":
+        names = [entry["name"] for entry in options["components"]]
+        if names != list(component_by_name):
+            raise ValueError("RDS selectors and expected component names disagree")
+        for selector, component in zip(
+            options["components"], component_records, strict=True
+        ):
+            if component["kind"] not in {"vector", "dense_matrix"}:
+                raise ValueError("RDS components must be vectors or dense matrices")
+            if "axis" in selector and (component["kind"], component["type"]) != (
+                "vector",
+                "string",
+            ):
+                raise ValueError("RDS axis names must be string vectors")
+        if options["layout"] == "table" and (
+            any(component["kind"] != "vector" for component in component_records)
+            or len({component["length"] for component in component_records}) != 1
+        ):
+            raise ValueError("RDS table columns must be vectors of equal length")
     elif decoder == "delimited-text":
         columns = [
             _mapping(raw, "column")
@@ -707,6 +729,7 @@ def _versioned_schema(record: Mapping[str, Any], name: str) -> str:
         10,
         11,
         12,
+        13,
     ):
         raise ValueError(f"unsupported {name} schema_version {version!r}")
     return f"{name}-v{version}.schema.json"

@@ -93,7 +93,8 @@ def bundle(
     if (
         record.get("release") != release
         or type(record.get("schema_version")) is not int
-        or record.get("schema_version") not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
+        or record.get("schema_version")
+        not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13)
     ):
         raise ValueError("index release or schema does not match selector")
 
