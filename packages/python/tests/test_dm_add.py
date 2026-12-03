@@ -625,12 +625,13 @@ def test_zip_authoring_reads_cp437_names_with_zip64_local_headers(
     )
 
 
+@pytest.mark.parametrize("decoder", ["rds", "rdata"])
 def test_build_derives_rds_manifest(
-    tmp_path: Path, local_server: tuple[str, ServerState]
+    tmp_path: Path, local_server: tuple[str, ServerState], decoder: str
 ) -> None:
     base_url, state = local_server
     corpus = ROOT / "tests" / "conformance"
-    case = json.loads((corpus / "rds.json").read_bytes())["cases"][1]
+    case = json.loads((corpus / f"{decoder}.json").read_bytes())["cases"][1]
     draft = case["manifest"]
     artifact = draft["artifacts"][0]
     contents = gzip.compress(

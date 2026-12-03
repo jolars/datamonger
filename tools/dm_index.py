@@ -416,9 +416,9 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
                 raise ValueError(
                     "sparse label join artifact format disagrees with its role"
                 )
-    elif decoder == "rds":
-        if artifact_by_name[inputs["data"]]["format"] != "rds":
-            raise ValueError("RDS requires an rds artifact")
+    elif decoder in {"rds", "rdata"}:
+        if artifact_by_name[inputs["data"]]["format"] != decoder:
+            raise ValueError(f"{decoder} requires an artifact of the same format")
     elif decoder == "hif":
         if artifact_by_name[inputs["data"]]["format"] != "hif":
             raise ValueError("HIF requires a HIF artifact")
@@ -497,7 +497,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             raise ValueError(
                 "sparse label join components disagree with the decoder recipe"
             )
-    elif decoder == "rds":
+    elif decoder in {"rds", "rdata"}:
         names = [entry["name"] for entry in options["components"]]
         if names != list(component_by_name):
             raise ValueError("RDS selectors and expected component names disagree")
