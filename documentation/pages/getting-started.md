@@ -6,11 +6,10 @@ registry snapshot. The first download needs network access.
 
 ## Python
 
-Install from GitHub with Python 3.11 or newer. The source build requires Git, a
-stable Rust toolchain, and a C linker.
+Install from PyPI with Python 3.11 or newer.
 
 ```sh
-python -m pip install "git+https://github.com/jolars/datamonger.git#subdirectory=packages/python"
+python -m pip install datamonger
 ```
 
 ```python
@@ -46,11 +45,12 @@ discovery, citations, and offline use.
 
 ## Julia
 
-Install from GitHub into your active environment with Julia 1.10 or newer.
+Install from the General registry into your active environment with Julia 1.10
+or newer.
 
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/jolars/datamonger.git", subdir="packages/julia")
+Pkg.add("Datamonger")
 ```
 
 ```julia

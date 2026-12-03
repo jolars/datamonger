@@ -14,13 +14,13 @@ analysis reproducible.
 
 ## Installation
 
-Requires Julia 1.10 or newer. Install Datamonger into your active Julia
-environment directly from GitHub.
+Install Datamonger from the General registry into your active environment with
+Julia 1.10 or newer.
 
 ```julia
 using Pkg
 
-Pkg.add(url="https://github.com/jolars/datamonger.git", subdir="packages/julia")
+Pkg.add("Datamonger")
 
 using Datamonger
 ```

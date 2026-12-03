@@ -16,17 +16,13 @@ registered sources.
 
 ## Installation
 
-Install the client for your language directly from GitHub.
-
 ### Python
 
-Requires Python 3.11 or newer:
+Install from PyPI with Python 3.11 or newer.
 
 ```sh
-python -m pip install "git+https://github.com/jolars/datamonger.git#subdirectory=packages/python"
+python -m pip install datamonger
 ```
-
-Source installation requires Git, a stable Rust toolchain, and a C linker.
 
 ### R
 
@@ -42,11 +38,11 @@ package guide](packages/r/README.md) for platform requirements.
 
 ### Julia
 
-Requires Julia 1.10 or newer:
+Install from the General registry with Julia 1.10 or newer.
 
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/jolars/datamonger.git", subdir="packages/julia")
+Pkg.add("Datamonger")
 ```
 
 ### CLI
