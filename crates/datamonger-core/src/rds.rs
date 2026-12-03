@@ -93,6 +93,30 @@ impl RdsOptions {
     }
 }
 
+/// Validated version 1 workspace options.
+#[derive(Debug)]
+pub struct RDataOptions {
+    object: String,
+    selection: RdsOptions,
+}
+
+impl RDataOptions {
+    /// Validate the workspace object name and component selectors.
+    pub fn from_json_str(options: &str) -> Result<Self> {
+        let invalid = || Error::new(ErrorKind::UnsupportedDecoder, "invalid RData options");
+        let value: Value = serde_json::from_str(options).map_err(|_| invalid())?;
+        let Value::Object(mut fields) = value else {
+            return Err(invalid());
+        };
+        let object = match fields.remove("object") {
+            Some(Value::String(name)) if !name.is_empty() && !name.contains('\0') => name,
+            _ => return Err(invalid()),
+        };
+        let selection = RdsOptions::from_json(&Value::Object(fields)).map_err(|_| invalid())?;
+        Ok(Self { object, selection })
+    }
+}
+
 fn bad(message: &str) -> Error {
     Error::new(ErrorKind::Decode, format!("RDS: {message}"))
 }
@@ -675,6 +699,61 @@ pub fn decode_rds_v1<R: Read>(
     options: &RdsOptions,
     control: &mut dyn Control,
 ) -> Result<Vec<Component>> {
+    let mut reader = read_header(input, control, false)?;
+    let root = reader.object(0)?;
+    check_end(&mut reader.input)?;
+    select_components(&root, options, reader.control)
+}
+
+/// Decode one named object from a decompressed XDR workspace.
+pub fn decode_rdata_v1<R: Read>(
+    input: R,
+    options: &RDataOptions,
+    control: &mut dyn Control,
+) -> Result<Vec<Component>> {
+    let decode = || {
+        let mut reader = read_header(input, control, true)?;
+        let mut selected = None;
+        loop {
+            reader.control.checkpoint()?;
+            let flags = reader.int()? as u32;
+            if matches!(flags, 0 | 254) {
+                break;
+            }
+            // save() writes a chain of tagged, attribute-free pairlist nodes.
+            if flags & 255 != 2 || flags & (512 | 1024) != 1024 {
+                return Err(bad("expected a tagged workspace entry"));
+            }
+            let Data::Symbol(name) = reader.object(1)?.data else {
+                return Err(bad("invalid workspace object name"));
+            };
+            let value = reader.object(1)?;
+            if name.as_ref() == options.object && selected.replace(value).is_some() {
+                return Err(bad(&format!(
+                    "ambiguous workspace object {:?}",
+                    options.object
+                )));
+            }
+        }
+        check_end(&mut reader.input)?;
+        let root = selected
+            .ok_or_else(|| bad(&format!("missing workspace object {:?}", options.object)))?;
+        select_components(&root, &options.selection, reader.control)
+    };
+    decode().map_err(|error| {
+        if let Some(message) = error.to_string().strip_prefix("RDS: ") {
+            Error::new(error.kind, format!("RData: {message}"))
+        } else {
+            error
+        }
+    })
+}
+
+fn read_header<R: Read>(
+    input: R,
+    control: &mut dyn Control,
+    workspace: bool,
+) -> Result<Reader<'_, R>> {
     let mut reader = Reader {
         input,
         control,
@@ -683,12 +762,24 @@ pub fn decode_rds_v1<R: Read>(
         symbols: Vec::new(),
     };
     reader.control.checkpoint()?;
+    let workspace_version = if workspace {
+        match &reader.bytes::<5>()? {
+            b"RDX2\n" => Some(2),
+            b"RDX3\n" => Some(3),
+            _ => return Err(bad("expected an XDR workspace header")),
+        }
+    } else {
+        None
+    };
     if reader.bytes::<2>()? != *b"X\n" {
         return Err(bad("expected an XDR serialization header"));
     }
     reader.version = reader.int()?;
     if !matches!(reader.version, 2 | 3) {
         return Err(bad("unsupported serialization version"));
+    }
+    if workspace_version.is_some_and(|version| version != reader.version) {
+        return Err(bad("workspace and serialization versions disagree"));
     }
     reader.bytes::<8>()?;
     if reader.version == 3 {
@@ -698,26 +789,32 @@ pub fn decode_rds_v1<R: Read>(
         }
         reader.encoding = reader.string(size, false, false)?;
     }
-    let root = reader.object(0)?;
-    if reader
-        .input
-        .read(&mut [0])
-        .map_err(|e| bad(&e.to_string()))?
-        != 0
-    {
+    Ok(reader)
+}
+
+fn check_end(input: &mut impl Read) -> Result<()> {
+    if input.read(&mut [0]).map_err(|e| bad(&e.to_string()))? != 0 {
         return Err(bad("trailing bytes"));
     }
+    Ok(())
+}
+
+fn select_components(
+    root: &Object,
+    options: &RdsOptions,
+    control: &mut dyn Control,
+) -> Result<Vec<Component>> {
     if options.table && !root.has_class("data.frame") {
         return Err(bad("table layout requires a data frame"));
     }
     let mut components = Vec::with_capacity(options.selectors.len());
     for selector in &options.selectors {
-        reader.control.checkpoint()?;
+        control.checkpoint()?;
         let target = selector
             .path
             .iter()
-            .try_fold(&root, |obj, name| obj.member(name))?;
-        let component = target.component(selector, reader.control)?;
+            .try_fold(root, |obj, name| obj.member(name))?;
+        let component = target.component(selector, control)?;
         if options.table
             && (!matches!(component.shape, Shape::Vector)
                 || components

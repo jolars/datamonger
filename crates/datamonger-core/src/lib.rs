@@ -47,7 +47,7 @@ pub use decode::{
 pub use error::{Error, ErrorKind, Result};
 pub use graph::{assemble_graph, assemble_hypergraph, decode_hif, HifColumns, HifOptions};
 pub use model::{Component, DataType, Shape, Values};
-pub use rds::{decode_rds_v1, RdsOptions};
+pub use rds::{decode_rdata_v1, decode_rds_v1, RDataOptions, RdsOptions};
 
 /// A caller-supplied cancellation checkpoint. Implementations must return errors
 /// normally rather than unwind or jump across runtime boundaries.
