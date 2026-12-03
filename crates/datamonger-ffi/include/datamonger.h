@@ -81,6 +81,8 @@ DM_API DmResult *dm_assemble_hypergraph(uint32_t directed, DmTable nodes,
                                       DmTable hyperedges, DmTable incidences);
 DM_API DmResult *dm_validate_rds_v1(DmBytes options);
 DM_API DmResult *dm_decode_rds_v1(DmArtifact, DmBytes options);
+DM_API DmResult *dm_validate_rdata_v1(DmBytes options);
+DM_API DmResult *dm_decode_rdata_v1(DmArtifact, DmBytes options);
 DM_API DmResult *dm_decode_hif(DmArtifact, DmHifOptions);
 DM_API DmResult *dm_decode_delimited(DmArtifact, DmDelimitedOptions);
 /* Skip leading physical lines, then read a column header (1) or data (0). */

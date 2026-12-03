@@ -768,6 +768,39 @@ pub unsafe extern "C" fn dm_decode_rds_v1(artifact: DmArtifact, options: DmBytes
     })
 }
 
+/// Validate the JSON options for the version 1 RData decoder.
+///
+/// # Safety
+/// The options buffer must satisfy the borrowing contract in the C header.
+#[no_mangle]
+pub unsafe extern "C" fn dm_validate_rdata_v1(options: DmBytes) -> *mut DmResult {
+    boundary(|| {
+        let options = unsafe { text(options, ErrorKind::UnsupportedDecoder)? };
+        datamonger_core::RDataOptions::from_json_str(&options)?;
+        Ok(DmResult::new(Vec::new()))
+    })
+}
+
+/// Decode a verified RData artifact with the version 1 decoder.
+///
+/// # Safety
+/// All buffers must satisfy the borrowing contract in the C header.
+#[no_mangle]
+pub unsafe extern "C" fn dm_decode_rdata_v1(
+    artifact: DmArtifact,
+    options: DmBytes,
+) -> *mut DmResult {
+    boundary(|| {
+        let options = unsafe { text(options, ErrorKind::UnsupportedDecoder)? };
+        let options = datamonger_core::RDataOptions::from_json_str(&options)?;
+        let components =
+            datamonger_core::decode_rdata_v1(unsafe { reader(artifact)? }, &options, &mut || {
+                Ok(())
+            })?;
+        Ok(DmResult::new(components))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
