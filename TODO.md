@@ -7,8 +7,10 @@
 - [x] Support SVMLight ranking files with `qid` fields.
 - [ ] Support Excel workbooks (`.xlsx`) such as UCI's Online Retail dataset.
 - [x] Support RDS datasets, including direct fetches from Iowa Biostatistics.
-- [ ] Support `.rda` files from R packages
-- [ ] Support `.RData` files from R packages.
+- [ ] Support `.rda` and `.RData` workspaces. Let manifests select a named
+  object from the file.
+- [ ] Support xz-compressed RDS files and deferred strings backed by doubles
+  when an upstream dataset needs them.
 - [x] Expose the Rust core's headerless delimited-text support in registry
   manifests. Use the declared column names and types in order.
 - [x] Support selecting a named file from a ZIP artifact for decoding, such as
@@ -323,6 +325,9 @@ Use the source editions linked below and retain their attribution and reuse
 terms. Iowa's teaching files identify the studies and any transformations.
 [Iowa Biostatistics catalog](https://iowabiostat.github.io/data-sets/),
 [reviewed source revision](https://github.com/IowaBiostat/data-sets/tree/f6b782b919a76898dbc1f0421e96274ef6987b6d)
+
+- [ ] Register an upstream-only Iowa Biostatistics RDS dataset with a pinned
+  artifact and reviewed provenance.
 
 Four studies already have curated releases.
 [`brca1`](curation/brca1/1/README.md),
