@@ -12,10 +12,18 @@ use crate::error::{Error, Result};
 
 pub const BUNDLED_INDEX: &[u8] = include_bytes!("../assets/index.json");
 const BUNDLED_SELECTOR: &[u8] = include_bytes!("../assets/selector.json");
-const SCHEMAS: [(&str, &str); 27] = [
+const SCHEMAS: &[(&str, &str)] = &[
+    (
+        "https://datamonger.dev/spec/schema/index-v13.schema.json",
+        include_str!("../assets/index-v13.schema.json"),
+    ),
     (
         "https://datamonger.dev/spec/schema/index-v12.schema.json",
         include_str!("../assets/index-v12.schema.json"),
+    ),
+    (
+        "https://datamonger.dev/spec/schema/manifest-v13.schema.json",
+        include_str!("../assets/manifest-v13.schema.json"),
     ),
     (
         "https://datamonger.dev/spec/schema/manifest-v12.schema.json",
@@ -149,7 +157,7 @@ pub fn sha256(bytes: &[u8]) -> String {
 
 fn validate_schema(value: &Value, schema_name: &str) -> Result<()> {
     let mut registry = Registry::new();
-    for (uri, raw) in SCHEMAS {
+    for &(uri, raw) in SCHEMAS {
         let schema: Value = serde_json::from_str(raw)
             .map_err(|error| Error::new("unsupported-registry", error.to_string()))?;
         registry = registry
@@ -608,6 +616,27 @@ mod tests {
             .unwrap()
             .last_mut()
             .unwrap()["representation"]["options"]["splits"][0]["start"] = json!(-1);
+        assert!(validate_schema(&index, "index").is_err());
+    }
+
+    #[test]
+    fn registry_schema_supports_rds() {
+        let cases: Value =
+            serde_json::from_str(include_str!("../../../tests/conformance/rds.json")).unwrap();
+        let mut index = schema_test_index();
+        index["schema_version"] = json!(13);
+        let datasets = index["datasets"].as_array_mut().unwrap();
+        for case in cases["cases"].as_array().unwrap() {
+            datasets.push(case["manifest"].clone());
+        }
+        validate_schema(&index, "index").unwrap();
+        validate_index_semantics(&index).unwrap();
+
+        index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .last_mut()
+            .unwrap()["representation"]["decoder_version"] = json!(2);
         assert!(validate_schema(&index, "index").is_err());
     }
 
