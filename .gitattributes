@@ -16,3 +16,7 @@ packages/r/tests/testthat/fixtures/** text eol=lf
 packages/r/inst/extdata/** text eol=lf
 packages/r/inst/extdata/*.gz binary
 packages/julia/test/fixtures/** text eol=lf
+
+# Preserve R workspace fixture bytes across checkouts.
+**/*.rda binary
+**/*.RData binary

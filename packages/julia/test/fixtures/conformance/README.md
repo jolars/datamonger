@@ -65,3 +65,9 @@ and no header. It decodes to the same typed columns and canonical digest as
 R-generated artifacts cover XDR serialization versions 2 and 3, native
 tables, nested member selection, both matrix axes, and missing values.
 The golden digests use the independent Python canonical encoder.
+
+`rdata.json` exercises schema 13 and workspace decoder version 1. The
+artifacts were generated with R `save()` using the table and arrays from
+the corresponding RDS fixtures, with a named list before the selected
+object and an integer after it. Their canonical digests match the RDS
+goldens.

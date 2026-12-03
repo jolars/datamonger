@@ -1,0 +1,234 @@
+{
+  "cases": [
+    {
+      "artifact_paths": {
+        "data": "artifacts/workspace-table.RData"
+      },
+      "manifest": {
+        "artifacts": [
+          {
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/workspace-table.RData"
+              }
+            ],
+            "format": "rdata",
+            "name": "data",
+            "sha256": "2cf2df30755609cfc801b22e817626dc11d6e7ea0cae766a3e9ed6a423b43a68",
+            "size": 600
+          }
+        ],
+        "description": "Synthetic R workspace conformance data.",
+        "license": {
+          "identifier": "CC0-1.0",
+          "status": "known"
+        },
+        "modality": "tabular",
+        "name": "workspace-table",
+        "provenance": {
+          "landing_page": "https://example.invalid/datamonger/conformance",
+          "provider": "Datamonger",
+          "retrieved_at": "2026-08-29",
+          "upstream_name": "workspace-table"
+        },
+        "representation": {
+          "decoder": "rdata",
+          "decoder_version": 1,
+          "expect": {
+            "components": [
+              {
+                "kind": "vector",
+                "length": 3,
+                "name": "count",
+                "type": "int64"
+              },
+              {
+                "kind": "vector",
+                "length": 3,
+                "name": "score",
+                "type": "float64"
+              },
+              {
+                "kind": "vector",
+                "length": 3,
+                "name": "label",
+                "type": "string"
+              },
+              {
+                "kind": "vector",
+                "length": 3,
+                "name": "flag",
+                "type": "bool"
+              }
+            ],
+            "verification": [
+              {
+                "algorithm": "sha256",
+                "canonical_form": 1,
+                "digest": "ab0dc6db8a3823d09de9c1b962444e713fb03f4fd753b9367b098a89f32fe421"
+              }
+            ]
+          },
+          "inputs": {
+            "data": "data"
+          },
+          "options": {
+            "components": [
+              {
+                "name": "count",
+                "path": [
+                  "count"
+                ]
+              },
+              {
+                "name": "score",
+                "path": [
+                  "score"
+                ]
+              },
+              {
+                "name": "label",
+                "path": [
+                  "label"
+                ]
+              },
+              {
+                "name": "flag",
+                "path": [
+                  "flag"
+                ]
+              }
+            ],
+            "layout": "table",
+            "object": "names"
+          }
+        },
+        "schema_version": 13,
+        "source": "conformance",
+        "title": "R workspace table",
+        "version": "1"
+      }
+    },
+    {
+      "artifact_paths": {
+        "data": "artifacts/workspace-arrays.rda"
+      },
+      "manifest": {
+        "artifacts": [
+          {
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/workspace-arrays.rda"
+              }
+            ],
+            "format": "rdata",
+            "name": "data",
+            "sha256": "4f5bb677bbda01040f73baafff3468dd2cf502e94df672547e7a1b3895de12ac",
+            "size": 456
+          }
+        ],
+        "description": "Synthetic R workspace conformance data.",
+        "license": {
+          "identifier": "CC0-1.0",
+          "status": "known"
+        },
+        "modality": "tabular",
+        "name": "workspace-arrays",
+        "provenance": {
+          "landing_page": "https://example.invalid/datamonger/conformance",
+          "provider": "Datamonger",
+          "retrieved_at": "2026-08-29",
+          "upstream_name": "workspace-arrays"
+        },
+        "representation": {
+          "decoder": "rdata",
+          "decoder_version": 1,
+          "expect": {
+            "components": [
+              {
+                "columns": 3,
+                "kind": "dense_matrix",
+                "name": "X",
+                "rows": 2,
+                "type": "int64"
+              },
+              {
+                "kind": "vector",
+                "length": 3,
+                "name": "columns",
+                "type": "string"
+              },
+              {
+                "kind": "vector",
+                "length": 2,
+                "name": "rows",
+                "type": "string"
+              },
+              {
+                "kind": "vector",
+                "length": 2,
+                "name": "y",
+                "type": "bool"
+              }
+            ],
+            "verification": [
+              {
+                "algorithm": "sha256",
+                "canonical_form": 1,
+                "digest": "b4e424ef22922d40f741135c274d6f0a4c8b3faf45971dc75c486af074bfe2e2"
+              }
+            ]
+          },
+          "inputs": {
+            "data": "data"
+          },
+          "options": {
+            "components": [
+              {
+                "name": "X",
+                "path": [
+                  "inner",
+                  "X"
+                ]
+              },
+              {
+                "axis": "columns",
+                "name": "columns",
+                "path": [
+                  "inner",
+                  "X"
+                ]
+              },
+              {
+                "axis": "rows",
+                "name": "rows",
+                "path": [
+                  "inner",
+                  "X"
+                ]
+              },
+              {
+                "name": "y",
+                "path": [
+                  "y"
+                ]
+              }
+            ],
+            "layout": "arrays",
+            "object": "measurements/arrays"
+          }
+        },
+        "schema_version": 13,
+        "source": "conformance",
+        "title": "R workspace arrays",
+        "version": "1"
+      }
+    }
+  ]
+}
