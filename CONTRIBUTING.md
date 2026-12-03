@@ -20,13 +20,13 @@ devenv shell
 task test
 ```
 
-Entering the shell installs Git hooks for Ruff, nixfmt, and Prettier. The hooks
-format staged Python and Nix files and YAML under `.github`, plus `devenv.yaml`
-and `Taskfile.yml`. Generated registry files and conformance fixtures are
-outside the YAML formatter's scope. Run `prek run --all-files` to check all
-matching files; formatters may update files, so review and stage their changes
-before committing. `devenv test` also runs these hooks, and CI checks YAML
-formatting with Prettier.
+Entering the shell installs Git hooks for Ruff, nixfmt, Panache, and Prettier.
+The hooks format staged Python, Nix, and Markdown files, as well as YAML under
+`.github`, `devenv.yaml`, and `Taskfile.yml`. Generated registry files and
+conformance fixtures are outside the YAML formatter's scope. Run
+`prek run --all-files` to check all matching files. Formatters may update files,
+so review and stage their changes before committing. `devenv test` also runs
+these hooks, and CI checks YAML formatting with Prettier.
 
 `task --list` lists focused checks and maintenance tasks from `Taskfile.yml`.
 `devenv test` delegates to `task test` after running the Git hooks.
@@ -207,9 +207,9 @@ x86-64.
 When a new decoder adds a native symbol, require its tests against the
 checkout's library and skip them in the published-JLL job until that JLL
 supplies the symbol. Publish the FFI release and its corresponding
-`Datamonger_jll`, then update Julia's JLL compatibility before merging the
-Julia release PR. The registration workflow checks the published JLL resolved
-by the saved release commit before requesting registration.
+`Datamonger_jll`, then update Julia's JLL compatibility before merging the Julia
+release PR. The registration workflow checks the published JLL resolved by the
+saved release commit before requesting registration.
 
 Focused CLI commands from `packages/cli` are:
 
@@ -328,7 +328,8 @@ Never commit downloaded upstream dataset artifacts. Manifests record upstream or
 reviewed mirror locations and the digests of the bytes served there.
 
 1. Choose a canonical `(source, name, version)` identity. For new curated
-   datasets, follow the [curated dataset naming policy](https://github.com/jolars/datamonger/blob/main/CONTRIBUTING.md#curated-dataset-names).
+   datasets, follow the [curated dataset naming
+   policy](https://github.com/jolars/datamonger/blob/main/CONTRIBUTING.md#curated-dataset-names).
    If artifact identity or the complete representation recipe differs from a
    published record, use a new dataset version.
 
@@ -338,11 +339,11 @@ reviewed mirror locations and the digests of the bytes served there.
    task metadata. Do not guess a license—use `status: unknown` when the evidence
    is insufficient.
 
-   Record [preprocessing](https://github.com/jolars/datamonger/blob/main/registry/README.md#preprocessing) separately for
-   upstream and Datamonger preparation. Supply known steps, parameters, and
-   evidence. Use
-   `unknown` when the history is not established; reserve `none` for an absence
-   of preprocessing supported by evidence.
+   Record
+   [preprocessing](https://github.com/jolars/datamonger/blob/main/registry/README.md#preprocessing)
+   separately for upstream and Datamonger preparation. Supply known steps,
+   parameters, and evidence. Use `unknown` when the history is not established;
+   reserve `none` for an absence of preprocessing supported by evidence.
 
 3. Let `dm-add` retrieve every location, verify that they serve identical bytes,
    decode the data, and derive retrieval facts and candidate expectations:
@@ -370,12 +371,13 @@ reviewed mirror locations and the digests of the bytes served there.
 
 6. Commit the registry change with `feat(registry): ...` or
    `fix(registry): ...`. Versionary prepares the release PR and its generated
-   snapshot. Review and independently verify the new records before merging
-   that PR. The publisher checks the public index against its selector. The
-   scheduled checks monitor upstream downloads independently.
+   snapshot. Review and independently verify the new records before merging that
+   PR. The publisher checks the public index against its selector. The scheduled
+   checks monitor upstream downloads independently.
 
 A release-scoped metadata improvement may retain a dataset version only when it
-obeys the [release evolution rules](https://github.com/jolars/datamonger/blob/main/spec/registry.md#release-evolution).
+obeys the [release evolution
+rules](https://github.com/jolars/datamonger/blob/main/spec/registry.md#release-evolution).
 Incorrect component expectations or verification records require an approved
 erratum in a later registry release; earlier release bytes remain unchanged.
 

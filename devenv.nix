@@ -19,6 +19,10 @@ in
 
   git-hooks.hooks = {
     nixfmt.enable = true;
+    panache-format = {
+      enable = true;
+      package = inputs.panache.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    };
     ruff = {
       enable = true;
       files = "^(packages/python/|tools/|curation/).*\\.py$";
