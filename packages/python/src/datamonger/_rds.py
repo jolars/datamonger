@@ -17,16 +17,19 @@ from datamonger._models import (
 )
 
 
-def validate_rds_options(options: Mapping[str, object]) -> None:
-    _native.validate_rds_options(json.dumps(dict(options)))
+def validate_rds_options(options: Mapping[str, object], *, workspace: bool) -> None:
+    encoded = json.dumps(dict(options))
+    if workspace:
+        _native.validate_rdata_options(encoded)
+    else:
+        _native.validate_rds_options(encoded)
 
 
 def decode_rds(
-    path: Path, compression: str, options: Mapping[str, object]
+    path: Path, compression: str, options: Mapping[str, object], *, workspace: bool
 ) -> DecodedRds:
-    components = tuple(
-        _native.decode_rds_v1(path, compression, json.dumps(dict(options)))
-    )
+    decode = _native.decode_rdata_v1 if workspace else _native.decode_rds_v1
+    components = tuple(decode(path, compression, json.dumps(dict(options))))
     if options["layout"] == "table":
         return DecodedRds(
             _make_dataframe(cast(tuple[LogicalComponent, ...], components)), components

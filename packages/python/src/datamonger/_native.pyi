@@ -60,3 +60,9 @@ def decode_rds_v1(
     compression: str,
     options: str,
 ) -> list[LogicalComponent | LogicalDenseMatrix]: ...
+def validate_rdata_options(options: str) -> None: ...
+def decode_rdata_v1(
+    path: Path,
+    compression: str,
+    options: str,
+) -> list[LogicalComponent | LogicalDenseMatrix]: ...

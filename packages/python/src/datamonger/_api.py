@@ -593,7 +593,7 @@ def _prepare_representation(
     decoder = representation.get("decoder")
     decoder_version = representation.get("decoder_version")
     schema_version = dataset.get("schema_version")
-    if decoder == "rds":
+    if decoder in ("rds", "rdata"):
         if (
             schema_version != 13
             or type(decoder_version) is not int
@@ -601,16 +601,18 @@ def _prepare_representation(
             or dataset.get("modality") != "tabular"
         ):
             raise UnsupportedDecoderError(
-                "RDS version 1 requires a schema 13 tabular manifest"
+                f"{decoder} version 1 requires a compatible tabular manifest"
             )
         artifacts = _artifacts_for_representation(dataset, representation, ("data",))
-        if artifacts[0].get("format") != "rds":
-            raise UnsupportedDecoderError("RDS requires an rds artifact")
+        if artifacts[0].get("format") != decoder:
+            raise UnsupportedDecoderError(
+                f"{decoder} requires an artifact of the same format"
+            )
         options = require_mapping(
             representation.get("options"), "RDS options", UnsupportedDecoderError
         )
-        validate_rds_options(options)
-        return decoder, artifacts, options, (_artifact_compression(artifacts[0]),)
+        validate_rds_options(options, workspace=decoder == "rdata")
+        return str(decoder), artifacts, options, (_artifact_compression(artifacts[0]),)
     if decoder == "sparse-label-join":
         if (
             schema_version not in (9, 10, 11, 12, 13)
@@ -720,8 +722,10 @@ def _decode_leaf(
     | DecodedMultilabelSparseDataset
     | DecodedRankingSparseDataset
 ):
-    if decoder == "rds":
-        return decode_rds(paths[0], compressions[0], options)
+    if decoder in ("rds", "rdata"):
+        return decode_rds(
+            paths[0], compressions[0], options, workspace=decoder == "rdata"
+        )
     if decoder == "delimited-text":
         return decode_delimited_text(
             paths[0],

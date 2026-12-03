@@ -178,6 +178,27 @@ fn decode_rds_v1(
 }
 
 #[pyfunction]
+fn validate_rdata_options(options: &str) -> PyResult<()> {
+    core::RDataOptions::from_json_str(options)
+        .map(|_| ())
+        .map_err(decode_error)
+}
+
+#[pyfunction]
+fn decode_rdata_v1(
+    py: Python<'_>,
+    path: PathBuf,
+    compression: &str,
+    options: &str,
+) -> PyResult<Vec<Py<PyAny>>> {
+    let options = core::RDataOptions::from_json_str(options).map_err(decode_error)?;
+    let components = run(py, |control| {
+        core::decode_rdata_v1(reader(path, compression)?, &options, control)
+    })?;
+    to_python(py, components)
+}
+
+#[pyfunction]
 fn decode_delimited(
     py: Python<'_>,
     path: PathBuf,
@@ -569,6 +590,8 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(assemble_graph, module)?)?;
     module.add_function(wrap_pyfunction!(validate_rds_options, module)?)?;
     module.add_function(wrap_pyfunction!(decode_rds_v1, module)?)?;
+    module.add_function(wrap_pyfunction!(validate_rdata_options, module)?)?;
+    module.add_function(wrap_pyfunction!(decode_rdata_v1, module)?)?;
     module.add_function(wrap_pyfunction!(decode_hif, module)?)?;
     module.add_function(wrap_pyfunction!(decode_delimited, module)?)?;
     module.add_function(wrap_pyfunction!(decode_libsvm, module)?)?;
