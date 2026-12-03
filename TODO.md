@@ -157,7 +157,7 @@ Gisette and Madelon already have curated releases.
 
 UCI publishes these editions under CC BY 4.0.
 
-- [ ] `abalone` (`uci:abalone@1` already fetches the original).
+- [x] `abalone` (`datamonger:nash1994@1`).
   [Abalone](https://archive.ics.uci.edu/dataset/1/abalone)
 - [ ] `australian`.
   [Statlog Australian Credit Approval](https://archive.ics.uci.edu/dataset/143/statlog+australian+credit+approval)

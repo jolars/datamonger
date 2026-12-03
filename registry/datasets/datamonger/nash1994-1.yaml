@@ -1,0 +1,240 @@
+schema_version: 5
+source: datamonger
+name: nash1994
+version: '1'
+title: 'Abalone: UCI data with the original benchmark split'
+description: Physical measurements of abalone with the train and test split documented by
+  UCI.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://archive.ics.uci.edu/dataset/1/abalone
+    - https://archive.ics.uci.edu/ml/machine-learning-databases/abalone/abalone.names
+    steps:
+    - kind: scaling
+      description: The provider removed observations with missing values, mostly missing targets,
+        and divided continuous measurements by 200 for use with an artificial neural network.
+      parameters:
+        divisor: '200'
+        columns: Length, Diameter, Height, Whole_weight, Shucked_weight, Viscera_weight, Shell_weight
+    notes: The provider does not specify the order of removal and scaling or the number of
+      removed observations. Rings remains a count; adding 1.5 gives age in years.
+  datamonger:
+    status: documented
+    evidence:
+    - curation/nash1994/1/prepare.py
+    - https://archive.ics.uci.edu/dataset/1/abalone
+    - https://archive.ics.uci.edu/ml/machine-learning-databases/abalone/abalone.names
+    steps:
+    - kind: split
+      description: Use the first 3,133 rows for training and the last 1,044 rows for testing,
+        following the benchmark split documented in abalone.names.
+    notes: Add the UCI CSV column headers. Preserve all original data lines and their order.
+provenance:
+  provider: Datamonger; derived from UCI Machine Learning Repository
+  upstream_name: Abalone
+  upstream_id: '1'
+  landing_page: https://archive.ics.uci.edu/dataset/1/abalone
+  authors:
+  - Warwick Nash
+  - Tracy Sellers
+  - Simon Talbot
+  - Andrew Cawthorn
+  - Wes Ford
+  upstream_version: sha256:de37cdcdcaaa50c309d514f248f7c2302a5f1f88c168905eba23fe2fbc78449f
+  citations:
+  - role: dataset
+    citation: Nash, W., Sellers, T., Talbot, S., Cawthorn, A., and Ford, W. (1994). Abalone.
+      UCI Machine Learning Repository. https://doi.org/10.24432/C55C7W.
+  - citation: 'Abalone: UCI data with the original benchmark split (Datamonger representation,
+      version 1). https://doi.org/10.5281/zenodo.24796867.'
+    role: dataset
+  retrieved_at: '2026-12-03'
+license:
+  status: known
+  identifier: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+  evidence: The UCI dataset page states that the dataset is licensed under CC BY 4.0.
+  reviewed_by: Codex (automated source review)
+  reviewed_at: '2026-12-03'
+artifacts:
+- name: train
+  format: csv
+  compression: none
+  size: 144013
+  sha256: 91aea9f316d945c208a05ce53ceb35ad4d581c783880cdcceec1cf0086b8c95c
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/records/24796867/files/train.csv?download=1
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.24796867
+    evidence: All three files in the published Zenodo record matched the staged sizes and
+      SHA-256 digests when downloaded anonymously. See curation/nash1994/1/zenodo-record.json.
+    reviewed_by: Codex (automated deposit and source review)
+    reviewed_at: '2026-12-03'
+- name: test
+  format: csv
+  compression: none
+  size: 48038
+  sha256: 11d647212244c04d9b74b3ffce44ae5a2578d6624acb20d9dd64bd645c6419b9
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/records/24796867/files/test.csv?download=1
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.24796867
+    evidence: All three files in the published Zenodo record matched the staged sizes and
+      SHA-256 digests when downloaded anonymously. See curation/nash1994/1/zenodo-record.json.
+    reviewed_by: Codex (automated deposit and source review)
+    reviewed_at: '2026-12-03'
+representation:
+  decoder: named-splits
+  decoder_version: 1
+  inputs:
+    train: train
+    test: test
+  options:
+    splits:
+    - name: train
+      decoder: delimited-text
+      decoder_version: 1
+      options: &id001
+        encoding: utf-8
+        delimiter: ','
+        header: true
+        quote: '"'
+        escape: double
+        missing_values: []
+        row_order: source
+        columns:
+        - name: Sex
+          type: string
+        - name: Length
+          type: float64
+        - name: Diameter
+          type: float64
+        - name: Height
+          type: float64
+        - name: Whole_weight
+          type: float64
+        - name: Shucked_weight
+          type: float64
+        - name: Viscera_weight
+          type: float64
+        - name: Shell_weight
+          type: float64
+        - name: Rings
+          type: int64
+    - name: test
+      decoder: delimited-text
+      decoder_version: 1
+      options: *id001
+  expect:
+    components:
+    - name: train/Sex
+      kind: vector
+      type: string
+      length: 3133
+    - name: train/Length
+      kind: vector
+      type: float64
+      length: 3133
+    - name: train/Diameter
+      kind: vector
+      type: float64
+      length: 3133
+    - name: train/Height
+      kind: vector
+      type: float64
+      length: 3133
+    - name: train/Whole_weight
+      kind: vector
+      type: float64
+      length: 3133
+    - name: train/Shucked_weight
+      kind: vector
+      type: float64
+      length: 3133
+    - name: train/Viscera_weight
+      kind: vector
+      type: float64
+      length: 3133
+    - name: train/Shell_weight
+      kind: vector
+      type: float64
+      length: 3133
+    - name: train/Rings
+      kind: vector
+      type: int64
+      length: 3133
+    - name: test/Sex
+      kind: vector
+      type: string
+      length: 1044
+    - name: test/Length
+      kind: vector
+      type: float64
+      length: 1044
+    - name: test/Diameter
+      kind: vector
+      type: float64
+      length: 1044
+    - name: test/Height
+      kind: vector
+      type: float64
+      length: 1044
+    - name: test/Whole_weight
+      kind: vector
+      type: float64
+      length: 1044
+    - name: test/Shucked_weight
+      kind: vector
+      type: float64
+      length: 1044
+    - name: test/Viscera_weight
+      kind: vector
+      type: float64
+      length: 1044
+    - name: test/Shell_weight
+      kind: vector
+      type: float64
+      length: 1044
+    - name: test/Rings
+      kind: vector
+      type: int64
+      length: 1044
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: e08b20363ec50c7638983b070907d19b5142de7881bad9d4713a350e91b42d55
+tasks:
+- name: default
+  type: regression
+  splits:
+    train:
+      target: train/Rings
+      features:
+      - train/Sex
+      - train/Length
+      - train/Diameter
+      - train/Height
+      - train/Whole_weight
+      - train/Shucked_weight
+      - train/Viscera_weight
+      - train/Shell_weight
+    test:
+      target: test/Rings
+      features:
+      - test/Sex
+      - test/Length
+      - test/Diameter
+      - test/Height
+      - test/Whole_weight
+      - test/Shucked_weight
+      - test/Viscera_weight
+      - test/Shell_weight
