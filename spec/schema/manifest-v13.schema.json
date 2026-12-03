@@ -451,7 +451,8 @@
             "hif",
             "id-sparse",
             "label-assignments",
-            "rds"
+            "rds",
+            "rdata"
           ]
         },
         "compression": {
@@ -808,7 +809,8 @@
             "graph-tables",
             "hif",
             "sparse-label-join",
-            "rds"
+            "rds",
+            "rdata"
           ]
         },
         "decoder_version": {
@@ -1326,6 +1328,122 @@
                         }
                       }
                     }
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "layout": {
+                          "const": "table"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "components": {
+                          "items": {
+                            "properties": {
+                              "path": {
+                                "minItems": 1,
+                                "maxItems": 1
+                              }
+                            },
+                            "not": {
+                              "required": [
+                                "axis"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "rdata"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "type": "object",
+                "required": [
+                  "data"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "$ref": "#/$defs/nonemptyString"
+                  }
+                }
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "layout",
+                  "components",
+                  "object"
+                ],
+                "properties": {
+                  "layout": {
+                    "enum": [
+                      "table",
+                      "arrays"
+                    ]
+                  },
+                  "components": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "path"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000]+$"
+                        },
+                        "path": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[^\\u0000]+$"
+                          }
+                        },
+                        "axis": {
+                          "enum": [
+                            "rows",
+                            "columns"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "object": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000]+$"
                   }
                 },
                 "allOf": [
@@ -2116,7 +2234,10 @@
           "representation": {
             "properties": {
               "decoder": {
-                "const": "rds"
+                "enum": [
+                  "rds",
+                  "rdata"
+                ]
               }
             }
           }

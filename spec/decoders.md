@@ -472,3 +472,34 @@ validity bit, while ordinary NaN retains a set validity bit. Infinite values
 fail decoding. Strings support ASCII, UTF-8, and Latin-1. Unsupported
 serialized records, unsupported selected classes, and missing or ambiguous
 members fail decoding.
+
+## R workspace version 1
+
+Manifest schema 13 adds the top-level `rdata` decoder version 1 for tabular
+datasets. The sole input role is `data`, with artifact format `rdata` for both
+`.rda` and `.RData` files. Declare compression in the artifact record. After
+decompression, the stream must contain an `RDX2` or `RDX3` workspace with
+the matching XDR serialization version.
+
+Add `object` to the RDS version 1 options to name the object saved in the
+workspace. The name must be nonempty and contain no NUL. The decoder compares
+names exactly and fails if the name is absent or matches more than one object.
+Component paths start at the selected object. For example, this recipe
+selects a column from a saved data frame:
+
+```yaml
+decoder: rdata
+decoder_version: 1
+inputs:
+  data: workspace
+options:
+  object: measurements
+  layout: table
+  components:
+    - name: height
+      path: [height]
+```
+
+The workspace must use the serialized data records supported by RDS version 1.
+The decoder reads every entry and checks the end of the stream. The selected
+components determine the canonical digest.
