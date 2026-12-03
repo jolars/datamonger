@@ -379,6 +379,9 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   )
 
   decoder <- representation$decoder
+  if (identical(decoder, "rds")) {
+    return(.rds_setup(dataset, representation))
+  }
   if (identical(decoder, "graph-tables") || identical(decoder, "hif")) {
     return(.graph_setup(dataset, representation))
   }
@@ -403,7 +406,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
       ))
     }
 
-    if (!(dataset$schema_version %in% 4:12)) {
+    if (!(dataset$schema_version %in% 4:13)) {
       .abort_category(
         "unsupported-decoder",
         "named-splits requires manifest schema 4"
@@ -450,7 +453,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
     )
   }
 
-  if (identical(decoder_version, 3L) && !(dataset$schema_version %in% 10:12)) {
+  if (identical(decoder_version, 3L) && !(dataset$schema_version %in% 10:13)) {
     .abort_category(
       "unsupported-decoder",
       "delimited-text version 3 requires manifest schema 10"
@@ -459,7 +462,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
 
   if (
     identical(decoder_version, 2L) &&
-      !(dataset$schema_version %in% 5:12)
+      !(dataset$schema_version %in% 5:13)
   ) {
     .abort_category(
       "unsupported-decoder",
@@ -481,7 +484,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   if (identical(decoder, "svmlight-ranking")) {
     if (
       !identical(decoder_version, 1L) ||
-        !(dataset$schema_version %in% 7:12)
+        !(dataset$schema_version %in% 7:13)
     ) {
       .abort_category(
         "unsupported-decoder",
@@ -498,7 +501,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   if (identical(decoder, "libsvm-multilabel")) {
     if (
       !identical(decoder_version, 1L) ||
-        !(dataset$schema_version %in% 6:12)
+        !(dataset$schema_version %in% 6:13)
     ) {
       .abort_category(
         "unsupported-decoder",
@@ -624,6 +627,8 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
 #' @returns
 #' `fetch_data()` returns a graph, hypergraph, data frame, Datamonger sparse
 #' result, or `datamonger_dataset_splits` named list in provider split order.
+#' An RDS recipe with the `arrays` layout returns a named list of
+#' vectors and matrices.
 #' With `return_info = TRUE`, it returns a `datamonger_fetch_result`.
 #' `fetch_artifact()` returns a cache path. Metadata functions return one or a
 #' list of `datamonger_data_info` records. Sparse features use a row-compressed
@@ -761,7 +766,7 @@ fetch_data <- function(
   coding <- artifact$compression
   member <- artifact[["member"]]
   if (identical(coding, "zip")) {
-    if (schema %in% 11:12 && .is_scalar_character(member) && nzchar(member)) {
+    if (schema %in% 11:13 && .is_scalar_character(member) && nzchar(member)) {
       return(paste0("zip:", member))
     }
   } else if (.is_scalar_character(coding) &&

@@ -9,7 +9,7 @@
   graph <- identical(decoder, "graph-tables")
   modality <- if (graph) "graph" else "hypergraph"
   fail <- function(message) .abort_category("unsupported-decoder", message)
-  if (!(dataset$schema_version %in% 8:12) ||
+  if (!(dataset$schema_version %in% 8:13) ||
       !identical(dataset$modality, modality) ||
       !identical(representation$decoder_version, 1L)) {
     fail("graph and HIF recipes require manifest schema 8")

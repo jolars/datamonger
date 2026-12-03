@@ -413,6 +413,11 @@ fn dm_decode(
                 control()?;
                 components
             }
+            #[cfg(rds)]
+            "rds" if paths.len() == 1 => {
+                let options = core::RdsOptions::from_json_str(&string(&field(&options, "json")?)?)?;
+                core::decode_rds_v1(reader(&paths[0], &compressions[0])?, &options, &mut control)?
+            }
             #[cfg(sparse_label_join)]
             "sparse-label-join" => {
                 let readers = paths
@@ -596,9 +601,25 @@ fn dm_supports_zip_members() -> bool {
     cfg!(zip_members)
 }
 
+#[extendr]
+fn dm_validate_rds_v1(options: &str) -> List {
+    #[cfg(rds)]
+    let result = core::RdsOptions::from_json_str(options).map(|_| Robj::from(true));
+    #[cfg(not(rds))]
+    let result = {
+        let _ = options;
+        Err(core::Error::new(
+            core::ErrorKind::UnsupportedDecoder,
+            "RDS requires an updated native library",
+        ))
+    };
+    envelope(result)
+}
+
 extendr_module! {
     mod datamonger;
     fn dm_decode;
+    fn dm_validate_rds_v1;
     fn dm_supports_zip_members;
     fn dm_supports_sparse_label_join;
     fn dm_supports_libsvm_v2;

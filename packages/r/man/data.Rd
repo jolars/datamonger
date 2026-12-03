@@ -65,6 +65,8 @@ dataset.}
 \value{
 \code{fetch_data()} returns a graph, hypergraph, data frame, Datamonger sparse
 result, or \code{datamonger_dataset_splits} named list in provider split order.
+An RDS recipe with the \code{arrays} layout returns a named list of
+vectors and matrices.
 With \code{return_info = TRUE}, it returns a \code{datamonger_fetch_result}.
 \code{fetch_artifact()} returns a cache path. Metadata functions return one or a
 list of \code{datamonger_data_info} records. Sparse features use a row-compressed

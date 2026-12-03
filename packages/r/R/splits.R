@@ -106,6 +106,7 @@
 
   switch(
     setup$decoder,
+    rds = .decode_rds(setup, paths[[1]], hash),
     `delimited-text` = .decode_delimited(
       paths[[1]],
       setup$options,
@@ -147,7 +148,7 @@
 
 .row_split_recipe <- function(representation, schema_version) {
   fail <- function(message) .abort_category("unsupported-decoder", message)
-  if (!identical(schema_version, 12L)) {
+  if (!(schema_version %in% 12:13)) {
     fail("named-splits version 2 requires manifest schema 12")
   }
   options <- representation$options

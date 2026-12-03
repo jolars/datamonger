@@ -2,6 +2,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(local_core_v2)");
     println!("cargo:rustc-check-cfg=cfg(sparse_label_join)");
     println!("cargo:rustc-check-cfg=cfg(zip_members)");
+    println!("cargo:rustc-check-cfg=cfg(rds)");
     println!("cargo:rerun-if-changed=Cargo.lock");
     println!("cargo:rerun-if-env-changed=DM_R_CORE_PATH");
     // The published vendor archive predates v2; local core tests exercise the new API.
@@ -22,14 +23,20 @@ fn main() {
             .strip_prefix("version = \"")?
             .strip_suffix('"')
     });
-    let published_zip = core_version.is_some_and(|version| {
-        let mut parts = version.split('.').map(|part| part.parse::<u32>().ok());
-        matches!(
-            (parts.next().flatten(), parts.next().flatten()),
-            (Some(0), Some(6..)) | (Some(1..), Some(_))
-        )
-    });
-    if local_core || published_zip {
+    let published_support = |minimum| {
+        core_version.is_some_and(|version| {
+            let mut parts = version.split('.').map(|part| part.parse::<u32>().ok());
+            match (parts.next().flatten(), parts.next().flatten()) {
+                (Some(0), Some(minor)) => minor >= minimum,
+                (Some(1..), Some(_)) => true,
+                _ => false,
+            }
+        })
+    };
+    if local_core || published_support(7) {
+        println!("cargo:rustc-cfg=rds");
+    }
+    if local_core || published_support(6) {
         println!("cargo:rustc-cfg=zip_members");
     }
 }
