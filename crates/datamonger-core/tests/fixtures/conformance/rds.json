@@ -1,0 +1,232 @@
+{
+  "cases": [
+    {
+      "manifest": {
+        "artifacts": [
+          {
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/rds-table.rds"
+              }
+            ],
+            "format": "rds",
+            "name": "data",
+            "sha256": "fb423342e56699a232b0bdf7bbb8836c2297cbb76f6afd0212b160568f629e13",
+            "size": 467
+          }
+        ],
+        "description": "Synthetic RDS conformance data.",
+        "license": {
+          "identifier": "CC0-1.0",
+          "status": "known"
+        },
+        "modality": "tabular",
+        "name": "rds-table",
+        "provenance": {
+          "landing_page": "https://example.invalid/datamonger/conformance",
+          "provider": "Datamonger",
+          "retrieved_at": "2026-08-29",
+          "upstream_name": "rds-table"
+        },
+        "representation": {
+          "decoder": "rds",
+          "decoder_version": 1,
+          "inputs": {
+            "data": "data"
+          },
+          "options": {
+            "layout": "table",
+            "components": [
+              {
+                "name": "count",
+                "path": [
+                  "count"
+                ]
+              },
+              {
+                "name": "score",
+                "path": [
+                  "score"
+                ]
+              },
+              {
+                "name": "label",
+                "path": [
+                  "label"
+                ]
+              },
+              {
+                "name": "flag",
+                "path": [
+                  "flag"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "components": [
+              {
+                "name": "count",
+                "type": "int64",
+                "kind": "vector",
+                "length": 3
+              },
+              {
+                "name": "score",
+                "type": "float64",
+                "kind": "vector",
+                "length": 3
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "kind": "vector",
+                "length": 3
+              },
+              {
+                "name": "flag",
+                "type": "bool",
+                "kind": "vector",
+                "length": 3
+              }
+            ],
+            "verification": [
+              {
+                "algorithm": "sha256",
+                "canonical_form": 1,
+                "digest": "ab0dc6db8a3823d09de9c1b962444e713fb03f4fd753b9367b098a89f32fe421"
+              }
+            ]
+          }
+        },
+        "schema_version": 13,
+        "source": "conformance",
+        "title": "RDS table",
+        "version": "1"
+      },
+      "artifact_paths": {
+        "data": "artifacts/rds-table.rds"
+      }
+    },
+    {
+      "manifest": {
+        "artifacts": [
+          {
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/rds-arrays.rds"
+              }
+            ],
+            "format": "rds",
+            "name": "data",
+            "sha256": "9ef2ce55a88f6799084cc6c9fbb54986392d666f65c86167a213a9ffb7e4405c",
+            "size": 296
+          }
+        ],
+        "description": "Synthetic RDS conformance data.",
+        "license": {
+          "identifier": "CC0-1.0",
+          "status": "known"
+        },
+        "modality": "tabular",
+        "name": "rds-arrays",
+        "provenance": {
+          "landing_page": "https://example.invalid/datamonger/conformance",
+          "provider": "Datamonger",
+          "retrieved_at": "2026-08-29",
+          "upstream_name": "rds-arrays"
+        },
+        "representation": {
+          "decoder": "rds",
+          "decoder_version": 1,
+          "inputs": {
+            "data": "data"
+          },
+          "options": {
+            "layout": "arrays",
+            "components": [
+              {
+                "name": "X",
+                "path": [
+                  "inner",
+                  "X"
+                ]
+              },
+              {
+                "name": "columns",
+                "path": [
+                  "inner",
+                  "X"
+                ],
+                "axis": "columns"
+              },
+              {
+                "name": "rows",
+                "path": [
+                  "inner",
+                  "X"
+                ],
+                "axis": "rows"
+              },
+              {
+                "name": "y",
+                "path": [
+                  "y"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "components": [
+              {
+                "name": "X",
+                "type": "int64",
+                "kind": "dense_matrix",
+                "rows": 2,
+                "columns": 3
+              },
+              {
+                "name": "columns",
+                "type": "string",
+                "kind": "vector",
+                "length": 3
+              },
+              {
+                "name": "rows",
+                "type": "string",
+                "kind": "vector",
+                "length": 2
+              },
+              {
+                "name": "y",
+                "type": "bool",
+                "kind": "vector",
+                "length": 2
+              }
+            ],
+            "verification": [
+              {
+                "algorithm": "sha256",
+                "canonical_form": 1,
+                "digest": "b4e424ef22922d40f741135c274d6f0a4c8b3faf45971dc75c486af074bfe2e2"
+              }
+            ]
+          }
+        },
+        "schema_version": 13,
+        "source": "conformance",
+        "title": "RDS arrays",
+        "version": "1"
+      },
+      "artifact_paths": {
+        "data": "artifacts/rds-arrays.rds"
+      }
+    }
+  ]
+}
