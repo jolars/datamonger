@@ -73,7 +73,7 @@ cargo install --locked --git https://github.com/jolars/datamonger datamonger
 
 ## Usage
 
-Load a dataset by its `source:name` reference:
+Load datasets by their `source:name` references.
 
 ```python
 from datamonger import fetch_data
@@ -81,6 +81,9 @@ from datamonger import fetch_data
 iris = fetch_data("uci:iris")
 heart = fetch_data("libsvm:heart_scale")
 ```
+
+For curated datasets, you can drop the `datamonger:` prefix. For example,
+`fetch_data("kohavi1996")` selects `datamonger:kohavi1996`.
 
 The same calls work in R:
 
@@ -121,6 +124,7 @@ For raw files, use the CLI:
 ```console
 datamonger list --source uci
 datamonger info uci:iris
+datamonger info kohavi1996
 datamonger fetch uci:iris --output-dir ./data
 ```
 
