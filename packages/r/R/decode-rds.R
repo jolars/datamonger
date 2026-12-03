@@ -1,22 +1,24 @@
 .rds_setup <- function(dataset, representation) {
   fail <- function(message) .abort_category("unsupported-decoder", message)
+  decoder <- representation$decoder
   if (!identical(dataset$schema_version, 13L) ||
       !identical(dataset$modality, "tabular") ||
       !identical(representation$decoder_version, 1L)) {
-    fail("RDS version 1 requires a schema 13 tabular manifest")
+    fail(paste(decoder, "version 1 requires a compatible tabular manifest"))
   }
   artifacts <- .representation_artifacts(dataset, representation, "data")
   artifact <- artifacts[[1]]
-  if (!identical(artifact$format, "rds")) {
-    fail("RDS requires an rds artifact")
+  if (!identical(artifact$format, decoder)) {
+    fail(paste(decoder, "requires an artifact of the same format"))
   }
 
   options <- representation$options
   encoded <- as.character(jsonlite::toJSON(options, auto_unbox = TRUE, null = "null"))
-  .native_result(dm_validate_rds_v1(encoded))
+  validate <- if (identical(decoder, "rdata")) dm_validate_rdata_v1 else dm_validate_rds_v1
+  .native_result(validate(encoded))
   list(
     representation = representation,
-    decoder = "rds",
+    decoder = decoder,
     artifacts = artifacts,
     options = options,
     encoded = encoded,
@@ -26,7 +28,7 @@
 
 .decode_rds <- function(setup, path, hash) {
   decoded <- .native_result(dm_decode(
-    "rds", path, setup$compression, list(json = setup$encoded), hash
+    setup$decoder, path, setup$compression, list(json = setup$encoded), hash
   ))
   data <- lapply(decoded$components, function(component) {
     if (identical(component$logical_type, "int64")) {

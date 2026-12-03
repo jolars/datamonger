@@ -379,7 +379,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   )
 
   decoder <- representation$decoder
-  if (identical(decoder, "rds")) {
+  if (identical(decoder, "rds") || identical(decoder, "rdata")) {
     return(.rds_setup(dataset, representation))
   }
   if (identical(decoder, "graph-tables") || identical(decoder, "hif")) {

@@ -279,17 +279,25 @@ test_that("named row ranges select from one verified ZIP member", {
 })
 
 test_that("RDS fetch verifies tables and named arrays", {
-  cases <- read_fixture_json("conformance", "rds.json")$cases
+  cases <- c(
+    read_fixture_json("conformance", "rds.json")$cases,
+    read_fixture_json("conformance", "rdata.json")$cases
+  )
   for (case in cases) {
     cache_dir <- tempfile("datamonger-rds-")
     registry <- seed_decoder_case(case, cache_dir, "gzip")
     reference <- paste0("conformance:", case$manifest$name, "@1")
     options <- case$manifest$representation$options
-    support <- dm_validate_rds_v1(as.character(jsonlite::toJSON(
+    workspace <- identical(case$manifest$representation$decoder, "rdata")
+    validate <- if (workspace) dm_validate_rdata_v1 else dm_validate_rds_v1
+    support <- validate(as.character(jsonlite::toJSON(
       options,
       auto_unbox = TRUE
     )))
     if (!is.null(support$category)) {
+      if (workspace) {
+        expect_false(identical(Sys.getenv("DM_REQUIRE_RDATA"), "true"))
+      }
       expect_identical(support$category, "unsupported-decoder")
       expect_match(support$message, "updated native library")
       expect_error(
@@ -310,7 +318,7 @@ test_that("RDS fetch verifies tables and named arrays", {
       result$info$canonical_digest,
       case$manifest$representation$expect$verification[[1]]$digest
     )
-    if (identical(case$manifest$name, "rds-table")) {
+    if (endsWith(case$manifest$name, "-table")) {
       expect_s3_class(result$data, "data.frame")
       expect_identical(result$data$count, 1:3)
       expect_identical(result$data$score, c(NA_real_, NaN, -2.5))

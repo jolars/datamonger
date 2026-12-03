@@ -418,6 +418,12 @@ fn dm_decode(
                 let options = core::RdsOptions::from_json_str(&string(&field(&options, "json")?)?)?;
                 core::decode_rds_v1(reader(&paths[0], &compressions[0])?, &options, &mut control)?
             }
+            #[cfg(rdata)]
+            "rdata" if paths.len() == 1 => {
+                let options =
+                    core::RDataOptions::from_json_str(&string(&field(&options, "json")?)?)?;
+                core::decode_rdata_v1(reader(&paths[0], &compressions[0])?, &options, &mut control)?
+            }
             #[cfg(sparse_label_join)]
             "sparse-label-join" => {
                 let readers = paths
@@ -616,10 +622,26 @@ fn dm_validate_rds_v1(options: &str) -> List {
     envelope(result)
 }
 
+#[extendr]
+fn dm_validate_rdata_v1(options: &str) -> List {
+    #[cfg(rdata)]
+    let result = core::RDataOptions::from_json_str(options).map(|_| Robj::from(true));
+    #[cfg(not(rdata))]
+    let result = {
+        let _ = options;
+        Err(core::Error::new(
+            core::ErrorKind::UnsupportedDecoder,
+            "RData requires an updated native library",
+        ))
+    };
+    envelope(result)
+}
+
 extendr_module! {
     mod datamonger;
     fn dm_decode;
     fn dm_validate_rds_v1;
+    fn dm_validate_rdata_v1;
     fn dm_supports_zip_members;
     fn dm_supports_sparse_label_join;
     fn dm_supports_libsvm_v2;

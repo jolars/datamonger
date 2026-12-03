@@ -3,6 +3,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(sparse_label_join)");
     println!("cargo:rustc-check-cfg=cfg(zip_members)");
     println!("cargo:rustc-check-cfg=cfg(rds)");
+    println!("cargo:rustc-check-cfg=cfg(rdata)");
     println!("cargo:rerun-if-changed=Cargo.lock");
     println!("cargo:rerun-if-env-changed=DM_R_CORE_PATH");
     // The published vendor archive predates v2; local core tests exercise the new API.
@@ -35,6 +36,9 @@ fn main() {
     };
     if local_core || published_support(7) {
         println!("cargo:rustc-cfg=rds");
+    }
+    if local_core || published_support(8) {
+        println!("cargo:rustc-cfg=rdata");
     }
     if local_core || published_support(6) {
         println!("cargo:rustc-cfg=zip_members");

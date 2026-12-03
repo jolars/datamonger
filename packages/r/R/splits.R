@@ -106,6 +106,7 @@
 
   switch(
     setup$decoder,
+    rdata = ,
     rds = .decode_rds(setup, paths[[1]], hash),
     `delimited-text` = .decode_delimited(
       paths[[1]],
