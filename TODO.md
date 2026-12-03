@@ -7,7 +7,7 @@
 - [x] Support SVMLight ranking files with `qid` fields.
 - [ ] Support Excel workbooks (`.xlsx`) such as UCI's Online Retail dataset.
 - [x] Support RDS datasets, including direct fetches from Iowa Biostatistics.
-- [ ] Support `.rda` and `.RData` workspaces. Let manifests select a named
+- [x] Support `.rda` and `.RData` workspaces. Let manifests select a named
   object from the file.
 - [ ] Support xz-compressed RDS files and deferred strings backed by doubles
   when an upstream dataset needs them.
