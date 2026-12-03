@@ -101,9 +101,9 @@ end
 """
 Retrieve one verified artifact without decoding it.
 
-`name` accepts a bare name with `source`, `source:name`, or `source:name@version`.
-Omit `source` for qualified references and omit `version` when the reference
-embeds it, even if the values would agree. An omitted version selects the
+Use `source:name` or `source:name@version`. You can drop the `datamonger:`
+prefix for curated datasets. To supply `source` separately, pass a bare name.
+Omit `version` when the reference includes it. An omitted version selects the
 registry default.
 """
 function fetch_artifact(
@@ -174,9 +174,9 @@ end
 """
 Inspect one resolved dataset without retrieving its artifacts.
 
-`name` accepts a bare name with `source`, `source:name`, or `source:name@version`.
-Omit `source` for qualified references and omit `version` when the reference
-embeds it, even if the values would agree. An omitted version selects the
+Use `source:name` or `source:name@version`. You can drop the `datamonger:`
+prefix for curated datasets. To supply `source` separately, pass a bare name.
+Omit `version` when the reference includes it. An omitted version selects the
 registry default.
 """
 function data_info(
@@ -348,9 +348,9 @@ end
 """
 Resolve, retrieve, verify, and decode one registered dataset.
 
-`name` accepts a bare name with `source`, `source:name`, or `source:name@version`.
-Omit `source` for qualified references and omit `version` when the reference
-embeds it, even if the values would agree. An omitted version selects the
+Use `source:name` or `source:name@version`. You can drop the `datamonger:`
+prefix for curated datasets. To supply `source` separately, pass a bare name.
+Omit `version` when the reference includes it. An omitted version selects the
 registry default. Graph recipes return a `GraphDataset` or
 `HypergraphDataset` with DataFrames for topology and attributes.
 """

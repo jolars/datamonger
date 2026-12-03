@@ -1,28 +1,43 @@
 @testset "dataset references" begin
     cache_dir = mktempdir()
     seeded = seed_conformance_cache(cache_dir)
+    index = seeded.index
+    curated = copy(index["datasets"][1])
+    curated["source"] = "datamonger"
+    push!(index["datasets"], curated, merge(curated, Dict("version" => "2")))
+    push!(
+        index["defaults"],
+        Dict("source" => "datamonger", "name" => "mixed_csv", "version" => "2"),
+    )
+    registry = reseal_index(index, cache_dir)
     selections = [
-        ("mixed_csv", (; source="conformance")),
-        ("conformance:mixed_csv", (;)),
-        ("conformance:mixed_csv", (; version="1")),
-        ("conformance:mixed_csv@1", (;)),
+        ("mixed_csv", (;), "datamonger:mixed_csv@2"),
+        ("mixed_csv", (; version="1"), "datamonger:mixed_csv@1"),
+        ("mixed_csv@1", (;), "datamonger:mixed_csv@1"),
+        ("mixed_csv", (; source="conformance"), "conformance:mixed_csv@1"),
+        ("conformance:mixed_csv", (;), "conformance:mixed_csv@1"),
+        ("conformance:mixed_csv", (; version="1"), "conformance:mixed_csv@1"),
+        ("conformance:mixed_csv@1", (;), "conformance:mixed_csv@1"),
     ]
-    for (name, keywords) in selections
+    for (name, keywords, expected_id) in selections
         options = (;
-            keywords..., registry=seeded.selector, cache_dir, offline=true,
+            keywords..., registry, cache_dir, offline=true,
         )
         info = data_info(name; options...)
         result = fetch_data(name; options..., return_info=true)
         artifact = fetch_artifact(name; options...)
-        @test info.dataset_id == result.info.dataset_id == "conformance:mixed_csv@1"
-        @test (info.source, info.name, info.version) == ("conformance", "mixed_csv", "1")
+        @test info.dataset_id == result.info.dataset_id == expected_id
+        @test "$(info.source):$(info.name)@$(info.version)" == expected_id
         @test result.info.verification == :decoded
         @test size(result.data) == (5, 4)
         @test bytes2hex(sha256(read(artifact))) == info.artifacts[1]["sha256"]
     end
-    for name in ("conformance:missing", "conformance:mixed_csv@2")
+    for name in (
+        "mixed_tsv", "mixed_tsv@1", "mixed_csv@3",
+        "conformance:missing", "conformance:mixed_csv@2",
+    )
         @test_throws UnknownDatasetError data_info(
-            name; registry=seeded.selector, cache_dir, offline=true,
+            name; registry, cache_dir, offline=true,
         )
     end
 end
@@ -30,7 +45,7 @@ end
 @testset "invalid dataset references" begin
     registry = Registry("uncached", "0"^64, "https://example.invalid/index")
     ambiguous = [
-        (name="mixed_csv", source=nothing, version=nothing),
+        (name="mixed_csv@1", source=nothing, version="1"),
         (name="conformance:mixed_csv", source="conformance", version=nothing),
         (name="conformance:mixed_csv", source="other", version=nothing),
         (name="conformance:mixed_csv@1", source=nothing, version="1"),
@@ -40,7 +55,7 @@ end
         ":mixed_csv", "conformance:", "conformance:mixed_csv@",
         "conformance:mixed_csv@1@2", "conformance:other:mixed_csv",
         " conformance:mixed_csv", "conformance:mixed_csv\n",
-        "Conformance:mixed_csv", "conformance:mixed/csv", "mixed_csv@1",
+        "Conformance:mixed_csv", "conformance:mixed/csv", "mixed_csv@", "mixed_csv@1@2",
     ]
     for operation in (fetch_data, data_info, fetch_artifact)
         for selection in ambiguous

@@ -38,11 +38,11 @@ result = fetch_data("uci:iris@1"; registry, return_info=true)
 result = fetch_data("iris"; source="uci", version="1", registry, return_info=true)
 ```
 
-A bare name requires `source`. A qualified reference supplies its own source,
-and a reference with `@version` supplies its own version. Do not repeat those
-fields as keywords, even when the values agree. Omitting the version, as in
-`uci:iris`, selects the registry's declared default. That is convenient for
-exploration, but an explicit version communicates the analysis input directly.
+You can omit the `datamonger:` prefix for curated datasets, as in
+`fetch_data("kohavi1996@1")`. To supply `source` separately, pass a bare name.
+Use either `@version` in the reference or a `version` keyword. Omitting the
+version, as in `uci:iris`, selects the registry's declared default. Specify
+a version to record the exact input to your analysis.
 
 With `return_info=true`, retain the returned `FetchInfo` alongside your results.
 It records the canonical dataset ID, registry release and index digest,
