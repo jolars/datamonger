@@ -169,6 +169,65 @@ fn bundled_registry_works_offline() {
 }
 
 #[test]
+fn omitted_source_selects_only_datamonger() {
+    let dir = TempDir::new().unwrap();
+    let mut index: Value = serde_json::from_slice(FIXTURE_INDEX).unwrap();
+    let mut curated = index["datasets"][0].clone();
+    curated["source"] = json!("datamonger");
+    index["datasets"].as_array_mut().unwrap().push(curated);
+    index["defaults"].as_array_mut().unwrap().push(json!({
+        "source": "datamonger",
+        "name": "mixed_csv",
+        "version": "1"
+    }));
+    let index = serde_json::to_vec(&index).unwrap();
+    let selector = fixture_selector(&dir, &index, "https://example.invalid");
+    let cache = dir.path().join("cache");
+    let registry_dir = cache.join("registries/sha256");
+    let object_dir = cache.join("objects/sha256");
+    fs::create_dir_all(&registry_dir).unwrap();
+    fs::create_dir_all(&object_dir).unwrap();
+    fs::write(registry_dir.join(sha256(&index)), index).unwrap();
+    fs::write(object_dir.join(sha256(ARTIFACT)), ARTIFACT).unwrap();
+    let lookup = |action, reference| {
+        command(
+            dir.path(),
+            &[
+                "--offline",
+                "--json",
+                "--selector",
+                &selector,
+                "--cache-dir",
+                cache.to_str().unwrap(),
+                action,
+                reference,
+            ],
+        )
+    };
+
+    for (action, reference, expected_id) in [
+        ("info", "mixed_csv", "datamonger:mixed_csv@1"),
+        ("fetch", "mixed_csv@1", "datamonger:mixed_csv@1"),
+        ("info", "conformance:mixed_csv", "conformance:mixed_csv@1"),
+    ] {
+        let output = lookup(action, reference);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let result: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(result["dataset_id"], expected_id);
+    }
+    for reference in ["mixed_tsv", "mixed_tsv@1", "mixed_csv@2"] {
+        let output = lookup("info", reference);
+        assert!(!output.status.success());
+        let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+        assert_eq!(error["error"]["category"], "unknown-dataset");
+    }
+}
+
+#[test]
 fn fetch_tries_next_location_verifies_and_exports_raw_bytes() {
     let dir = TempDir::new().unwrap();
     let (base, task) = server(|base| {

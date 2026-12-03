@@ -38,7 +38,8 @@ pub(crate) enum Command {
     },
     /// Show a dataset's metadata, provenance, and registered artifacts.
     Info {
-        /// Dataset identifier in SOURCE:NAME or SOURCE:NAME@VERSION form.
+        /// Dataset reference in SOURCE:NAME or SOURCE:NAME@VERSION form.
+        /// The datamonger: prefix is optional.
         dataset: String,
     },
     /// Download artifacts and verify their registered sizes and SHA-256 hashes.
@@ -47,7 +48,8 @@ pub(crate) enum Command {
     /// private cache unless --output-dir also exports them. Registered compression
     /// is preserved; datasets are not decoded or checked for canonical logical values.
     Fetch {
-        /// Dataset identifier in SOURCE:NAME or SOURCE:NAME@VERSION form.
+        /// Dataset reference in SOURCE:NAME or SOURCE:NAME@VERSION form.
+        /// The datamonger: prefix is optional.
         dataset: String,
         /// Fetch only the named artifact, such as train or test.
         #[arg(long)]

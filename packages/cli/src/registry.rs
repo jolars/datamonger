@@ -359,9 +359,13 @@ pub fn dataset_id(dataset: &Value) -> String {
     )
 }
 
-pub fn split_id(id: &str) -> Result<(&str, &str, Option<&str>)> {
+pub fn split_id<'a>(
+    id: &'a str,
+    default_source: Option<&'a str>,
+) -> Result<(&'a str, &'a str, Option<&'a str>)> {
     let (source, rest) = id
         .split_once(':')
+        .or_else(|| default_source.map(|source| (source, id)))
         .ok_or_else(|| Error::new("unknown-dataset", "expected SOURCE:NAME[@VERSION]"))?;
     let (name, version) = match rest.split_once('@') {
         Some((name, version)) => (name, Some(version)),
@@ -390,7 +394,7 @@ impl Index {
     }
 
     pub fn resolve(&self, id: &str) -> Result<&Value> {
-        let (source, name, version) = split_id(id)?;
+        let (source, name, version) = split_id(id, Some("datamonger"))?;
         let selected_version = match version {
             Some(version) => version,
             None => self.document["defaults"]

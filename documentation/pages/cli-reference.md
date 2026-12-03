@@ -44,7 +44,7 @@ Show a dataset's metadata, provenance, and registered artifacts
 
 - **`<DATASET>`**
 
-  Dataset identifier in SOURCE:NAME or SOURCE:NAME@VERSION form
+  Dataset reference in SOURCE:NAME or SOURCE:NAME@VERSION form. The datamonger: prefix is optional
 
 ## `datamonger fetch`
 
@@ -58,7 +58,7 @@ Fetches every artifact unless --artifact selects one. Files stay in the private 
 
 - **`<DATASET>`**
 
-  Dataset identifier in SOURCE:NAME or SOURCE:NAME@VERSION form
+  Dataset reference in SOURCE:NAME or SOURCE:NAME@VERSION form. The datamonger: prefix is optional
 
 ### Options
 

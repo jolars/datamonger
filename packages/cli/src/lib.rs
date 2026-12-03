@@ -78,7 +78,7 @@ fn execute(cli: &Cli, terminal: &Terminal) -> Result<()> {
             }
             CacheCommand::Clean { dataset, all } => {
                 if let Some(id) = dataset {
-                    let (_, _, version) = registry::split_id(id)?;
+                    let (_, _, version) = registry::split_id(id, None)?;
                     if version.is_none() {
                         return Err(Error::new(
                             "cache",
