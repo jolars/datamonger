@@ -16,7 +16,7 @@ Enter Datamonger's `devenv shell` for the locked Diplodocus CLI, Python, R,
 Julia, and the package dependencies. Run `devenv update diplodocus` to refresh the local input. To test a neighboring
 checkout instead, enter:
 
-```console
+```sh
 devenv --override-input diplodocus path:../diplodocus shell
 ```
 
@@ -24,7 +24,7 @@ The shell prepares the Python environment. Install Sphinx in that environment,
 instantiate the Julia project, and compile the R client's native extension
 before the first build or after changing its dependencies or C code:
 
-```console
+```sh
 uv pip install sphinx
 mkdir -p /tmp/datamonger-docs-library
 julia tools/dm_julia_core.jl
@@ -113,7 +113,7 @@ full files when they download them.
 Generator regression tests run as part of `devenv test`. After building the
 site, run the browser tests with:
 
-```console
+```sh
 cd documentation
 npx --no-install playwright install chromium
 npm run test:catalog
@@ -155,7 +155,7 @@ permissions](https://developers.cloudflare.com/workers/authorization/workers/).
 
 To validate a local static build with the pinned Wrangler version, run:
 
-```console
+```sh
 cd documentation
 npm ci --ignore-scripts
 npx --no-install wrangler deploy --dry-run

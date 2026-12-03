@@ -5,7 +5,7 @@ The dataset ID is `datamonger:sharma2026-texas@1`. See
 Use the [shared conversion recipe](../../sharma2026-delaware/1/prepare.py)
 from the repository root in its devenv shell.
 
-```console
+```sh
 python curation/sharma2026-delaware/1/prepare.py /tmp/sharma2026-texas --state texas
 ```
 

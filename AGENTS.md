@@ -25,7 +25,7 @@ Use `tools/dm_index.py` to validate generated registry data.
 Enter the repository's devenv shell before development. The main quality gate
 matches CI:
 
-```console
+```sh
 task test
 ```
 

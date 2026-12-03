@@ -22,7 +22,7 @@ Install the client for your language directly from GitHub.
 
 Requires Python 3.11 or newer:
 
-```console
+```sh
 python -m pip install "git+https://github.com/jolars/datamonger.git#subdirectory=packages/python"
 ```
 
@@ -61,13 +61,13 @@ Download a prebuilt binary from [GitHub
 releases](https://github.com/jolars/datamonger/releases), or install from
 crates.io with Rust 1.89 or newer:
 
-```console
+```sh
 cargo install datamonger --locked
 ```
 
 To install from GitHub:
 
-```console
+```sh
 cargo install --locked --git https://github.com/jolars/datamonger datamonger
 ```
 
@@ -121,7 +121,7 @@ print(cite_data("uci:iris"))
 
 For raw files, use the CLI:
 
-```console
+```sh
 datamonger list --source uci
 datamonger info uci:iris
 datamonger info kohavi1996
@@ -173,7 +173,7 @@ Machine-readable metadata is available in [CITATION.cff](CITATION.cff).
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and how to add or
 revise datasets. Enter the repository's devenv shell and run the checks with:
 
-```console
+```sh
 devenv test
 ```
 

@@ -6,7 +6,7 @@ size and SHA-256. It does not decode data or verify canonical logical values.
 
 Install the CLI from crates.io:
 
-```console
+```sh
 cargo install datamonger --locked
 ```
 
@@ -19,7 +19,7 @@ Releases](https://github.com/jolars/datamonger/releases).
 The CLI bundles a stable registry index. Listing and inspecting that registry
 work offline:
 
-```console
+```sh
 datamonger list --source uci
 datamonger info uci:iris
 datamonger registry show
@@ -36,7 +36,7 @@ verification, and exports. Human-readable output uses color on terminal streams.
 Set `NO_COLOR` for monochrome progress and output. Redirected stderr,
 `TERM=dumb`, and `--json` suppress progress.
 
-```console
+```sh
 datamonger fetch libsvm:dna_scale --output-dir ./data
 datamonger fetch libsvm:dna_scale --artifact train --json
 datamonger --offline fetch uci:iris
@@ -52,7 +52,7 @@ To pin a different registry, place a strong selector at
 Project selectors are found from the current directory upward. Resolution
 through the HTTPS catalog is explicit:
 
-```console
+```sh
 datamonger registry resolve 1.1.0 --output .datamonger/selector.json
 datamonger --selector .datamonger/selector.json list
 ```

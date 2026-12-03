@@ -10,7 +10,7 @@ applied to the published graph.
 Run from the repository root in the devenv shell. The recipe uses the Python
 standard library and checks the source size and SHA-256 before conversion.
 
-```console
+```sh
 python curation/sharma2026-delaware/1/prepare.py /tmp/sharma2026-delaware
 ```
 

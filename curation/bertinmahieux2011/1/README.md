@@ -12,7 +12,7 @@ adds headers and writes the rows across the documented boundary.
 Run from the repository root in the devenv shell. Use a fresh output directory
 outside the working tree.
 
-```console
+```sh
 python curation/bertinmahieux2011/1/prepare.py /tmp/yearpredictionmsd-deposit
 ```
 

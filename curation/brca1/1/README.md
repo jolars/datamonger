@@ -11,7 +11,7 @@ automated review.
 
 Run in the repository's devenv shell with a new directory outside the repo:
 
-```console
+```sh
 uv run --project packages/python python curation/brca1/1/prepare.py /tmp/brca1-reproduction
 ```
 

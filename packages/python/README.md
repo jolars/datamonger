@@ -18,7 +18,7 @@ analysis reproducible.
 Install from [PyPI](https://pypi.org/project/datamonger/) with Python 3.11 or
 newer:
 
-```console
+```sh
 python -m pip install datamonger
 ```
 
@@ -192,7 +192,7 @@ guide](https://github.com/jolars/datamonger/blob/main/CONTRIBUTING.md) for
 development setup and how to add or revise datasets. To install from a
 repository checkout, run this command from the repository root:
 
-```console
+```sh
 python -m pip install ./packages/python
 ```
 

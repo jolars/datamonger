@@ -41,7 +41,7 @@ use after free, and double free violate the caller's safety obligations.
 
 From the repository's devenv shell:
 
-```console
+```sh
 dm-core-cargo fmt --manifest-path crates/datamonger-ffi/Cargo.toml --check
 dm-core-cargo clippy --locked --manifest-path crates/datamonger-ffi/Cargo.toml --all-targets -- -D warnings
 dm-core-cargo test --locked --manifest-path crates/datamonger-ffi/Cargo.toml

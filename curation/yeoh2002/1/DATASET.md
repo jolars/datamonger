@@ -59,7 +59,7 @@ source archive and run the following command from the directory containing the
 extracted files and the script. The last argument receives the measurement bits
 used for validation.
 
-```console
+```sh
 LC_ALL=C Rscript --vanilla convert.R stjudem/data/stjude.rda data.csv values.bin
 ```
 

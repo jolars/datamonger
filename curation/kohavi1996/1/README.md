@@ -10,7 +10,7 @@ The [Zenodo deposit](https://doi.org/10.5281/zenodo.24696966) is public.
 Run from the repository root in its devenv shell with a new output directory
 outside the checkout.
 
-```console
+```sh
 uv run --project packages/python python curation/kohavi1996/1/prepare.py /tmp/adult-reproduction
 ```
 

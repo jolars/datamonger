@@ -51,7 +51,7 @@ including `tools/`, `packages/python/tests/reference/`, and the Python client
 in its devenv development environment. Run the script from its repository
 location, with a new output directory outside the checkout:
 
-```console
+```sh
 uv run --project packages/python python curation/guyon2004-madelon/1/prepare.py /tmp/madelon-reproduction
 ```
 

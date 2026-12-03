@@ -15,7 +15,7 @@ environment, exact source comparisons, and successful repeatability check.
 Run from the repository root in its devenv shell with new output directories
 outside the working tree:
 
-```console
+```sh
 uv run --project packages/python python curation/guyon2004-gisette/1/prepare.py /tmp/gisette-unscaled
 uv run --project packages/python python curation/guyon2004-gisette/1/verify.py /tmp/gisette-unscaled
 ```

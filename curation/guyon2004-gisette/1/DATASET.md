@@ -72,7 +72,7 @@ development environment. The deposited scripts match the
 Run the recipes from their location in that checkout, using a new output
 directory outside the repository:
 
-```console
+```sh
 uv run --project packages/python python curation/guyon2004-gisette/1/prepare.py /tmp/gisette-reproduction
 uv run --project packages/python python curation/guyon2004-gisette/1/verify.py /tmp/gisette-reproduction
 ```

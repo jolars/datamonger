@@ -10,7 +10,7 @@ example. `DATASET.md` is the public documentation, uploaded as `README.md`.
 Run from the repository root in its devenv shell, using new output directories
 outside the working tree:
 
-```console
+```sh
 uv run --project packages/python python curation/godlewski2023/1/prepare.py /tmp/godlewski2023-reproduction
 uv run --script curation/godlewski2023/1/verify.py /tmp/godlewski2023-reproduction/sources/41598_2023_38243_MOESM2_ESM.xlsx /tmp/godlewski2023-reproduction/data.csv.gz
 env -u LD_LIBRARY_PATH Rscript curation/godlewski2023/1/verify.R "$PWD" /tmp/godlewski2023-reproduction

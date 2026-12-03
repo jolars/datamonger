@@ -9,7 +9,7 @@ describes the data, and `RIGHTS.md` records the source license review.
 
 Run from the repository root in its devenv shell.
 
-```console
+```sh
 uv run --project packages/python python curation/yeoh2002/1/prepare.py /tmp/yeoh2002-reproduction
 ```
 

@@ -15,7 +15,7 @@ purpose-built conformance fixtures belong under `tests/conformance/artifacts`.
 The supported environment is the repository's devenv shell. From the repository
 root, run:
 
-```console
+```sh
 devenv shell
 task test
 ```
@@ -37,7 +37,7 @@ generated registry data and shared fixture synchronization, builds the Python
 and R distributions, and runs a CRAN-style R package check. Focused commands
 from `packages/python` are:
 
-```console
+```sh
 uv run pytest
 uv run pytest tests/test_decoder.py
 ruff format . ../../tools ../../curation
@@ -63,7 +63,7 @@ requirements and the workspace lockfile in the same change.
 From `packages/python`, check the bindings and compare them with the independent
 Python implementation retained under `tests/reference`:
 
-```console
+```sh
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 uv run pytest tests/test_native.py
@@ -88,7 +88,7 @@ release.
 
 Focused commands from `packages/r` are:
 
-```console
+```sh
 Rscript -e 'testthat::test_local(".")'
 R CMD build .
 R CMD check --as-cran datamonger_*.tar.gz
@@ -108,7 +108,7 @@ recorded in `rust-toolchain-msrv.toml`; `dm-core-cargo` combines current Cargo
 with that toolchain's compiler, documentation generator, and lint tools. CI also
 checks the core and C ABI with Rust 1.82. From the repository root:
 
-```console
+```sh
 dm-core-cargo test --locked --manifest-path crates/datamonger-core/Cargo.toml
 dm-core-cargo clippy --locked --manifest-path crates/datamonger-core/Cargo.toml --all-targets -- -D warnings
 dm-core-cargo doc --locked --manifest-path crates/datamonger-core/Cargo.toml --no-deps
@@ -121,7 +121,7 @@ enables a local Cargo patch. These commands temporarily match the dependency pin
 to the local core version and restore the release manifest and lockfile
 afterward. For example, from `packages/r`, run:
 
-```console
+```sh
 dm-local-r -e 'pkgload::load_all(".")'
 ```
 
@@ -162,7 +162,7 @@ with Rust 1.82, and publishes to crates.io through trusted publishing.
 
 After the crate is published, update the R lockfile and vendor archive:
 
-```console
+```sh
 dm-core-cargo update --manifest-path packages/r/src/rust/Cargo.toml -p datamonger-core
 task r:vendor
 ```
@@ -174,7 +174,7 @@ Julia installs the published C ABI through `Datamonger_jll`. To test edits to
 the core or C ABI in this checkout, build a local library with Rust 1.82 or
 newer from the repository root:
 
-```console
+```sh
 julia tools/dm_julia_core.jl
 ```
 
@@ -186,7 +186,7 @@ version on first use.
 
 The focused Julia command from `packages/julia` is:
 
-```console
+```sh
 julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
 ```
 
@@ -213,7 +213,7 @@ by the saved release commit before requesting registration.
 
 Focused CLI commands from `packages/cli` are:
 
-```console
+```sh
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
@@ -234,7 +234,7 @@ current.
 
 From `packages/python`, run the live proof-registry test separately:
 
-```console
+```sh
 uv run pytest tests_live/test_proof_registry.py
 ```
 
@@ -252,7 +252,7 @@ hermetic gate.
 Run the Criterion CSV comparison from the repository root in the development
 shell.
 
-```console
+```sh
 cargo bench --locked -p datamonger-core --bench csv
 ```
 
@@ -349,7 +349,7 @@ reviewed mirror locations and the digests of the bytes served there.
 3. Let `dm-add` retrieve every location, verify that they serve identical bytes,
    decode the data, and derive retrieval facts and candidate expectations:
 
-   ```console
+   ```sh
    cd packages/python
    uv run python ../../tools/dm_add.py path/to/draft.yaml \
      --output ../../registry/datasets/<source>/<name>-<version>.yaml

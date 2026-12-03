@@ -38,7 +38,7 @@ canonical digest differs from the separate version 1 verification records.
 
 Re-fetch and decode all production artifacts in the repository's devenv shell:
 
-```console
+```sh
 uv run --project packages/python python tools/dm_add.py registry/datasets/datamonger/guyon2004-gisette-2.yaml --output /tmp/gisette-2-verified.yaml
 ```
 

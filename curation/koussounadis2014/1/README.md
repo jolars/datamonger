@@ -12,7 +12,7 @@ terms. `RIGHTS.md` records the automated source-policy review, and
 
 Run from the repository root in its devenv shell:
 
-```console
+```sh
 uv run --project packages/python python curation/koussounadis2014/1/prepare.py /tmp/koussounadis2014-reproduction
 ```
 
@@ -55,7 +55,7 @@ Verify its 32,703,522-byte size and SHA-256
 `d618fbb3b66096523df3029aab0d1e948f68eed2fa8392e50b1380ce46f77722`.
 Then run:
 
-```console
+```sh
 Rscript curation/koussounadis2014/1/compare_reference.R /path/to/GSE49577_series_matrix.txt.gz /path/to/GPL10558.txt /path/to/GSE49577_phenodata_matrix.txt.gz /path/to/Koussounadis2014.rds curation/koussounadis2014/1/read_source.R
 ```
 

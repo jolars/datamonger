@@ -6,10 +6,10 @@ registry snapshot. The first download needs network access.
 
 ## Python
 
-Install from GitHub with Python 3.11 or newer. The source build requires Git,
-a stable Rust toolchain, and a C linker.
+Install from GitHub with Python 3.11 or newer. The source build requires Git, a
+stable Rust toolchain, and a C linker.
 
-```console
+```sh
 python -m pip install "git+https://github.com/jolars/datamonger.git#subdirectory=packages/python"
 ```
 
@@ -25,8 +25,9 @@ See the [Python API reference](../package-pages/python/index.md).
 ## R
 
 Install from GitHub with pak. The source build requires Cargo, Rust 1.82 or
-newer, and xz. See the [R package guide](https://github.com/jolars/datamonger/blob/main/packages/r/README.md)
-for platform requirements.
+newer, and xz. See the [R package
+guide](https://github.com/jolars/datamonger/blob/main/packages/r/README.md) for
+platform requirements.
 
 ```r
 # install.packages("pak")
@@ -70,16 +71,17 @@ Install the prebuilt CLI on supported Linux and macOS systems.
 curl --proto '=https' --tlsv1.2 -LsSf https://datamonger.dev/install | sh
 ```
 
-You can also download a binary from [GitHub Releases](https://github.com/jolars/datamonger/releases)
-or install from crates.io with Rust 1.89 or newer.
+You can also download a binary from [GitHub
+Releases](https://github.com/jolars/datamonger/releases) or install from
+crates.io with Rust 1.89 or newer.
 
-```console
+```sh
 cargo install datamonger --locked
 ```
 
 List datasets, inspect the Iris record, and download the verified file.
 
-```console
+```sh
 datamonger list --source uci
 datamonger info uci:iris@1
 datamonger fetch uci:iris@1 --output-dir ./data
@@ -95,8 +97,8 @@ The [dataset catalog](../generated/datasets/index.md) lists valid references and
 gives retrieval examples. A reference such as `uci:iris` selects the default
 version in the active registry. Add `@1` to request version 1 explicitly.
 
-To reproduce data access, record the dataset version and pin the registry with
-a selector in `.datamonger/selector.json` at the root of your project. The
+To reproduce data access, record the dataset version and pin the registry with a
+selector in `.datamonger/selector.json` at the root of your project. The
 selector records the registry release, index digest, and retrieval URL. See the
-[registries and reproducibility guide](../../packages/julia/tutorials/reproducibility.md)
-for details.
+[registries and reproducibility
+guide](../../packages/julia/tutorials/reproducibility.md) for details.

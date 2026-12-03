@@ -12,7 +12,7 @@ users; `preparation.json` records the earlier local preparation results.
 Run from the repository root in its devenv shell, using a new output directory
 outside the working tree:
 
-```console
+```sh
 uv run --project packages/python python curation/guyon2004-madelon/1/prepare.py /tmp/madelon-reproduction
 ```
 

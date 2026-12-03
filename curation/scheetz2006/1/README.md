@@ -13,7 +13,7 @@ publication and download verification.
 
 Run from the repository root in its devenv shell:
 
-```console
+```sh
 uv run --project packages/python python curation/scheetz2006/1/prepare.py /tmp/scheetz2006-reproduction
 ```
 
@@ -54,7 +54,7 @@ Its SHA-256 is
 `1b3450f6ed59afce27dd162e4563aa27c6512e41f65735b5fa448e0643d5d6b4`. After
 verifying that digest, compare the two sources with:
 
-```console
+```sh
 Rscript curation/scheetz2006/1/compare_reference.R /path/to/GSE5680_series_matrix.txt.gz /path/to/Scheetz2006.rds curation/scheetz2006/1/read_source.R
 ```
 

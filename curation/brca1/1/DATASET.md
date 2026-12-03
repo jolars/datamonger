@@ -82,7 +82,7 @@ R clients. In a checkout without this curation directory, place the four attache
 scripts in `curation/brca1/1/` and save this README there as `DATASET.md`.
 Run the preparation in the repository's devenv shell:
 
-```console
+```sh
 uv run --project packages/python python curation/brca1/1/prepare.py /tmp/brca1-reproduction
 ```
 

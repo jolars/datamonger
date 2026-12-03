@@ -15,7 +15,7 @@ correction and public download verification.
 
 Run in the repository's devenv shell with a new directory outside the repo:
 
-```console
+```sh
 uv run --project packages/python python curation/rhee2006/1/prepare.py /tmp/rhee2006-reproduction
 ```
 
