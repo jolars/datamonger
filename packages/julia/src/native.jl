@@ -356,27 +356,33 @@ function _native_decode_hif(path::String, compression, directed, node_id, edge_i
     return _with_native_result(_native_components, result)
 end
 
-function _supports_rds()
+function _supports_rds(workspace=false)
     _native_symbol(:dm_abi_version)
-    return Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_decode_rds_v1) != C_NULL &&
-           Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_validate_rds_v1) != C_NULL
+    decode = workspace ? :dm_decode_rdata_v1 : :dm_decode_rds_v1
+    validate = workspace ? :dm_validate_rdata_v1 : :dm_validate_rds_v1
+    return Libdl.dlsym_e(_NATIVE_LIBRARY[], decode) != C_NULL &&
+           Libdl.dlsym_e(_NATIVE_LIBRARY[], validate) != C_NULL
 end
 
-function _validate_rds_options(options::String)
-    _supports_rds() ||
-        throw(UnsupportedDecoderError("RDS requires an updated native artifact"))
+_supports_rdata() = _supports_rds(true)
+
+function _validate_rds_options(options::String, workspace)
+    _supports_rds(workspace) ||
+        throw(UnsupportedDecoderError("$(workspace ? "RData" : "RDS") requires an updated native artifact"))
+    validate = workspace ? :dm_validate_rdata_v1 : :dm_validate_rds_v1
     result = GC.@preserve options ccall(
-        _native_symbol(:dm_validate_rds_v1), Ptr{Cvoid}, (_NativeBytes,),
+        _native_symbol(validate), Ptr{Cvoid}, (_NativeBytes,),
         _NativeBytes(options),
     )
     _with_native_result(_native_components, result)
     return nothing
 end
 
-function _native_decode_rds(path::String, compression, options::String)
+function _native_decode_rds(path::String, compression, options::String, workspace)
+    decode = workspace ? :dm_decode_rdata_v1 : :dm_decode_rds_v1
     path = _zip_artifact_path(path, compression)
     result = GC.@preserve path options ccall(
-        _native_symbol(:dm_decode_rds_v1), Ptr{Cvoid}, (_NativeArtifact, _NativeBytes),
+        _native_symbol(decode), Ptr{Cvoid}, (_NativeArtifact, _NativeBytes),
         _native_artifact(path, compression), _NativeBytes(options),
     )
     return _with_native_result(_native_components, result)

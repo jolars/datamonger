@@ -44,7 +44,7 @@ function _decode_setup(setup, paths)
             append!(components, [_rename_component(c, _split_component_name(name, c.name)) for c in child.components])
         end
         return Decoded(DatasetSplits(names, data), Tuple(components))
-    elseif setup.decoder == "rds"
+    elseif setup.decoder in ("rds", "rdata")
         return _decode_rds(setup, paths[1])
     elseif setup.decoder == "sparse-label-join"
         return _decode_sparse_labels(setup, paths)

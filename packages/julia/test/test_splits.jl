@@ -198,18 +198,20 @@ end
 end
 
 @testset "RDS fetch verifies tables and named arrays" begin
-    for case in read_json("conformance", "rds.json")["cases"]
+    for decoder in ("rds", "rdata"), case in read_json("conformance", "$decoder.json")["cases"]
         mktempdir() do cache_dir
             registry = seed_split_case(case, cache_dir, "gzip")
             name = case["manifest"]["name"]
             reference = "conformance:$name@1"
-            if get(ENV, "DM_REQUIRE_RDS", "") != "true" && !Datamonger._supports_rds()
+            workspace = decoder == "rdata"
+            require = workspace ? "DM_REQUIRE_RDATA" : "DM_REQUIRE_RDS"
+            if get(ENV, require, "") != "true" && !Datamonger._supports_rds(workspace)
                 @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
                 return
             end
             result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
             @test result.info.canonical_digest == case["manifest"]["representation"]["expect"]["verification"][1]["digest"]
-            if name == "rds-table"
+            if endswith(name, "-table")
                 @test result.data isa DataFrame
                 @test ismissing(result.data.score[1])
                 @test isnan(result.data.score[2])

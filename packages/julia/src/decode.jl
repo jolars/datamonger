@@ -273,17 +273,19 @@ function _decode_sparse_labels(setup, paths)
 end
 
 function _rds_setup(dataset, representation)
+    decoder = representation["decoder"]
+    workspace = decoder == "rdata"
     dataset["schema_version"] === 13 && get(dataset, "modality", nothing) == "tabular" &&
         get(representation, "decoder_version", nothing) === 1 ||
-        throw(UnsupportedDecoderError("RDS version 1 requires a schema 13 tabular manifest"))
+        throw(UnsupportedDecoderError("$decoder version 1 requires a compatible tabular manifest"))
     artifacts = _representation_artifacts(dataset, representation, ["data"])
     artifact = only(artifacts)
-    get(artifact, "format", nothing) == "rds" ||
-        throw(UnsupportedDecoderError("RDS requires an rds artifact"))
+    get(artifact, "format", nothing) == decoder ||
+        throw(UnsupportedDecoderError("$decoder requires an artifact of the same format"))
     options = get(representation, "options", nothing)
     encoded = JSON3.write(options)
-    _validate_rds_options(encoded)
-    return (; representation, decoder="rds", artifacts, options, encoded,
+    _validate_rds_options(encoded, workspace)
+    return (; representation, decoder, artifacts, options, encoded,
         compression=_artifact_coding(artifact, dataset["schema_version"]))
 end
 
@@ -298,7 +300,7 @@ function _rds_array(component)
 end
 
 function _decode_rds(setup, path)
-    components = Tuple(_native_decode_rds(path, setup.compression, setup.encoded))
+    components = Tuple(_native_decode_rds(path, setup.compression, setup.encoded, setup.decoder == "rdata"))
     data = setup.options["layout"] == "table" ? _decoded_dataframe(components) :
         Dict(component.name => _rds_array(component) for component in components)
     return Decoded(data, components)

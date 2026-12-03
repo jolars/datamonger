@@ -217,7 +217,7 @@ function _validate_representation(dataset)
     decoder = get(representation, "decoder", nothing)
     decoder in ("graph-tables", "hif") && return _graph_setup(dataset, representation, decoder)
     decoder == "sparse-label-join" && return _sparse_label_setup(dataset, representation)
-    decoder == "rds" && return _rds_setup(dataset, representation)
+    decoder in ("rds", "rdata") && return _rds_setup(dataset, representation)
     schema_version = get(dataset, "schema_version", nothing)
     if decoder == "named-splits"
         if get(representation, "decoder_version", nothing) === 2
