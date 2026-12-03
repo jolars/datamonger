@@ -139,7 +139,7 @@ tasks:
     desc: Test R against the local Rust core
     cmds:
       - |
-        dm-test-r
+        DM_REQUIRE_RDATA=true dm-test-r
 
   r:document:
     desc: Regenerate the R help pages and NAMESPACE with roxygen2

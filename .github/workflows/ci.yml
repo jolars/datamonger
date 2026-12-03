@@ -427,6 +427,7 @@ jobs:
           cargo clippy --manifest-path src/rust/Cargo.toml --locked --all-targets -- -D warnings
       - name: Test R adapter against local core
         env:
+          DM_REQUIRE_RDATA: "true"
           CARGO_NET_OFFLINE: "false"
         run: python ../../tools/dm_r_local.py -e 'pkgbuild::compile_dll(".", debug = TRUE, force = TRUE); testthat::test_local(".")'
 
