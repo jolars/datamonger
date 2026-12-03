@@ -18,8 +18,8 @@ Use `--source /path/to/delaware.json` to reuse a local copy of the pinned input.
 The script emits headered, UTF-8 CSV tables with deterministic gzip metadata.
 The columns use `int64` for node IDs and `float64` for weights and coordinates.
 Each table can be decoded with delimited-text version 1. The registry
-representation returns the edge table. The node table is a companion file in
-the same deposit.
+representation returns the edge table. The node table is a companion file in the
+same deposit.
 
 ## Verification
 
@@ -35,10 +35,10 @@ shell produced byte-identical gzip files.
 ## Deposit and registration
 
 The [version 1 Zenodo deposit](https://doi.org/10.5281/zenodo.24399892) contains
-both CSV files and the public documentation as `README.md`. All three
-anonymous downloads matched the prepared files and the deposit retains
-CC BY 4.0. See [the receipt](zenodo-record.json) for the direct download links
-and verified SHA-256 digests.
+both CSV files and the public documentation as `README.md`. All three anonymous
+downloads matched the prepared files and the deposit retains CC BY 4.0. See [the
+receipt](zenodo-record.json) for the direct download links and verified SHA-256
+digests.
 
 The [manifest](../../../registry/datasets/datamonger/sharma2026-delaware-1.yaml)
 is selected in the registry collection for the next release.

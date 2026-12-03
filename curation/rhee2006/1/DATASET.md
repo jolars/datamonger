@@ -2,27 +2,28 @@
 
 This dataset contains HIV protease mutation indicators and Nelfinavir
 susceptibility measurements from the Stanford HIV Drug Resistance Database.
-Datamonger prepared this CSV from Stanford's original text data, following
-Iowa Biostatistics' preparation for the Rhee2006 dataset.
+Datamonger prepared this CSV from Stanford's original text data, following Iowa
+Biostatistics' preparation for the Rhee2006 dataset.
 
-Version: 1. DOI: [10.5281/zenodo.23398467](https://doi.org/10.5281/zenodo.23398467).
+Version: 1. DOI:
+[10.5281/zenodo.23398467](https://doi.org/10.5281/zenodo.23398467).
 
 ## Data
 
 `data.csv` is a UTF-8 CSV with a header, 842 observations, and 362 columns.
 
 - The first 361 columns are binary mutation indicators, stored as numeric
-  values. A name such as `P13.V` denotes valine (`V`) at protease position 13.
-  A value of 1 means that residue is present; 0 means it is absent from the
-  source's residue notation. Mixed residues can activate multiple indicators
-  at the same position.
+  values. A name such as `P13.V` denotes valine (`V`) at protease position 13. A
+  value of 1 means that residue is present; 0 means it is absent from the
+  source's residue notation. Mixed residues can activate multiple indicators at
+  the same position.
 - The final column, `y`, is the natural logarithm of Stanford's `NFV`
   susceptibility value. Larger values indicate greater drug resistance.
 
-Rows preserve the order of the selected source observations. The CSV contains
-no missing values. Isolate identifiers and susceptibility measurements for
-other drugs are excluded. This representation supports regression with `y` as
-the response and the mutation indicators as predictors.
+Rows preserve the order of the selected source observations. The CSV contains no
+missing values. Isolate identifiers and susceptibility measurements for other
+drugs are excluded. This representation supports regression with `y` as the
+response and the mutation indicators as predictors.
 
 For example, in Python:
 
@@ -44,17 +45,19 @@ y <- data$y
 
 ## Preparation and validation
 
-The source is Stanford's [PI_DATA.txt](https://hivdb.stanford.edu/_wrapper/pages/published_analysis/genophenoPNAS2006/DATA/PI_DATA.txt).
-Preparation follows [Iowa Biostatistics' script](https://github.com/IowaBiostat/data-sets/blob/f6b782b919a76898dbc1f0421e96274ef6987b6d/Rhee2006/data.R):
+The source is Stanford's
+[PI_DATA.txt](https://hivdb.stanford.edu/_wrapper/pages/published_analysis/genophenoPNAS2006/DATA/PI_DATA.txt).
+Preparation follows [Iowa Biostatistics'
+script](https://github.com/IowaBiostat/data-sets/blob/f6b782b919a76898dbc1f0421e96274ef6987b6d/Rhee2006/data.R):
 retain valid protease sequences, encode residue indicators, remove globally
 absent indicators, compute `log(NFV)`, and exclude observations without an NFV
 response. The indicator columns use mutation-major order, matching Iowa's
 prepared data.
 
-The CSV preserves every prepared binary64 value using 17 significant digits.
-Its values, column names, and ordering match Iowa's RDS representation exactly.
-The original prepared values and the R and Python CSV decoders produce the
-same Datamonger canonical digest.
+The CSV preserves every prepared binary64 value using 17 significant digits. Its
+values, column names, and ordering match Iowa's RDS representation exactly. The
+original prepared values and the R and Python CSV decoders produce the same
+Datamonger canonical digest.
 
 `data.csv` is 626,704 bytes, with SHA-256:
 
@@ -73,10 +76,10 @@ The deposit also contains:
   canonical digest, and the reviewed redistribution basis.
 - `RIGHTS.md`: the data rights statement and source terms.
 
-To reproduce the data, use the [Datamonger repository](https://github.com/jolars/datamonger)
-and its instructions in `curation/rhee2006/1/README.md`.
-The original Stanford text file is retrieved during preparation and is not
-included in this deposit.
+To reproduce the data, use the [Datamonger
+repository](https://github.com/jolars/datamonger) and its instructions in
+`curation/rhee2006/1/README.md`. The original Stanford text file is retrieved
+during preparation and is not included in this deposit.
 
 ## Citation and rights
 

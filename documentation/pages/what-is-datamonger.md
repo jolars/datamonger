@@ -11,9 +11,9 @@ license, and citations. You can inspect those details before downloading the
 data.
 
 Datamonger downloads files on first use, checks their size and SHA-256 digest,
-and keeps them in a local cache. The clients bundle a registry snapshot, so
-you can browse metadata and reuse cached files offline. Pin both the registry
-and the dataset version to reproduce your data access across environments.
+and keeps them in a local cache. The clients bundle a registry snapshot, so you
+can browse metadata and reuse cached files offline. Pin both the registry and
+the dataset version to reproduce your data access across environments.
 
 Follow [Getting started](getting-started.md) to install a client and retrieve
 your first dataset.

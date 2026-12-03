@@ -3,9 +3,9 @@
 The dataset is `datamonger:brca1@1`, prepared from the official TCGA Level 3
 archive hosted by the NCI Genomic Data Commons (GDC). Version 1 is published on
 [Zenodo](https://doi.org/10.5281/zenodo.23418110), with public record and file
-access. [zenodo-record.json](zenodo-record.json) records publication and download
-verification. [RIGHTS.md](RIGHTS.md) records the GDC source terms and the
-automated review.
+access. [zenodo-record.json](zenodo-record.json) records publication and
+download verification. [RIGHTS.md](RIGHTS.md) records the GDC source terms and
+the automated review.
 
 ## Reproduce and validate
 
@@ -57,10 +57,10 @@ samples and seven control samples are excluded.
 ## Deposit and registry maintenance
 
 The deposit contains the portable file set listed in `DATASET.md`, uploaded as
-its `README.md`. The maintainer instructions and detailed `RIGHTS.md` review stay
-in Git. The deposit also includes the repository's `LICENSE` for its scripts
-and documentation. Its custom data rights statement retains attribution and
-the prohibition on reidentification. Do not substitute an unsupported SPDX
+its `README.md`. The maintainer instructions and detailed `RIGHTS.md` review
+stay in Git. The deposit also includes the repository's `LICENSE` for its
+scripts and documentation. Its custom data rights statement retains attribution
+and the prohibition on reidentification. Do not substitute an unsupported SPDX
 license or public-domain claim. The automated source review does not assert a
 human maintainer's legal review.
 

@@ -4,14 +4,15 @@ Diplodocus builds the site at <https://datamonger.dev/> from authored guides,
 Python, R, and Julia API sources, and R package documents. Nine concepts connect
 equivalent operations across all three language clients.
 
-On every documentation build, Diplodocus uses clapdown to render the CLI's
-clap definitions as the [command-line reference](https://datamonger.dev/cli-reference).
+On every documentation build, Diplodocus uses clapdown to render the CLI's clap
+definitions as the [command-line
+reference](https://datamonger.dev/cli-reference).
 
 ## Local preview
 
 Enter Datamonger's `devenv shell` for the locked Diplodocus CLI, Python, R,
-Julia, and the package dependencies. Run `devenv update diplodocus` to refresh the local input. To test a neighboring
-checkout instead, enter:
+Julia, and the package dependencies. Run `devenv update diplodocus` to refresh
+the local input. To test a neighboring checkout instead, enter:
 
 ```sh
 devenv --override-input diplodocus path:../diplodocus shell
@@ -44,10 +45,10 @@ and examples. Use `build` to validate rendered output and execute the examples.
 
 Run `npm ci --ignore-scripts --prefix documentation` once to install the pinned
 website dependencies. After building, run `python tools/dm_docs.py` from the
-repository root to install catalog metadata, MiniSearch, and the catalog’s
-HTML head markup. CI runs these steps before deployment. For local previews,
-rerun the script after Diplodocus rebuilds the site. The site config declares
-the Datasets tab, icons, and fixed public assets.
+repository root to install catalog metadata, MiniSearch, and the catalog’s HTML
+head markup. CI runs these steps before deployment. For local previews, rerun
+the script after Diplodocus rebuilds the site. The site config declares the
+Datasets tab, icons, and fixed public assets.
 
 The R [getting started vignette](../packages/r/vignettes/introduction.Rmd)
 introduces dataset discovery, retrieval, citations, reproducibility, and
@@ -99,13 +100,14 @@ Generated catalog files are never edited manually. The generator removes only
 stale files listed in its previous output inventory. No dataset artifact is
 downloaded or included in the website.
 
-The [dataset availability workflow](../.github/workflows/dataset-availability.yml)
-probes the catalog's bundled snapshot daily at 03:17 UTC and when the bundle
-changes. It requests one byte from each distinct location and publishes the
-results at `/datasets/availability.json`. The catalog and dataset pages show
-results from the matching snapshot for up to 48 hours after the check.
-Reachability indicates that the registered locations responded. Clients verify
-full files when they download them.
+The [dataset availability
+workflow](../.github/workflows/dataset-availability.yml) probes the catalog's
+bundled snapshot daily at 03:17 UTC and when the bundle changes. It requests one
+byte from each distinct location and publishes the results at
+`/datasets/availability.json`. The catalog and dataset pages show results from
+the matching snapshot for up to 48 hours after the check. Reachability indicates
+that the registered locations responded. Clients verify full files when they
+download them.
 
 Generator regression tests run as part of `devenv test`. After building the
 site, run the browser tests with:
@@ -131,10 +133,10 @@ failed deployment. The site requires no running Datamonger client or dataset
 source.
 
 The availability workflow writes its latest report to
-`automation/dataset-availability`. The Worker serves the report independently
-of site deploys. Run **Dataset availability** from `main` to refresh it manually.
-The [weekly canary](../.github/workflows/upstream-verification.yml) continues
-to verify artifact digests and decoded values.
+`automation/dataset-availability`. The Worker serves the report independently of
+site deploys. Run **Dataset availability** from `main` to refresh it manually.
+The [weekly canary](../.github/workflows/upstream-verification.yml) continues to
+verify artifact digests and decoded values.
 
 Set these GitHub repository secrets before the first deployment:
 

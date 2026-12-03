@@ -57,16 +57,16 @@ entry has citation text and can include a role (`dataset`, `paper`, or
 provider’s recommendation is known. Preserve instructions to cite multiple
 references together in `provenance.citation_instructions`.
 
-Older manifests can use the single `provenance.citation` string. Use only one
-of the two citation fields. Clients expose a legacy string as a single
-reference with an unspecified role and recommendation. By default,
-`cite_data()` returns all references when no flags exist, or only references
-flagged `recommended: true` when at least one flag exists. `include_all`
-returns all references. The helper uses registry metadata alone. Text output
-includes upstream instructions and reports when citations or recommendations
-are absent. Record output preserves the distinction between an omitted flag
-and `false`. Dataset info and fetch metadata include the full references and
-upstream instructions.
+Older manifests can use the single `provenance.citation` string. Use only one of
+the two citation fields. Clients expose a legacy string as a single reference
+with an unspecified role and recommendation. By default, `cite_data()` returns
+all references when no flags exist, or only references flagged
+`recommended: true` when at least one flag exists. `include_all` returns all
+references. The helper uses registry metadata alone. Text output includes
+upstream instructions and reports when citations or recommendations are absent.
+Record output preserves the distinction between an omitted flag and `false`.
+Dataset info and fetch metadata include the full references and upstream
+instructions.
 
 ## Preprocessing
 
@@ -159,6 +159,6 @@ pending release.
 Dataset metadata preserves both stages, including unknown history, and all
 recorded steps and evidence. Clients treat the steps as descriptive metadata.
 
-Some evidence strings refer to earlier individual decoder pages. The
-[decoder reference](../spec/decoders.md) now covers those formats in one place.
-Published indexes preserve the evidence strings from their release snapshots.
+Some evidence strings refer to earlier individual decoder pages. The [decoder
+reference](../spec/decoders.md) now covers those formats in one place. Published
+indexes preserve the evidence strings from their release snapshots.

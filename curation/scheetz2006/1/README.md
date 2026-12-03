@@ -2,12 +2,12 @@
 
 The dataset is `datamonger:scheetz2006@1`, published on
 [Zenodo](https://doi.org/10.5281/zenodo.23420731) with public record and file
-access. Its measurements come from the authors' GSE5680 submission to NCBI
-GEO. The recipe applies the paper's filter at full precision while preserving
-GEO's sample identifiers and sample and probe order. `DATASET.md` explains the
-filter and its 10 additional predictors relative to Iowa's rounded export.
-`RIGHTS.md` records the source-policy review, and `zenodo-record.json` records
-publication and download verification.
+access. Its measurements come from the authors' GSE5680 submission to NCBI GEO.
+The recipe applies the paper's filter at full precision while preserving GEO's
+sample identifiers and sample and probe order. `DATASET.md` explains the filter
+and its 10 additional predictors relative to Iowa's rounded export. `RIGHTS.md`
+records the source-policy review, and `zenodo-record.json` records publication
+and download verification.
 
 ## Reproduce and validate
 
@@ -72,9 +72,9 @@ comparison script, source matrix, and local manifest stay outside the deposit.
 The custom data rights statement records GEO's source terms and their
 qualifications. The separate MIT license covers the scripts and documentation.
 
-The production manifest is `registry/datasets/datamonger/scheetz2006-1.yaml`.
-It uses the verified public, version-specific Zenodo artifact URL and records
-the deposit review. Recheck that manifest with `dm-add` when auditing
-availability. `registry/collection.yaml` selects the dataset for the next
-registry release. Dataset publication does not publish a registry release;
-apply the separate independent release review before releasing the registry.
+The production manifest is `registry/datasets/datamonger/scheetz2006-1.yaml`. It
+uses the verified public, version-specific Zenodo artifact URL and records the
+deposit review. Recheck that manifest with `dm-add` when auditing availability.
+`registry/collection.yaml` selects the dataset for the next registry release.
+Dataset publication does not publish a registry release; apply the separate
+independent release review before releasing the registry.

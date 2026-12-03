@@ -7,8 +7,9 @@ logical output across clients.
 
 ## Delimited text version 1
 
-`delimited-text` version 1 handles CSV and TSV artifacts. Every listed option is required except `missing_values`, whose
-default is an empty array. Unknown options are errors.
+`delimited-text` version 1 handles CSV and TSV artifacts. Every listed option is
+required except `missing_values`, whose default is an empty array. Unknown
+options are errors.
 
 ### Recipe
 
@@ -59,32 +60,32 @@ names, types, and lengths before exposing a native table.
 Manifest schema 5 adds `delimited-text` version 2, including as a child of
 `named-splits` version `1`.
 
-Version 2 follows [version 1](#delimited-text-version-1) and accepts either a comma
-(`,`) or a semicolon (`;`) for an artifact with `format: csv`. An artifact with
-`format: tsv` requires a horizontal tab. The manifest explicitly declares
+Version 2 follows [version 1](#delimited-text-version-1) and accepts either a
+comma (`,`) or a semicolon (`;`) for an artifact with `format: csv`. An artifact
+with `format: tsv` requires a horizontal tab. The manifest explicitly declares
 the delimiter. The same quoting, escaping, and canonical verification rules
 apply with each delimiter.
 
 ## Delimited text version 3
 
 Manifest schema 10 adds `delimited-text` version 3 for standalone tables and
-children of `named-splits` version 1. Version 3 follows
-[version 2](#delimited-text-version-2) with two layout options.
+children of `named-splits` version 1. Version 3 follows [version
+2](#delimited-text-version-2) with two layout options.
 
-- `skip_lines` is an optional integer from 0 through 4294967295 and defaults
-  to 0. Discard exactly this many leading physical lines before parsing the
-  table. The discarded lines must follow the encoding and line-ending rules
-  but may contain arbitrary text. Reaching the end of input before discarding
-  the declared number of lines is an error.
-- `header` is a required boolean. If true, the first remaining record must
-  match the declared column names. If false, every remaining record is a data
-  row. The decoder assigns the names and types from `columns` by position and
-  emits components in that order. A headerless input with no remaining records
+- `skip_lines` is an optional integer from 0 through 4294967295 and defaults to 0.
+  Discard exactly this many leading physical lines before parsing the table. The
+  discarded lines must follow the encoding and line-ending rules but may contain
+  arbitrary text. Reaching the end of input before discarding the declared
+  number of lines is an error.
+- `header` is a required boolean. If true, the first remaining record must match
+  the declared column names. If false, every remaining record is a data row. The
+  decoder assigns the names and types from `columns` by position and emits
+  components in that order. A headerless input with no remaining records
   produces zero-length components.
 
 For SNAP road networks such as `roadNet-CA`, use `skip_lines: 4` and
-`header: false` with two integer columns. The decoder retains source row
-order, including rows with reversed endpoint pairs.
+`header: false` with two integer columns. The decoder retains source row order,
+including rows with reversed endpoint pairs.
 
 ## LIBSVM and SVMLight version 1
 
@@ -132,10 +133,11 @@ canonical-form version 1 forbids stored sparse zeros.
 
 Manifest schema 5 adds `libsvm` and `libsvm-split` version 2.
 
-Version 2 follows [version 1](#libsvm-and-svmlight-version-1) with one change
-to zero-valued feature entries. After parsing and rounding a feature value to binary64, the decoder
-omits the entry if its value is positive or negative zero. This includes nonzero
-decimal values that underflow to zero. Labels are never omitted.
+Version 2 follows [version 1](#libsvm-and-svmlight-version-1) with one change to
+zero-valued feature entries. After parsing and rounding a feature value to
+binary64, the decoder omits the entry if its value is positive or negative zero.
+This includes nonzero decimal values that underflow to zero. Labels are never
+omitted.
 
 All input indices, including those belonging to omitted zero entries, must
 remain in range and strictly increasing. Duplicate and out-of-order indices
@@ -161,23 +163,23 @@ feature grammar and options, replacing `label_type` with `label_count` and
 `label_index_base`. The count is between 1 and 2^53 - 1. The label base is 0 or
 1 independently of the one-based feature indices.
 
-A labeled row begins with an unsigned decimal ID or a comma-separated list
-of IDs. The decimal grammar is `0|[1-9][0-9]*`. Every ID must be in the
-declared range and appear at most once per row. The decoder sorts labels by
-column. A row whose first non-whitespace field is a feature token has an empty
-label set. Only feature-only rows may start with ASCII spaces or tabs. Blank
-records, empty comma elements, and malformed features are decode errors.
-An empty artifact has zero rows and retains both declared widths.
+A labeled row begins with an unsigned decimal ID or a comma-separated list of
+IDs. The decimal grammar is `0|[1-9][0-9]*`. Every ID must be in the declared
+range and appear at most once per row. The decoder sorts labels by column. A row
+whose first non-whitespace field is a feature token has an empty label set. Only
+feature-only rows may start with ASCII spaces or tabs. Blank records, empty
+comma elements, and malformed features are decode errors. An empty artifact has
+zero rows and retains both declared widths.
 
 The decoder emits `features` followed by the declared target, using float64 CSR
-for both. Label ID `k` corresponds to zero-based column
-`k - label_index_base`. Assigned classes have a stored value of 1. Absent
-classes have structural zeros. Row order and split membership follow the
-source. Canonical form 1 covers both matrices.
+for both. Label ID `k` corresponds to zero-based column `k - label_index_base`.
+Assigned classes have a stored value of 1. Absent classes have structural zeros.
+Row order and split membership follow the source. Canonical form 1 covers both
+matrices.
 
 Python and Julia return `MultilabelSparseDataset`. R returns a
-`datamonger_multilabel_sparse_dataset`. Each exposes `features`, `response`,
-and `label_index_base`. Julia and R use one-based native matrix indexing.
+`datamonger_multilabel_sparse_dataset`. Each exposes `features`, `response`, and
+`label_index_base`. Julia and R use one-based native matrix indexing.
 
 ## SVMLight ranking version 1
 
@@ -189,9 +191,9 @@ recipe, with `index_base` set to 0 or 1 and a target name distinct from
 Every data row contains a label, exactly one `qid:<id>` field, and zero or more
 feature tokens. Query IDs use `0|[1-9][0-9]*` and fit in signed int64. The
 decoder preserves IDs and source row order, including repeated and nonmonotone
-IDs. Feature indices are strictly increasing and lie in the declared range
-from `index_base` through `index_base + feature_count - 1`. LIBSVM v2 numeric
-grammar and explicit zero normalization apply.
+IDs. Feature indices are strictly increasing and lie in the declared range from
+`index_base` through `index_base + feature_count - 1`. LIBSVM v2 numeric grammar
+and explicit zero normalization apply.
 
 A hash starts a comment that extends to the end of the record. Comments after
 data tokens and comment-only records are allowed. A comment-only record may
@@ -229,13 +231,11 @@ must dispatch child versions before interpreting their options. Invalid assembly
 recipes or unsupported child versions fail as `unsupported-decoder`. Unknown
 artifact references remain `unsupported-registry` errors.
 
-Manifest schema version 5 also allows
-[delimited-text version 2](#delimited-text-version-2) as a child decoder.
-Manifest schema version 6 also allows
-[multilabel LIBSVM version 1](#multilabel-libsvm-version-1).
-Manifest schema version 7 also allows
-[SVMLight ranking version 1](#svmlight-ranking-version-1).
-Manifest schema version 10 also allows
+Manifest schema version 5 also allows [delimited-text version
+2](#delimited-text-version-2) as a child decoder. Manifest schema version 6 also
+allows [multilabel LIBSVM version 1](#multilabel-libsvm-version-1). Manifest
+schema version 7 also allows [SVMLight ranking version
+1](#svmlight-ranking-version-1). Manifest schema version 10 also allows
 [delimited-text version 3](#delimited-text-version-3).
 
 For example, the outline below assembles two labeled sparse inputs and a table
@@ -316,21 +316,20 @@ verification failures.
 
 ## Named splits version 2
 
-Manifest schema 12 adds named splits from one delimited table. Set
-`inputs.data` to the table artifact. Under `options`, declare one `table`
-recipe with `decoder: delimited-text`, its `decoder_version` (1, 2, or 3),
-and its complete `options`. Declare a nonempty, ordered `splits` array.
-Each entry has exactly `name`, `start`, and `stop`. Names are nonempty
-and unique.
+Manifest schema 12 adds named splits from one delimited table. Set `inputs.data`
+to the table artifact. Under `options`, declare one `table` recipe with
+`decoder: delimited-text`, its `decoder_version` (1, 2, or 3), and its complete
+`options`. Declare a nonempty, ordered `splits` array. Each entry has exactly
+`name`, `start`, and `stop`. Names are nonempty and unique.
 
-A split selects the rows from `start` up to but excluding `stop`. Count
-data rows from zero after processing the table's preamble and header.
-Bounds are exact integers from 0 through 2^53 − 1, and `start` must be
-at most `stop`. Equal bounds select an empty table. Ranges may overlap
-or leave rows unselected. Each split preserves source row order.
+A split selects the rows from `start` up to but excluding `stop`. Count data
+rows from zero after processing the table's preamble and header. Bounds are
+exact integers from 0 through 2^53 − 1, and `start` must be at most `stop`.
+Equal bounds select an empty table. Ranges may overlap or leave rows unselected.
+Each split preserves source row order.
 
-For example, Year Prediction MSD defines these splits over the
-headerless `YearPredictionMSD.txt` member of the UCI archive.
+For example, Year Prediction MSD defines these splits over the headerless
+`YearPredictionMSD.txt` member of the UCI archive.
 
 ```yaml
 splits:
@@ -338,67 +337,65 @@ splits:
   - {name: test, start: 463715, stop: 515345}
 ```
 
-Clients decode the entire table once and then select the rows. Invalid
-recipes fail as `unsupported-decoder`. Malformed source rows and bounds
-beyond the decoded row count fail as `decode`, even when decoded
-verification is disabled.
+Clients decode the entire table once and then select the rows. Invalid recipes
+fail as `unsupported-decoder`. Malformed source rows and bounds beyond the
+decoded row count fail as `decode`, even when decoded verification is disabled.
 
-Version 2 uses the same split containers, component name qualification,
-task roles, and canonical form as version 1. Component lengths must equal
-`stop - start` for their split. The artifact digest covers the full input,
-and the canonical digest covers the selected splits in recipe order.
+Version 2 uses the same split containers, component name qualification, task
+roles, and canonical form as version 1. Component lengths must equal
+`stop - start` for their split. The artifact digest covers the full input, and
+the canonical digest covers the selected splits in recipe order.
 
 ## Graph tables and HIF version 1
 
-Manifest and index schema 8 add `graph-tables` and `hif` decoder version 1.
-An index may mix manifest versions 1 through 8. Both decoders accept artifact
+Manifest and index schema 8 add `graph-tables` and `hif` decoder version 1. An
+index may mix manifest versions 1 through 8. Both decoders accept artifact
 compression `none`, `gzip`, and `bzip2`.
 
 ### Graph tables
 
 Use modality `graph`. The `nodes` and `edges` inputs select CSV or TSV
-artifacts. Options contain the boolean `directed` and a complete
-[delimited-text version 1 recipe](#delimited-text-version-1) under each input role.
+artifacts. Options contain the boolean `directed` and a complete [delimited-text
+version 1 recipe](#delimited-text-version-1) under each input role.
 
-Nodes have a unique, non-null `id` column of type `int64` or `string`.
-Edges have non-null `source` and `target` columns of the same type, and both
-must refer to node IDs. An optional edge `id` follows the same rules as the
-node key. All other columns are attributes. Both tables retain source row and
-column order, including isolates, self-loops, and parallel edges.
+Nodes have a unique, non-null `id` column of type `int64` or `string`. Edges
+have non-null `source` and `target` columns of the same type, and both must
+refer to node IDs. An optional edge `id` follows the same rules as the node key.
+All other columns are attributes. Both tables retain source row and column
+order, including isolates, self-loops, and parallel edges.
 
 ### HIF
 
-Use modality `hypergraph` and a single `data` input with artifact format
-`hif`. Options contain the boolean `directed`, the `node_id` and `edge_id`
-types (`int64` or `string`), and column specifications under `nodes`,
-`hyperedges`, and `incidences`. Each specification contains a boolean
-`weight` and an ordered array of `attributes` with `name` and `type`. Attribute
-types are `int64`, `float64`, `string`, and `bool`.
+Use modality `hypergraph` and a single `data` input with artifact format `hif`.
+Options contain the boolean `directed`, the `node_id` and `edge_id` types
+(`int64` or `string`), and column specifications under `nodes`, `hyperedges`,
+and `incidences`. Each specification contains a boolean `weight` and an ordered
+array of `attributes` with `name` and `type`. Attribute types are `int64`,
+`float64`, `string`, and `bool`.
 
 The JSON artifact contains `incidences` and may contain `nodes`, `edges`,
 `network-type`, and an object named `metadata`. Network type must match the
 recipe and defaults to undirected when absent. Explicit entity records use
 `node` or `edge` keys. Incidences use both and retain source order. Explicit
-nodes and hyperedges come first in each table, followed by entities inferred
-in first incidence order. Entity output keys are named `id`. Incidence output
-keys are `node` and `edge`, followed by `direction` for directed hypergraphs.
+nodes and hyperedges come first in each table, followed by entities inferred in
+first incidence order. Entity output keys are named `id`. Incidence output keys
+are `node` and `edge`, followed by `direction` for directed hypergraphs.
 Directed memberships use `head` or `tail`. Memberships must be unique, including
 direction when present.
 
 An enabled top-level `weight` produces a nullable float64 column after the
-structural columns. Declared `attrs` follow in recipe order. Missing
-attributes and weights are null, including on inferred entities. Attribute
-names must be unique within each table and must avoid the table's structural
-names and any enabled weight column. Undeclared attributes and weights are
-decode errors.
+structural columns. Declared `attrs` follow in recipe order. Missing attributes
+and weights are null, including on inferred entities. Attribute names must be
+unique within each table and must avoid the table's structural names and any
+enabled weight column. Undeclared attributes and weights are decode errors.
 
 ### Verification and client results
 
 Canonical form 1 starts with a length-one, valid boolean vector named
-`directed`. The ordered table columns follow, with names prefixed by
-`nodes/`, then `edges/` for graphs or `hyperedges/` and `incidences/` for
-hypergraphs. Public tables expose the original column names. Turning off
-decoded verification still requires verified artifact bytes and valid topology.
+`directed`. The ordered table columns follow, with names prefixed by `nodes/`,
+then `edges/` for graphs or `hyperedges/` and `incidences/` for hypergraphs.
+Public tables expose the original column names. Turning off decoded verification
+still requires verified artifact bytes and valid topology.
 
 ## Sparse label join version 1
 
@@ -406,86 +403,85 @@ Manifest schema 9 supports `sparse-label-join` version 1 for sparse feature
 vectors and multilabel assignments that share document IDs.
 
 The options are `feature_count` and `label_count` (positive integers at most
-2^53 − 1), plus nonempty ordered arrays `train` and `test`. The arrays name
-the vector input roles in shard order. The input roles consist of `labels` and
-the roles in those arrays. Roles and their referenced artifacts must be
-distinct.
+2^53 − 1), plus nonempty ordered arrays `train` and `test`. The arrays name the
+vector input roles in shard order. The input roles consist of `labels` and the
+roles in those arrays. Roles and their referenced artifacts must be distinct.
 
 - The `label-assignments` artifact contains three fields per record,
-  `label_code document_id 1`. Codes contain one or more ASCII letters or
-  digits. The number of distinct codes must equal `label_count`.
-- Each `id-sparse` vector record contains a document ID followed by zero or
-  more LIBSVM v2 feature fields. Feature indices are one-based. Document IDs
-  in both formats are positive signed-64-bit decimal integers with no leading
-  zero. Fields are separated by ASCII whitespace within a physical line.
-  Records use LF or CRLF, and the final line terminator may be omitted.
+  `label_code document_id 1`. Codes contain one or more ASCII letters or digits.
+  The number of distinct codes must equal `label_count`.
+- Each `id-sparse` vector record contains a document ID followed by zero or more
+  LIBSVM v2 feature fields. Feature indices are one-based. Document IDs in both
+  formats are positive signed-64-bit decimal integers with no leading zero.
+  Fields are separated by ASCII whitespace within a physical line. Records use
+  LF or CRLF, and the final line terminator may be omitted.
 
 Each ID must occur in exactly one vector record across all shards and have at
-least one assignment. Repeated document–label pairs and assignment IDs
-without vectors are errors. Label columns follow lexicographic code order.
-Assigned labels have value one and absent labels are structural zeros. Vector
-rows retain their original order within each shard.
+least one assignment. Repeated document–label pairs and assignment IDs without
+vectors are errors. Label columns follow lexicographic code order. Assigned
+labels have value one and absent labels are structural zeros. Vector rows retain
+their original order within each shard.
 
 Canonical form 1 encodes the following components in order.
 
-| Component | Logical type and shape |
-| --- | --- |
-| `train/features` | float64 CSR with `feature_count` columns |
-| `train/response` | float64 CSR with `label_count` columns |
-| `train/document_id` | int64 vector aligned with training rows |
-| `test/features` | float64 CSR with `feature_count` columns |
-| `test/response` | float64 CSR with `label_count` columns |
-| `test/document_id` | int64 vector aligned with test rows |
-| `label_codes` | string vector aligned with response columns |
+  | Component           | Logical type and shape                      |
+  | ------------------- | ------------------------------------------- |
+  | `train/features`    | float64 CSR with `feature_count` columns    |
+  | `train/response`    | float64 CSR with `label_count` columns      |
+  | `train/document_id` | int64 vector aligned with training rows     |
+  | `test/features`     | float64 CSR with `feature_count` columns    |
+  | `test/response`     | float64 CSR with `label_count` columns      |
+  | `test/document_id`  | int64 vector aligned with test rows         |
+  | `label_codes`       | string vector aligned with response columns |
 
-Clients return named training and test splits. Each split exposes
-`features`, `response`, `label_index_base` (0), `document_id`, and
-`label_codes`. Julia and R use one-based native matrix indexing. Tasks refer
-to the feature and response matrices by split.
+Clients return named training and test splits. Each split exposes `features`,
+`response`, `label_index_base` (0), `document_id`, and `label_codes`. Julia and
+R use one-based native matrix indexing. Tasks refer to the feature and response
+matrices by split.
 
 ## RDS version 1
 
 Manifest schema 13 adds the top-level `rds` decoder version 1 for tabular
 datasets. The sole input role is `data`, with artifact format `rds`. The
-manifest declares compression in the usual way, including when a gzip file
-has an `.rds` suffix. The decompressed stream must contain one XDR object
-in R serialization version 2 or 3 and end after that object.
+manifest declares compression in the usual way, including when a gzip file has
+an `.rds` suffix. The decompressed stream must contain one XDR object in R
+serialization version 2 or 3 and end after that object.
 
-The options are `layout` and an ordered, nonempty `components` array.
-Each selector has a unique output `name` and a `path` of exact, case-sensitive
-member names. Each path segment must resolve to one list member. An empty path
-selects a root atomic vector or matrix. For example, a selector for `X` can
-use `{"name":"features","path":["X"]}`. A matrix selector may add
-`"axis":"rows"` or `"axis":"columns"` to emit that axis's names as a
-string vector. The selected axis must have names.
+The options are `layout` and an ordered, nonempty `components` array. Each
+selector has a unique output `name` and a `path` of exact, case-sensitive member
+names. Each path segment must resolve to one list member. An empty path selects
+a root atomic vector or matrix. For example, a selector for `X` can use
+`{"name":"features","path":["X"]}`. A matrix selector may add `"axis":"rows"` or
+`"axis":"columns"` to emit that axis's names as a string vector. The selected
+axis must have names.
 
-The `table` layout selects equal-length vector columns directly from a root
-data frame and returns a native data frame. The `arrays` layout returns
-vectors and matrices keyed by the output names. Table row names and matrix
-axis names carry no implicit components. Matrices use row-major logical order
-for canonical form 1, preserving their R coordinates.
+The `table` layout selects equal-length vector columns directly from a root data
+frame and returns a native data frame. The `arrays` layout returns vectors and
+matrices keyed by the output names. Table row names and matrix axis names carry
+no implicit components. Matrices use row-major logical order for canonical form
+1, preserving their R coordinates.
 
 The decoder supports R logical, integer, double, and character values, along
 with base compact integer and real sequences and deferred integer-to-string
-coercions. Factors yield their level labels. R missing values clear the
-validity bit, while ordinary NaN retains a set validity bit. Infinite values
-fail decoding. Strings support ASCII, UTF-8, and Latin-1. Unsupported
-serialized records, unsupported selected classes, and missing or ambiguous
-members fail decoding.
+coercions. Factors yield their level labels. R missing values clear the validity
+bit, while ordinary NaN retains a set validity bit. Infinite values fail
+decoding. Strings support ASCII, UTF-8, and Latin-1. Unsupported serialized
+records, unsupported selected classes, and missing or ambiguous members fail
+decoding.
 
 ## R workspace version 1
 
 Manifest schema 13 adds the top-level `rdata` decoder version 1 for tabular
 datasets. The sole input role is `data`, with artifact format `rdata` for both
 `.rda` and `.RData` files. Declare compression in the artifact record. After
-decompression, the stream must contain an `RDX2` or `RDX3` workspace with
-the matching XDR serialization version.
+decompression, the stream must contain an `RDX2` or `RDX3` workspace with the
+matching XDR serialization version.
 
 Add `object` to the RDS version 1 options to name the object saved in the
 workspace. The name must be nonempty and contain no NUL. The decoder compares
 names exactly and fails if the name is absent or matches more than one object.
-Component paths start at the selected object. For example, this recipe
-selects a column from a saved data frame:
+Component paths start at the selected object. For example, this recipe selects a
+column from a saved data frame:
 
 ```yaml
 decoder: rdata

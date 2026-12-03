@@ -1,14 +1,14 @@
 # GeoGraphNetworks California road network
 
 The California graph represents primary and secondary roads from the U.S. Census
-Bureau's TIGER/Line data as prepared by GeoGraphNetworks. It contains 4,600 nodes
-and 9,152 undirected edges. The tables retain the source IDs and row order. Both
-tables are complete.
+Bureau's TIGER/Line data as prepared by GeoGraphNetworks. It contains 4,600
+nodes and 9,152 undirected edges. The tables retain the source IDs and row
+order. Both tables are complete.
 
-| File           |  Rows | Columns                                                                                                                         |
-| -------------- | ----: | ------------------------------------------------------------------------------------------------------------------------------- |
-| `edges.csv.gz` | 9,152 | `source` and `target` are integer node IDs. `weight` is the published edge length in kilometers.                                |
-| `nodes.csv.gz` | 4,600 | `id` is the integer node ID. `x` and `y` are the two coordinates from the source node's `pos` field, in source order and units. |
+  | File           | Rows  | Columns                                                                                                                         |
+  | -------------- | ----: | ------------------------------------------------------------------------------------------------------------------------------- |
+  | `edges.csv.gz` | 9,152 | `source` and `target` are integer node IDs. `weight` is the published edge length in kilometers.                                |
+  | `nodes.csv.gz` | 4,600 | `id` is the integer node ID. `x` and `y` are the two coordinates from the source node's `pos` field, in source order and units. |
 
 The conversion keeps each undirected edge in the orientation supplied by the
 source and preserves numeric values. Use either the published lengths or unit

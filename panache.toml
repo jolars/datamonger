@@ -1,6 +1,21 @@
 flavor = "gfm"
 
-extend-exclude = ["AGENTS.md", "TODO.md"]
+extend-exclude = [
+  "AGENTS.md",
+  "TODO.md",
+  # Versionary release notes and published registry snapshots.
+  "**/CHANGELOG.md",
+  "packages/r/NEWS.md",
+  "registry/releases/**",
+  # Generated site content.
+  "documentation/generated/**",
+  "documentation/pages/cli-reference.md",
+  # Shared conformance corpus and its package copies.
+  "tests/conformance/**",
+  "**/fixtures/conformance/**",
+  # Julia Documenter uses its own Markdown syntax.
+  "packages/julia/tutorials/**",
+]
 
 [formatters]
 r = "arity"

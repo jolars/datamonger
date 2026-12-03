@@ -34,7 +34,8 @@ index digest with the result.
 The following fields are identity-bearing:
 
 - `source`, `name`, and `version`;
-- each artifact's `name`, `size`, `sha256`, `format`, `compression`, and `member` if present; and
+- each artifact's `name`, `size`, `sha256`, `format`, `compression`, and
+  `member` if present; and
 - the complete representation recipe: `decoder`, `decoder_version`, `inputs`,
   and `options`.
 
@@ -82,13 +83,14 @@ record in manifest order and reports that choice.
 
 ### Tasks
 
-A task uses either top-level roles or named `splits`, never both. For manifest versions 1 through 3, classification
-and regression tasks require a `target` at the top level or in every split;
-`features` is optional. Unsupervised tasks require `features` at the top level
-or in every split and must not declare a `target`. Feature-array order is
-semantic. Split names are unique. Within one top-level or split role record,
-component references must be unique, must resolve to the decoded representation,
-and must not name the same component as both a feature and the target.
+A task uses either top-level roles or named `splits`, never both. For manifest
+versions 1 through 3, classification and regression tasks require a `target` at
+the top level or in every split; `features` is optional. Unsupervised tasks
+require `features` at the top level or in every split and must not declare a
+`target`. Feature-array order is semantic. Split names are unique. Within one
+top-level or split role record, component references must be unique, must
+resolve to the decoded representation, and must not name the same component as
+both a feature and the target.
 
 Manifest version 4 adds [feature-only split roles](decoders.md#split-tasks).
 
@@ -98,8 +100,8 @@ Manifest version 4 adds [feature-only split roles](decoders.md#split-tasks).
 
 Clients read UTF-8 JSON indexes generated from YAML manifests and release
 sources. The [JSON Schemas](schema/) define the shape of each index and the
-manifest versions it accepts. The generator chooses the highest manifest
-schema version selected for the release.
+manifest versions it accepts. The generator chooses the highest manifest schema
+version selected for the release.
 
 Every default must identify a dataset in the same index, and each
 `(source, name)` has at most one default. Dataset records use the manifest
@@ -158,17 +160,20 @@ comparisons without writing.
 The HTTPS release catalog is a mutable convenience index validated by
 `schema/catalog-v1.schema.json`. It contains `schema_version`, equal to `1`, and
 `releases`, an array of strong selector records. Release identifiers are unique,
-and records are sorted by `release` using the same serialization rules. A catalog contains no floating aliases such as `latest`.
+and records are sorted by `release` using the same serialization rules. A
+catalog contains no floating aliases such as `latest`.
 
-The catalog is regenerated from validated immutable release outputs. It changes when a release is added.
+The catalog is regenerated from validated immutable release outputs. It changes
+when a release is added.
 
 ### Release comparison
 
 Before generating a candidate, `dm-index` compares every repeated dataset
-identifier with all earlier indexes using the [release evolution rules](#release-evolution).
-It also validates artifact and input references, agreement between distribution
-policies and locations, expected component shape, and approved errata. These semantic checks
-are required in addition to JSON Schema validation.
+identifier with all earlier indexes using the [release evolution
+rules](#release-evolution). It also validates artifact and input references,
+agreement between distribution policies and locations, expected component shape,
+and approved errata. These semantic checks are required in addition to JSON
+Schema validation.
 
 The release authoring source is itself a version 1 document and must contain
 `schema_version`, equal to `1`. Its `sequence` is a nonnegative exact JSON
@@ -216,13 +221,12 @@ Artifact compression is taken only from the manifest. It must not be inferred
 from a URL, media type, or filename. Retrieval verifies and caches the
 compressed artifact before a decoder removes `gzip` or `bzip2` compression.
 
-Starting with manifest schema 11, artifacts also support `compression: zip`.
-A ZIP artifact must declare a nonempty `member` containing the full,
-case-sensitive entry name.
-Other compression modes forbid `member`. For example, a CSV input can select
-`YearPredictionMSD.txt` from the UCI Year Prediction MSD archive. The artifact
-`format` describes the member, and the artifact size and digest describe the
-whole ZIP.
+Starting with manifest schema 11, artifacts also support `compression: zip`. A
+ZIP artifact must declare a nonempty `member` containing the full,
+case-sensitive entry name. Other compression modes forbid `member`. For example,
+a CSV input can select `YearPredictionMSD.txt` from the UCI Year Prediction MSD
+archive. The artifact `format` describes the member, and the artifact size and
+digest describe the whole ZIP.
 
 Clients stream one stored or Deflate file into the decoder and check its
 uncompressed size and CRC-32. If the central directory repeats the exact name,
