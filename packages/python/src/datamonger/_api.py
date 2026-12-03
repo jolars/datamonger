@@ -285,10 +285,10 @@ def fetch_artifact(
 ) -> Path:
     """Resolve and retrieve one verified artifact without decoding it.
 
-    ``name`` accepts a bare name with ``source``, ``source:name``, or
-    ``source:name@version``. Omit ``source`` for qualified references and omit
-    ``version`` when the reference embeds it, even if the values would agree.
-    An omitted version selects the registry default.
+    Use ``source:name`` or ``source:name@version``. You can drop the
+    ``datamonger:`` prefix for curated datasets. To supply ``source``
+    separately, pass a bare name. Omit ``version`` when the reference
+    includes it. An omitted version selects the registry default.
 
     ``artifact`` may be omitted only when the resolved dataset version declares
     exactly one artifact. An explicit registry overrides session and project
@@ -367,10 +367,10 @@ def data_info(
 ) -> DataInfo:
     """Return registry metadata for the version selected by fetch resolution.
 
-    ``name`` accepts a bare name with ``source``, ``source:name``, or
-    ``source:name@version``. Omit ``source`` for qualified references and omit
-    ``version`` when the reference embeds it, even if the values would agree.
-    An omitted version selects the registry default.
+    Use ``source:name`` or ``source:name@version``. You can drop the
+    ``datamonger:`` prefix for curated datasets. To supply ``source``
+    separately, pass a bare name. Omit ``version`` when the reference
+    includes it. An omitted version selects the registry default.
 
     This operation retrieves only the selected registry index. An explicit
     registry overrides session and project selection, and ``offline=True``
@@ -785,10 +785,10 @@ def fetch_data(
 ) -> DatasetData | FetchResult:
     """Resolve, retrieve, verify, and decode one registered dataset.
 
-    ``name`` accepts a bare name with ``source``, ``source:name``, or
-    ``source:name@version``. Omit ``source`` for qualified references and omit
-    ``version`` when the reference embeds it, even if the values would agree.
-    An omitted version selects the registry default.
+    Use ``source:name`` or ``source:name@version``. You can drop the
+    ``datamonger:`` prefix for curated datasets. To supply ``source``
+    separately, pass a bare name. Omit ``version`` when the reference
+    includes it. An omitted version selects the registry default.
 
     An explicit registry overrides session and project selection. ``offline=True``
     requires the selected registry and all input artifacts to be bundled or cached.
