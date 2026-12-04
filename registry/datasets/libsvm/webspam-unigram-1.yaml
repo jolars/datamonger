@@ -1,0 +1,84 @@
+schema_version: 13
+source: libsvm
+name: webspam-unigram
+version: '1'
+title: Webspam unigram
+description: The LIBSVM Data catalog's unigram representation of the PASCAL Large Scale Learning
+  Challenge webspam dataset. Each row represents a web page using normalized byte unigram
+  counts and a binary spam label.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#webspam
+    steps:
+    - kind: feature-extraction
+      description: Count individual byte occurrences in each document.
+    - kind: normalization
+      description: Normalize each feature vector to unit Euclidean norm.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: webspam
+  upstream_id: webspam_wc_normalized_unigram.svm.xz
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#webspam
+  authors:
+  - Steve Webb
+  - James Caverlee
+  - Calton Pu
+  citation: 'Steve Webb, James Caverlee, and Calton Pu. Introducing the Webb Spam Corpus:
+    Using Email Spam to Identify Web Spam Automatically. Third Conference on Email and Anti-Spam,
+    2006. https://sites.cc.gatech.edu/projects/doi/Papers/Webb_CEAS_2006.pdf'
+  retrieved_at: '2026-12-04'
+license:
+  status: unknown
+  url: https://sites.cc.gatech.edu/projects/doi/UA.html
+  evidence: The original Webb Spam Corpus has a research-use agreement. The LIBSVM Data catalog
+    gives no separate license for this derived unigram artifact. The entry points to the upstream
+    file.
+artifacts:
+- name: data
+  format: libsvm
+  compression: xz
+  size: 92977652
+  sha256: bb0382a0bba02b1793ac66c9b6fe1c59fad9b4351e5c4dc406e1c4db92f20576
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/webspam_wc_normalized_unigram.svm.xz
+representation:
+  decoder: libsvm
+  decoder_version: 2
+  inputs:
+    data: data
+  options:
+    index_base: 1
+    feature_count: 254
+    duplicate_features: error
+    label_type: int64
+    row_order: source
+    target_name: response
+  expect:
+    components:
+    - name: features
+      kind: sparse_matrix
+      type: float64
+      rows: 350000
+      columns: 254
+    - name: response
+      kind: vector
+      type: int64
+      length: 350000
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 579ce12f2d184f044df8df3f77e2f95a9e2861b68165052035c62c8552997fc5
+tasks:
+- name: default
+  type: classification
+  features: features
+  target: response

@@ -22,7 +22,7 @@
 
 ### Artifact formats and record grammars
 
-- [ ] Add xz artifact compression to the registry and shared reader. Use it
+- [x] Add xz artifact compression to the registry and shared reader. Use it
   for `HIGGS`, `SUSY`, `kdd2012`, `splice-site`, `webspam`, `mnist8m`,
   `smallNORB`, and `SVHN`.
   [Binary catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html),
@@ -143,7 +143,8 @@ Register these catalog entries under the `libsvm` source. See the
 - [ ] `svmguide1`
 - [ ] `svmguide3`
 - [ ] `url`
-- [ ] `webspam`
+- [x] `webspam` unigram (`libsvm:webspam-unigram@1`).
+- [ ] `webspam` trigram.
 
 #### Multiclass classification
 

@@ -114,6 +114,8 @@ datasets:
       versions: ["1"]
     w8a:
       versions: ["1"]
+    webspam-unigram:
+      versions: ["1"]
     yearpredictionmsd:
       versions: ["1"]
 
