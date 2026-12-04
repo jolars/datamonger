@@ -99,6 +99,9 @@ DM_API DmResult *dm_decode_libsvm_split(DmArtifact train, DmArtifact test, DmLib
 /* Version 2 omits feature values that round to zero. */
 DM_API DmResult *dm_decode_libsvm_v2(DmArtifact, DmLibsvmOptions, DmBytes prefix);
 DM_API DmResult *dm_decode_libsvm_split_v2(DmArtifact train, DmArtifact test, DmLibsvmOptions);
+/* LIBSVM version 3 also accepts spaces and tabs after the colon and partial decimals. */
+DM_API DmResult *dm_decode_libsvm_v3(DmArtifact, DmLibsvmOptions, DmBytes prefix);
+DM_API DmResult *dm_decode_libsvm_split_v3(DmArtifact train, DmArtifact test, DmLibsvmOptions);
 DM_API DmResult *dm_decode_svmlight_ranking(DmArtifact, DmLibsvmOptions, uint64_t index_base);
 DM_API DmResult *dm_decode_libsvm_multilabel(DmArtifact, DmLibsvmMultilabelOptions);
 /* Inputs are label assignments, then training vector shards, then test shards. */

@@ -24,6 +24,10 @@ symbols. V2 omits zero-valued features, including underflowed feature values,
 while retaining the numeric compatibility rules for labels. Existing LIBSVM
 entry points continue to implement decoder version 1.
 
+`dm_decode_libsvm_v3` and `dm_decode_libsvm_split_v3` add decoder version 3 with
+the same ABI 1 layouts and label compatibility rules. Version 3 accepts spaces
+and tabs after the feature colon and decimals such as `.7` and `3504.`.
+
 Inputs are borrowed for the call and never retained. All buffers must be
 aligned, readable, and immutable, and lengths must describe their accessible
 storage. The bridge checks null pointers, alignment, lengths, UTF-8, validity
