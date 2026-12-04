@@ -379,6 +379,9 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   )
 
   decoder <- representation$decoder
+  if (identical(decoder, "xlsx")) {
+    return(.xlsx_setup(dataset, representation))
+  }
   if (identical(decoder, "rds") || identical(decoder, "rdata")) {
     return(.rds_setup(dataset, representation))
   }

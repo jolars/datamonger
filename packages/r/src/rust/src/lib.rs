@@ -413,6 +413,12 @@ fn dm_decode(
                 control()?;
                 components
             }
+            #[cfg(xlsx)]
+            "xlsx" if paths.len() == 1 && compressions[0] == "none" => {
+                let options =
+                    core::XlsxOptions::from_json_str(&string(&field(&options, "json")?)?)?;
+                core::decode_xlsx_v1(File::open(&paths[0])?, &options, &mut control)?
+            }
             #[cfg(rds)]
             "rds" if paths.len() == 1 => {
                 let options = core::RdsOptions::from_json_str(&string(&field(&options, "json")?)?)?;
@@ -608,6 +614,21 @@ fn dm_supports_zip_members() -> bool {
 }
 
 #[extendr]
+fn dm_validate_xlsx_v1(options: &str) -> List {
+    #[cfg(xlsx)]
+    let result = core::XlsxOptions::from_json_str(options).map(|_| Robj::from(true));
+    #[cfg(not(xlsx))]
+    let result = {
+        let _ = options;
+        Err(core::Error::new(
+            core::ErrorKind::UnsupportedDecoder,
+            "XLSX requires an updated native library",
+        ))
+    };
+    envelope(result)
+}
+
+#[extendr]
 fn dm_validate_rds_v1(options: &str) -> List {
     #[cfg(rds)]
     let result = core::RdsOptions::from_json_str(options).map(|_| Robj::from(true));
@@ -640,6 +661,7 @@ fn dm_validate_rdata_v1(options: &str) -> List {
 extendr_module! {
     mod datamonger;
     fn dm_decode;
+    fn dm_validate_xlsx_v1;
     fn dm_validate_rds_v1;
     fn dm_validate_rdata_v1;
     fn dm_supports_zip_members;

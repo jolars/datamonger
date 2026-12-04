@@ -1,0 +1,145 @@
+{
+  "manifest": {
+    "schema_version": 13,
+    "source": "conformance",
+    "name": "xlsx-table",
+    "version": "1",
+    "title": "XLSX table",
+    "description": "Synthetic workbook.",
+    "modality": "tabular",
+    "provenance": {
+      "provider": "Datamonger",
+      "upstream_name": "XLSX table",
+      "landing_page": "https://example.invalid/xlsx",
+      "retrieved_at": "2026-12-04"
+    },
+    "license": {
+      "status": "unknown"
+    },
+    "artifacts": [
+      {
+        "name": "data",
+        "format": "xlsx",
+        "compression": "none",
+        "distribution": "upstream-only",
+        "downloads": [
+          {
+            "kind": "upstream",
+            "url": "https://example.invalid/table.xlsx"
+          }
+        ],
+        "size": 2005,
+        "sha256": "25a602c9750af8fc2d86b815bd296b9ca1172b3c65714b1f5f1cad1eeb07dc0c"
+      }
+    ],
+    "representation": {
+      "decoder": "xlsx",
+      "decoder_version": 1,
+      "inputs": {
+        "data": "data"
+      },
+      "options": {
+        "sheet": "Measurements",
+        "columns": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "date",
+            "type": "string",
+            "format": "excel-datetime"
+          },
+          {
+            "name": "count",
+            "type": "int64"
+          },
+          {
+            "name": "score",
+            "type": "float64"
+          },
+          {
+            "name": "enabled",
+            "type": "bool"
+          }
+        ]
+      },
+      "expect": {
+        "components": [
+          {
+            "name": "label",
+            "type": "string",
+            "kind": "vector",
+            "length": 4
+          },
+          {
+            "name": "date",
+            "type": "string",
+            "kind": "vector",
+            "length": 4
+          },
+          {
+            "name": "count",
+            "type": "int64",
+            "kind": "vector",
+            "length": 4
+          },
+          {
+            "name": "score",
+            "type": "float64",
+            "kind": "vector",
+            "length": 4
+          },
+          {
+            "name": "enabled",
+            "type": "bool",
+            "kind": "vector",
+            "length": 4
+          }
+        ],
+        "verification": [
+          {
+            "algorithm": "sha256",
+            "canonical_form": 1,
+            "digest": "8d9f6735757592425c7009033efb6b05cf8bc3dc99b1ea74f7b0bc18f795ed90"
+          }
+        ]
+      }
+    }
+  },
+  "artifact_paths": {
+    "data": "artifacts/table.xlsx"
+  },
+  "values": [
+    [
+      "  zero&one ",
+      null,
+      "123",
+      ""
+    ],
+    [
+      "1904-01-02T12:00:00",
+      null,
+      null,
+      null
+    ],
+    [
+      -2,
+      null,
+      null,
+      null
+    ],
+    [
+      1.5,
+      null,
+      0.0,
+      null
+    ],
+    [
+      true,
+      null,
+      false,
+      null
+    ]
+  ]
+}

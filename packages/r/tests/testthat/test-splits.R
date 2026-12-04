@@ -331,3 +331,33 @@ test_that("RDS fetch verifies tables and named arrays", {
     }
   }
 })
+
+test_that("XLSX fetch verifies workbook contents", {
+  case <- read_fixture_json("conformance", "xlsx.json")
+  cache_dir <- tempfile("datamonger-xlsx-")
+  registry <- seed_decoder_case(case, cache_dir)
+  reference <- "conformance:xlsx-table@1"
+  options <- as.character(jsonlite::toJSON(
+    case$manifest$representation$options, auto_unbox = TRUE
+  ))
+  support <- dm_validate_xlsx_v1(options)
+  if (identical(support$category, "unsupported-decoder") &&
+    !identical(Sys.getenv("DM_REQUIRE_XLSX"), "true")) {
+    expect_error(
+      fetch_data(reference, registry = registry, cache_dir = cache_dir, offline = TRUE),
+      class = "datamonger_unsupported_decoder"
+    )
+  } else {
+    result <- fetch_data(
+      reference, registry = registry, cache_dir = cache_dir,
+      offline = TRUE, return_info = TRUE
+    )
+    expect_s3_class(result$data, "data.frame")
+    expect_identical(result$data$label, c("  zero&one ", NA_character_, "123", ""))
+    expect_identical(result$data$date[[1]], "1904-01-02T12:00:00")
+    expect_identical(
+      result$info$canonical_digest,
+      case$manifest$representation$expect$verification[[1]]$digest
+    )
+  }
+})
