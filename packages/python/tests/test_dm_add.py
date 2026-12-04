@@ -653,3 +653,25 @@ def test_build_derives_rds_manifest(
         result.manifest["artifacts"][0]["sha256"]
         == hashlib.sha256(contents).hexdigest()
     )
+
+
+def test_build_derives_parquet_manifest(
+    tmp_path: Path, local_server: tuple[str, ServerState]
+) -> None:
+    base_url, state = local_server
+    corpus = ROOT / "tests" / "conformance"
+    case = json.loads((corpus / "parquet.json").read_bytes())
+    draft = case["manifest"]
+    artifact = draft["artifacts"][0]
+    contents = (corpus / case["artifact_paths"][artifact["name"]]).read_bytes()
+    state.bodies["/table.parquet"] = contents
+    artifact["downloads"] = [{"kind": "upstream", "url": f"{base_url}/table.parquet"}]
+    expected_artifact = {key: artifact.pop(key) for key in ("size", "sha256")}
+    expected = draft["representation"].pop("expect")
+
+    result = dm_add.build(write_draft(tmp_path, draft), root=ROOT)
+    assert result.manifest["representation"]["expect"] == expected
+    assert all(
+        result.manifest["artifacts"][0][key] == value
+        for key, value in expected_artifact.items()
+    )

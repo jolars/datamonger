@@ -65,6 +65,7 @@ _SUPPORTED_DECODERS = {
     "rds",
     "rdata",
     "xlsx",
+    "parquet",
 }
 _SAMPLE_ROWS = 3
 _SPARSE_SAMPLE_VALUES = 8
@@ -197,6 +198,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
                 "rds",
                 "rdata",
                 "xlsx",
+                "parquet",
             }
             and representation["decoder_version"] != 1
         )
@@ -205,7 +207,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
             "dm-add supports delimited-text versions 1 through 3, "
             "libsvm, libsvm-split, and named-splits versions 1 and 2, and version 1 of "
             "libsvm-multilabel, svmlight-ranking, graph-tables, hif, "
-            "sparse-label-join, rds, rdata, and xlsx"
+            "sparse-label-join, rds, rdata, xlsx, and parquet"
         )
     inputs = _mapping(representation["inputs"], "representation.inputs")
     roles = {"train", "test"} if decoder == "libsvm-split" else {"data"}
@@ -233,7 +235,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
                 f"{artifact_name!r}"
             )
     _mapping(representation["options"], "representation.options")
-    if decoder in {"rds", "rdata", "xlsx"}:
+    if decoder in {"rds", "rdata", "xlsx", "parquet"}:
         _prepare_representation(manifest, representation)
     return manifest
 

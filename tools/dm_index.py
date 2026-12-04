@@ -416,10 +416,12 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
                 raise ValueError(
                     "sparse label join artifact format disagrees with its role"
                 )
-    elif decoder == "xlsx":
+    elif decoder in {"xlsx", "parquet"}:
         artifact = artifact_by_name[inputs["data"]]
-        if (artifact["format"], artifact["compression"]) != ("xlsx", "none"):
-            raise ValueError("XLSX requires a direct workbook artifact")
+        if (artifact["format"], artifact["compression"]) != (decoder, "none"):
+            kind = "workbook" if decoder == "xlsx" else "Parquet"
+            label = "XLSX" if decoder == "xlsx" else "Parquet"
+            raise ValueError(f"{label} requires a direct {kind} artifact")
     elif decoder in {"rds", "rdata"}:
         if artifact_by_name[inputs["data"]]["format"] != decoder:
             raise ValueError(f"{decoder} requires an artifact of the same format")
@@ -520,7 +522,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             or len({component["length"] for component in component_records}) != 1
         ):
             raise ValueError("RDS table columns must be vectors of equal length")
-    elif decoder in {"delimited-text", "xlsx"}:
+    elif decoder in {"delimited-text", "xlsx", "parquet"}:
         columns = [
             _mapping(raw, "column")
             for raw in _sequence(options.get("columns"), "options.columns")
