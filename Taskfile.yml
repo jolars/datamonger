@@ -139,7 +139,7 @@ tasks:
     desc: Test R against the local Rust core
     cmds:
       - |
-        DM_REQUIRE_RDATA=true DM_REQUIRE_XLSX=true dm-test-r
+        DM_REQUIRE_RDATA=true DM_REQUIRE_XLSX=true DM_REQUIRE_PARQUET=true dm-test-r
 
   r:document:
     desc: Regenerate the R help pages and NAMESPACE with roxygen2
