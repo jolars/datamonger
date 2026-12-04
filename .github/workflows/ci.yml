@@ -430,6 +430,7 @@ jobs:
           DM_REQUIRE_RDATA: "true"
           DM_REQUIRE_XLSX: "true"
           DM_REQUIRE_PARQUET: "true"
+          DM_REQUIRE_XZ: "true"
           CARGO_NET_OFFLINE: "false"
         run: python ../../tools/dm_r_local.py -e 'pkgbuild::compile_dll(".", debug = TRUE, force = TRUE); testthat::test_local(".")'
 
