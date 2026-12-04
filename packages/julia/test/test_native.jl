@@ -194,7 +194,7 @@ end
         end
         absent = joinpath(directory, "absent")
         @test_throws DecodeError Datamonger.decode_delimited(absent, recipe)
-        @test_throws UnsupportedDecoderError Datamonger.decode_delimited(absent, recipe; compression="xz")
+        @test_throws UnsupportedDecoderError Datamonger.decode_delimited(absent, recipe; compression="zstd")
         invalid = deepcopy(recipe)
         invalid["header"] = false
         @test_throws UnsupportedDecoderError Datamonger.decode_delimited(absent, invalid)

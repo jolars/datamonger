@@ -158,6 +158,22 @@ end
     end
 end
 
+@testset "XZ public fetch" begin
+    case = read_json("conformance", "xz-artifact.json")
+    mktempdir() do cache_dir
+        registry = seed_split_case(case, cache_dir)
+        reference = "conformance:xz-libsvm@1"
+        if get(ENV, "DM_REQUIRE_XZ", "") != "true" && !Datamonger._supports_xz_artifacts()
+            @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
+            return
+        end
+        result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+        @test Matrix(result.data.features) == [1.5 0 0 -2; 0 3 0 0]
+        @test result.data.response == [1, -1]
+        @test result.info.canonical_digest == only(case["manifest"]["representation"]["expect"]["verification"])["digest"]
+    end
+end
+
 @testset "ZIP member public fetch" begin
     case = read_json("conformance", "zip-members.json")
     mktempdir() do cache_dir

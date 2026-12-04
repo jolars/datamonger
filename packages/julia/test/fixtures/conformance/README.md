@@ -37,6 +37,9 @@ claim. Golden bytes were produced by the independent Python decoder and
 canonical encoder in `packages/python/tests/reference`, with names qualified
 according to the named splits section in `spec/decoders.md`.
 
+`xz-artifact.json` wraps the small LIBSVM fixture in XZ and retains its
+canonical digest.
+
 `libsvm-v2.json` adds explicit positive, negative, and underflowed zeros to the
 small LIBSVM fixture. All four decoders must reproduce the existing fixture's
 canonical-form 1 digest after omitting these entries. Decoder v1 continues to

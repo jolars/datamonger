@@ -209,6 +209,11 @@ function _supports_zip_members()
     return Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_supports_zip_members) != C_NULL
 end
 
+function _supports_xz_artifacts()
+    _native_symbol(:dm_abi_version)
+    return Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_supports_xz_artifacts) != C_NULL
+end
+
 function _artifact_coding(artifact, schema)
     coding = get(artifact, "compression", nothing)
     if coding == "zip"
@@ -218,6 +223,13 @@ function _artifact_coding(artifact, schema)
         _supports_zip_members() ||
             throw(UnsupportedDecoderError("ZIP members require an updated native library"))
         return "zip:" * member
+    end
+    if coding == "xz"
+        schema == 13 && !haskey(artifact, "member") ||
+            throw(UnsupportedDecoderError("invalid XZ artifact declaration"))
+        _supports_xz_artifacts() ||
+            throw(UnsupportedDecoderError("XZ artifacts require an updated native library"))
+        return coding
     end
     coding in ("none", "gzip", "bzip2") && !haskey(artifact, "member") ||
         throw(UnsupportedDecoderError("invalid artifact compression or ZIP member"))
@@ -230,6 +242,7 @@ _zip_artifact_path(path, coding) =
 function _native_artifact(path::String, compression)
     tag = compression == "none" ? 0 : compression == "gzip" ? 1 :
           compression == "bzip2" ? 2 : startswith(compression, "zip:") ? 3 :
+          compression == "xz" ? 4 :
           throw(UnsupportedDecoderError("unsupported artifact compression '$compression'"))
     return _NativeArtifact(_NativeBytes(path), tag)
 end
