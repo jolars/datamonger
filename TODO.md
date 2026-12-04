@@ -3,14 +3,15 @@
 ## Decoders
 
 - [x] Support comma-separated multilabel targets in LIBSVM files.
-- [ ] Support the LIBSVM string format used by MNIST.
+- [ ] Decode MNIST's 4-way and 8-way chain-code files as a label and a string
+  separated by one ASCII space. Preserve leading zeros and the published
+  train/test splits.
+  [LIBSVM string catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/string.html)
 - [x] Support SVMLight ranking files with `qid` fields.
 - [x] Support Excel workbooks (`.xlsx`) such as UCI's Online Retail dataset.
 - [x] Support RDS datasets, including direct fetches from Iowa Biostatistics.
 - [x] Support `.rda` and `.RData` workspaces. Let manifests select a named
   object from the file.
-- [ ] Support xz-compressed RDS files and deferred strings backed by doubles
-  when an upstream dataset needs them.
 - [x] Expose the Rust core's headerless delimited-text support in registry
   manifests. Use the declared column names and types in order.
 - [x] Support selecting a named file from a ZIP artifact for decoding, such as
@@ -19,6 +20,70 @@
   Prediction MSD uses the first 463,715 rows for training and the final
   51,630 rows for testing.
 
+### Artifact formats and record grammars
+
+- [ ] Add xz artifact compression to the registry and shared reader. Use it
+  for `HIGGS`, `SUSY`, `kdd2012`, `splice-site`, `webspam`, `mnist8m`,
+  `smallNORB`, and `SVHN`.
+  [Binary catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html),
+  [multiclass catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html)
+- [ ] Select named TAR members after decompression. Cover both Criteo
+  `.tar.xz` editions, including the GNU base-256 member size in `criteo_tb`,
+  and the optional per-day `url` release in `.tar.bz2`.
+  [Binary catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html)
+- [ ] Add a versioned LIBSVM grammar that accepts whitespace after the colon
+  and decimals with a leading or trailing dot. Cover `protein` (`177: .18`),
+  raw `bodyfat` (`.7`), and raw `mpg` (`3504.`). The scaled `bodyfat` and
+  `mpg` editions already decode.
+  [Protein](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#protein),
+  [regression catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html)
+- [ ] Decode the original `sector` files. Retain the leading metadata field,
+  read the label from the second field, and decode the zero-based,
+  space-separated feature pairs. The scaled edition already decodes.
+  [Sector](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#sector)
+- [ ] Add a literal-tab text mode that preserves unescaped quotes in
+  Hyperpartisan, IMDb sentiment, and the raw KDD2010 bridge tables. Confirm the
+  IMDb rating record layout when its download is available. For EURLEX57K,
+  decode the documented document ID, label list, and text or curate a lossless
+  representation.
+  [Binary catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html),
+  [IMDb rating](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#imdb-rating),
+  [EURLEX57K](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multilabel.html#EURLEX57K)
+- [ ] Support native list columns for legal text and multilabel targets in
+  Parquet. Cover ECtHR paragraph and label lists and EUR-LEX label lists.
+  [LexGLUE schema](https://huggingface.co/datasets/coastalcph/lex_glue#dataset-structure)
+
+### Split assembly and large datasets
+
+- [ ] Allow a LIBSVM split to consume placeholder labels and return features
+  only. Cover Avazu and Criteo Kaggle test data.
+  [Binary catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html),
+  [Criteo conversion code](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/criteo_tb_trans.zip)
+- [ ] Select row ranges from sparse artifacts. Expose the published HIGGS and
+  SUSY splits, each with the last 500,000 rows as test data. Recover validation
+  from combined LexGLUE TF-IDF training files only where the source confirms
+  the boundary and row order.
+- [ ] Concatenate ordered sparse shards into one logical split. Cover the
+  four test shards for each of the full RCV1 industry and region datasets.
+- [ ] Allow Parquet tables in named splits. Preserve the published
+  train/validation/test partitions of legal corpora.
+- [ ] Design and verify bounded-memory access for `criteo_tb` and
+  `splice-site`. Cover sparse archive ingestion and ordered Parquet shards
+  for the original Criteo click logs. Measure full-decode peak memory for
+  `mnist8m`, `smallNORB`, `SVHN`, `epsilon`, `kdd2012`, `criteo`,
+  `Wiki-500K`, and `Amazon-3M` before registering editions at that scale.
+  Check client matrix conversion costs as well as core decoding.
+  [Criteo click logs](https://huggingface.co/datasets/criteo/CriteoClickLogs),
+  [splice-site report](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/docs/splice-site/splice_document.pdf)
+
+### R serialization
+
+- [ ] Support deferred strings backed by doubles when a selected source needs
+  them. Test the conversion against R, including missing values.
+- [ ] Decode the `Surv` outcome matrix in Iowa's `Shedden2008` RDS. Preserve
+  the time and event columns, their missing values, and the survival type.
+  [Shedden2008](https://iowabiostat.github.io/data-sets/Shedden2008/Shedden2008.html)
+
 ## Datasets
 
 ### LIBSVM
@@ -26,6 +91,23 @@
 Register these catalog entries under the `libsvm` source. See the
 [registry collection](registry/collection.yaml) and the
 [LIBSVM Data catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/).
+
+- [ ] Retry catalog links that returned HTTP 404 and locate verifiable source
+  artifacts where links remain broken. Verify record grammar and split coverage
+  before registration.
+  - Binary: both `svmguide1` and `svmguide3` splits and the `splice-site`
+    training file. Check the physical width of `svmguide3`. A sampled training
+    record contains `22:0` and the catalog reports 21 features.
+  - Multiclass: `cifar10`, `imdb-rating`, LEDGAR, `mnist8m`,
+    `news20 (18,846)`, `rcv1.multiclass`, SCOTUS, `Sensorless`,
+    `smallNORB`, `SVHN`, and `svmguide2`.
+  - Multilabel: `Amazon-3M`, `Wiki-500K`, `Amazon-670K`, `AmazonCat-13K`,
+    `BlogCatalog`, ECtHR A/B, EUR-LEX (LexGLUE), `EUR-Lex`, `EURLEX57K`,
+    `Flickr`, `PPI`, `UNFAIR-ToS`, `Wiki10-31K`, and `YouTube`.
+- [ ] Determine each RCV1 variant's source label ID range across all splits
+  and declare a shared label width. Preserve unused IDs as empty columns.
+  The topic subsets use IDs through 102 and have 101 distinct classes.
+  [Multilabel catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multilabel.html)
 
 #### Binary classification
 
@@ -248,7 +330,9 @@ UCI publishes these editions under CC BY 4.0.
   [Mackey and Glass](https://pubmed.ncbi.nlm.nih.gov/267326/),
   [Benchmark paper](https://doi.org/10.1023/A:1012474916001)
 - [ ] `mnist` and `mnist (string format)`. Curate the raw QMNIST reconstruction
-  as QMNIST, with its digit images and labels under the authors' BSD terms.
+  as QMNIST under the authors' BSD terms. Convert IDX images and extended
+  labels to tables that preserve every pixel, label field, and original split.
+  Direct fetch of the upstream image files requires an IDX decoder.
   [QMNIST](https://github.com/facebookresearch/qmnist)
 - [ ] `SCOTUS (LexGLUE)`. Combine public-domain judicial opinions from the
   official U.S. Reports with the Supreme Court Database's issue-area labels
@@ -327,7 +411,8 @@ terms. Iowa's teaching files identify the studies and any transformations.
 [reviewed source revision](https://github.com/IowaBiostat/data-sets/tree/f6b782b919a76898dbc1f0421e96274ef6987b6d)
 
 - [ ] Register an upstream-only Iowa Biostatistics RDS dataset with a pinned
-  artifact and reviewed provenance.
+  artifact and reviewed provenance. Start with one of the 14 gzip RDS files
+  that decoded at the reviewed revision, such as `spam` or `pollution`.
 
 Four studies already have curated releases.
 [`brca1`](curation/brca1/1/README.md),
@@ -364,8 +449,9 @@ Four studies already have curated releases.
   [KMsurv](https://github.com/jun-yan/KMsurv),
   [Freireich trial](https://doi.org/10.1182/blood.v21.6.699.699)
 - [ ] `Golub1999`. Use the expression measurements and diagnosis labels from
-  the Todd Golub–credited `golubEsets` data package under LGPL. Keep the
-  documented study partitions and select fields with known provenance.
+  the Todd Golub–credited `golubEsets` data package under LGPL. Use R to
+  extract those fields from the package's S4 objects. Keep the documented
+  study partitions and select fields with known provenance.
   [Bioconductor release](https://bioconductor.org/packages/golubEsets/)
 - [ ] `Hoel1972`. Use the 181-mouse `hoel` table from the LGPL-2-or-later
   `survival` release.
