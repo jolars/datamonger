@@ -99,10 +99,11 @@ iris = fetch_data("uci:iris")
 heart = fetch_data("libsvm:heart_scale")
 ```
 
-Delimited datasets return data frames. LIBSVM datasets return sparse features
-and a response vector; datasets with train/test splits keep the two parts
-separate. Files are downloaded on first use and kept in a verified local cache.
-Offline mode lets you reuse cached datasets without network access.
+Delimited text, XLSX, and Parquet tables return data frames. LIBSVM datasets
+return sparse features and a response vector. Datasets with train/test splits
+keep the two parts separate. Datamonger downloads files on first use and keeps
+them in a verified local cache. Offline mode lets you reuse cached datasets
+without network access.
 
 Use `list_data()` to browse the registry, `data_info()` to inspect a dataset's
 metadata, and `cite_data()` to retrieve its citations without downloading data:

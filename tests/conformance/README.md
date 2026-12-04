@@ -75,3 +75,9 @@ goldens.
 `xlsx.json` exercises a named sheet, the 1904 calendar, source row
 positions, blank cells, rich text, explicit empty strings, and cached
 formula values. Its digest uses the independent Python canonical encoder.
+
+`parquet.json` exercises a flat table written with PyArrow. The file uses
+multiple row groups, nullable and required columns, and several page codecs. The
+expected values distinguish nulls, NaN, and empty strings, and represent 64-bit
+integers as decimal strings. The core also checks the zero-row file
+`artifacts/parquet-empty.parquet`.

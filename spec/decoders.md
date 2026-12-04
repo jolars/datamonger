@@ -527,3 +527,40 @@ formatted as timezone-free ISO 8601 strings. Day 60 in the 1900 system is
 invalid because it has no Gregorian date. A cell stored as an ISO date or date
 and time keeps its local clock value, drops any UTC offset, and rounds to
 milliseconds. A date alone starts at midnight.
+
+## Parquet version 1
+
+Manifest schema 13 supports `parquet` decoder version 1 for standalone tabular
+datasets. The sole input role is `data`. Use a standalone Apache Parquet file
+with artifact format `parquet` and compression `none`. The latter describes the
+outer file. Parquet pages may use no compression, Snappy, Gzip, Brotli,
+Zstandard, or LZ4.
+
+The only option is `columns`, a nonempty ordered array. Each entry declares a
+unique, nonempty `name` without NUL and a logical `type`. The file schema must
+match all declared column names and their order exactly. Columns must be
+required or optional fields at the root of the schema.
+
+  | Parquet field                                                          | Datamonger type |
+  | ---------------------------------------------------------------------- | --------------- |
+  | Boolean                                                                | `bool`          |
+  | Unannotated INT32 or INT64, or a signed or unsigned integer annotation | `int64`         |
+  | FLOAT or DOUBLE                                                        | `float64`       |
+  | BYTE_ARRAY annotated as STRING or UTF8                                 | `string`        |
+
+Integers retain their exact value within the annotated range and the signed
+64-bit output range. FLOAT values widen exactly to binary64. NaN remains valid,
+and infinities are errors. Strings preserve UTF-8 bytes, including whitespace
+and empty strings. Invalid UTF-8 and embedded NUL are errors. Nested or repeated
+fields, other annotations and physical types, and external column chunks are
+unsupported.
+
+The decoder reads row groups in file order and preserves row order within each
+group. Nulls clear the validity bit and use the canonical zero storage for their
+type. A zero-row file produces one empty vector per declared column. Canonical
+form 1 encodes the vectors in column order. Python, R, and Julia return native
+data frames.
+
+Invalid recipes fail as `unsupported-decoder`. Malformed files and file schemas
+that disagree with the recipe fail as `decode`. A decoded digest or component
+expectation mismatch fails as `decoded-integrity`.
