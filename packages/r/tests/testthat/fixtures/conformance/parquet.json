@@ -1,0 +1,159 @@
+{
+  "manifest": {
+    "schema_version": 13,
+    "source": "conformance",
+    "name": "parquet-table",
+    "version": "1",
+    "title": "Parquet table",
+    "description": "Synthetic mixed-type table.",
+    "modality": "tabular",
+    "provenance": {
+      "provider": "Datamonger",
+      "upstream_name": "Parquet table",
+      "landing_page": "https://example.invalid/parquet",
+      "retrieved_at": "2026-12-04"
+    },
+    "license": {
+      "status": "unknown"
+    },
+    "artifacts": [
+      {
+        "name": "data",
+        "format": "parquet",
+        "compression": "none",
+        "distribution": "upstream-only",
+        "downloads": [
+          {
+            "kind": "upstream",
+            "url": "https://example.invalid/table.parquet"
+          }
+        ],
+        "size": 2259,
+        "sha256": "75a9785cb54b7b2459b695ac8fd3d21438490e4a750f68d07a3b530d30d4cb88"
+      }
+    ],
+    "representation": {
+      "decoder": "parquet",
+      "decoder_version": 1,
+      "inputs": {
+        "data": "data"
+      },
+      "options": {
+        "columns": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "count",
+            "type": "int64"
+          },
+          {
+            "name": "score",
+            "type": "float64"
+          },
+          {
+            "name": "enabled",
+            "type": "bool"
+          },
+          {
+            "name": "reading",
+            "type": "float64"
+          },
+          {
+            "name": "code",
+            "type": "int64"
+          }
+        ]
+      },
+      "expect": {
+        "components": [
+          {
+            "name": "label",
+            "type": "string",
+            "kind": "vector",
+            "length": 4
+          },
+          {
+            "name": "count",
+            "type": "int64",
+            "kind": "vector",
+            "length": 4
+          },
+          {
+            "name": "score",
+            "type": "float64",
+            "kind": "vector",
+            "length": 4
+          },
+          {
+            "name": "enabled",
+            "type": "bool",
+            "kind": "vector",
+            "length": 4
+          },
+          {
+            "name": "reading",
+            "type": "float64",
+            "kind": "vector",
+            "length": 4
+          },
+          {
+            "name": "code",
+            "type": "int64",
+            "kind": "vector",
+            "length": 4
+          }
+        ],
+        "verification": [
+          {
+            "algorithm": "sha256",
+            "canonical_form": 1,
+            "digest": "375759baeaccba9a120c5b38a9568d5c451f1a46f72790d89eeed8129f9e66ba"
+          }
+        ]
+      }
+    }
+  },
+  "artifact_paths": {
+    "data": "artifacts/parquet-table.parquet"
+  },
+  "values": [
+    [
+      "é",
+      null,
+      "",
+      "  text "
+    ],
+    [
+      "9007199254740993",
+      null,
+      "-9223372036854775808",
+      "0"
+    ],
+    [
+      1.5,
+      -0.0,
+      null,
+      -2.25
+    ],
+    [
+      true,
+      false,
+      true,
+      false
+    ],
+    [
+      null,
+      "nan",
+      3.125,
+      -1.0
+    ],
+    [
+      "0",
+      "4294967295",
+      null,
+      "17"
+    ]
+  ]
+}

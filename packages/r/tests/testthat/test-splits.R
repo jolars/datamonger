@@ -361,3 +361,37 @@ test_that("XLSX fetch verifies workbook contents", {
     )
   }
 })
+
+test_that("Parquet fetch preserves typed columns and verifies their digest", {
+  case <- read_fixture_json("conformance", "parquet.json")
+  cache_dir <- tempfile("datamonger-parquet-")
+  registry <- seed_decoder_case(case, cache_dir)
+  reference <- "conformance:parquet-table@1"
+  options <- as.character(jsonlite::toJSON(
+    case$manifest$representation$options, auto_unbox = TRUE
+  ))
+  support <- dm_validate_parquet_v1(options)
+  if (identical(support$category, "unsupported-decoder") &&
+    !identical(Sys.getenv("DM_REQUIRE_PARQUET"), "true")) {
+    expect_error(
+      fetch_data(reference, registry = registry, cache_dir = cache_dir, offline = TRUE),
+      class = "datamonger_unsupported_decoder"
+    )
+  } else {
+    result <- fetch_data(
+      reference, registry = registry, cache_dir = cache_dir,
+      offline = TRUE, return_info = TRUE
+    )
+    expect_s3_class(result$data, "data.frame")
+    expect_identical(result$data$label, c("\u00e9", NA_character_, "", "  text "))
+    expect_identical(
+      unclass(result$data$count), c("9007199254740993", NA_character_, "-9223372036854775808", "0")
+    )
+    expect_identical(result$data$enabled, c(TRUE, FALSE, TRUE, FALSE))
+    expect_identical(result$data$reading, c(NA_real_, NaN, 3.125, -1))
+    expect_identical(
+      result$info$canonical_digest,
+      case$manifest$representation$expect$verification[[1]]$digest
+    )
+  }
+})

@@ -9,6 +9,8 @@ dm_decode <- function(decoder, paths, compressions, options, hash) .Call(wrap__d
 
 dm_validate_xlsx_v1 <- function(options) .Call(wrap__dm_validate_xlsx_v1, options)
 
+dm_validate_parquet_v1 <- function(options) .Call(wrap__dm_validate_parquet_v1, options)
+
 dm_validate_rds_v1 <- function(options) .Call(wrap__dm_validate_rds_v1, options)
 
 dm_validate_rdata_v1 <- function(options) .Call(wrap__dm_validate_rdata_v1, options)

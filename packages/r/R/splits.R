@@ -106,7 +106,8 @@
 
   switch(
     setup$decoder,
-    xlsx = .decode_xlsx(setup, paths[[1]], hash),
+    parquet = ,
+    xlsx = .decode_file_table(setup, paths[[1]], hash),
     rdata = ,
     rds = .decode_rds(setup, paths[[1]], hash),
     `delimited-text` = .decode_delimited(
