@@ -14,9 +14,9 @@ use std::slice;
 use datamonger_core::{
     artifact_reader, assemble_graph, assemble_hypergraph, canonical_sha256,
     decode_delimited_with_layout, decode_hif, decode_libsvm_split_version_with_options,
-    decode_libsvm_version_with_options, write_canonical, Column, Component, Compression, DataType,
-    DecodeOptions, DelimitedLayout, DelimitedOptions, Error, ErrorKind, HifColumns, HifOptions,
-    LabelType, LibsvmOptions, Result, Shape, Values,
+    decode_libsvm_version_with_options, decode_sector, decode_sector_split, write_canonical,
+    Column, Component, Compression, DataType, DecodeOptions, DelimitedLayout, DelimitedOptions,
+    Error, ErrorKind, HifColumns, HifOptions, LabelType, LibsvmOptions, Result, Shape, Values,
 };
 
 const JULIA_NUMBERS: DecodeOptions = DecodeOptions {
@@ -406,7 +406,7 @@ pub unsafe extern "C" fn dm_decode_libsvm(
     options: DmLibsvmOptions,
     prefix: DmBytes,
 ) -> *mut DmResult {
-    unsafe { decode_libsvm(artifact, options, prefix, 1) }
+    unsafe { decode_libsvm(artifact, options, prefix, 1, false) }
 }
 #[no_mangle]
 pub unsafe extern "C" fn dm_decode_libsvm_split(
@@ -414,7 +414,7 @@ pub unsafe extern "C" fn dm_decode_libsvm_split(
     test: DmArtifact,
     options: DmLibsvmOptions,
 ) -> *mut DmResult {
-    unsafe { decode_libsvm_split(train, test, options, 1) }
+    unsafe { decode_libsvm_split(train, test, options, 1, false) }
 }
 #[no_mangle]
 pub unsafe extern "C" fn dm_decode_libsvm_v2(
@@ -422,7 +422,7 @@ pub unsafe extern "C" fn dm_decode_libsvm_v2(
     options: DmLibsvmOptions,
     prefix: DmBytes,
 ) -> *mut DmResult {
-    unsafe { decode_libsvm(artifact, options, prefix, 2) }
+    unsafe { decode_libsvm(artifact, options, prefix, 2, false) }
 }
 #[no_mangle]
 pub unsafe extern "C" fn dm_decode_libsvm_split_v2(
@@ -430,7 +430,7 @@ pub unsafe extern "C" fn dm_decode_libsvm_split_v2(
     test: DmArtifact,
     options: DmLibsvmOptions,
 ) -> *mut DmResult {
-    unsafe { decode_libsvm_split(train, test, options, 2) }
+    unsafe { decode_libsvm_split(train, test, options, 2, false) }
 }
 #[no_mangle]
 pub unsafe extern "C" fn dm_decode_libsvm_v3(
@@ -438,7 +438,7 @@ pub unsafe extern "C" fn dm_decode_libsvm_v3(
     options: DmLibsvmOptions,
     prefix: DmBytes,
 ) -> *mut DmResult {
-    unsafe { decode_libsvm(artifact, options, prefix, 3) }
+    unsafe { decode_libsvm(artifact, options, prefix, 3, false) }
 }
 #[no_mangle]
 pub unsafe extern "C" fn dm_decode_libsvm_split_v3(
@@ -446,23 +446,40 @@ pub unsafe extern "C" fn dm_decode_libsvm_split_v3(
     test: DmArtifact,
     options: DmLibsvmOptions,
 ) -> *mut DmResult {
-    unsafe { decode_libsvm_split(train, test, options, 3) }
+    unsafe { decode_libsvm_split(train, test, options, 3, false) }
+}
+#[no_mangle]
+pub unsafe extern "C" fn dm_decode_sector(
+    artifact: DmArtifact,
+    options: DmLibsvmOptions,
+    prefix: DmBytes,
+) -> *mut DmResult {
+    unsafe { decode_libsvm(artifact, options, prefix, 3, true) }
+}
+#[no_mangle]
+pub unsafe extern "C" fn dm_decode_sector_split(
+    train: DmArtifact,
+    test: DmArtifact,
+    options: DmLibsvmOptions,
+) -> *mut DmResult {
+    unsafe { decode_libsvm_split(train, test, options, 3, true) }
 }
 unsafe fn decode_libsvm(
     artifact: DmArtifact,
     options: DmLibsvmOptions,
     prefix: DmBytes,
     version: u32,
+    sector: bool,
 ) -> *mut DmResult {
     boundary(|| {
         let options = unsafe { svm_options(options)? };
         let prefix = unsafe { text(prefix, ErrorKind::UnsupportedDecoder)? };
-        let mut components = decode_libsvm_version_with_options(
-            unsafe { reader(artifact)? },
-            &options,
-            version,
-            JULIA_NUMBERS,
-        )?;
+        let reader = unsafe { reader(artifact)? };
+        let mut components = if sector {
+            decode_sector(reader, &options, JULIA_NUMBERS, &mut || Ok(()))?
+        } else {
+            decode_libsvm_version_with_options(reader, &options, version, JULIA_NUMBERS)?
+        };
         for component in &mut components {
             component.name.insert_str(0, &prefix);
         }
@@ -475,16 +492,17 @@ unsafe fn decode_libsvm_split(
     test: DmArtifact,
     options: DmLibsvmOptions,
     version: u32,
+    sector: bool,
 ) -> *mut DmResult {
     boundary(|| {
         let options = unsafe { svm_options(options)? };
-        Ok(DmResult::new(decode_libsvm_split_version_with_options(
-            unsafe { reader(train)? },
-            unsafe { reader(test)? },
-            &options,
-            version,
-            JULIA_NUMBERS,
-        )?))
+        let (train, test) = unsafe { (reader(train)?, reader(test)?) };
+        let components = if sector {
+            decode_sector_split(train, test, &options, JULIA_NUMBERS, &mut || Ok(()))?
+        } else {
+            decode_libsvm_split_version_with_options(train, test, &options, version, JULIA_NUMBERS)?
+        };
+        Ok(DmResult::new(components))
     })
 }
 #[no_mangle]

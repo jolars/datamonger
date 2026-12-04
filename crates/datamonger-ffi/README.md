@@ -28,6 +28,10 @@ entry points continue to implement decoder version 1.
 the same ABI 1 layouts and label compatibility rules. Version 3 accepts spaces
 and tabs after the feature colon and decimals such as `.7` and `3504.`.
 
+`dm_decode_sector` and `dm_decode_sector_split` implement the original
+Sector layout in decoder version 3. They return a row-aligned `int64` metadata
+component after the response for each input.
+
 Inputs are borrowed for the call and never retained. All buffers must be
 aligned, readable, and immutable, and lengths must describe their accessible
 storage. The bridge checks null pointers, alignment, lengths, UTF-8, validity
