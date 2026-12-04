@@ -53,6 +53,10 @@ reject this input. The version 1 fixture and its digest remain unchanged.
 the feature colon and decimals with a leading or trailing dot. Its digest
 matches the version 1 fixture.
 
+`libsvm-sector.json` exercises the original Sector layout with zero-based feature
+pairs, distinct metadata and labels, and a row without features. The split
+digest covers a second input with different metadata and features.
+
 `libsvm-multilabel.json` describes a schema 6 dataset with train and test
 splits, unordered labels, empty label sets, and a class absent from both
 splits. The expected bytes encode the two pairs of hand-specified sparse

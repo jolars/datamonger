@@ -37,7 +37,7 @@
   `mpg` editions already decode.
   [Protein](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#protein),
   [regression catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html)
-- [ ] Decode the original `sector` files. Retain the leading metadata field,
+- [x] Decode the original `sector` files. Retain the leading metadata field,
   read the label from the second field, and decode the zero-based,
   space-separated feature pairs. The scaled edition already decodes.
   [Sector](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#sector)

@@ -172,6 +172,27 @@ decimal point if digits remain on the other side. Examples include `.7`,
 version 2 rules apply, including index validation, integer label syntax, and
 omission of feature values that round to zero.
 
+### Original Sector layout
+
+Set `layout: sector` in a version 3 recipe to decode the original Sector
+files. Omit `layout` for standard LIBSVM and SVMLight records. A
+`named-splits` version 1 assembly can set the layout for each child
+independently.
+
+Each record contains a signed `int64` metadata field, the label, and zero or
+more feature index and value pairs. One or more ASCII spaces or tabs separate
+all fields, including each index from its value. For example, `7 2 0 1.5 3 2`
+has metadata 7, label 2, and features at indices 0 and 3. Set `index_base` to
+0. Indices must be strictly increasing and less than `feature_count`.
+Metadata follows the integer label grammar. All other encoding, numeric, and
+sparse zero rules follow version 3.
+
+The decoder appends a fully valid `int64` vector named `metadata` after the
+response. The `target_name` must differ from `features` and `metadata`.
+The split decoder prefixes all three components from each input with
+`train_` or `test_`. Clients expose the metadata alongside each sparse
+dataset's features and response.
+
 ## Multilabel LIBSVM version 1
 
 Manifest schema 6 allows `libsvm-multilabel` version 1 with one input named
@@ -254,7 +275,8 @@ allows [multilabel LIBSVM version 1](#multilabel-libsvm-version-1). Manifest
 schema version 7 also allows [SVMLight ranking version
 1](#svmlight-ranking-version-1). Manifest schema version 10 also allows
 [delimited-text version 3](#delimited-text-version-3). Manifest schema version
-13 also allows [LIBSVM version 3](#libsvm-and-svmlight-version-3).
+13 also allows [LIBSVM version 3](#libsvm-and-svmlight-version-3) and the
+[original Sector layout](#original-sector-layout).
 
 For example, the outline below assembles two labeled sparse inputs and a table
 containing only test features. Replace each options placeholder with the
