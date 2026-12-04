@@ -1595,7 +1595,8 @@ def test_unsupported_dataset_record_schema_is_rejected(
     [
         (2, "requires manifest schema 5"),
         (3, "requires manifest schema 10"),
-        (4, "unsupported decoder or version"),
+        (4, "requires manifest schema 13"),
+        (5, "unsupported decoder or version"),
     ],
 )
 def test_unsupported_decoder_version_is_classified_before_artifact_retrieval(
