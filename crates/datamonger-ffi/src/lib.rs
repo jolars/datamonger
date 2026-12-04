@@ -282,8 +282,13 @@ pub extern "C" fn dm_supports_xz_artifacts() -> u32 {
     1
 }
 
+#[no_mangle]
+pub extern "C" fn dm_supports_tar_members() -> u32 {
+    1
+}
+
 unsafe fn reader(artifact: DmArtifact) -> Result<Box<dyn std::io::BufRead>> {
-    if artifact.compression == 3 {
+    if matches!(artifact.compression, 3 | 5 | 6) {
         let descriptor = unsafe { text(artifact.path, ErrorKind::Decode)? };
         let (path, member) = descriptor
             .split_once('\0')
@@ -293,10 +298,23 @@ unsafe fn reader(artifact: DmArtifact) -> Result<Box<dyn std::io::BufRead>> {
             .ok_or_else(|| {
                 invalid(
                     ErrorKind::UnsupportedDecoder,
-                    "invalid ZIP artifact descriptor",
+                    "invalid archive artifact descriptor",
                 )
             })?;
-        return datamonger_core::zip_member_reader(File::open(path)?, member);
+        let file = File::open(path)?;
+        if artifact.compression == 3 {
+            return datamonger_core::zip_member_reader(file, member);
+        }
+        let compression = if artifact.compression == 5 {
+            Compression::Xz
+        } else {
+            Compression::Bzip2
+        };
+        return datamonger_core::tar_member_reader(
+            artifact_reader(file, compression),
+            member,
+            &mut || Ok(()),
+        );
     }
     let compression = match artifact.compression {
         0 => Compression::None,
