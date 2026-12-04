@@ -18,6 +18,11 @@ ABI. This ABI uses Julia's numeric compatibility: a nonzero decimal that rounds
 to zero raises a decode error, while nonzero subnormals remain valid. Core users
 retain the default conversion behavior unless they request this option.
 
+`dm_decode_npy_v1` returns the ordered NumPy components and can include a
+canonical form 2 digest. A dense array has kind 4 and its shape is available
+from `dm_result_dimensions`. Use `dm_canonical_v2` with `DmComponentV2` to
+encode or hash these components.
+
 `dm_decode_delimited_v4` reads literal-tab tables using the same header and
 preamble options as `dm_decode_delimited_v3`.
 

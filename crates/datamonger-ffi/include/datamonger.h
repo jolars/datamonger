@@ -20,7 +20,7 @@ extern "C" {
  * once, after all users of its views have finished. */
 typedef struct { const uint8_t *data; size_t len; } DmBytes;
 typedef struct { const uint64_t *data; size_t len; } DmU64s;
-/* Types: 1=float64, 2=int64, 3=UTF-8 string, 4=bool (one uint8_t, 0 or 1). */
+/* Types: 1=float64, 2=int64, 3=UTF-8 string, 4=bool (one uint8_t, 0 or 1), 5=uint8 (canonical form 2). */
 typedef struct { DmBytes name; uint32_t data_type; } DmColumn;
 typedef struct {
     uint32_t delimiter; /* ASCII comma, semicolon, or tab. */
@@ -49,7 +49,7 @@ uint32_t dm_supports_tar_members(void);
 uint32_t dm_supports_xz_artifacts(void);
 typedef struct {
     DmBytes name;
-    uint32_t kind; /* 1=vector, 2=sparse matrix (CSR), 3=dense matrix. */
+    uint32_t kind; /* 1=vector, 2=sparse matrix (CSR), 3=dense matrix, 4=dense array. */
     uint32_t data_type;
     uint64_t rows; /* Vector length for vectors. */
     uint64_t columns; /* 1 for vectors. */
@@ -59,6 +59,8 @@ typedef struct {
     DmU64s row_offsets; /* Zero-based; empty for vectors and dense matrices. */
     DmU64s column_indices; /* Zero-based; empty for nonsparse components. */
 } DmComponent;
+/* For kind 4 use dimensions and zero rows and columns. Otherwise dimensions is empty. */
+typedef struct { DmComponent component; DmU64s dimensions; } DmComponentV2;
 typedef struct DmResult DmResult;
 typedef struct { const DmComponent *columns; size_t count; } DmTable;
 typedef struct {
@@ -81,6 +83,10 @@ DM_API uint32_t dm_abi_version(void);
 DM_API DmResult *dm_assemble_graph(uint32_t directed, DmTable nodes, DmTable edges);
 DM_API DmResult *dm_assemble_hypergraph(uint32_t directed, DmTable nodes,
                                       DmTable hyperedges, DmTable incidences);
+DM_API DmResult *dm_validate_npy_v1(DmBytes options);
+/* Inputs follow options.components order. compute_digest is 0 or 1. */
+DM_API DmResult *dm_decode_npy_v1(const DmArtifact *inputs, size_t count,
+                                 DmBytes options, uint32_t compute_digest);
 DM_API DmResult *dm_validate_xlsx_v1(DmBytes options);
 DM_API DmResult *dm_decode_xlsx_v1(DmArtifact, DmBytes options);
 DM_API DmResult *dm_validate_parquet_v1(DmBytes options);
@@ -116,6 +122,7 @@ DM_API DmResult *dm_decode_sparse_label_join(const DmArtifact *inputs, size_t in
 /* emit_bytes=0 streams the digest without allocating a canonical byte buffer;
  * emit_bytes=1 also returns canonical bytes. Components are copied for the call. */
 DM_API DmResult *dm_canonical(const DmComponent *, size_t count, uint32_t emit_bytes);
+DM_API DmResult *dm_canonical_v2(const DmComponentV2 *, size_t count, uint32_t emit_bytes);
 /* Status: 0=OK, 1=unsupported decoder, 2=decode (including artifact I/O),
  * 3=decoded integrity, 4=internal panic. Error messages are diagnostic text.
  * Every operation returns an owned result, including on failure. A NULL result
@@ -126,7 +133,10 @@ DM_API uint32_t dm_result_status(const DmResult *);
 DM_API DmBytes dm_result_error(const DmResult *);
 DM_API size_t dm_result_count(const DmResult *);
 DM_API const DmComponent *dm_result_component(const DmResult *, size_t index);
-/* A SHA-256 digest (32 raw bytes) is available on canonical results only. */
+/* Borrowed dimensions for kind 4. All other components return an empty view. */
+DM_API DmU64s dm_result_dimensions(const DmResult *, size_t index);
+/* A SHA-256 digest (32 raw bytes) is available on canonical results and
+ * NumPy results requested with compute_digest=1. */
 DM_API DmBytes dm_result_digest(const DmResult *);
 DM_API DmBytes dm_result_bytes(const DmResult *);
 DM_API void dm_result_free(DmResult *); /* NULL is a no-op. */

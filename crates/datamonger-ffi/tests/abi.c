@@ -34,6 +34,21 @@ int main(int argc, char **argv) {
     assert(dm_result_status(invalid) == 3);
     assert(dm_result_error(invalid).len > 0);
     dm_result_free(invalid);
+    const uint64_t shape[] = {1, 1, 2};
+    const uint8_t values[] = {11, 42};
+    const uint8_t valid[] = {1, 0};
+    DmComponentV2 array = {
+        {bytes("image"), 4, 5, 0, 0, values, 2, {valid, 2}, {NULL, 0}, {NULL, 0}},
+        {shape, 3}
+    };
+    DmResult *canonical_v2 = dm_canonical_v2(&array, 1, 1);
+    assert(dm_result_status(canonical_v2) == 0);
+    DmBytes encoded = dm_result_bytes(canonical_v2);
+    assert(encoded.len == 49);
+    assert(memcmp(encoded.data, "DMCF\x02\x00", 6) == 0);
+    assert(encoded.data[19] == 4 && encoded.data[20] == 5 && encoded.data[21] == 3);
+    assert(encoded.data[46] == 1 && encoded.data[47] == 11 && encoded.data[48] == 0);
+    dm_result_free(canonical_v2);
     dm_result_free(NULL);
     return 0;
 }

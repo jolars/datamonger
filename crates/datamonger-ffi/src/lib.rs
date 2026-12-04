@@ -134,7 +134,7 @@ pub struct DmComponent {
 pub struct DmResult {
     status: u32,
     error: String,
-    _components: Vec<Component>,
+    components: Vec<Component>,
     _valid: Vec<Vec<u8>>,
     _strings: Vec<Vec<DmBytes>>,
     _bools: Vec<Vec<u8>>,
@@ -172,6 +172,7 @@ impl DmResult {
                     Shape::Dense { rows, columns } => {
                         (3, *rows, *columns, DmU64s::EMPTY, DmU64s::EMPTY)
                     }
+                    Shape::Array(_) => (4, 0, 0, DmU64s::EMPTY, DmU64s::EMPTY),
                     Shape::Sparse {
                         rows,
                         columns,
@@ -190,6 +191,7 @@ impl DmResult {
                     Values::Int64(v) => (2, v.as_ptr().cast()),
                     Values::String(_) => (3, strings[i].as_ptr().cast()),
                     Values::Bool(_) => (4, bools[i].as_ptr().cast()),
+                    Values::UInt8(v) => (5, v.as_ptr().cast()),
                 };
                 DmComponent {
                     name: DmBytes::new(c.name.as_bytes()),
@@ -208,7 +210,7 @@ impl DmResult {
         Self {
             status: 0,
             error: String::new(),
-            _components: components,
+            components,
             _valid: valid,
             _strings: strings,
             _bools: bools,
@@ -597,6 +599,13 @@ pub unsafe extern "C" fn dm_decode_svmlight_ranking(
 }
 
 unsafe fn component(view: &DmComponent) -> Result<Component> {
+    unsafe { component_with_dimensions(view, None) }
+}
+
+unsafe fn component_with_dimensions(
+    view: &DmComponent,
+    dimensions: Option<DmU64s>,
+) -> Result<Component> {
     let kind = ErrorKind::DecodedIntegrity;
     let name = unsafe { text(view.name, kind)? };
     let valid_bytes = unsafe { borrow(view.valid.data, view.valid.len, kind)? };
@@ -604,7 +613,15 @@ unsafe fn component(view: &DmComponent) -> Result<Component> {
         return Err(invalid(kind, "validity bytes must be 0 or 1"));
     }
     let valid = valid_bytes.iter().map(|&v| v != 0).collect();
-    let values = match data_type(view.data_type, kind)? {
+    let value_type = if dimensions.is_some() && view.data_type == 5 {
+        DataType::UInt8
+    } else {
+        data_type(view.data_type, kind)?
+    };
+    let values = match value_type {
+        DataType::UInt8 => {
+            Values::UInt8(unsafe { borrow(view.values.cast(), view.len, kind)? }.to_vec())
+        }
         DataType::Float64 => {
             Values::Float64(unsafe { borrow(view.values.cast(), view.len, kind)? }.to_vec())
         }
@@ -654,6 +671,13 @@ unsafe fn component(view: &DmComponent) -> Result<Component> {
             }
             .to_vec(),
         },
+        4 if dimensions.is_some() => {
+            let dimensions = dimensions.unwrap();
+            if view.rows != 0 || view.columns != 0 || !(3..=64).contains(&dimensions.len) {
+                return Err(invalid(kind, "invalid dense array dimensions"));
+            }
+            Shape::Array(unsafe { borrow(dimensions.data, dimensions.len, kind)? }.to_vec())
+        }
         _ => return Err(invalid(kind, "invalid component kind")),
     };
     Ok(Component {
@@ -790,6 +814,102 @@ pub unsafe extern "C" fn dm_canonical(
         Ok(result)
     })
 }
+/// A canonical form 2 input with dimensions for higher-rank arrays.
+#[repr(C)]
+pub struct DmComponentV2 {
+    pub component: DmComponent,
+    pub dimensions: DmU64s,
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn dm_canonical_v2(
+    views: *const DmComponentV2,
+    count: usize,
+    emit_bytes: u32,
+) -> *mut DmResult {
+    boundary(|| {
+        let kind = ErrorKind::DecodedIntegrity;
+        if emit_bytes > 1 {
+            return Err(invalid(kind, "invalid canonical output mode"));
+        }
+        let components = unsafe { borrow(views, count, kind)? }
+            .iter()
+            .map(|view| {
+                if view.component.kind != 4 && view.dimensions.len != 0 {
+                    return Err(invalid(kind, "unexpected dimensions buffer"));
+                }
+                unsafe { component_with_dimensions(&view.component, Some(view.dimensions)) }
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let mut result = DmResult::new(Vec::new());
+        result.digest =
+            datamonger_core::canonical_sha256_version(&components, 2, &mut || Ok(()))?.to_vec();
+        if emit_bytes == 1 {
+            datamonger_core::write_canonical_version(
+                &components,
+                2,
+                &mut result.bytes,
+                &mut || Ok(()),
+            )?;
+        }
+        Ok(result)
+    })
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn dm_validate_npy_v1(options: DmBytes) -> *mut DmResult {
+    boundary(|| {
+        datamonger_core::NpyOptions::from_json_str(&unsafe {
+            text(options, ErrorKind::UnsupportedDecoder)?
+        })?;
+        Ok(DmResult::new(Vec::new()))
+    })
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn dm_decode_npy_v1(
+    inputs: *const DmArtifact,
+    count: usize,
+    options: DmBytes,
+    compute_digest: u32,
+) -> *mut DmResult {
+    boundary(|| {
+        let kind = ErrorKind::UnsupportedDecoder;
+        let options = datamonger_core::NpyOptions::from_json_str(&unsafe { text(options, kind)? })?;
+        if count != options.names().len() || compute_digest > 1 {
+            return Err(invalid(kind, "invalid NumPy inputs"));
+        }
+        let components = unsafe { borrow(inputs, count, kind)? }
+            .iter()
+            .zip(options.names())
+            .map(|(&input, name)| {
+                datamonger_core::decode_npy_v1(unsafe { reader(input)? }, name.clone(), &mut || {
+                    Ok(())
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let digest = if compute_digest == 1 {
+            datamonger_core::canonical_sha256_version(&components, 2, &mut || Ok(()))?.to_vec()
+        } else {
+            Vec::new()
+        };
+        let mut result = DmResult::new(components);
+        result.digest = digest;
+        Ok(result)
+    })
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn dm_result_dimensions(result: *const DmResult, index: usize) -> DmU64s {
+    match unsafe { result.as_ref() }.and_then(|r| r.components.get(index)) {
+        Some(Component {
+            shape: Shape::Array(dimensions),
+            ..
+        }) => DmU64s::new(dimensions),
+        _ => DmU64s::EMPTY,
+    }
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn dm_result_status(result: *const DmResult) -> u32 {
     unsafe { result.as_ref() }.map_or(4, |r| r.status)
