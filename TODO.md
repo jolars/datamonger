@@ -51,10 +51,8 @@
 - [ ] Support native list columns for legal text and multilabel targets in
   Parquet. Cover ECtHR paragraph and label lists and EUR-LEX label lists.
   [LexGLUE schema](https://huggingface.co/datasets/coastalcph/lex_glue#dataset-structure)
-- [ ] If Walmart Trips needs to decode directly from the pinned AHORN deposit,
-  add a reader for its gzip-compressed text format. Emit one hyperedge per
-  basket record, including repeated baskets, and preserve product department
-  labels.
+- [x] Decode the pinned Walmart Trips deposit with the hyperedge-list reader.
+  Preserve repeated baskets and product department labels.
   [Walmart Trips](https://doi.org/10.5281/zenodo.17201931)
 - [ ] If LargeST needs direct upstream decoding, read the HDF5 traffic
   observations and NumPy adjacency array. Preserve sensor alignment, graph
@@ -154,9 +152,8 @@ Covertype hyperedges from those entries.
   subset from the 2019 edition.
   [SIDD](https://abdokamel.github.io/sidd/)
   [LargeST](https://github.com/liuxu77/LargeST)
-- [ ] **Hypergraph TV.** Register Walmart Trips from the versioned AHORN
-  deposit. Preserve basket memberships, repeated baskets, and product
-  department labels.
+- [x] **Hypergraph TV.** Register Walmart Trips as `ahorn:walmart-trips@1`
+  from the versioned AHORN deposit.
   [Walmart Trips](https://doi.org/10.5281/zenodo.17201931)
 - [ ] **Overlapping group infinity norms.** Register the Van de Vijver NKI
   cohort with expression measurements and outcome metadata, including
