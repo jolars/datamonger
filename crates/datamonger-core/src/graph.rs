@@ -1,11 +1,11 @@
 use std::collections::HashSet;
 
-use crate::{Component, Error, ErrorKind, Result, Shape, Values};
+use crate::{Component, Control, Error, ErrorKind, Result, Shape, Values};
 
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
-enum Id<'a> {
+enum Id<T> {
     Integer(i64),
-    Text(&'a str),
+    Text(T),
 }
 
 fn invalid(message: &str) -> Error {
@@ -19,18 +19,18 @@ fn column<'a>(table: &'a [Component], name: &str) -> Result<&'a Component> {
         .ok_or_else(|| invalid(&format!("missing topology column {name:?}")))
 }
 
-fn ids(column: &Component) -> Result<Vec<Id<'_>>> {
+fn ids(column: &Component) -> Result<Vec<Id<&str>>> {
     if column.valid.contains(&false) {
         return Err(invalid("topology IDs cannot be null"));
     }
     match &column.values {
         Values::Int64(values) => Ok(values.iter().copied().map(Id::Integer).collect()),
-        Values::String(values) => Ok(values.iter().map(|id| Id::Text(id)).collect()),
+        Values::String(values) => Ok(values.iter().map(|id| Id::Text(id.as_str())).collect()),
         _ => Err(invalid("topology IDs must be int64 or string")),
     }
 }
 
-fn keys(column: &Component) -> Result<HashSet<Id<'_>>> {
+fn keys(column: &Component) -> Result<HashSet<Id<&str>>> {
     let ids = ids(column)?;
     let count = ids.len();
     let keys: HashSet<_> = ids.into_iter().collect();
@@ -43,8 +43,8 @@ fn keys(column: &Component) -> Result<HashSet<Id<'_>>> {
 fn references<'a>(
     column: &'a Component,
     key: &Component,
-    known: &HashSet<Id<'_>>,
-) -> Result<Vec<Id<'a>>> {
+    known: &HashSet<Id<&str>>,
+) -> Result<Vec<Id<&'a str>>> {
     if column.values.data_type() != key.values.data_type() {
         return Err(invalid("reference and entity ID types differ"));
     }
@@ -162,12 +162,12 @@ pub fn assemble_hypergraph(
     ))
 }
 
-/// The scalar columns declared for a HIF table.
+/// The scalar columns declared for a hypergraph entity or incidence table.
 #[derive(Clone, Debug, Default)]
 pub struct HifColumns {
     /// Attributes in canonical column order.
     pub attributes: Vec<(String, crate::DataType)>,
-    /// Include the HIF record's top-level weight.
+    /// Include the record's weight as a float64 column.
     pub weight: bool,
 }
 
@@ -245,7 +245,7 @@ fn validate_fields(record: &Map<String, Value>, allowed: &[&str]) -> Result<()> 
     Ok(())
 }
 
-fn append_hif_columns(columns: &mut Vec<Component>, options: &HifColumns) {
+fn append_graph_columns(columns: &mut Vec<Component>, options: &HifColumns) {
     if options.weight {
         columns.push(vector("weight", DataType::Float64));
     }
@@ -299,7 +299,136 @@ fn append_attributes(
     Ok(())
 }
 
-fn json_id(value: &Value) -> Result<Id<'_>> {
+fn list_attributes(columns: &mut [Component], attrs: &Map<String, Value>) -> Result<()> {
+    if attrs
+        .keys()
+        .any(|key| !columns.iter().any(|column| column.name == *key))
+    {
+        return Err(invalid("undeclared hyperedge-list attribute"));
+    }
+    for column in columns {
+        push(
+            column,
+            attrs.get(&column.name).unwrap_or(&Value::Null),
+            false,
+        )?;
+    }
+    Ok(())
+}
+
+fn list_id(token: &str, kind: DataType) -> Result<Id<&str>> {
+    if token.is_empty()
+        || token
+            .chars()
+            .any(|c| c.is_control() || matches!(c, '{' | '}'))
+    {
+        return Err(invalid("invalid hyperedge-list node ID"));
+    }
+    match kind {
+        DataType::Int64 => token
+            .parse::<i64>()
+            .map(Id::Integer)
+            .map_err(|_| invalid("expected an int64 hyperedge-list node ID")),
+        DataType::String => Ok(Id::Text(token)),
+        _ => Err(Error::new(
+            ErrorKind::UnsupportedDecoder,
+            "invalid node ID type",
+        )),
+    }
+}
+
+fn list_node(
+    token: &str,
+    kind: DataType,
+    known: &mut HashSet<Id<String>>,
+) -> Result<(Value, bool)> {
+    let node = list_id(token, kind)?;
+    Ok(match node {
+        Id::Integer(id) => (Value::from(id), known.insert(Id::Integer(id))),
+        Id::Text(id) => (Value::from(id), known.insert(Id::Text(id.into()))),
+    })
+}
+
+/// Read a single undirected hypergraph from a text list of nodes and hyperedges.
+pub fn decode_hyperedge_list(
+    mut reader: impl std::io::BufRead,
+    node_id: DataType,
+    node_columns: &HifColumns,
+    edge_columns: &HifColumns,
+    control: &mut impl Control,
+) -> Result<Vec<Component>> {
+    let mut nodes = vec![vector("id", node_id)];
+    append_graph_columns(&mut nodes, node_columns);
+    let mut edges = vec![vector("id", DataType::Int64)];
+    append_graph_columns(&mut edges, edge_columns);
+    let mut incidences = vec![vector("node", node_id), vector("edge", DataType::Int64)];
+    let mut known = HashSet::new();
+    let mut first_record = true;
+    let mut buffer = Vec::new();
+    for line_number in 0usize.. {
+        if line_number % 1024 == 0 {
+            control.checkpoint()?;
+        }
+        buffer.clear();
+        if reader.read_until(b'\n', &mut buffer)? == 0 {
+            break;
+        }
+        let line = std::str::from_utf8(&buffer)
+            .map_err(|_| invalid("invalid UTF-8 hyperedge-list record"))?
+            .trim_ascii();
+        if line.is_empty() {
+            continue;
+        }
+        let (ids, attributes) = if line.starts_with('{') {
+            ("", line)
+        } else {
+            line.split_once(|c: char| c.is_ascii_whitespace())
+                .unwrap_or((line, ""))
+        };
+        let attrs = if attributes.trim_ascii().is_empty() {
+            Map::new()
+        } else {
+            serde_json::from_str::<Map<String, Value>>(attributes)
+                .map_err(|error| invalid(&format!("invalid hyperedge-list JSON: {error}")))?
+        };
+        if ids.is_empty() {
+            if !first_record || attrs.contains_key("num-networks") {
+                return Err(invalid("hyperedge-list supports one network"));
+            }
+        } else if ids.contains(',') {
+            let edge_id = i64::try_from(edges[0].values.len())
+                .map_err(|_| invalid("too many hyperedge-list edges"))?;
+            let edge_id = Value::from(edge_id);
+            push(&mut edges[0], &edge_id, true)?;
+            list_attributes(&mut edges[1..], &attrs)?;
+            for token in ids.split(',') {
+                let (id, new) = list_node(token, node_id, &mut known)?;
+                if new {
+                    push(&mut nodes[0], &id, true)?;
+                    list_attributes(&mut nodes[1..], &Map::new())?;
+                }
+                push(&mut incidences[0], &id, true)?;
+                push(&mut incidences[1], &edge_id, true)?;
+            }
+        } else {
+            if !edges[0].values.is_empty() {
+                return Err(invalid(
+                    "hyperedge-list node declarations must precede edges",
+                ));
+            }
+            let (id, new) = list_node(ids, node_id, &mut known)?;
+            if !new {
+                return Err(invalid("duplicate hyperedge-list node ID"));
+            }
+            push(&mut nodes[0], &id, true)?;
+            list_attributes(&mut nodes[1..], &attrs)?;
+        }
+        first_record = false;
+    }
+    assemble_hypergraph(false, nodes, edges, incidences)
+}
+
+fn json_id(value: &Value) -> Result<Id<&str>> {
     if let Some(value) = value.as_i64() {
         Ok(Id::Integer(value))
     } else {
@@ -333,7 +462,7 @@ fn hif_entities(
     options: &HifColumns,
 ) -> Result<Vec<Component>> {
     let mut columns = vec![vector("id", kind)];
-    append_hif_columns(&mut columns, options);
+    append_graph_columns(&mut columns, options);
     let mut seen = HashSet::new();
     for row in declared {
         let record = row
@@ -404,7 +533,7 @@ pub fn decode_hif(reader: impl std::io::Read, options: &HifOptions) -> Result<Ve
         incidences.push(vector("direction", DataType::String));
     }
     let structural = incidences.len();
-    append_hif_columns(&mut incidences, &options.incidences);
+    append_graph_columns(&mut incidences, &options.incidences);
     for row in incidence_rows {
         let record = row
             .as_object()

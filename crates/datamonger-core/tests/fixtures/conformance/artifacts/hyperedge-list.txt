@@ -1,0 +1,5 @@
+{"_format_version":"0.1"}
+isolate {"label":"retained"}
+first {"label":"known"}
+first,second {"weight":2.5}
+first,second {}
