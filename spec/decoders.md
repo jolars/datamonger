@@ -350,7 +350,8 @@ the canonical digest covers the selected splits in recipe order.
 
 Manifest and index schema 8 add `graph-tables` and `hif` decoder version 1. An
 index may mix manifest versions 1 through 8. Both decoders accept artifact
-compression `none`, `gzip`, and `bzip2`.
+compression `none`, `gzip`, and `bzip2`. Manifest schema 13 also accepts
+`xz` artifact compression.
 
 ### Graph tables
 

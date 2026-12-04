@@ -234,6 +234,12 @@ the last entry wins. Missing entries, directories, symlinks, encrypted entries,
 unsupported methods, and malformed member data are decode errors. CLI exports
 contain the original ZIP bytes.
 
+Manifest schema 13 adds `compression: xz` for artifact formats with streaming
+decoders. The artifact size and digest cover the complete compressed file.
+Clients stream XZ data, accept concatenated streams and XZ stream padding,
+and reject invalid compression data, including truncated streams and failed
+checks. CLI exports retain the compressed bytes with an `.xz` suffix.
+
 ### Location fallback
 
 Locations are attempted in manifest order. A transport failure, unsupported or
