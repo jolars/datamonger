@@ -246,11 +246,11 @@ function _validate_representation(dataset)
                 children=children, artifacts=vcat([child.artifacts for child in children]...))
     end
     decoder_version = get(representation, "decoder_version", nothing)
-    supported_versions = decoder == "delimited-text" ? (1, 2, 3) : (1, 2)
+    supported_versions = decoder in ("delimited-text", "libsvm", "libsvm-split") ? (1, 2, 3) : (1, 2)
     decoder_version isa Integer && !(decoder_version isa Bool) && decoder_version in supported_versions &&
         decoder in ("delimited-text", "libsvm", "libsvm-split", "libsvm-multilabel", "svmlight-ranking") ||
         throw(UnsupportedDecoderError("unsupported decoder or version"))
-    if decoder_version == 3
+    if decoder_version == 3 && decoder == "delimited-text"
         schema_version in (10, 11, 12, 13) ||
             throw(UnsupportedDecoderError("delimited-text version 3 requires manifest schema 10"))
         _supports_delimited_v3() ||
@@ -269,6 +269,10 @@ function _validate_representation(dataset)
             throw(UnsupportedDecoderError("multilabel LIBSVM version 1 requires manifest schema 6"))
         _supports_libsvm_multilabel() ||
             throw(UnsupportedDecoderError("multilabel LIBSVM requires an updated native artifact"))
+    end
+    if decoder_version == 3 && decoder in ("libsvm", "libsvm-split")
+        schema_version == 13 || throw(UnsupportedDecoderError("LIBSVM v3 requires manifest schema 13"))
+        _supports_libsvm_v3() || throw(UnsupportedDecoderError("LIBSVM v3 requires an updated native artifact"))
     end
     decoder_version == 2 && decoder != "delimited-text" && !_supports_libsvm_v2() &&
         throw(UnsupportedDecoderError("LIBSVM v2 requires an updated native artifact"))

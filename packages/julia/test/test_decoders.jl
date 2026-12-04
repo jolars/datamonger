@@ -190,6 +190,32 @@ end
     @test setup.children[1].representation["decoder_version"] == 2
 end
 
+@testset "LIBSVM v3 grammar and native capability" begin
+    dataset = read_json("conformance", "named-splits.json")["cases"][1]["manifest"]
+    dataset["representation"]["options"]["splits"][1]["decoder_version"] = 3
+    dataset["schema_version"] = 12
+    @test_throws UnsupportedDecoderError Datamonger._validate_representation(dataset)
+    dataset["schema_version"] = 13
+    if get(ENV, "DM_REQUIRE_LIBSVM_V3", "") != "true" && !Datamonger._supports_libsvm_v3()
+        @test_throws UnsupportedDecoderError Datamonger._validate_representation(dataset)
+    else
+        setup = Datamonger._validate_representation(dataset)
+        @test setup.children[1].representation["decoder_version"] == 3
+        case = read_json("conformance", "libsvm-v3.json")
+        strict = joinpath(FIXTURES, "conformance", "artifacts", "small.libsvm")
+        mktemp() do path, io
+            write(io, case["input"])
+            close(io)
+            actual = Datamonger.decode_libsvm(path, case["recipe"]; decoder_version=3)
+            @test Datamonger.canonical_sha256(actual.components) == case["expected_sha256"]
+            actual_split = Datamonger.decode_libsvm_split(path, strict, case["recipe"]; decoder_version=3)
+            expected_split = Datamonger.decode_libsvm_split(strict, strict, case["recipe"])
+            @test Datamonger.canonical_sha256(actual_split.components) ==
+                Datamonger.canonical_sha256(expected_split.components)
+        end
+    end
+end
+
 
 @testset "Multilabel LIBSVM indicators" begin
     recipe = Dict{String,Any}("index_base" => 1, "feature_count" => 3,
