@@ -395,20 +395,28 @@ function _supports_xlsx()
                (:dm_validate_xlsx_v1, :dm_decode_xlsx_v1))
 end
 
-function _validate_xlsx_options(options::String)
-    _supports_xlsx() ||
-        throw(UnsupportedDecoderError("XLSX requires an updated native artifact"))
+function _supports_parquet()
+    _native_symbol(:dm_abi_version)
+    return all(name -> Libdl.dlsym_e(_NATIVE_LIBRARY[], name) != C_NULL,
+               (:dm_validate_parquet_v1, :dm_decode_parquet_v1))
+end
+
+function _validate_file_table_options(decoder, label, options::String)
+    supported = decoder == "xlsx" ? _supports_xlsx() : _supports_parquet()
+    supported || throw(UnsupportedDecoderError("$label requires an updated native artifact"))
+    symbol = decoder == "xlsx" ? :dm_validate_xlsx_v1 : :dm_validate_parquet_v1
     result = GC.@preserve options ccall(
-        _native_symbol(:dm_validate_xlsx_v1), Ptr{Cvoid}, (_NativeBytes,),
+        _native_symbol(symbol), Ptr{Cvoid}, (_NativeBytes,),
         _NativeBytes(options),
     )
     _with_native_result(_native_components, result)
     return nothing
 end
 
-function _native_decode_xlsx(path::String, options::String)
+function _native_decode_file_table(decoder, path::String, options::String)
+    symbol = decoder == "xlsx" ? :dm_decode_xlsx_v1 : :dm_decode_parquet_v1
     result = GC.@preserve path options ccall(
-        _native_symbol(:dm_decode_xlsx_v1), Ptr{Cvoid}, (_NativeArtifact, _NativeBytes),
+        _native_symbol(symbol), Ptr{Cvoid}, (_NativeArtifact, _NativeBytes),
         _native_artifact(path, "none"), _NativeBytes(options),
     )
     return _with_native_result(_native_components, result)

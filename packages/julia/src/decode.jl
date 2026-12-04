@@ -307,20 +307,22 @@ function _decode_rds(setup, path)
 end
 
 
-function _xlsx_setup(dataset, representation)
+function _file_table_setup(dataset, representation, decoder)
+    label = decoder == "xlsx" ? "XLSX" : "Parquet"
     dataset["schema_version"] === 13 && get(dataset, "modality", nothing) == "tabular" &&
         get(representation, "decoder_version", nothing) === 1 ||
-        throw(UnsupportedDecoderError("XLSX version 1 requires a schema 13 tabular manifest"))
+        throw(UnsupportedDecoderError("$label version 1 requires a schema 13 tabular manifest"))
     artifacts = _representation_artifacts(dataset, representation, ["data"])
     artifact = only(artifacts)
-    get(artifact, "format", nothing) == "xlsx" && _artifact_coding(artifact, 13) == "none" ||
-        throw(UnsupportedDecoderError("XLSX requires a direct workbook artifact"))
+    kind = decoder == "xlsx" ? "workbook" : "Parquet"
+    get(artifact, "format", nothing) == decoder && _artifact_coding(artifact, 13) == "none" ||
+        throw(UnsupportedDecoderError("$label requires a direct $kind artifact"))
     encoded = JSON3.write(get(representation, "options", nothing))
-    _validate_xlsx_options(encoded)
-    return (; representation, decoder="xlsx", artifacts, encoded)
+    _validate_file_table_options(decoder, label, encoded)
+    return (; representation, decoder, artifacts, encoded)
 end
 
-function _decode_xlsx(setup, path)
-    components = Tuple(_native_decode_xlsx(path, setup.encoded))
+function _decode_file_table(setup, path)
+    components = Tuple(_native_decode_file_table(setup.decoder, path, setup.encoded))
     return Decoded(_decoded_dataframe(components), components)
 end

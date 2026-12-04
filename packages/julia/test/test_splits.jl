@@ -249,3 +249,23 @@ end
         @test result.data.date[1] == "1904-01-02T12:00:00"
     end
 end
+
+@testset "Parquet fetch preserves typed columns and verifies their digest" begin
+    case = read_json("conformance", "parquet.json")
+    mktempdir() do cache_dir
+        registry = seed_split_case(case, cache_dir, "none")
+        reference = "conformance:parquet-table@1"
+        if get(ENV, "DM_REQUIRE_PARQUET", "") != "true" && !Datamonger._supports_parquet()
+            @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
+            return
+        end
+        result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+        expected = case["manifest"]["representation"]["expect"]["verification"][1]["digest"]
+        @test result.info.canonical_digest == expected
+        @test result.data isa DataFrame
+        @test isequal(result.data.label, ["é", missing, "", "  text "])
+        @test isequal(result.data.count, [Int64(9007199254740993), missing, typemin(Int64), Int64(0)])
+        @test result.data.enabled == [true, false, true, false]
+        @test isequal(result.data.reading, [missing, NaN, 3.125, -1.0])
+    end
+end
