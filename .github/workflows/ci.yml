@@ -236,14 +236,14 @@ jobs:
           RUSTDOCFLAGS: -D warnings
       - name: Verify standalone crate package
         run: cargo package --locked
-      - name: Test standalone crate with minimum Cargo
+      - name: Test standalone crate with minimum Rust compiler
         if: matrix.rust != 'stable'
         shell: bash
         run: |
           stage="$(mktemp -d)"
           version="$(python -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')"
           tar -xf "../../target/package/datamonger-core-$version.crate" -C "$stage"
-          rustup run '${{ matrix.rust }}' cargo test --locked \
+          cargo test --locked \
             --manifest-path "$stage/datamonger-core-$version/Cargo.toml"
 
   cli-quality:
@@ -426,6 +426,7 @@ jobs:
           cargo fmt --manifest-path src/rust/Cargo.toml --check
           cargo clippy --manifest-path src/rust/Cargo.toml --locked --all-targets -- -D warnings
       - name: Test R adapter against local core
+        shell: bash
         env:
           DM_REQUIRE_RDATA: "true"
           DM_REQUIRE_XLSX: "true"
@@ -435,7 +436,13 @@ jobs:
           DM_REQUIRE_LIBSVM_V3: "true"
           DM_REQUIRE_DELIMITED_V4: "true"
           CARGO_NET_OFFLINE: "false"
-        run: python ../../tools/dm_r_local.py -e 'pkgbuild::compile_dll(".", debug = TRUE, force = TRUE); testthat::test_local(".")'
+        run: |
+          # The local core changes the dependency graph. Use Cargo's MSRV-aware resolver.
+          rustup toolchain install stable --profile minimal
+          DM_CORE_CARGO="$(rustup which --toolchain stable cargo)"
+          DM_CORE_RUSTC="$(rustup which rustc)"
+          export DM_CORE_CARGO DM_CORE_RUSTC
+          python ../../tools/dm_r_local.py -e 'pkgbuild::compile_dll(".", debug = TRUE, force = TRUE); testthat::test_local(".")'
 
   julia-distributions:
     needs: [ci-policy, python-distribution-changes]
