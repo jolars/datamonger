@@ -369,6 +369,12 @@ fn validate_index_semantics(index: &Value) -> Result<()> {
                     "NumPy inputs require NPY artifacts",
                 ));
             }
+            if representation["decoder"] == "hyperedge-list" && **format != "hyperedge-list" {
+                return Err(Error::new(
+                    "unsupported-registry",
+                    "hyperedge-list decoder requires a hyperedge-list artifact",
+                ));
+            }
             let recipe = match (
                 representation["decoder"].as_str(),
                 representation["decoder_version"].as_u64(),
@@ -659,7 +665,8 @@ mod tests {
         let fixture: Value =
             serde_json::from_str(include_str!("../../../tests/conformance/graphs.json")).unwrap();
         let datasets = index["datasets"].as_array_mut().unwrap();
-        for case in fixture["cases"].as_array().unwrap() {
+        let cases = fixture["cases"].as_array().unwrap();
+        for case in cases.iter().filter(|case| case["id"] != "hyperedge-list") {
             datasets.push(case["manifest"].clone());
         }
 
@@ -669,6 +676,26 @@ mod tests {
 
         index["schema_version"] = json!(7);
         assert!(validate_schema(&index, "index").is_err());
+
+        let edge_list = cases
+            .iter()
+            .find(|case| case["id"] == "hyperedge-list")
+            .unwrap();
+        index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .push(edge_list["manifest"].clone());
+        index["schema_version"] = json!(12);
+        assert!(validate_schema(&index, "index").is_err());
+        index["schema_version"] = json!(13);
+        validate_schema(&index, "index").unwrap();
+        validate_index_semantics(&index).unwrap();
+        index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .last_mut()
+            .unwrap()["artifacts"][0]["format"] = json!("hif");
+        assert!(validate_index_semantics(&index).is_err());
     }
 
     #[test]
