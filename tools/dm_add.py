@@ -162,8 +162,11 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         _artifact_compression(artifact)
         if compression == "zip" and manifest["schema_version"] not in (11, 12, 13):
             raise ValueError("ZIP artifacts require manifest schema 11 or later")
-        if compression == "xz" and manifest["schema_version"] != 13:
-            raise ValueError("XZ artifacts require manifest schema 13")
+        if (
+            compression in ("xz", "tar.xz", "tar.bz2")
+            and manifest["schema_version"] != 13
+        ):
+            raise ValueError("XZ and TAR artifacts require manifest schema 13")
         if artifact["distribution"] == "metadata-only":
             raise ValueError(f"artifact {name} is metadata-only and cannot be authored")
         downloads = _sequence(artifact["downloads"], f"artifact {name} downloads")
@@ -285,13 +288,17 @@ def _check_compression(
     *,
     member: str | None = None,
 ) -> None:
-    if declared == "zip":
+    if declared in ("zip", "tar.xz", "tar.bz2"):
         assert member is not None
         try:
-            _native.validate_zip_member(downloaded.path, member)
+            if declared == "zip":
+                _native.validate_zip_member(downloaded.path, member)
+            else:
+                _native.validate_tar_member(downloaded.path, declared, member)
         except DatamongerError as error:
             raise ValueError(
-                f"invalid ZIP member {member!r} in artifact {artifact_name}: {error}"
+                f"invalid {declared.upper()} member {member!r} "
+                f"in artifact {artifact_name}: {error}"
             ) from error
         return
     actual = _detected_compression(downloaded.path)
