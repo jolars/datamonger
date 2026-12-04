@@ -61,14 +61,14 @@ IDs unchanged. For new upstream entries, prefer lowercase names and hyphenated
 variant suffixes (for example, `rcv1-binary`). Preserve the provider's spelling in
 `provenance.upstream_name`.
 
-## Registry Schema Versions
+## Registry Schema and Decoder Versions
 
 Check release tags and published registry snapshots before bumping a manifest
-or index schema. Extend the latest unreleased schema in place, even if it is
-already on `main`. Once a schema ships in a client release or a published
-registry snapshot, preserve its contract and use a new version for changes to
-the accepted records or their meaning. Bump the index schema when it needs to
-accept a new manifest version.
+schema, index schema, or decoder version. Extend the latest unreleased version
+in place, even if it is already on `main`. Once a version ships in a client
+release or a published registry snapshot, preserve its contract and use a new
+version for changes to accepted records or their meaning. Bump the index schema
+when it needs to accept a new manifest version.
 
 ## Testing Guidelines
 
