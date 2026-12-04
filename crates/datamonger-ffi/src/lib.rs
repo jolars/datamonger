@@ -801,6 +801,44 @@ pub unsafe extern "C" fn dm_decode_rdata_v1(
     })
 }
 
+/// Validate XLSX recipe options.
+///
+/// # Safety
+/// The options buffer must satisfy the borrowing contract in the C header.
+#[no_mangle]
+pub unsafe extern "C" fn dm_validate_xlsx_v1(options: DmBytes) -> *mut DmResult {
+    boundary(|| {
+        let options = unsafe { text(options, ErrorKind::UnsupportedDecoder)? };
+        datamonger_core::XlsxOptions::from_json_str(&options)?;
+        Ok(DmResult::new(Vec::new()))
+    })
+}
+
+/// Decode a verified XLSX workbook.
+///
+/// # Safety
+/// All buffers must satisfy the borrowing contract in the C header.
+#[no_mangle]
+pub unsafe extern "C" fn dm_decode_xlsx_v1(
+    artifact: DmArtifact,
+    options: DmBytes,
+) -> *mut DmResult {
+    boundary(|| {
+        if artifact.compression != 0 {
+            return Err(invalid(
+                ErrorKind::UnsupportedDecoder,
+                "XLSX requires a direct workbook artifact",
+            ));
+        }
+        let options = unsafe { text(options, ErrorKind::UnsupportedDecoder)? };
+        let options = datamonger_core::XlsxOptions::from_json_str(&options)?;
+        let path = unsafe { text(artifact.path, ErrorKind::Decode)? };
+        let components =
+            datamonger_core::decode_xlsx_v1(File::open(path)?, &options, &mut || Ok(()))?;
+        Ok(DmResult::new(components))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
