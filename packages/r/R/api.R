@@ -772,6 +772,13 @@ fetch_data <- function(
     if (schema %in% 11:13 && .is_scalar_character(member) && nzchar(member)) {
       return(paste0("zip:", member))
     }
+  } else if (identical(coding, "xz")) {
+    if (schema %in% 13L && !("member" %in% names(artifact))) {
+      if (!dm_supports_xz_artifacts()) {
+        .abort_category("unsupported-decoder", "XZ artifacts require an updated native core")
+      }
+      return(coding)
+    }
   } else if (.is_scalar_character(coding) &&
              coding %in% c("none", "gzip", "bzip2") &&
              !("member" %in% names(artifact))) {

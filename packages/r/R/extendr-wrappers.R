@@ -17,6 +17,8 @@ dm_validate_rdata_v1 <- function(options) .Call(wrap__dm_validate_rdata_v1, opti
 
 dm_supports_zip_members <- function() .Call(wrap__dm_supports_zip_members)
 
+dm_supports_xz_artifacts <- function() .Call(wrap__dm_supports_xz_artifacts)
+
 dm_supports_sparse_label_join <- function() .Call(wrap__dm_supports_sparse_label_join)
 
 dm_supports_libsvm_v2 <- function() .Call(wrap__dm_supports_libsvm_v2)

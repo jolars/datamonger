@@ -2,6 +2,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(local_core_v2)");
     println!("cargo:rustc-check-cfg=cfg(sparse_label_join)");
     println!("cargo:rustc-check-cfg=cfg(zip_members)");
+    println!("cargo:rustc-check-cfg=cfg(xz_artifacts)");
     println!("cargo:rustc-check-cfg=cfg(rds)");
     println!("cargo:rustc-check-cfg=cfg(rdata)");
     println!("cargo:rustc-check-cfg=cfg(xlsx)");
@@ -16,16 +17,28 @@ fn main() {
     }
     // ZIP support first ships in the next minor core release.
     let lockfile = std::fs::read_to_string("Cargo.lock").expect("read R adapter Cargo.lock");
-    let core_version = lockfile.split("[[package]]").find_map(|package| {
-        let mut lines = package.trim_start().lines();
-        if lines.next()? != "name = \"datamonger-core\"" {
-            return None;
-        }
-        lines
-            .next()?
+    let core_package = lockfile
+        .split("[[package]]")
+        .map(str::trim_start)
+        .find(|package| package.lines().next() == Some("name = \"datamonger-core\""));
+    let core_version = core_package.and_then(|package| {
+        package
+            .lines()
+            .nth(1)?
             .strip_prefix("version = \"")?
             .strip_suffix('"')
     });
+    // The core adds liblzma with XZ support. Check the locked dependency so
+    // a release made before XZ lands still builds with the adapter.
+    let published_xz = core_package.is_some_and(|package| {
+        package
+            .lines()
+            .map(str::trim)
+            .any(|line| line == "\"liblzma\"," || line.starts_with("\"liblzma "))
+    });
+    if local_core || published_xz {
+        println!("cargo:rustc-cfg=xz_artifacts");
+    }
     let published_support = |minimum| {
         core_version.is_some_and(|version| {
             let mut parts = version.split('.').map(|part| part.parse::<u32>().ok());

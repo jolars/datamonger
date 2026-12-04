@@ -227,6 +227,29 @@ test_that("sparse label joins preserve shard order and document IDs", {
   expect_identical(result$info$verification, "decoded")
 })
 
+test_that("XZ fetch verifies decoded data", {
+  case <- read_fixture_json("conformance", "xz-artifact.json")
+  cache_dir <- tempfile("datamonger-xz-")
+  registry <- seed_decoder_case(case, cache_dir)
+  fetch <- function() {
+    fetch_data(
+      "conformance:xz-libsvm@1",
+      registry = registry, cache_dir = cache_dir, offline = TRUE, return_info = TRUE
+    )
+  }
+  if (!identical(Sys.getenv("DM_REQUIRE_XZ"), "true") && !dm_supports_xz_artifacts()) {
+    expect_error(fetch(), class = "datamonger_unsupported_decoder")
+  } else {
+    result <- fetch()
+    expect_equal(unname(as.matrix(result$data$features)), rbind(c(1.5, 0, 0, -2), c(0, 3, 0, 0)))
+    expect_equal(as.numeric(result$data$response), c(1, -1))
+    expect_identical(
+      result$info$canonical_digest,
+      case$manifest$representation$expect$verification[[1]]$digest
+    )
+  }
+})
+
 test_that("ZIP members public fetch shares one verified archive", {
   skip_if_not(dm_supports_zip_members())
   case <- read_fixture_json("conformance", "zip-members.json")

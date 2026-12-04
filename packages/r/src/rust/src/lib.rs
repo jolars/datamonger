@@ -117,6 +117,8 @@ fn compression(value: &str) -> core::Result<core::Compression> {
         "none" => Ok(core::Compression::None),
         "gzip" => Ok(core::Compression::Gzip),
         "bzip2" => Ok(core::Compression::Bzip2),
+        #[cfg(xz_artifacts)]
+        "xz" => Ok(core::Compression::Xz),
         _ => Err(core::Error::new(
             core::ErrorKind::UnsupportedDecoder,
             "unsupported artifact compression",
@@ -620,6 +622,11 @@ fn dm_supports_zip_members() -> bool {
 }
 
 #[extendr]
+fn dm_supports_xz_artifacts() -> bool {
+    cfg!(xz_artifacts)
+}
+
+#[extendr]
 fn dm_validate_xlsx_v1(options: &str) -> List {
     #[cfg(xlsx)]
     let result = core::XlsxOptions::from_json_str(options).map(|_| Robj::from(true));
@@ -687,6 +694,7 @@ extendr_module! {
     fn dm_validate_rds_v1;
     fn dm_validate_rdata_v1;
     fn dm_supports_zip_members;
+    fn dm_supports_xz_artifacts;
     fn dm_supports_sparse_label_join;
     fn dm_supports_libsvm_v2;
     fn dm_supports_libsvm_multilabel;
