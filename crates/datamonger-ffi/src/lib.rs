@@ -277,6 +277,11 @@ pub extern "C" fn dm_supports_zip_members() -> u32 {
     1
 }
 
+#[no_mangle]
+pub extern "C" fn dm_supports_xz_artifacts() -> u32 {
+    1
+}
+
 unsafe fn reader(artifact: DmArtifact) -> Result<Box<dyn std::io::BufRead>> {
     if artifact.compression == 3 {
         let descriptor = unsafe { text(artifact.path, ErrorKind::Decode)? };
@@ -297,6 +302,7 @@ unsafe fn reader(artifact: DmArtifact) -> Result<Box<dyn std::io::BufRead>> {
         0 => Compression::None,
         1 => Compression::Gzip,
         2 => Compression::Bzip2,
+        4 => Compression::Xz,
         _ => {
             return Err(invalid(
                 ErrorKind::UnsupportedDecoder,

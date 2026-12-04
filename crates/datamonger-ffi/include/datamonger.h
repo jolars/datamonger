@@ -40,11 +40,12 @@ typedef struct {
     uint64_t label_index_base;
     DmBytes target_name;
 } DmLibsvmMultilabelOptions;
-/* Compression: 0=none, 1=gzip, 2=bzip2. Paths are UTF-8 on all platforms. */
-/* Compression tags 0, 1, and 2 take a UTF-8 path. Tag 3 takes UTF-8
+/* Compression: 0=none, 1=gzip, 2=bzip2, 3=ZIP member, 4=xz. */
+/* Compression tags 0, 1, 2, and 4 take a UTF-8 path. Tag 3 takes UTF-8
  * path, one NUL byte, and the full ZIP member name, in a single DmBytes. */
 typedef struct { DmBytes path; uint32_t compression; } DmArtifact;
 uint32_t dm_supports_zip_members(void);
+uint32_t dm_supports_xz_artifacts(void);
 typedef struct {
     DmBytes name;
     uint32_t kind; /* 1=vector, 2=sparse matrix (CSR), 3=dense matrix. */
