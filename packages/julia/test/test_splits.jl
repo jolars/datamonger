@@ -231,3 +231,21 @@ end
     matrix[1, 2] = 4.5
     @test isequal(matrix, [missing 4.5])
 end
+
+@testset "XLSX fetch verifies workbook contents" begin
+    case = read_json("conformance", "xlsx.json")
+    mktempdir() do cache_dir
+        registry = seed_split_case(case, cache_dir, "none")
+        reference = "conformance:xlsx-table@1"
+        if get(ENV, "DM_REQUIRE_XLSX", "") != "true" && !Datamonger._supports_xlsx()
+            @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
+            return
+        end
+        result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+        expected = case["manifest"]["representation"]["expect"]["verification"][1]["digest"]
+        @test result.info.canonical_digest == expected
+        @test result.data isa DataFrame
+        @test isequal(result.data.label, ["  zero&one ", missing, "123", ""])
+        @test result.data.date[1] == "1904-01-02T12:00:00"
+    end
+end

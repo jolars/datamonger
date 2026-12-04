@@ -305,3 +305,22 @@ function _decode_rds(setup, path)
         Dict(component.name => _rds_array(component) for component in components)
     return Decoded(data, components)
 end
+
+
+function _xlsx_setup(dataset, representation)
+    dataset["schema_version"] === 13 && get(dataset, "modality", nothing) == "tabular" &&
+        get(representation, "decoder_version", nothing) === 1 ||
+        throw(UnsupportedDecoderError("XLSX version 1 requires a schema 13 tabular manifest"))
+    artifacts = _representation_artifacts(dataset, representation, ["data"])
+    artifact = only(artifacts)
+    get(artifact, "format", nothing) == "xlsx" && _artifact_coding(artifact, 13) == "none" ||
+        throw(UnsupportedDecoderError("XLSX requires a direct workbook artifact"))
+    encoded = JSON3.write(get(representation, "options", nothing))
+    _validate_xlsx_options(encoded)
+    return (; representation, decoder="xlsx", artifacts, encoded)
+end
+
+function _decode_xlsx(setup, path)
+    components = Tuple(_native_decode_xlsx(path, setup.encoded))
+    return Decoded(_decoded_dataframe(components), components)
+end
