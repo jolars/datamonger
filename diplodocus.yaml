@@ -172,6 +172,7 @@ content:
     repository: datamonger
     path: documentation/pages/cli-reference.md
     mount: ""
+    format: gfm
     generate:
       command: [cargo, run, --locked, --quiet, --package, datamonger, --example, generate_cli_docs]
     incremental:
