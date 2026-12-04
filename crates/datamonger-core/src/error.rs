@@ -5,7 +5,7 @@ use std::fmt;
 pub enum ErrorKind {
     /// An unsupported or inconsistent representation recipe.
     UnsupportedDecoder,
-    /// Invalid artifact text or compression.
+    /// Invalid artifact data or compression.
     Decode,
     /// Invalid canonical logical components.
     DecodedIntegrity,

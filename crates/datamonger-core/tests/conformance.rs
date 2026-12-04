@@ -5,6 +5,47 @@ use std::path::{Path, PathBuf};
 use datamonger_core::*;
 use serde_json::Value;
 
+#[test]
+fn parquet_matches_the_golden_digest() {
+    let case = document("parquet.json");
+    let recipe = &case["manifest"]["representation"];
+    let options = ParquetOptions::from_json_str(&recipe["options"].to_string()).unwrap();
+    let path = fixtures().join(case["artifact_paths"]["data"].as_str().unwrap());
+    let components =
+        decode_parquet_v1(File::open(&path).unwrap(), &options, &mut || Ok(())).unwrap();
+    let expected = recipe["expect"]["verification"][0]["digest"]
+        .as_str()
+        .unwrap();
+    assert_eq!(hex(&canonical_sha256(&components).unwrap()), expected);
+    let Values::Float64(reading) = &components[4].values else {
+        panic!("expected float64 readings");
+    };
+    assert_eq!(reading[1].to_bits(), f64::NAN.to_bits());
+
+    let mut checkpoints = 0;
+    let error = decode_parquet_v1(File::open(&path).unwrap(), &options, &mut || {
+        checkpoints += 1;
+        if checkpoints == 3 {
+            return Err(Error::new(ErrorKind::Interrupted, "interrupted"));
+        }
+        Ok(())
+    })
+    .unwrap_err();
+    assert_eq!(error.kind, ErrorKind::Interrupted);
+}
+
+#[test]
+fn parquet_retains_columns_in_an_empty_table() {
+    let options =
+        ParquetOptions::from_json_str(r#"{"columns":[{"name":"label","type":"string"}]}"#).unwrap();
+    let file = File::open(fixtures().join("artifacts/parquet-empty.parquet")).unwrap();
+    let components = decode_parquet_v1(file, &options, &mut || Ok(())).unwrap();
+    assert_eq!(components.len(), 1);
+    assert_eq!(components[0].name, "label");
+    assert_eq!(components[0].values, Values::String(Vec::new()));
+    assert!(components[0].valid.is_empty());
+}
+
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/conformance")
 }

@@ -4,7 +4,7 @@ use std::io::BufRead;
 
 use crate::{Component, Control, DataType, Error, ErrorKind, Result, Shape, Values};
 
-/// A declared delimited-text column.
+/// A declared table column.
 #[derive(Clone, Debug)]
 pub struct Column {
     /// Exact header and component name.
