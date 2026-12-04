@@ -56,6 +56,13 @@ def decode_hif(
         tuple[list[tuple[str, str]], bool],
     ],
 ) -> list[LogicalComponent]: ...
+def decode_hyperedge_list(
+    path: Path,
+    compression: str,
+    node_id: str,
+    nodes: tuple[list[tuple[str, str]], bool],
+    hyperedges: tuple[list[tuple[str, str]], bool],
+) -> list[LogicalComponent]: ...
 def decode_sparse_label_join(
     inputs: Sequence[tuple[Path, str]],
     train_shards: int,

@@ -34,7 +34,7 @@ CASES = json.loads((CORPUS / "graphs.json").read_bytes())["cases"]
 def test_graph_fetch(case: dict[str, Any], compression: str, tmp_path: Path) -> None:
     dm_index._validate_schema(
         case["manifest"],
-        "manifest-v8.schema.json",
+        f"manifest-v{case['manifest']['schema_version']}.schema.json",
         CORPUS.parent.parent / "spec/schema",
         "manifest",
     )
@@ -59,6 +59,16 @@ def test_graph_fetch(case: dict[str, Any], compression: str, tmp_path: Path) -> 
         assert isinstance(result.data, GraphDataset)
         assert result.data.nodes["id"].tolist() == [9007199254740993, 7]
         assert result.data.edges["source"].tolist() == [9007199254740993] * 2
+    elif case["id"] == "hyperedge-list":
+        assert isinstance(result.data, HypergraphDataset)
+        assert not result.data.directed
+        assert result.data.nodes["id"].tolist() == ["isolate", "first", "second"]
+        assert result.data.nodes["label"].iloc[:2].tolist() == ["retained", "known"]
+        assert pd.isna(result.data.nodes["label"].iloc[2])
+        assert result.data.hyperedges["id"].tolist() == [0, 1]
+        assert result.data.hyperedges["weight"].iloc[0] == 2.5
+        assert pd.isna(result.data.hyperedges["weight"].iloc[1])
+        assert result.data.incidences["edge"].tolist() == [0, 0, 1, 1]
     else:
         assert isinstance(result.data, HypergraphDataset)
         assert result.data.nodes["id"].tolist() == ["isolate", "inferred"]
@@ -95,6 +105,10 @@ def test_graph_verification_and_recipe(tmp_path: Path) -> None:
             "data",
             b'{"incidences":[{"node":"n","edge":1},{"node":"n","edge":1}]}',
         ),
+        ("hyperedge-list", "data", b'{"num-networks":2}\nfirst,second\n'),
+        ("hyperedge-list", "data", b"first,first\n"),
+        ("hyperedge-list", "data", b"first,second\nisolate\n"),
+        ("hyperedge-list", "data", b'first,second {"undeclared":3}\n'),
     ],
 )
 def test_invalid_topology(

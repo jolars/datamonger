@@ -688,6 +688,16 @@ fn assemble_graph(
 type HifTable = (Vec<(String, String)>, bool);
 type HifRecipe = (bool, String, String, HifTable, HifTable, HifTable);
 
+fn graph_columns((attributes, weight): HifTable) -> PyResult<core::HifColumns> {
+    Ok(core::HifColumns {
+        attributes: attributes
+            .into_iter()
+            .map(|(name, kind)| Ok((name, data_type(&kind)?)))
+            .collect::<PyResult<_>>()?,
+        weight,
+    })
+}
+
 #[pyfunction]
 fn decode_hif(
     py: Python<'_>,
@@ -696,26 +706,41 @@ fn decode_hif(
     recipe: HifRecipe,
 ) -> PyResult<Vec<Py<PyAny>>> {
     let (directed, node_id, edge_id, nodes, hyperedges, incidences) = recipe;
-    let columns = |(attributes, weight): HifTable| -> PyResult<core::HifColumns> {
-        Ok(core::HifColumns {
-            attributes: attributes
-                .into_iter()
-                .map(|(name, kind)| Ok((name, data_type(&kind)?)))
-                .collect::<PyResult<_>>()?,
-            weight,
-        })
-    };
     let options = core::HifOptions {
         directed,
         node_id: data_type(&node_id)?,
         edge_id: data_type(&edge_id)?,
-        nodes: columns(nodes)?,
-        hyperedges: columns(hyperedges)?,
-        incidences: columns(incidences)?,
+        nodes: graph_columns(nodes)?,
+        hyperedges: graph_columns(hyperedges)?,
+        incidences: graph_columns(incidences)?,
     };
     let components = run(py, |control| {
         reader(path, compression, control)
             .and_then(|reader| core::decode_hif(reader, &options))
+            .map_err(|error| artifact_error(error, compression))
+    })?;
+    to_python(py, components)
+}
+
+#[pyfunction]
+fn decode_hyperedge_list(
+    py: Python<'_>,
+    path: PathBuf,
+    compression: &str,
+    node_id: &str,
+    nodes: HifTable,
+    hyperedges: HifTable,
+) -> PyResult<Vec<Py<PyAny>>> {
+    let node_id = data_type(node_id)?;
+    let nodes = graph_columns(nodes)?;
+    let hyperedges = graph_columns(hyperedges)?;
+    let components = run(py, |control| {
+        reader(path, compression, control)
+            .and_then(|reader| {
+                core::decode_hyperedge_list(reader, node_id, &nodes, &hyperedges, &mut || {
+                    control.checkpoint()
+                })
+            })
             .map_err(|error| artifact_error(error, compression))
     })?;
     to_python(py, components)
@@ -769,6 +794,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(decode_parquet_v1, module)?)?;
     module.add_function(wrap_pyfunction!(decode_rdata_v1, module)?)?;
     module.add_function(wrap_pyfunction!(decode_hif, module)?)?;
+    module.add_function(wrap_pyfunction!(decode_hyperedge_list, module)?)?;
     module.add_function(wrap_pyfunction!(decode_delimited, module)?)?;
     module.add_function(wrap_pyfunction!(decode_libsvm, module)?)?;
     module.add_function(wrap_pyfunction!(validate_zip_member, module)?)?;

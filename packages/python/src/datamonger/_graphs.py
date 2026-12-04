@@ -12,6 +12,7 @@ from datamonger._errors import UnsupportedDecoderError
 from datamonger._models import DecodedGraph, GraphDataset, HypergraphDataset
 
 _HIF_TABLES = ("nodes", "hyperedges", "incidences")
+GRAPH_DECODERS = ("graph-tables", "hif", "hyperedge-list")
 
 
 def _object(value: object, fields: set[str]) -> Mapping[str, Any]:
@@ -26,7 +27,7 @@ def _hif_columns(
     options = _object(value, {"weight", "attributes"})
     weight, attributes = options["weight"], options["attributes"]
     if type(weight) is not bool or not isinstance(attributes, list):
-        raise UnsupportedDecoderError("invalid HIF columns")
+        raise UnsupportedDecoderError("invalid hypergraph columns")
     names = reserved | ({"weight"} if weight else set())
     columns = []
     for attribute in attributes:
@@ -38,7 +39,7 @@ def _hif_columns(
             or name in names
             or kind not in ("int64", "float64", "string", "bool")
         ):
-            raise UnsupportedDecoderError("invalid or duplicate HIF attribute")
+            raise UnsupportedDecoderError("invalid or duplicate hypergraph attribute")
         names.add(name)
         columns.append((name, kind))
     return columns, weight
@@ -58,6 +59,19 @@ def validate_graph_options(
                 raise UnsupportedDecoderError(
                     "graph table format and delimiter disagree"
                 )
+    elif decoder == "hyperedge-list":
+        options = _object(value, {"node_id", "nodes", "hyperedges"})
+        if artifacts[0].get("format") != decoder or options["node_id"] not in (
+            "int64",
+            "string",
+        ):
+            raise UnsupportedDecoderError("invalid hyperedge-list format or node ID")
+        return {
+            **options,
+            "directed": False,
+            "nodes": _hif_columns(options["nodes"], {"id"}),
+            "hyperedges": _hif_columns(options["hyperedges"], {"id"}),
+        }
     else:
         options = _object(value, {"directed", "node_id", "edge_id", *_HIF_TABLES})
         if artifacts[0].get("format") != "hif" or any(
@@ -98,18 +112,27 @@ def decode_graph(
         return DecodedGraph(
             GraphDataset(directed, nodes.data, edges.data), tuple(components)
         )
-    components = _native.decode_hif(
-        paths[0],
-        compressions[0],
-        (
-            directed,
+    if decoder == "hyperedge-list":
+        components = _native.decode_hyperedge_list(
+            paths[0],
+            compressions[0],
             options["node_id"],
-            options["edge_id"],
             options["nodes"],
             options["hyperedges"],
-            options["incidences"],
-        ),
-    )
+        )
+    else:
+        components = _native.decode_hif(
+            paths[0],
+            compressions[0],
+            (
+                directed,
+                options["node_id"],
+                options["edge_id"],
+                options["nodes"],
+                options["hyperedges"],
+                options["incidences"],
+            ),
+        )
     node_frame, hyperedges, incidences = (
         _make_dataframe(
             tuple(

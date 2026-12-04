@@ -35,7 +35,7 @@ from datamonger._errors import (
     UnsupportedDecoderError,
     UnsupportedRegistryError,
 )
-from datamonger._graphs import decode_graph, validate_graph_options
+from datamonger._graphs import GRAPH_DECODERS, decode_graph, validate_graph_options
 from datamonger._models import (
     DataInfo,
     DatasetData,
@@ -598,6 +598,8 @@ def _prepare_graph_representation(
         or (type(decoder_version) is not int or decoder_version != 1)
     ):
         raise UnsupportedDecoderError("graph and HIF recipes require manifest schema 8")
+    if decoder == "hyperedge-list" and dataset.get("schema_version") != 13:
+        raise UnsupportedDecoderError("hyperedge-list requires manifest schema 13")
     roles = ("nodes", "edges") if decoder == "graph-tables" else ("data",)
     artifacts = _artifacts_for_representation(dataset, representation, roles)
     options = validate_graph_options(decoder, representation.get("options"), artifacts)
@@ -969,7 +971,7 @@ def fetch_data(
             )
             for recipe in recipes
         )
-    elif decoder in ("graph-tables", "hif"):
+    elif decoder in GRAPH_DECODERS:
         setups = (_prepare_graph_representation(decoder, dataset, representation),)
     else:
         setups = (_prepare_representation(dataset, representation),)
@@ -1005,7 +1007,7 @@ def fetch_data(
             if decoder == "sparse-label-join":
                 children.append(decode_sparse_labels(paths, options, compressions))
                 continue
-            if decoder in ("graph-tables", "hif"):
+            if decoder in GRAPH_DECODERS:
                 children.append(decode_graph(decoder, paths, options, compressions))
                 continue
             children.append(
