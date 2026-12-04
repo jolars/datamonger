@@ -14,9 +14,10 @@ use std::slice;
 use datamonger_core::{
     artifact_reader, assemble_graph, assemble_hypergraph, canonical_sha256,
     decode_delimited_with_layout, decode_hif, decode_libsvm_split_version_with_options,
-    decode_libsvm_version_with_options, decode_sector, decode_sector_split, write_canonical,
-    Column, Component, Compression, DataType, DecodeOptions, DelimitedLayout, DelimitedOptions,
-    Error, ErrorKind, HifColumns, HifOptions, LabelType, LibsvmOptions, Result, Shape, Values,
+    decode_libsvm_version_with_options, decode_literal_tsv_with_control, decode_sector,
+    decode_sector_split, write_canonical, Column, Component, Compression, DataType, DecodeOptions,
+    DelimitedLayout, DelimitedOptions, Error, ErrorKind, HifColumns, HifOptions, LabelType,
+    LibsvmOptions, Result, Shape, Values,
 };
 
 const JULIA_NUMBERS: DecodeOptions = DecodeOptions {
@@ -364,6 +365,26 @@ pub unsafe extern "C" fn dm_decode_delimited_v3(
     header: u32,
     skip_lines: u32,
 ) -> *mut DmResult {
+    unsafe { decode_delimited(artifact, options, header, skip_lines, false) }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn dm_decode_delimited_v4(
+    artifact: DmArtifact,
+    options: DmDelimitedOptions,
+    header: u32,
+    skip_lines: u32,
+) -> *mut DmResult {
+    unsafe { decode_delimited(artifact, options, header, skip_lines, true) }
+}
+
+unsafe fn decode_delimited(
+    artifact: DmArtifact,
+    options: DmDelimitedOptions,
+    header: u32,
+    skip_lines: u32,
+    literal_tabs: bool,
+) -> *mut DmResult {
     boundary(|| {
         let kind = ErrorKind::UnsupportedDecoder;
         let header = match header {
@@ -392,12 +413,20 @@ pub unsafe extern "C" fn dm_decode_delimited_v3(
             columns,
             missing_values,
         };
-        Ok(DmResult::new(decode_delimited_with_layout(
-            unsafe { reader(artifact)? },
-            &options,
-            DelimitedLayout { header, skip_lines },
-            JULIA_NUMBERS,
-        )?))
+        let reader = unsafe { reader(artifact)? };
+        let layout = DelimitedLayout { header, skip_lines };
+        let components = if literal_tabs {
+            decode_literal_tsv_with_control(
+                reader,
+                &options,
+                layout,
+                JULIA_NUMBERS,
+                &mut || Ok(()),
+            )?
+        } else {
+            decode_delimited_with_layout(reader, &options, layout, JULIA_NUMBERS)?
+        };
+        Ok(DmResult::new(components))
     })
 }
 #[no_mangle]

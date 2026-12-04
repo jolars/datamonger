@@ -18,6 +18,9 @@ ABI. This ABI uses Julia's numeric compatibility: a nonzero decimal that rounds
 to zero raises a decode error, while nonzero subnormals remain valid. Core users
 retain the default conversion behavior unless they request this option.
 
+`dm_decode_delimited_v4` reads literal-tab tables using the same header and
+preamble options as `dm_decode_delimited_v3`.
+
 The additive `dm_decode_libsvm_v2` and `dm_decode_libsvm_split_v2` entry points
 implement LIBSVM decoder version 2 without changing ABI 1 layouts or existing
 symbols. V2 omits zero-valued features, including underflowed feature values,

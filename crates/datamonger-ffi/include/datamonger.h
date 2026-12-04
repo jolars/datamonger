@@ -94,6 +94,9 @@ DM_API DmResult *dm_decode_delimited(DmArtifact, DmDelimitedOptions);
 /* Skip leading physical lines, then read a column header (1) or data (0). */
 DM_API DmResult *dm_decode_delimited_v3(DmArtifact, DmDelimitedOptions,
                                        uint32_t header, uint32_t skip_lines);
+/* The v3 layout with literal fields and a tab delimiter. */
+DM_API DmResult *dm_decode_delimited_v4(DmArtifact, DmDelimitedOptions,
+                                       uint32_t header, uint32_t skip_lines);
 DM_API DmResult *dm_decode_libsvm(DmArtifact, DmLibsvmOptions, DmBytes prefix);
 DM_API DmResult *dm_decode_libsvm_split(DmArtifact train, DmArtifact test, DmLibsvmOptions);
 /* Version 2 omits feature values that round to zero. */
