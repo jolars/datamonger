@@ -155,6 +155,23 @@ bytes. Artifact size and SHA-256 still cover the exact upstream bytes, including
 explicit zeros. Omitting zeros is decoder normalization, not a rewrite of the
 downloaded artifact or statistical preprocessing.
 
+## LIBSVM and SVMLight version 3
+
+Manifest schema 13 adds `libsvm` and `libsvm-split` version 3. A `named-splits`
+version 1 assembly can select `libsvm` version 3 for each child independently.
+
+Version 3 extends the version 2 record grammar. Zero or more ASCII spaces or
+tabs may appear immediately after the colon in a feature field, such as
+`177: .18`. The colon must still immediately follow the index, and the value
+must appear on the same line.
+
+Float labels and feature values may omit the digits on either side of the
+decimal point if digits remain on the other side. Examples include `.7`,
+`3504.`, and `-.5e+2`. The full grammar is
+`[+-]?((0|[1-9][0-9]*)(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?`. All other
+version 2 rules apply, including index validation, integer label syntax, and
+omission of feature values that round to zero.
+
 ## Multilabel LIBSVM version 1
 
 Manifest schema 6 allows `libsvm-multilabel` version 1 with one input named
@@ -236,7 +253,8 @@ Manifest schema version 5 also allows [delimited-text version
 allows [multilabel LIBSVM version 1](#multilabel-libsvm-version-1). Manifest
 schema version 7 also allows [SVMLight ranking version
 1](#svmlight-ranking-version-1). Manifest schema version 10 also allows
-[delimited-text version 3](#delimited-text-version-3).
+[delimited-text version 3](#delimited-text-version-3). Manifest schema version
+13 also allows [LIBSVM version 3](#libsvm-and-svmlight-version-3).
 
 For example, the outline below assembles two labeled sparse inputs and a table
 containing only test features. Replace each options placeholder with the

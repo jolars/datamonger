@@ -899,7 +899,8 @@
               "decoder_version": {
                 "enum": [
                   1,
-                  2
+                  2,
+                  3
                 ]
               }
             }
@@ -927,7 +928,8 @@
               "decoder_version": {
                 "enum": [
                   1,
-                  2
+                  2,
+                  3
                 ]
               }
             }
@@ -1978,7 +1980,8 @@
               "decoder_version": {
                 "enum": [
                   1,
-                  2
+                  2,
+                  3
                 ]
               }
             }

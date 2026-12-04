@@ -31,7 +31,7 @@
   `.tar.xz` editions, including the GNU base-256 member size in `criteo_tb`,
   and the optional per-day `url` release in `.tar.bz2`.
   [Binary catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html)
-- [ ] Add a versioned LIBSVM grammar that accepts whitespace after the colon
+- [x] Add a versioned LIBSVM grammar that accepts whitespace after the colon
   and decimals with a leading or trailing dot. Cover `protein` (`177: .18`),
   raw `bodyfat` (`.7`), and raw `mpg` (`3504.`). The scaled `bodyfat` and
   `mpg` editions already decode.
