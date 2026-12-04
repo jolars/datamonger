@@ -124,11 +124,13 @@ fn to_python(py: Python<'_>, components: Vec<core::Component>) -> PyResult<Vec<P
                 core::DataType::Int64 => "int64",
                 core::DataType::String => "string",
                 core::DataType::Bool => "bool",
+                core::DataType::UInt8 => "uint8",
             };
             let values = match component.values {
                 core::Values::Float64(v) => v.into_pyarray(py).into_any(),
                 core::Values::Int64(v) => v.into_pyarray(py).into_any(),
                 core::Values::Bool(v) => v.into_pyarray(py).into_any(),
+                core::Values::UInt8(v) => v.into_pyarray(py).into_any(),
                 core::Values::String(v) => PyTuple::new(py, v)?.into_any(),
             };
             let result = match component.shape {
@@ -162,6 +164,13 @@ fn to_python(py: Python<'_>, components: Vec<core::Component>) -> PyResult<Vec<P
                         values,
                     ))?
                 }
+                core::Shape::Array(shape) => models.getattr("LogicalDenseArray")?.call1((
+                    component.name,
+                    logical_type,
+                    PyTuple::new(py, shape)?,
+                    values,
+                    component.valid.into_pyarray(py),
+                ))?,
                 core::Shape::Dense { rows, columns } => {
                     models.getattr("LogicalDenseMatrix")?.call1((
                         component.name,
@@ -176,6 +185,45 @@ fn to_python(py: Python<'_>, components: Vec<core::Component>) -> PyResult<Vec<P
             Ok(result.unbind())
         })
         .collect()
+}
+
+#[pyfunction]
+fn npy_input_roles(options: &str) -> PyResult<Vec<String>> {
+    core::NpyOptions::from_json_str(options)
+        .map(|options| options.names().to_vec())
+        .map_err(decode_error)
+}
+
+type DecodedWithDigest = (Vec<Py<PyAny>>, Option<String>);
+
+#[pyfunction]
+fn decode_npy_v1(
+    py: Python<'_>,
+    paths: Vec<PathBuf>,
+    compressions: Vec<String>,
+    options: &str,
+    compute_digest: bool,
+) -> PyResult<DecodedWithDigest> {
+    let roles = npy_input_roles(options)?;
+    if paths.len() != roles.len() || compressions.len() != roles.len() {
+        return Err(UnsupportedDecoderError::new_err("invalid NumPy inputs"));
+    }
+    let components = run(py, |control| {
+        roles
+            .into_iter()
+            .zip(paths)
+            .zip(compressions)
+            .map(|((name, path), compression)| {
+                core::decode_npy_v1(reader(path, &compression, control)?, name, &mut || {
+                    control.checkpoint()
+                })
+            })
+            .collect::<core::Result<Vec<_>>>()
+    })?;
+    let digest = compute_digest
+        .then(|| hash_version(py, &components, 2))
+        .transpose()?;
+    Ok((to_python(py, components)?, digest))
 }
 
 #[pyfunction]
@@ -482,6 +530,7 @@ fn from_python(components: &Bound<'_, PyAny>) -> PyResult<Vec<core::Component>> 
     let models = components.py().import("datamonger._models")?;
     let sparse = models.getattr("LogicalSparseMatrix")?;
     let dense = models.getattr("LogicalDenseMatrix")?;
+    let dense_array = models.getattr("LogicalDenseArray")?;
     components
         .try_iter()?
         .map(|component| {
@@ -501,7 +550,13 @@ fn from_python(components: &Bound<'_, PyAny>) -> PyResult<Vec<core::Component>> 
                 array(&component.getattr("valid")?)?
             };
             let kind = component.getattr("logical_type")?.extract::<String>()?;
-            let values = match data_type(&kind)? {
+            let value_type = if kind == "uint8" {
+                core::DataType::UInt8
+            } else {
+                data_type(&kind)?
+            };
+            let values = match value_type {
+                core::DataType::UInt8 => core::Values::UInt8(array(&raw_values)?),
                 core::DataType::Float64 => core::Values::Float64(array(&raw_values)?),
                 core::DataType::Int64 => core::Values::Int64(array(&raw_values)?),
                 core::DataType::Bool => core::Values::Bool(array(&raw_values)?),
@@ -547,6 +602,8 @@ fn from_python(components: &Bound<'_, PyAny>) -> PyResult<Vec<core::Component>> 
                     row_offsets: unsigned("row_offsets")?,
                     column_indices: unsigned("column_indices")?,
                 }
+            } else if component.is_instance(&dense_array)? {
+                core::Shape::Array(component.getattr("shape")?.extract()?)
             } else if component.is_instance(&dense)? {
                 core::Shape::Dense {
                     rows: dimension("rows")?,
@@ -565,17 +622,20 @@ fn from_python(components: &Bound<'_, PyAny>) -> PyResult<Vec<core::Component>> 
         .collect()
 }
 
-#[pyfunction]
+#[pyfunction(signature = (components, version=1))]
 fn canonical_bytes<'py>(
     py: Python<'py>,
     components: &Bound<'_, PyAny>,
+    version: u16,
 ) -> PyResult<Bound<'py, PyBytes>> {
     let components = from_python(components)?;
     let mut bytes = Vec::new();
     // Canonical component errors have always been ValueError in the private
     // encoder; public fetch integrity failures are classified by Python.
     run(py, |control| {
-        core::write_canonical_with_control(&components, &mut bytes, &mut || control.checkpoint())
+        core::write_canonical_version(&components, version, &mut bytes, &mut || {
+            control.checkpoint()
+        })
     })
     .map_err(canonical_error)?;
     Ok(PyBytes::new(py, &bytes))
@@ -591,14 +651,22 @@ fn canonical_error(error: PyErr) -> PyErr {
     })
 }
 
-#[pyfunction]
-fn canonical_sha256(py: Python<'_>, components: &Bound<'_, PyAny>) -> PyResult<String> {
-    hash_components(py, &from_python(components)?)
+#[pyfunction(signature = (components, version=1))]
+fn canonical_sha256(
+    py: Python<'_>,
+    components: &Bound<'_, PyAny>,
+    version: u16,
+) -> PyResult<String> {
+    hash_version(py, &from_python(components)?, version)
 }
 
 fn hash_components(py: Python<'_>, components: &[core::Component]) -> PyResult<String> {
+    hash_version(py, components, 1)
+}
+
+fn hash_version(py: Python<'_>, components: &[core::Component], version: u16) -> PyResult<String> {
     let digest = run(py, |control| {
-        core::canonical_sha256_with_control(components, &mut || control.checkpoint())
+        core::canonical_sha256_version(components, version, &mut || control.checkpoint())
     })
     .map_err(canonical_error)?;
     Ok(digest.iter().map(|b| format!("{b:02x}")).collect())
@@ -689,6 +757,8 @@ fn validate_artifact_stream(py: Python<'_>, path: PathBuf, compression: &str) ->
 
 #[pymodule]
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add_function(wrap_pyfunction!(npy_input_roles, module)?)?;
+    module.add_function(wrap_pyfunction!(decode_npy_v1, module)?)?;
     module.add_function(wrap_pyfunction!(assemble_graph, module)?)?;
     module.add_function(wrap_pyfunction!(validate_rds_options, module)?)?;
     module.add_function(wrap_pyfunction!(decode_rds_v1, module)?)?;

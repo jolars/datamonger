@@ -39,6 +39,7 @@ from datamonger._graphs import decode_graph, validate_graph_options
 from datamonger._models import (
     DataInfo,
     DatasetData,
+    DecodedArrays,
     DecodedGraph,
     DecodedMultilabelSparseDataset,
     DecodedRankingSparseDataset,
@@ -50,12 +51,15 @@ from datamonger._models import (
     FetchInfo,
     FetchResult,
     LogicalComponent,
+    LogicalDenseArray,
     LogicalDenseMatrix,
     LogicalSparseMatrix,
     LogicalValueComponent,
     Pathish,
     Registry,
 )
+from datamonger._npy import decode_npy
+from datamonger._npy import input_roles as npy_input_roles
 from datamonger._preprocessing import preprocessing_metadata
 from datamonger._rds import decode_rds, validate_rds_options
 from datamonger._registry import (
@@ -512,6 +516,13 @@ def _validate_components(
                 and expectation.get("type") == component.logical_type
                 and expectation.get("length") == len(component.values)
             )
+        elif isinstance(component, LogicalDenseArray):
+            matches = (
+                expectation.get("kind") == "dense_array"
+                and expectation.get("name") == component.name
+                and expectation.get("type") == component.logical_type
+                and expectation.get("shape") == list(component.shape)
+            )
         elif isinstance(component, LogicalDenseMatrix):
             matches = (
                 expectation.get("kind") == "dense_matrix"
@@ -561,12 +572,14 @@ def _verification_record(
         if target.get("kind") == "verification":
             revoked.append(_object(erratum.get("original"), "erratum.original"))
 
+    representation = _object(dataset.get("representation"), "representation")
+    version = 2 if representation.get("decoder") == "npy" else 1
     records = _array(expect.get("verification"), "representation.expect.verification")
     for raw_record in reversed(records):
         record = _object(raw_record, "verification record")
         if (
             type(record.get("canonical_form")) is int
-            and record.get("canonical_form") == 1
+            and record.get("canonical_form") == version
             and record.get("algorithm") == "sha256"
             and record not in revoked
         ):
@@ -602,6 +615,25 @@ def _prepare_representation(
     decoder = representation.get("decoder")
     decoder_version = representation.get("decoder_version")
     schema_version = dataset.get("schema_version")
+    if decoder == "npy":
+        if (
+            schema_version != 13
+            or type(decoder_version) is not int
+            or decoder_version != 1
+            or dataset.get("modality") != "array"
+        ):
+            raise UnsupportedDecoderError(
+                "NumPy version 1 requires a schema 13 array manifest"
+            )
+        options = require_mapping(
+            representation.get("options"), "NumPy options", UnsupportedDecoderError
+        )
+        artifacts = _artifacts_for_representation(
+            dataset, representation, npy_input_roles(options)
+        )
+        if any(artifact.get("format") != "npy" for artifact in artifacts):
+            raise UnsupportedDecoderError("NumPy inputs require NPY artifacts")
+        return decoder, artifacts, options, tuple(map(_artifact_compression, artifacts))
     if decoder in ("xlsx", "parquet"):
         label = "XLSX" if decoder == "xlsx" else "Parquet"
         if (
@@ -772,11 +804,14 @@ def _decode_leaf(
 ) -> (
     DecodedTable
     | DecodedRds
+    | DecodedArrays
     | DecodedSparseDataset
     | DecodedSparseDatasetSplit
     | DecodedMultilabelSparseDataset
     | DecodedRankingSparseDataset
 ):
+    if decoder == "npy":
+        return decode_npy(paths, options, compressions, compute_digest=compute_digest)
     if decoder == "xlsx":
         return decode_xlsx(paths[0], options)
     if decoder == "parquet":
@@ -889,7 +924,8 @@ def fetch_data(
     requires the selected registry and all input artifacts to be bundled or cached.
 
     Graph recipes return a :class:`GraphDataset` or :class:`HypergraphDataset`
-    with native pandas tables for topology and attributes.
+    with native pandas tables for topology and attributes. NumPy recipes
+    return a dictionary of named NumPy arrays with their declared axes.
     """
 
     source, name, version = parse_dataset_reference(
@@ -947,6 +983,7 @@ def fetch_data(
             | DecodedRankingSparseDataset
             | DecodedGraph
             | DecodedRds
+            | DecodedArrays
             | DecodedSplits
         ] = []
         for child_index, (decoder, child_artifacts, options, compressions) in enumerate(
@@ -993,6 +1030,7 @@ def fetch_data(
             | DecodedSplits
             | DecodedGraph
             | DecodedRds
+            | DecodedArrays
         )
         if recipes:
             single_children = []
@@ -1025,6 +1063,7 @@ def fetch_data(
         if isinstance(
             decoded,
             (
+                DecodedArrays,
                 DecodedSparseDataset,
                 DecodedSparseDatasetSplit,
                 DecodedMultilabelSparseDataset,
@@ -1033,7 +1072,9 @@ def fetch_data(
         ):
             canonical_digest = decoded.canonical_digest
         if canonical_digest is None:
-            canonical_digest = canonical_sha256(decoded.components)
+            canonical_digest = canonical_sha256(
+                decoded.components, version=canonical_form
+            )
         if canonical_digest != expected_digest:
             raise DecodedIntegrityError(
                 f"decoded SHA-256 mismatch: expected {expected_digest}, "

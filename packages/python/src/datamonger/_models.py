@@ -14,7 +14,7 @@ import numpy.typing as npt
 import pandas as pd
 from scipy import sparse
 
-LogicalType: TypeAlias = Literal["float64", "int64", "string", "bool"]
+LogicalType: TypeAlias = Literal["float64", "int64", "string", "bool", "uint8"]
 VerificationLevel: TypeAlias = Literal["artifact", "decoded"]
 CacheEntryKind: TypeAlias = Literal["artifact", "registry"]
 Pathish: TypeAlias = str | PathLike[str]
@@ -227,7 +227,7 @@ class FetchResult:
     """Decoded data together with its reproducibility metadata."""
 
     data: DatasetData
-    """Decoded table, sparse dataset, or collection of provider splits."""
+    """Native data, including named arrays and provider splits."""
     info: FetchInfo
     """Registry, artifact, and verification metadata for this completed fetch."""
 
@@ -291,7 +291,7 @@ class CacheCleanResult:
         return sum(entry.size for entry in self.removed)
 
 
-_Scalar = TypeVar("_Scalar", np.int64, np.float64, np.bool_)
+_Scalar = TypeVar("_Scalar", np.int64, np.float64, np.bool_, np.uint8)
 
 
 def _typed_array(
@@ -310,10 +310,13 @@ def _typed_array(
         raise TypeError(f"{field} must have {dtype.__name__} values") from error
 
 
-_VECTOR_DTYPES: Mapping[str, type[np.float64] | type[np.int64] | type[np.bool_]] = {
+_VECTOR_DTYPES: Mapping[
+    str, type[np.float64] | type[np.int64] | type[np.bool_] | type[np.uint8]
+] = {
     "float64": np.float64,
     "int64": np.int64,
     "bool": np.bool_,
+    "uint8": np.uint8,
 }
 
 
@@ -421,9 +424,27 @@ class LogicalDenseMatrix:
         object.__setattr__(self, "valid", valid)
 
 
+@dataclass(frozen=True)
+class LogicalDenseArray:
+    """One higher-rank dense component in row-major logical order."""
+
+    name: str
+    logical_type: LogicalType
+    shape: tuple[int, ...]
+    values: npt.NDArray[Any] | tuple[str, ...]
+    valid: npt.NDArray[np.bool_]
+
+
 LogicalValueComponent: TypeAlias = (
-    LogicalComponent | LogicalDenseMatrix | LogicalSparseMatrix
+    LogicalComponent | LogicalDenseMatrix | LogicalSparseMatrix | LogicalDenseArray
 )
+
+
+@dataclass(frozen=True)
+class DecodedArrays:
+    data: dict[str, npt.NDArray[Any]]
+    components: tuple[LogicalComponent | LogicalDenseMatrix | LogicalDenseArray, ...]
+    canonical_digest: str | None
 
 
 @dataclass(frozen=True)
