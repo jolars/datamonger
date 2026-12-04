@@ -457,6 +457,28 @@ mod tests {
     }
 
     #[test]
+    fn libsvm_v3_requires_manifest_schema_13() {
+        let index: Value = serde_json::from_str(include_str!(
+            "../../../tests/registry/releases/test-0002/index.json"
+        ))
+        .unwrap();
+        for decoder in ["libsvm", "libsvm-split"] {
+            let mut dataset = index["datasets"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|dataset| dataset["representation"]["decoder"] == decoder)
+                .unwrap()
+                .clone();
+            dataset["representation"]["decoder_version"] = json!(3);
+            dataset["schema_version"] = json!(12);
+            assert!(validate_schema(&dataset, "manifest").is_err());
+            dataset["schema_version"] = json!(13);
+            validate_schema(&dataset, "manifest").unwrap();
+        }
+    }
+
+    #[test]
     fn delimited_layout_requires_manifest_schema_10_and_decoder_version_3() {
         let case: Value = serde_json::from_str(include_str!(
             "../../../tests/conformance/headerless-delimited.json"
