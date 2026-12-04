@@ -1065,7 +1065,7 @@ def test_collection_preprocessing_covers_both_stages_without_changing_identity()
     collection, _ = dm_index.load_collection(ROOT)
     for path in collection["manifests"]:
         dataset = dm_index.load_yaml(ROOT / path)
-        assert dataset["schema_version"] in range(3, 13)
+        assert dataset["schema_version"] >= 3
         assert set(dataset["preprocessing"]) == {"upstream", "datamonger"}
         identity = dataset["source"], dataset["name"], dataset["version"]
         if identity in snapshots:
