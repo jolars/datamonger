@@ -644,3 +644,36 @@ def test_row_range_manifest_checks_component_expectations(
     dataset["representation"]["expect"]["components"][0][field] = value
     with pytest.raises(ValueError):
         dm_index.validate_manifest(dataset)
+
+
+@pytest.mark.parametrize(
+    "case", json.loads((CORPUS / "tar-members.json").read_bytes())["cases"]
+)
+def test_tar_member_public_fetch(tmp_path: Path, case: dict[str, Any]) -> None:
+    manifest = case["manifest"]
+    dm_index.validate_manifest(manifest)
+    registry = seed(case, tmp_path)
+    result = fetch_data(
+        f"conformance:{case['id']}@1",
+        registry=registry,
+        cache_dir=tmp_path,
+        offline=True,
+        return_info=True,
+    )
+    assert isinstance(result, FetchResult)
+    assert (
+        result.info.canonical_digest
+        == (manifest["representation"]["expect"]["verification"][0]["digest"])
+    )
+
+
+@pytest.mark.parametrize("member", [None, "", "bad\0name"])
+def test_invalid_tar_member_declaration(member: str | None) -> None:
+    case = json.loads((CORPUS / "tar-members.json").read_bytes())["cases"][0]
+    artifact = case["manifest"]["artifacts"][0]
+    if member is None:
+        del artifact["member"]
+    else:
+        artifact["member"] = member
+    with pytest.raises(ValueError):
+        dm_index.validate_manifest(case["manifest"])

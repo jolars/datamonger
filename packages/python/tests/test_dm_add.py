@@ -678,3 +678,25 @@ def test_build_derives_parquet_manifest(
         result.manifest["artifacts"][0][key] == value
         for key, value in expected_artifact.items()
     )
+
+
+def test_tar_authoring_validates_the_selected_member() -> None:
+    root = Path(__file__).resolve().parents[3] / "tests" / "conformance"
+    for case in json.loads((root / "tar-members.json").read_bytes())["cases"]:
+        artifact = case["manifest"]["artifacts"][0]
+        downloaded = SimpleNamespace(path=root / case["artifact_paths"]["data"])
+        dm_add._check_compression(
+            downloaded,
+            artifact["compression"],
+            "data",
+            "https://example.invalid",
+            member=artifact["member"],
+        )
+        with pytest.raises(ValueError, match="member not found"):
+            dm_add._check_compression(
+                downloaded,
+                artifact["compression"],
+                "data",
+                "https://example.invalid",
+                member="missing",
+            )
