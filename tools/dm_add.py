@@ -162,6 +162,8 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         _artifact_compression(artifact)
         if compression == "zip" and manifest["schema_version"] not in (11, 12, 13):
             raise ValueError("ZIP artifacts require manifest schema 11 or later")
+        if compression == "xz" and manifest["schema_version"] != 13:
+            raise ValueError("XZ artifacts require manifest schema 13")
         if artifact["distribution"] == "metadata-only":
             raise ValueError(f"artifact {name} is metadata-only and cannot be authored")
         downloads = _sequence(artifact["downloads"], f"artifact {name} downloads")
@@ -242,11 +244,13 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
 
 def _detected_compression(path: Path) -> str:
     with path.open("rb") as source:
-        prefix = source.read(4)
+        prefix = source.read(6)
     if prefix.startswith(b"\x1f\x8b"):
         return "gzip"
-    if len(prefix) == 4 and prefix[:3] == b"BZh" and prefix[3:4] in b"123456789":
+    if len(prefix) >= 4 and prefix[:3] == b"BZh" and prefix[3:4] in b"123456789":
         return "bzip2"
+    if prefix == b"\xfd7zXZ\x00":
+        return "xz"
     return "none"
 
 
@@ -265,7 +269,9 @@ def _validate_file_compression(
         elif compression == "bzip2":
             with bz2.open(path, "rb") as source:
                 _consume(source)
-    except (EOFError, OSError) as error:
+        elif compression == "xz":
+            _native.validate_xz_artifact(path)
+    except (DatamongerError, EOFError, OSError) as error:
         raise ValueError(
             f"artifact {artifact_name} contains invalid {compression} data: {error}"
         ) from error
