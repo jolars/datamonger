@@ -378,6 +378,21 @@ fn open_zip(file: std::fs::File, buffer: &mut [u8]) -> Result<rawzip::ZipArchive
 
 /// Stream a named file from a verified ZIP artifact.
 pub fn zip_member_reader(file: std::fs::File, member: &str) -> Result<Box<dyn BufRead>> {
+    open_zip_member(file, member, false)
+}
+
+pub(crate) fn open_zip_member(
+    file: std::fs::File,
+    member: &str,
+    ascii_case_insensitive: bool,
+) -> Result<Box<dyn BufRead>> {
+    let matches = |name: &[u8]| {
+        if ascii_case_insensitive {
+            name.eq_ignore_ascii_case(member.as_bytes())
+        } else {
+            name == member.as_bytes()
+        }
+    };
     use codepage_437::{BorrowFromCp437, CP437_CONTROL};
     use rawzip::{extra_fields::ExtraFieldId, CompressionMethod, ReaderAt};
     use std::borrow::Cow;
@@ -409,8 +424,8 @@ pub fn zip_member_reader(file: std::fs::File, member: &str) -> Result<Box<dyn Bu
             }
             None
         });
-        if unicode_name.is_some_and(|name| name != member)
-            || (unicode_name.is_none() && raw_name.is_ascii() && raw_name != member.as_bytes())
+        if unicode_name.is_some_and(|name| !matches(name.as_bytes()))
+            || (unicode_name.is_none() && raw_name.is_ascii() && !matches(raw_name))
         {
             continue;
         }
@@ -424,7 +439,10 @@ pub fn zip_member_reader(file: std::fs::File, member: &str) -> Result<Box<dyn Bu
             None if flags & 0x800 != 0 => String::from_utf8_lossy(raw_name),
             None => Cow::borrow_from_cp437(raw_name, &CP437_CONTROL),
         };
-        if name == member {
+        if matches(name.as_bytes()) {
+            if ascii_case_insensitive && selected.is_some() {
+                return Err(error(&"ambiguous package part"));
+            }
             selected = Some((
                 entry.wayfinder(),
                 entry.compression_method(),

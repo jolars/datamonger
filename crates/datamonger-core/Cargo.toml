@@ -13,6 +13,9 @@ categories = ["encoding", "science"]
 include = ["src/**", "benches/**", "tests/**", "README.md", "LICENSE", "Cargo.toml", "Cargo.lock"]
 
 [dependencies]
+encoding_rs_io = "0.1"
+quick-xml = "0.41"
+jiff = { version = "0.2", default-features = false, features = ["std"] }
 codepage-437 = "0.1.0"
 rawzip = "0.4.4"
 crc32fast = "1"

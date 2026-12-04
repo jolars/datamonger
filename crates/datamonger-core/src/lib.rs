@@ -24,6 +24,7 @@ mod error;
 mod graph;
 mod model;
 mod rds;
+mod xlsx;
 
 pub use canonical::{
     canonical_sha256, canonical_sha256_with_control, write_canonical, write_canonical_with_control,
@@ -48,6 +49,7 @@ pub use error::{Error, ErrorKind, Result};
 pub use graph::{assemble_graph, assemble_hypergraph, decode_hif, HifColumns, HifOptions};
 pub use model::{Component, DataType, Shape, Values};
 pub use rds::{decode_rdata_v1, decode_rds_v1, RDataOptions, RdsOptions};
+pub use xlsx::{decode_xlsx_v1, XlsxOptions};
 
 /// A caller-supplied cancellation checkpoint. Implementations must return errors
 /// normally rather than unwind or jump across runtime boundaries.
