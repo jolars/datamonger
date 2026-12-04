@@ -120,7 +120,7 @@ tasks:
     desc: Test the Julia client
     cmds:
       - |
-        DM_REQUIRE_NPY=true DM_REQUIRE_DELIMITED_V4=true julia --project=packages/julia -e \
+        DM_REQUIRE_NPY=true DM_REQUIRE_DELIMITED_V4=true DM_REQUIRE_HYPEREDGE_LIST=true julia --project=packages/julia -e \
           'using Pkg; Pkg.instantiate(); Pkg.test()'
 
   test:r:package:
@@ -139,7 +139,7 @@ tasks:
     desc: Test R against the local Rust core
     cmds:
       - |
-        DM_REQUIRE_NPY=true DM_REQUIRE_RDATA=true DM_REQUIRE_XLSX=true DM_REQUIRE_PARQUET=true DM_REQUIRE_XZ=true DM_REQUIRE_TAR_MEMBERS=true DM_REQUIRE_LIBSVM_V3=true DM_REQUIRE_DELIMITED_V4=true dm-test-r
+        DM_REQUIRE_NPY=true DM_REQUIRE_RDATA=true DM_REQUIRE_XLSX=true DM_REQUIRE_PARQUET=true DM_REQUIRE_XZ=true DM_REQUIRE_TAR_MEMBERS=true DM_REQUIRE_LIBSVM_V3=true DM_REQUIRE_DELIMITED_V4=true DM_REQUIRE_HYPEREDGE_LIST=true dm-test-r
 
   r:document:
     desc: Regenerate the R help pages and NAMESPACE with roxygen2
