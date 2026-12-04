@@ -32,6 +32,7 @@ from datamonger._canonical import canonical_sha256
 from datamonger._errors import DatamongerError
 from datamonger._graphs import decode_graph
 from datamonger._models import (
+    DecodedArrays,
     DecodedGraph,
     DecodedMultilabelSparseDataset,
     DecodedRankingSparseDataset,
@@ -41,10 +42,12 @@ from datamonger._models import (
     DecodedSplits,
     DecodedTable,
     LogicalComponent,
+    LogicalDenseArray,
     LogicalDenseMatrix,
     LogicalSparseMatrix,
     LogicalValueComponent,
 )
+from datamonger._npy import input_roles as npy_input_roles
 from datamonger._sparse_labels import decode_sparse_labels
 from datamonger._sparse_labels import input_roles as sparse_label_input_roles
 from datamonger._splits import assemble_splits, decode_row_splits, split_recipes
@@ -66,6 +69,7 @@ _SUPPORTED_DECODERS = {
     "rdata",
     "xlsx",
     "parquet",
+    "npy",
 }
 _SAMPLE_ROWS = 3
 _SPARSE_SAMPLE_VALUES = 8
@@ -80,6 +84,7 @@ Decoded = (
     | DecodedSplits
     | DecodedGraph
     | DecodedRds
+    | DecodedArrays
 )
 
 
@@ -190,6 +195,8 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
     supported_versions: tuple[int, ...] = (1, 2)
     if decoder == "delimited-text":
         supported_versions = (1, 2, 3, 4)
+    elif decoder == "npy":
+        supported_versions = (1,)
     elif decoder in ("libsvm", "libsvm-split"):
         supported_versions = (1, 2, 3)
     if (
@@ -217,7 +224,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
             "libsvm-split versions 1 through 3, named-splits versions 1 and 2, "
             "and version 1 of "
             "libsvm-multilabel, svmlight-ranking, graph-tables, hif, "
-            "sparse-label-join, rds, rdata, xlsx, and parquet"
+            "sparse-label-join, rds, rdata, xlsx, parquet, and npy"
         )
     inputs = _mapping(representation["inputs"], "representation.inputs")
     roles = {"train", "test"} if decoder == "libsvm-split" else {"data"}
@@ -233,6 +240,12 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
                 _mapping(representation["options"], "representation.options")
             )
         )
+    if decoder == "npy":
+        roles = set(
+            npy_input_roles(
+                _mapping(representation["options"], "representation.options")
+            )
+        )
     if decoder == "graph-tables":
         roles = {"nodes", "edges"}
     if set(inputs) != roles:
@@ -245,7 +258,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
                 f"{artifact_name!r}"
             )
     _mapping(representation["options"], "representation.options")
-    if decoder in {"rds", "rdata", "xlsx", "parquet"}:
+    if decoder in {"rds", "rdata", "xlsx", "parquet", "npy"}:
         _prepare_representation(manifest, representation)
     return manifest
 
@@ -410,6 +423,7 @@ def _decode(
     ) -> (
         DecodedTable
         | DecodedRds
+        | DecodedArrays
         | DecodedSparseDataset
         | DecodedSparseDatasetSplit
         | DecodedMultilabelSparseDataset
@@ -424,6 +438,7 @@ def _decode(
             leaf_options,
             compressions,
             recipe["decoder_version"],
+            compute_digest=leaf == "npy",
         )
 
     if decoder == "named-splits" and representation["decoder_version"] == 2:
@@ -443,7 +458,9 @@ def _decode(
                     "inputs": {"data": representation["inputs"][recipe["name"]]},
                 },
             )
-            assert not isinstance(child, (DecodedSparseDatasetSplit, DecodedRds))
+            assert not isinstance(
+                child, (DecodedSparseDatasetSplit, DecodedRds, DecodedArrays)
+            )
             children.append(child)
         return assemble_splits(recipes, children)
     return decode(representation)
@@ -456,6 +473,13 @@ def _component_record(component: LogicalValueComponent) -> dict[str, Any]:
             "kind": "vector",
             "type": component.logical_type,
             "length": len(component.values),
+        }
+    if isinstance(component, LogicalDenseArray):
+        return {
+            "name": component.name,
+            "kind": "dense_array",
+            "type": component.logical_type,
+            "shape": list(component.shape),
         }
     if isinstance(component, LogicalSparseMatrix):
         kind = "sparse_matrix"
@@ -472,14 +496,19 @@ def _component_record(component: LogicalValueComponent) -> dict[str, Any]:
     }
 
 
-def _expectation(components: Sequence[LogicalValueComponent]) -> dict[str, Any]:
+def _expectation(
+    components: Sequence[LogicalValueComponent],
+    *,
+    version: int = 1,
+    digest: str | None = None,
+) -> dict[str, Any]:
     return {
         "components": [_component_record(component) for component in components],
         "verification": [
             {
-                "canonical_form": 1,
+                "canonical_form": version,
                 "algorithm": "sha256",
-                "digest": canonical_sha256(components),
+                "digest": digest or canonical_sha256(components, version=version),
             }
         ],
     }
@@ -520,6 +549,12 @@ def _component_report(component: LogicalValueComponent) -> list[str]:
             samples.append(f"{index}={value}")
         lines.append(f"    samples: {', '.join(samples) if samples else '(empty)'}")
         return lines
+
+    if isinstance(component, LogicalDenseArray):
+        return [
+            f"  {component.name}: dense_array {component.logical_type} "
+            f"shape={component.shape}"
+        ]
 
     lines = [
         f"  {component.name}: {record['kind']} {component.logical_type} "
@@ -583,7 +618,11 @@ def build(
     with tempfile.TemporaryDirectory(prefix="dm-add-") as temporary:
         artifacts = _retrieve_artifacts(manifest, Path(temporary))
         decoded = _decode(manifest, artifacts)
-        expect = _expectation(decoded.components)
+        expect = (
+            _expectation(decoded.components, version=2, digest=decoded.canonical_digest)
+            if isinstance(decoded, DecodedArrays)
+            else _expectation(decoded.components)
+        )
         representation = _mapping(manifest["representation"], "representation")
         if "expect" in representation and representation["expect"] != expect:
             raise ValueError(

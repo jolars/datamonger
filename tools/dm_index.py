@@ -8,6 +8,7 @@ import json
 import sys
 from collections.abc import Mapping, Sequence
 from functools import lru_cache
+from math import prod
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -437,6 +438,11 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             kind = "workbook" if decoder == "xlsx" else "Parquet"
             label = "XLSX" if decoder == "xlsx" else "Parquet"
             raise ValueError(f"{label} requires a direct {kind} artifact")
+    elif decoder == "npy":
+        if set(options["components"]) != set(inputs):
+            raise ValueError("NumPy inputs must match the declared component names")
+        if any(artifact_by_name[name]["format"] != "npy" for name in inputs.values()):
+            raise ValueError("NumPy inputs require NPY artifacts")
     elif decoder in {"rds", "rdata"}:
         if artifact_by_name[inputs["data"]]["format"] != decoder:
             raise ValueError(f"{decoder} requires an artifact of the same format")
@@ -458,7 +464,14 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
         _string(component.get("name"), "component.name"): component
         for component in component_records
     }
+    if decoder == "npy" and list(component_by_name) != options["components"]:
+        raise ValueError("NumPy component expectations must follow recipe order")
     for component in component_records:
+        if (
+            component.get("kind") == "dense_array"
+            and prod(component["shape"]) > 0xFFFFFFFFFFFFFFFF
+        ):
+            raise ValueError("dense component element count exceeds uint64")
         if component.get("kind") == "dense_matrix":
             rows = cast(int, component["rows"])
             dense_columns = cast(int, component["columns"])

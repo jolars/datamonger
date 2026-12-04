@@ -680,6 +680,25 @@ def test_build_derives_parquet_manifest(
     )
 
 
+def test_build_derives_npy_shapes_and_canonical_form_2(
+    tmp_path: Path, local_server: tuple[str, ServerState]
+) -> None:
+    base_url, state = local_server
+    corpus = ROOT / "tests" / "conformance"
+    case = json.loads((corpus / "npy.json").read_bytes())["cases"][0]
+    draft = case["manifest"]
+    for artifact in draft["artifacts"]:
+        path = case["artifact_paths"][artifact["name"]]
+        state.bodies[f"/{path}"] = (corpus / path).read_bytes()
+        artifact["downloads"] = [{"kind": "upstream", "url": f"{base_url}/{path}"}]
+        del artifact["size"], artifact["sha256"]
+    expected = draft["representation"].pop("expect")
+
+    result = dm_add.build(write_draft(tmp_path, draft), root=ROOT)
+    assert result.manifest["representation"]["expect"] == expected
+    assert "noisy: dense_array uint8 shape=(2, 4, 5, 3)" in result.report
+
+
 def test_tar_authoring_validates_the_selected_member() -> None:
     root = Path(__file__).resolve().parents[3] / "tests" / "conformance"
     for case in json.loads((root / "tar-members.json").read_bytes())["cases"]:

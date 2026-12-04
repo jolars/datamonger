@@ -33,6 +33,7 @@ from datamonger._errors import (
 )
 from datamonger._graphs import decode_graph
 from datamonger._models import (
+    DecodedArrays,
     DecodedGraph,
     DecodedMultilabelSparseDataset,
     DecodedRankingSparseDataset,
@@ -59,6 +60,7 @@ Decoded = (
     | DecodedSplits
     | DecodedGraph
     | DecodedRds
+    | DecodedArrays
 )
 
 
@@ -368,7 +370,12 @@ def _decode_dataset(
             decoded = decode_graph(decoder, paths, options, compressions)
         else:
             decoded = _decode_leaf(
-                decoder, paths, options, compressions, representation["decoder_version"]
+                decoder,
+                paths,
+                options,
+                compressions,
+                representation["decoder_version"],
+                compute_digest=decoder == "npy",
             )
     expect = _mapping(representation.get("expect"), "representation expectation")
     _validate_components(
@@ -377,8 +384,12 @@ def _decode_dataset(
     )
     record = _verification_record(index, dataset, expect)
     expected_digest = _string(record.get("digest"), "canonical digest")
-    actual_digest = canonical_sha256(decoded.components)
-    if actual_digest != expected_digest:
+    actual_digest = (
+        decoded.canonical_digest
+        if isinstance(decoded, DecodedArrays)
+        else canonical_sha256(decoded.components)
+    )
+    if actual_digest is None or actual_digest != expected_digest:
         raise DecodedIntegrityError(
             f"decoded SHA-256 mismatch: expected {expected_digest}, "
             f"received {actual_digest}"
