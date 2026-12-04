@@ -246,7 +246,13 @@ function _validate_representation(dataset)
                 children=children, artifacts=vcat([child.artifacts for child in children]...))
     end
     decoder_version = get(representation, "decoder_version", nothing)
-    supported_versions = decoder in ("delimited-text", "libsvm", "libsvm-split") ? (1, 2, 3) : (1, 2)
+    supported_versions = if decoder == "delimited-text"
+        (1, 2, 3, 4)
+    elseif decoder in ("libsvm", "libsvm-split")
+        (1, 2, 3)
+    else
+        (1, 2)
+    end
     decoder_version isa Integer && !(decoder_version isa Bool) && decoder_version in supported_versions &&
         decoder in ("delimited-text", "libsvm", "libsvm-split", "libsvm-multilabel", "svmlight-ranking") ||
         throw(UnsupportedDecoderError("unsupported decoder or version"))
@@ -255,6 +261,12 @@ function _validate_representation(dataset)
             throw(UnsupportedDecoderError("delimited-text version 3 requires manifest schema 10"))
         _supports_delimited_v3() ||
             throw(UnsupportedDecoderError("delimited-text version 3 requires an updated native artifact"))
+    end
+    if decoder_version == 4
+        schema_version == 13 ||
+            throw(UnsupportedDecoderError("delimited-text version 4 requires manifest schema 13"))
+        _supports_delimited_v4() ||
+            throw(UnsupportedDecoderError("delimited-text version 4 requires an updated native artifact"))
     end
     decoder_version == 2 && !(schema_version in (5, 6, 7, 8, 9, 10, 11, 12, 13)) &&
         throw(UnsupportedDecoderError("decoder version 2 requires manifest schema 5 or later"))
@@ -287,6 +299,8 @@ function _validate_representation(dataset)
         push!(formats, _require_string(get(artifact, "format", nothing), "artifact format"))
     end
     if decoder == "delimited-text"
+        decoder_version == 4 && only(formats) != "tsv" &&
+            throw(UnsupportedDecoderError("delimited-text version 4 requires a TSV artifact"))
         only(formats) in ("csv", "tsv") ||
             throw(UnsupportedDecoderError("delimited-text requires CSV or TSV"))
         delimiters = only(formats) == "csv" ? (decoder_version >= 2 ? (",", ";") : (",",)) : ("\t",)

@@ -17,7 +17,8 @@ function _split_recipes(representation)
         name isa String && !isempty(name) && !(name in names) ||
             fail("split names must be nonempty and unique")
         push!(names, name)
-        typeof(split["decoder_version"]) === Int && split["decoder_version"] in (1, 2, 3) && split["decoder"] in ("delimited-text", "libsvm", "libsvm-multilabel", "svmlight-ranking") &&
+        versions = split["decoder"] == "delimited-text" ? (1, 2, 3, 4) : (1, 2, 3)
+        typeof(split["decoder_version"]) === Int && split["decoder_version"] in versions && split["decoder"] in ("delimited-text", "libsvm", "libsvm-multilabel", "svmlight-ranking") &&
             split["options"] isa AbstractDict || fail("unsupported split decoder recipe")
     end
     inputs = get(representation, "inputs", nothing)

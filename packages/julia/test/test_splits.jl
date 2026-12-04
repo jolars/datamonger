@@ -36,6 +36,23 @@ end
     end
 end
 
+@testset "literal tabs preserve the EURLEX57K record fields" begin
+    case = read_json("conformance", "literal-tabs.json")
+    mktempdir() do cache_dir
+        registry = seed_split_case(case, cache_dir, "bzip2")
+        fetch() = fetch_data("conformance:literal-tabs@1"; registry, cache_dir, offline=true, return_info=true)
+        if get(ENV, "DM_REQUIRE_DELIMITED_V4", "") != "true" && !Datamonger._supports_delimited_v4()
+            @test_throws UnsupportedDecoderError fetch()
+        else
+            result = fetch()
+            @test result.data.document_id == ["32001R0001", "32019L0002"]
+            @test result.data.labels == ["12 34", ""]
+            @test result.data.text == ["\"Rules\" apply to café owners.", "Keep \"\" and an unmatched \"."]
+            @test result.info.canonical_digest == case["manifest"]["representation"]["expect"]["verification"][1]["digest"]
+        end
+    end
+end
+
 @testset "provider-named splits" begin
     document = read_json("conformance", "named-splits.json")
     for case in document["cases"], compression in ("none", "gzip", "bzip2")

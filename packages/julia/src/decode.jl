@@ -1,24 +1,26 @@
 function _validate_delimited_options(options::AbstractDict, decoder_version=1)
-    decoder_version isa Integer && !(decoder_version isa Bool) && decoder_version in (1, 2, 3) ||
+    decoder_version isa Integer && !(decoder_version isa Bool) && decoder_version in (1, 2, 3, 4) ||
         throw(UnsupportedDecoderError("unsupported delimited-text version"))
     required = Set(["encoding", "delimiter", "header", "quote", "escape", "row_order", "columns"])
     allowed = union(required, Set(["missing_values"]))
-    decoder_version == 3 && push!(allowed, "skip_lines")
+    decoder_version >= 3 && push!(allowed, "skip_lines")
     keys_set = Set(String.(keys(options)))
     issubset(required, keys_set) && issubset(keys_set, allowed) ||
         throw(UnsupportedDecoderError("invalid delimited-text option fields"))
+    quote_character = decoder_version == 4 ? nothing : "\""
+    escape = decoder_version == 4 ? "none" : "double"
     options["encoding"] == "utf-8" &&
-        options["quote"] == "\"" && options["escape"] == "double" &&
+        isequal(options["quote"], quote_character) && options["escape"] == escape &&
         options["row_order"] == "source" ||
         throw(UnsupportedDecoderError("unsupported delimited-text options"))
     header = options["header"]
-    header isa Bool && (decoder_version == 3 || header) ||
+    header isa Bool && (decoder_version >= 3 || header) ||
         throw(UnsupportedDecoderError("unsupported header option"))
     skip_lines = get(options, "skip_lines", 0)
     skip_lines isa Integer && !(skip_lines isa Bool) && 0 <= skip_lines <= typemax(UInt32) ||
         throw(UnsupportedDecoderError("skip_lines must be an unsigned 32-bit integer"))
     delimiter_string = options["delimiter"]
-    delimiter_string in (",", ";", "\t") ||
+    delimiter_string in (decoder_version == 4 ? ("\t",) : (",", ";", "\t")) ||
         throw(UnsupportedDecoderError("unsupported delimiter"))
     columns = options["columns"]
     columns isa AbstractVector && !isempty(columns) ||
@@ -93,6 +95,9 @@ function _decode_delimited_components(path, options, compression, decoder_versio
     if decoder_version == 3 && !_supports_delimited_v3()
         throw(UnsupportedDecoderError("delimited-text version 3 requires an updated native artifact"))
     end
+    if decoder_version == 4 && !_supports_delimited_v4()
+        throw(UnsupportedDecoderError("delimited-text version 4 requires an updated native artifact"))
+    end
     path = String(path)
     missing_strings = collect(missing_values)
     missing_views = _NativeBytes.(missing_strings)
@@ -102,8 +107,9 @@ function _decode_delimited_components(path, options, compression, decoder_versio
     GC.@preserve path names missing_strings missing_views columns begin
         recipe = _NativeDelimitedOptions(delimiter, pointer(columns), length(columns),
                                          pointer(missing_views), length(missing_views))
-        result = if decoder_version == 3
-            ccall(_native_symbol(:dm_decode_delimited_v3), Ptr{Cvoid},
+        result = if decoder_version >= 3
+            symbol = decoder_version == 4 ? :dm_decode_delimited_v4 : :dm_decode_delimited_v3
+            ccall(_native_symbol(symbol), Ptr{Cvoid},
                   (_NativeArtifact, _NativeDelimitedOptions, UInt32, UInt32),
                   artifact, recipe, header, skip_lines)
         else
