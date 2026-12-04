@@ -86,6 +86,52 @@
 
 ## Datasets
 
+### Hybrid coordinate descent for cluster-inducing penalties
+
+The [paper roadmap](https://github.com/jolars/clustlasso-cd/blob/main/TODO.md#real-data-benchmarks)
+lists the planned benchmarks. BRCA1 (`datamonger:brca1@1`), RCV1-v2
+(`datamonger:lewis2004@1`), and UCI Covertype (`uci:covertype@1`) already have
+registry entries. The paper will define the RCV1-v2 binary task and the
+Covertype hyperedges from those entries.
+
+- [ ] **E2006 and the 10-K Corpus.** Await a response from Noah Smith about
+  redistribution of the exact E2006-tfidf and E2006-log1p training and test
+  files, including equivalent reformatted matrices and volatility targets.
+  Ask whether the grant also covers the original filings, extracted and
+  tokenized text, and volatility measurements in the underlying corpus.
+  Record permission and downstream terms for each component. Check whether
+  Chia-Hua Ho and Chih-Jen Lin need to authorize redistribution of the
+  prepared files. If permission covers a public deposit, preserve the
+  permitted artifacts and prioritize E2006-tfidf for the paper.
+  [CMU 10-K Corpus](https://www.cs.cmu.edu/~ark/10K/)
+  [LIBSVM E2006](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html#E2006-tfidf)
+- [ ] **Chain fused lasso.** Register normalized probe-level measurements and
+  platform coordinates for selected full-resolution profiles from GEO
+  GSE28112. Register the OSSL v1.3 ICRAF–ISRIC visible and near-infrared spectra
+  and matched laboratory organic carbon measurements.
+  [GEO GSE28112](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE28112)
+  [OSSL v1.3](https://doi.org/10.5281/zenodo.23815431)
+- [ ] **Graph TV.** Register selected SIDD noisy images and reference images,
+  and a fixed LargeST California extract with matching sensor IDs, graph
+  weights, time stamps, traffic observations, and missingness.
+  [SIDD](https://abdokamel.github.io/sidd/)
+  [LargeST](https://github.com/liuxu77/LargeST)
+- [ ] **Hypergraph TV.** Register Walmart Trips from the versioned AHORN
+  deposit. Preserve basket memberships, repeated baskets, and product
+  department labels.
+  [Walmart Trips](https://doi.org/10.5281/zenodo.17201931)
+- [ ] **Overlapping group infinity norms.** Register the Van de Vijver NKI
+  cohort with expression measurements and outcome metadata, including
+  censoring indicators. Pin the pathway definitions used by the paper.
+  Register the selected Microsoft Wallflower sequence and its evaluation
+  mask, preserving the frame order.
+  [NKI](https://bioconductor.org/packages/breastCancerNKI)
+  [Wallflower](https://www.microsoft.com/en-us/download/details.aspx?id=54651)
+- [ ] **AqSolDB fallback.** If the paper needs a substitute for E2006, register
+  the Harvard Dataverse release with SMILES and measured log-solubility.
+  Record the recipe and dimensions for the sparse fingerprint design.
+  [AqSolDB](https://doi.org/10.7910/DVN/OVHAW8)
+
 ### LIBSVM
 
 Register these catalog entries under the `libsvm` source. See the
@@ -382,9 +428,9 @@ UCI publishes these editions under CC BY 4.0.
   Alon and West gene-expression tables.
   [Alon et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC21986/),
   [West et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC58752/)
-- [ ] `e2006-log1p` and `e2006-tfidf`. Confirm onward sharing rights for the
-  academic-use 10-K Corpus and the associated volatility targets.
-  [CMU 10-K Corpus](https://www.cs.cmu.edu/~ark/10K/)
+- [ ] `e2006-log1p` and `e2006-tfidf`. See the
+  [paper's dataset plans](#hybrid-coordinate-descent-for-cluster-inducing-penalties)
+  for the redistribution review.
 - [ ] `leukemia`. Confirm redistribution rights for the normalized LIBSVM
   files. The `Golub1999` task below uses a separate source release.
   [LIBSVM Leukemia](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#leukemia)
