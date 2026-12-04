@@ -416,6 +416,10 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
                 raise ValueError(
                     "sparse label join artifact format disagrees with its role"
                 )
+    elif decoder == "xlsx":
+        artifact = artifact_by_name[inputs["data"]]
+        if (artifact["format"], artifact["compression"]) != ("xlsx", "none"):
+            raise ValueError("XLSX requires a direct workbook artifact")
     elif decoder in {"rds", "rdata"}:
         if artifact_by_name[inputs["data"]]["format"] != decoder:
             raise ValueError(f"{decoder} requires an artifact of the same format")
@@ -516,7 +520,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             or len({component["length"] for component in component_records}) != 1
         ):
             raise ValueError("RDS table columns must be vectors of equal length")
-    elif decoder == "delimited-text":
+    elif decoder in {"delimited-text", "xlsx"}:
         columns = [
             _mapping(raw, "column")
             for raw in _sequence(options.get("columns"), "options.columns")
@@ -530,10 +534,10 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             for component in component_records
         ]
         if actual != expected:
-            raise ValueError("delimited-text components disagree with declared columns")
+            raise ValueError(f"{decoder} components disagree with declared columns")
         lengths = {component.get("length") for component in component_records}
         if len(lengths) != 1:
-            raise ValueError("delimited-text components must have equal lengths")
+            raise ValueError(f"{decoder} components must have equal lengths")
     elif decoder in {"libsvm", "libsvm-multilabel", "svmlight-ranking"}:
         target = cast(str, options["target_name"])
         expected_names = ["features", target]
