@@ -509,13 +509,33 @@ fn zip_artifact_exports_the_verified_archive() {
 }
 
 #[test]
-fn xz_artifact_exports_the_verified_compressed_bytes() {
+fn compressed_artifacts_export_the_verified_bytes() {
+    let xz: Value =
+        serde_json::from_str(include_str!("../../../tests/conformance/xz-artifact.json")).unwrap();
+    let tar: Value =
+        serde_json::from_str(include_str!("../../../tests/conformance/tar-members.json")).unwrap();
+    for (fixture, archive) in [
+        (
+            &xz,
+            &include_bytes!("../../../tests/conformance/artifacts/small.libsvm.xz")[..],
+        ),
+        (
+            &tar["cases"][0],
+            &include_bytes!("../../../tests/conformance/artifacts/criteo.tar.xz")[..],
+        ),
+        (
+            &tar["cases"][2],
+            &include_bytes!("../../../tests/conformance/artifacts/url.tar.bz2")[..],
+        ),
+    ] {
+        check_compressed_export(fixture, archive);
+    }
+}
+
+fn check_compressed_export(fixture: &Value, archive: &[u8]) {
     let dir = TempDir::new().unwrap();
-    let archive = include_bytes!("../../../tests/conformance/artifacts/small.libsvm.xz");
     let index = |base: &str| {
-        let mut fixture: Value =
-            serde_json::from_str(include_str!("../../../tests/conformance/xz-artifact.json"))
-                .unwrap();
+        let mut fixture = fixture.clone();
         fixture["manifest"]["artifacts"][0]["downloads"][0]["url"] =
             json!(format!("{base}/small.libsvm.xz"));
         serde_json::to_vec(&json!({
@@ -537,7 +557,7 @@ fn xz_artifact_exports_the_verified_compressed_bytes() {
             "cache",
             "--json",
             "fetch",
-            "conformance:xz-libsvm@1",
+            &format!("conformance:{}@1", fixture["id"].as_str().unwrap()),
             "--output-dir",
             "output",
         ],
@@ -550,7 +570,12 @@ fn xz_artifact_exports_the_verified_compressed_bytes() {
     server.join().unwrap();
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     let path = report["artifacts"][0]["output_path"].as_str().unwrap();
-    assert!(path.ends_with(".libsvm.xz"));
+    assert!(path.ends_with(&format!(
+            ".libsvm.{}",
+            fixture["manifest"]["artifacts"][0]["compression"]
+                .as_str()
+                .unwrap()
+        )));
     assert_eq!(fs::read(dir.path().join(path)).unwrap(), archive);
 }
 

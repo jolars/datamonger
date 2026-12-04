@@ -463,6 +463,8 @@
             "gzip",
             "bzip2",
             "xz",
+            "tar.xz",
+            "tar.bz2",
             "zip"
           ]
         },
@@ -528,7 +530,7 @@
           "if": {
             "properties": {
               "compression": {
-                "const": "zip"
+                "enum": ["zip", "tar.xz", "tar.bz2"]
               }
             }
           },
