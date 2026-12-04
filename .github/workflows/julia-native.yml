@@ -61,6 +61,7 @@ jobs:
           DM_REQUIRE_XLSX: "true"
           DM_REQUIRE_PARQUET: "true"
           DM_REQUIRE_XZ: "true"
+          DM_REQUIRE_TAR_MEMBERS: "true"
         if: matrix.os == 'ubuntu-latest' && matrix.julia == '1'
         run: |
           julia tools/dm_julia_core.jl

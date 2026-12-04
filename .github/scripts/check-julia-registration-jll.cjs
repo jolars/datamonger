@@ -23,7 +23,7 @@ module.exports = function checkJuliaRegistrationJll(sha) {
             "any(name -> isdefined(Datamonger, name) && !getfield(Datamonger, name)(), " +
             "(:_supports_sparse_label_join, :_supports_delimited_v3, :_supports_zip_members, " +
             ":_supports_rds, :_supports_rdata, :_supports_xlsx, :_supports_parquet, " +
-            ":_supports_xz_artifacts)) && exit(42)",
+            ":_supports_xz_artifacts, :_supports_tar_members)) && exit(42)",
         ],
         { cwd: checkout, env, stdio: "inherit" },
       );
