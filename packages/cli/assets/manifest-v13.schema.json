@@ -530,7 +530,11 @@
           "if": {
             "properties": {
               "compression": {
-                "enum": ["zip", "tar.xz", "tar.bz2"]
+                "enum": [
+                  "zip",
+                  "tar.xz",
+                  "tar.bz2"
+                ]
               }
             }
           },
@@ -617,7 +621,10 @@
       ],
       "properties": {
         "index_base": {
-          "const": 1
+          "enum": [
+            0,
+            1
+          ]
         },
         "feature_count": {
           "type": "integer",
@@ -638,6 +645,65 @@
         },
         "target_name": {
           "$ref": "#/$defs/nonemptyString"
+        },
+        "layout": {
+          "const": "sector"
+        }
+      }
+    },
+    "libsvmRecipe": {
+      "properties": {
+        "decoder_version": {
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "options": {
+          "$ref": "#/$defs/libsvmOptions"
+        }
+      },
+      "if": {
+        "properties": {
+          "options": {
+            "required": [
+              "layout"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "decoder_version": {
+            "const": 3
+          },
+          "options": {
+            "properties": {
+              "index_base": {
+                "const": 0
+              },
+              "target_name": {
+                "not": {
+                  "enum": [
+                    "features",
+                    "metadata"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "options": {
+            "properties": {
+              "index_base": {
+                "const": 1
+              }
+            }
+          }
         }
       }
     },
@@ -889,19 +955,10 @@
             ]
           },
           "then": {
+            "$ref": "#/$defs/libsvmRecipe",
             "properties": {
               "inputs": {
                 "$ref": "#/$defs/inputsData"
-              },
-              "options": {
-                "$ref": "#/$defs/libsvmOptions"
-              },
-              "decoder_version": {
-                "enum": [
-                  1,
-                  2,
-                  3
-                ]
               }
             }
           }
@@ -918,19 +975,10 @@
             ]
           },
           "then": {
+            "$ref": "#/$defs/libsvmRecipe",
             "properties": {
               "inputs": {
                 "$ref": "#/$defs/inputsSplit"
-              },
-              "options": {
-                "$ref": "#/$defs/libsvmOptions"
-              },
-              "decoder_version": {
-                "enum": [
-                  1,
-                  2,
-                  3
-                ]
               }
             }
           }
@@ -1973,18 +2021,7 @@
             ]
           },
           "then": {
-            "properties": {
-              "options": {
-                "$ref": "#/$defs/libsvmOptions"
-              },
-              "decoder_version": {
-                "enum": [
-                  1,
-                  2,
-                  3
-                ]
-              }
-            }
+            "$ref": "#/$defs/libsvmRecipe"
           }
         },
         {

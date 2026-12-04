@@ -457,7 +457,7 @@ mod tests {
     }
 
     #[test]
-    fn libsvm_v3_requires_manifest_schema_13() {
+    fn libsvm_v3_layouts_require_manifest_schema_13() {
         let index: Value = serde_json::from_str(include_str!(
             "../../../tests/registry/releases/test-0002/index.json"
         ))
@@ -475,6 +475,13 @@ mod tests {
             assert!(validate_schema(&dataset, "manifest").is_err());
             dataset["schema_version"] = json!(13);
             validate_schema(&dataset, "manifest").unwrap();
+
+            dataset["representation"]["options"]["layout"] = json!("sector");
+            assert!(validate_schema(&dataset, "manifest").is_err());
+            dataset["representation"]["options"]["index_base"] = json!(0);
+            validate_schema(&dataset, "manifest").unwrap();
+            dataset["representation"]["decoder_version"] = json!(2);
+            assert!(validate_schema(&dataset, "manifest").is_err());
         }
     }
 
