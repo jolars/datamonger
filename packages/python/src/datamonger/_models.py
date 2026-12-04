@@ -115,6 +115,8 @@ class SparseDataset:
     """Float64 feature matrix in CSR format, with one row per observation."""
     response: ResponseArray
     """Int64 or float64 response vector aligned with the feature matrix's rows."""
+    metadata: npt.NDArray[np.int64] | None = None
+    """Source metadata in row order when the decoder supplies it."""
 
 
 @dataclass(frozen=True)
@@ -443,21 +445,34 @@ class DecodedSparseDataset:
     """A native sparse dataset and its ordered logical components."""
 
     data: SparseDataset
-    components: tuple[LogicalSparseMatrix, LogicalComponent]
+    components: (
+        tuple[LogicalSparseMatrix, LogicalComponent]
+        | tuple[LogicalSparseMatrix, LogicalComponent, LogicalComponent]
+    )
     canonical_digest: str | None = None
 
 
 @dataclass(frozen=True)
 class DecodedSparseDatasetSplit:
-    """A native sparse split and its four ordered logical components."""
+    """A native sparse split and its ordered logical components."""
 
     data: SparseDatasetSplit
-    components: tuple[
-        LogicalSparseMatrix,
-        LogicalComponent,
-        LogicalSparseMatrix,
-        LogicalComponent,
-    ]
+    components: (
+        tuple[
+            LogicalSparseMatrix,
+            LogicalComponent,
+            LogicalSparseMatrix,
+            LogicalComponent,
+        ]
+        | tuple[
+            LogicalSparseMatrix,
+            LogicalComponent,
+            LogicalComponent,
+            LogicalSparseMatrix,
+            LogicalComponent,
+            LogicalComponent,
+        ]
+    )
     canonical_digest: str | None = None
 
 

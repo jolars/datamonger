@@ -18,7 +18,7 @@ def decode_delimited(
 def decode_libsvm(
     train: tuple[Path, str],
     test: tuple[Path, str] | None,
-    recipe: tuple[int, str, str],
+    recipe: tuple[int, str, str, bool],
     decoder_version: int,
     compute_digest: bool,
 ) -> tuple[list[LogicalValueComponent], str | None]: ...

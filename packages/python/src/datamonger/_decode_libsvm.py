@@ -39,21 +39,36 @@ def decode_libsvm(
 ) -> DecodedSparseDataset:
     """Decode a LIBSVM or SVMLight representation using the declared version."""
 
+    recipe = libsvm_options(options, decoder_version)
     components, digest = _native.decode_libsvm(
         (Path(path), compression),
         None,
-        libsvm_options(options),
+        recipe,
         decoder_version,
         compute_digest,
     )
+    if recipe[3]:
+        with_metadata = cast(
+            tuple[LogicalSparseMatrix, LogicalComponent, LogicalComponent],
+            tuple(components),
+        )
+        return DecodedSparseDataset(
+            _sparse_dataset(*with_metadata), with_metadata, digest
+        )
     pair = cast(tuple[LogicalSparseMatrix, LogicalComponent], tuple(components))
     return DecodedSparseDataset(_sparse_dataset(*pair), pair, digest)
 
 
 def _sparse_dataset(
-    matrix: LogicalSparseMatrix, response: LogicalComponent
+    matrix: LogicalSparseMatrix,
+    response: LogicalComponent,
+    metadata: LogicalComponent | None = None,
 ) -> SparseDataset:
-    return SparseDataset(_csr(matrix), cast(ResponseArray, response.values))
+    return SparseDataset(
+        _csr(matrix),
+        cast(ResponseArray, response.values),
+        None if metadata is None else cast(npt.NDArray[np.int64], metadata.values),
+    )
 
 
 def _csr(matrix: LogicalSparseMatrix) -> sparse.csr_matrix:
@@ -75,13 +90,34 @@ def decode_libsvm_split(
 ) -> DecodedSparseDatasetSplit:
     """Decode train and test inputs without concatenating either split."""
 
+    recipe = libsvm_options(options, decoder_version)
     components, digest = _native.decode_libsvm(
         (Path(train_path), train_compression),
         (Path(test_path), test_compression),
-        libsvm_options(options),
+        recipe,
         decoder_version,
         compute_digest,
     )
+    if recipe[3]:
+        with_metadata = cast(
+            tuple[
+                LogicalSparseMatrix,
+                LogicalComponent,
+                LogicalComponent,
+                LogicalSparseMatrix,
+                LogicalComponent,
+                LogicalComponent,
+            ],
+            tuple(components),
+        )
+        return DecodedSparseDatasetSplit(
+            SparseDatasetSplit(
+                _sparse_dataset(*with_metadata[:3]),
+                _sparse_dataset(*with_metadata[3:]),
+            ),
+            with_metadata,
+            digest,
+        )
     split = cast(
         tuple[
             LogicalSparseMatrix, LogicalComponent, LogicalSparseMatrix, LogicalComponent
@@ -129,7 +165,7 @@ def decode_svmlight_ranking(
         or options.get("target_name") == "query_id"
     ):
         raise UnsupportedDecoderError("invalid SVMLight ranking options")
-    count, label_type, target = libsvm_options({**options, "index_base": 1})
+    count, label_type, target, _ = libsvm_options({**options, "index_base": 1})
     components, digest = _native.decode_svmlight_ranking(
         Path(path), compression, (count, base, label_type, target), compute_digest
     )

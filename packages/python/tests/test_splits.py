@@ -16,7 +16,7 @@ from test_dm_index import dm_index, make_release, prepare_root
 from datamonger import DatasetSplits, FetchResult, Registry, SparseDataset, fetch_data
 from datamonger._canonical import canonical_bytes
 from datamonger._decode import decode_delimited_text
-from datamonger._decode_libsvm import decode_libsvm
+from datamonger._decode_libsvm import decode_libsvm, decode_libsvm_split
 from datamonger._splits import assemble_splits
 from datamonger.errors import (
     DecodedIntegrityError,
@@ -145,6 +145,64 @@ def test_libsvm_v3_named_split_public_fetch(tmp_path: Path) -> None:
         result.info.canonical_digest
         == hashlib.sha256(bytes.fromhex(case["expected_hex"])).hexdigest()
     )
+
+
+def test_libsvm_sector_named_split_public_fetch(tmp_path: Path) -> None:
+    case = copy.deepcopy(DOCUMENT["cases"][0])
+    grammar = json.loads((CORPUS / "libsvm-sector.json").read_bytes())
+    source = tmp_path / "train.sector"
+    source.write_text(grammar["input"], encoding="ascii")
+    test = tmp_path / "test.sector"
+    test.write_text(grammar["test_input"], encoding="ascii")
+    case["artifact_paths"]["artifact-0"] = source
+
+    dataset = case["manifest"]
+    representation = dataset["representation"]
+    split = representation["options"]["splits"][0]
+    split.update(decoder_version=3, options=grammar["recipe"])
+    expect = representation["expect"]
+    expect["verification"][0]["digest"] = (
+        "8b2fb38d418131456a84308414b3b7102ee90d42417871e9a23c566005200d96"
+    )
+    expect["components"][0]["rows"] = 3
+    expect["components"][1]["length"] = 3
+    expect["components"].insert(
+        2, {"name": "train/metadata", "kind": "vector", "type": "int64", "length": 3}
+    )
+    dataset["schema_version"] = 12
+    with pytest.raises(ValueError):
+        dm_index.validate_manifest(dataset)
+    dataset["schema_version"] = 13
+    split["options"]["index_base"] = 1
+    with pytest.raises(ValueError):
+        dm_index.validate_manifest(dataset)
+    split["options"]["index_base"] = 0
+    dm_index.validate_manifest(dataset)
+
+    data = fetch_data(
+        "conformance:three-provider-splits@1",
+        registry=seed(case, tmp_path, "bzip2"),
+        cache_dir=tmp_path,
+        offline=True,
+    )
+    assert isinstance(data, DatasetSplits)
+    train = data["train"]
+    assert isinstance(train, SparseDataset)
+    assert train.metadata is not None
+    assert train.metadata.tolist() == [7, -9, 2**63 - 1]
+    assert train.response.tolist() == [1, -1, 2]
+    assert train.features.toarray().tolist() == [
+        [1.5, 0, 0, -2],
+        [0, 3, 0, 0],
+        [0, 0, 0, 0],
+    ]
+
+    decoded = decode_libsvm_split(
+        source, test, grammar["recipe"], decoder_version=3, compute_digest=True
+    )
+    assert decoded.canonical_digest == grammar["expected_split_sha256"]
+    assert decoded.data.test.metadata is not None
+    assert decoded.data.test.metadata.tolist() == [42]
 
 
 @pytest.mark.parametrize("case", DOCUMENT["cases"], ids=lambda c: c["id"])

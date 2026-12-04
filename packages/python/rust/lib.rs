@@ -303,11 +303,16 @@ fn decode_libsvm(
     py: Python<'_>,
     train: (PathBuf, String),
     test: Option<(PathBuf, String)>,
-    recipe: (u64, &str, String),
+    recipe: (u64, &str, String, bool),
     decoder_version: u32,
     compute_digest: bool,
 ) -> PyResult<(Vec<Py<PyAny>>, Option<String>)> {
-    let (feature_count, label_type, target_name) = recipe;
+    let (feature_count, label_type, target_name, sector) = recipe;
+    if sector && decoder_version != 3 {
+        return Err(UnsupportedDecoderError::new_err(
+            "Sector layout requires LIBSVM v3",
+        ));
+    }
     let options = core::LibsvmOptions {
         feature_count,
         label_type: match label_type {
@@ -322,12 +327,21 @@ fn decode_libsvm(
         run(py, |control| {
             reader(path, compression, control)
                 .and_then(|reader| {
-                    core::decode_libsvm_version_with_control(
-                        reader,
-                        &options,
-                        decoder_version,
-                        &mut || control.checkpoint(),
-                    )
+                    if sector {
+                        core::decode_sector(
+                            reader,
+                            &options,
+                            core::DecodeOptions::default(),
+                            &mut || control.checkpoint(),
+                        )
+                    } else {
+                        core::decode_libsvm_version_with_control(
+                            reader,
+                            &options,
+                            decoder_version,
+                            &mut || control.checkpoint(),
+                        )
+                    }
                 })
                 .map_err(|error| artifact_error(error, &coding))
         })

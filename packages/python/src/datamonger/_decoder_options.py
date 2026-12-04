@@ -119,9 +119,12 @@ _LIBSVM_OPTIONS = {
 
 
 def libsvm_options(
-    options: Mapping[str, object],
-) -> tuple[int, LabelType, str]:
-    unknown = set(options) - _LIBSVM_OPTIONS
+    options: Mapping[str, object], decoder_version: int = 1
+) -> tuple[int, LabelType, str, bool]:
+    sector = "layout" in options
+    if sector and (decoder_version != 3 or options["layout"] != "sector"):
+        raise UnsupportedDecoderError("layout must be 'sector' with LIBSVM v3")
+    unknown = set(options) - _LIBSVM_OPTIONS - {"layout"}
     if unknown:
         raise UnsupportedDecoderError(f"unsupported decoder options: {sorted(unknown)}")
     missing = _LIBSVM_OPTIONS - set(options)
@@ -129,7 +132,7 @@ def libsvm_options(
         raise UnsupportedDecoderError(f"missing decoder options: {sorted(missing)}")
 
     expected = {
-        "index_base": 1,
+        "index_base": 0 if sector else 1,
         "duplicate_features": "error",
         "row_order": "source",
     }
@@ -157,7 +160,9 @@ def libsvm_options(
         raise UnsupportedDecoderError(
             "target_name must be nonempty and distinct from 'features'"
         )
-    return feature_count, label_type, target_name
+    if sector and target_name == "metadata":
+        raise UnsupportedDecoderError("target_name must be distinct from 'metadata'")
+    return feature_count, label_type, target_name, sector
 
 
 def libsvm_multilabel_options(
@@ -174,5 +179,5 @@ def libsvm_multilabel_options(
         raise UnsupportedDecoderError("invalid label_index_base")
     scalar_options = {k: v for k, v in options.items() if k in _LIBSVM_OPTIONS}
     scalar_options["label_type"] = "int64"
-    feature_count, _, target_name = libsvm_options(scalar_options)
+    feature_count, _, target_name, _ = libsvm_options(scalar_options)
     return feature_count, label_count, base, target_name
