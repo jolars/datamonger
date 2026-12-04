@@ -82,11 +82,16 @@ function Base.getindex(matrix::CSRMatrix, row::Int, column::Int)
            matrix.values[position] : 0.0
 end
 
-"""A sparse feature matrix and its exact response vector."""
+"""A sparse feature matrix, its exact response vector, and optional source metadata."""
 struct SparseDataset{T<:Union{Int64,Float64},M<:AbstractMatrix{Float64}}
     features::M
     response::Vector{T}
+    metadata::Union{Nothing,Vector{Int64}}
 end
+
+SparseDataset(features, response) = SparseDataset(features, response, nothing)
+SparseDataset{T,M}(features, response) where {T,M} =
+    SparseDataset{T,M}(features, response, nothing)
 
 """Separate training and test sparse datasets."""
 struct SparseDatasetSplit{T<:Union{Int64,Float64},M1<:AbstractMatrix{Float64},M2<:AbstractMatrix{Float64}}

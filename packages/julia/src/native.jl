@@ -150,6 +150,12 @@ function _supports_libsvm_v3()
            Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_decode_libsvm_split_v3) != C_NULL
 end
 
+function _supports_sector()
+    _native_symbol(:dm_abi_version)
+    return Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_decode_sector) != C_NULL &&
+           Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_decode_sector_split) != C_NULL
+end
+
 function _copy_native(::Type{T}, data::Ptr, len::Integer) where {T}
     len == 0 && return T[]
     return copy(unsafe_wrap(Vector{T}, Ptr{T}(data), Int(len); own=false))

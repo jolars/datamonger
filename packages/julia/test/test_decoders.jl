@@ -217,6 +217,28 @@ end
 end
 
 
+@testset "Original Sector records" begin
+    if get(ENV, "DM_REQUIRE_LIBSVM_V3", "") != "true" && !Datamonger._supports_sector()
+        @test_skip Datamonger._supports_sector()
+    else
+        case = read_json("conformance", "libsvm-sector.json")
+        mktempdir() do directory
+            train = joinpath(directory, "train")
+            test = joinpath(directory, "test")
+            write(train, case["input"])
+            write(test, case["test_input"])
+            actual = Datamonger.decode_libsvm(train, case["recipe"]; decoder_version=3)
+            @test actual.data.metadata == [7, -9, typemax(Int64)]
+            @test actual.data.response == [1, -1, 2]
+            @test Datamonger.canonical_sha256(actual.components) == case["expected_sha256"]
+            split = Datamonger.decode_libsvm_split(train, test, case["recipe"]; decoder_version=3)
+            @test split.data.train.metadata == actual.data.metadata
+            @test split.data.test.metadata == [42]
+            @test Datamonger.canonical_sha256(split.components) == case["expected_split_sha256"]
+        end
+    end
+end
+
 @testset "Multilabel LIBSVM indicators" begin
     recipe = Dict{String,Any}("index_base" => 1, "feature_count" => 3,
         "duplicate_features" => "error", "row_order" => "source",
