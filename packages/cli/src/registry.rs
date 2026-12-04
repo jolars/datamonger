@@ -328,6 +328,30 @@ fn validate_index_semantics(index: &Value) -> Result<()> {
             }
         }
         let representation = &dataset["representation"];
+        if representation["decoder"] == "npy" {
+            let options = representation["options"]["components"]
+                .as_array()
+                .expect("schema checked components");
+            let inputs = representation["inputs"]
+                .as_object()
+                .expect("schema checked inputs");
+            let expected = representation["expect"]["components"]
+                .as_array()
+                .expect("schema checked expectations");
+            if inputs.len() != options.len()
+                || expected.len() != options.len()
+                || options.iter().zip(expected).any(|(name, expectation)| {
+                    name != &expectation["name"]
+                        || !inputs.contains_key(name.as_str().expect("schema checked name"))
+                })
+            {
+                return Err(Error::new(
+                    "unsupported-registry",
+                    "NumPy inputs and expectations must match declared components",
+                ));
+            }
+        }
+
         for (role, artifact_name) in representation["inputs"]
             .as_object()
             .expect("schema checked object")
@@ -339,6 +363,12 @@ fn validate_index_semantics(index: &Value) -> Result<()> {
                     "representation refers to unknown artifact",
                 )
             })?;
+            if representation["decoder"] == "npy" && **format != "npy" {
+                return Err(Error::new(
+                    "unsupported-registry",
+                    "NumPy inputs require NPY artifacts",
+                ));
+            }
             let recipe = match (
                 representation["decoder"].as_str(),
                 representation["decoder_version"].as_u64(),
@@ -574,6 +604,35 @@ mod tests {
             .last_mut()
             .unwrap()["artifacts"][0]["format"] = json!("csv");
         assert!(validate_index_semantics(&index).is_err());
+    }
+
+    #[test]
+    fn npy_requires_schema_13_and_ordered_array_expectations() {
+        let cases: Value =
+            serde_json::from_str(include_str!("../../../tests/conformance/npy.json")).unwrap();
+        let dataset = &cases["cases"][0]["manifest"];
+        let mut index = json!({
+            "schema_version": 13,
+            "release": "array-test",
+            "defaults": [],
+            "datasets": [dataset],
+        });
+        validate_schema(&index, "index").unwrap();
+        validate_index_semantics(&index).unwrap();
+
+        index["schema_version"] = json!(12);
+        assert!(validate_schema(&index, "index").is_err());
+        index["schema_version"] = json!(13);
+        index["datasets"][0]["representation"]["options"]["components"] =
+            json!(["reference", "noisy", "pair_ids"]);
+        assert!(validate_index_semantics(&index).is_err());
+        index["datasets"][0] = dataset.clone();
+        index["datasets"][0]["artifacts"][0]["format"] = json!("csv");
+        assert!(validate_index_semantics(&index).is_err());
+        index["datasets"][0] = dataset.clone();
+        index["datasets"][0]["representation"]["expect"]["verification"][0]["canonical_form"] =
+            json!(1);
+        assert!(validate_schema(&index, "index").is_err());
     }
 
     #[test]
