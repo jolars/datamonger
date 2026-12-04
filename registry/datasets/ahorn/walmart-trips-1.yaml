@@ -1,0 +1,104 @@
+schema_version: 13
+source: ahorn
+name: walmart-trips
+version: '1'
+title: Walmart Trips
+description: Undirected hypergraph of co-purchased Walmart products. Each basket record defines
+  a hyperedge, including baskets with identical contents. Products have department labels.
+modality: hypergraph
+provenance:
+  provider: Aachen Higher-Order Repository of Networks
+  upstream_name: walmart-trips
+  upstream_version: '1'
+  landing_page: https://ahorn.rwth-aachen.de/dataset/walmart-trips/
+  authors:
+  - Amburg, Ilya
+  - Veldt, Nate
+  - Benson, Austin R.
+  citations:
+  - citation: Amburg, I., Veldt, N., and Benson, A. R. (2020). Clustering in graphs and hypergraphs
+      with categorical edge labels. Proceedings of The Web Conference 2020, 706–717. https://doi.org/10.1145/3366423.3380152
+    role: paper
+    recommended: true
+  - citation: Aachen Higher-Order Repository of Networks (2025). walmart-trips. https://doi.org/10.5281/zenodo.17201931
+    role: dataset
+  retrieved_at: '2026-12-04'
+license:
+  status: unknown
+  evidence: The AHORN datasheet reports that the author encourages reuse and that the source
+    provides no license information.
+artifacts:
+- name: data
+  format: hyperedge-list
+  compression: gzip
+  size: 1391552
+  sha256: 52a53c16b25e7afc02e59544d84fe82c96f8aa6bdda107d0cd5017385a71c9ee
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://zenodo.org/records/17201931/files/walmart-trips.txt.gz
+representation:
+  decoder: hyperedge-list
+  decoder_version: 1
+  inputs:
+    data: data
+  options:
+    node_id: int64
+    nodes:
+      weight: false
+      attributes:
+      - name: department
+        type: string
+    hyperedges:
+      weight: false
+      attributes: []
+  expect:
+    components:
+    - name: directed
+      kind: vector
+      type: bool
+      length: 1
+    - name: nodes/id
+      kind: vector
+      type: int64
+      length: 88860
+    - name: nodes/department
+      kind: vector
+      type: string
+      length: 88860
+    - name: hyperedges/id
+      kind: vector
+      type: int64
+      length: 69906
+    - name: incidences/node
+      kind: vector
+      type: int64
+      length: 460630
+    - name: incidences/edge
+      kind: vector
+      type: int64
+      length: 460630
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 339c1a7e4ad53e02a37c2162787d81fbfd36b65a59c0f5deef0857b24604b796
+tasks:
+- name: department
+  type: classification
+  target: nodes/department
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.cs.cornell.edu/~arb/data/walmart-trips/
+    - https://ahorn.rwth-aachen.de/dataset/walmart-trips/
+    steps:
+    - kind: hypergraph-construction
+      description: Construct a hypergraph from baskets of co-purchased products and assign
+        each product to one of eleven department categories.
+    - kind: format-conversion
+      description: Write the Cornell dataset in AHORN text format with one line per basket.
+  datamonger:
+    status: none
+    evidence:
+    - https://zenodo.org/records/17201931
