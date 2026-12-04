@@ -67,7 +67,10 @@ dataset.}
 result, or \code{datamonger_dataset_splits} named list in provider split order.
 An RDS recipe with the \code{arrays} layout returns a named list of
 vectors and matrices.
-With \code{return_info = TRUE}, it returns a \code{datamonger_fetch_result}.
+NumPy recipes return a named list of native arrays or vectors. Byte arrays
+use raw values, and signed 64-bit arrays use the exact
+\code{datamonger_int64} type. With \code{return_info = TRUE}, the function returns a
+\code{datamonger_fetch_result}.
 \code{fetch_artifact()} returns a cache path. Metadata functions return one or a
 list of \code{datamonger_data_info} records. Sparse features use a row-compressed
 \code{Matrix}, or an exact \code{datamonger_csr_matrix} when a declared dimension

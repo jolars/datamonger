@@ -7,6 +7,8 @@ NULL
 
 dm_decode <- function(decoder, paths, compressions, options, hash) .Call(wrap__dm_decode, decoder, paths, compressions, options, hash)
 
+dm_npy_input_roles <- function(options) .Call(wrap__dm_npy_input_roles, options)
+
 dm_validate_xlsx_v1 <- function(options) .Call(wrap__dm_validate_xlsx_v1, options)
 
 dm_validate_parquet_v1 <- function(options) .Call(wrap__dm_validate_parquet_v1, options)

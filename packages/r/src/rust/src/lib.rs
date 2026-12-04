@@ -204,6 +204,8 @@ fn values_to_r(values: &core::Values) -> Robj {
         core::Values::Int64(v) => v.iter().map(i64::to_string).collect_robj(),
         core::Values::String(v) => v.iter().map(String::as_str).collect_robj(),
         core::Values::Bool(v) => v.iter().copied().collect_robj(),
+        #[cfg(npy)]
+        core::Values::UInt8(v) => Raw::from_bytes(v).into(),
     }
 }
 
@@ -222,6 +224,8 @@ fn component_to_r(component: &core::Component) -> core::Result<Robj> {
         core::DataType::Int64 => "int64",
         core::DataType::String => "string",
         core::DataType::Bool => "bool",
+        #[cfg(npy)]
+        core::DataType::UInt8 => "uint8",
     };
     let values = values_to_r(&component.values);
     let mut result = match &component.shape {
@@ -229,6 +233,15 @@ fn component_to_r(component: &core::Component) -> core::Result<Robj> {
             name = component.name.clone(),
             kind = "vector",
             logical_type = logical_type,
+            values = values,
+            valid = component.valid.clone()
+        ),
+        #[cfg(npy)]
+        core::Shape::Array(shape) => list!(
+            name = component.name.clone(),
+            kind = "dense_array",
+            logical_type = logical_type,
+            shape = shape.iter().map(|&axis| axis as f64).collect::<Vec<_>>(),
             values = values,
             valid = component.valid.clone()
         ),
@@ -270,7 +283,15 @@ fn component_from_r(value: Robj) -> core::Result<core::Component> {
     let name = string(&field(&list, "name")?)?;
     let logical_type = string(&field(&list, "logical_type")?)?;
     let raw = field(&list, "values")?;
-    let values = match data_type(&logical_type)? {
+    #[cfg(npy)]
+    let value_type = if logical_type == "uint8" {
+        Ok(core::DataType::UInt8)
+    } else {
+        data_type(&logical_type)
+    };
+    #[cfg(not(npy))]
+    let value_type = data_type(&logical_type);
+    let values = match value_type? {
         core::DataType::Float64 => core::Values::Float64(numbers(&raw)?),
         core::DataType::Int64 => core::Values::Int64(
             strings(&raw)?
@@ -283,10 +304,23 @@ fn component_from_r(value: Robj) -> core::Result<core::Component> {
         ),
         core::DataType::String => core::Values::String(strings(&raw)?),
         core::DataType::Bool => core::Values::Bool(bools(&raw)?),
+        #[cfg(npy)]
+        core::DataType::UInt8 => core::Values::UInt8(
+            raw.as_raw_slice()
+                .ok_or_else(|| invalid("expected raw values"))?
+                .to_vec(),
+        ),
     };
     let kind = string(&field(&list, "kind")?)?;
     let shape = match kind.as_str() {
         "vector" => core::Shape::Vector,
+        #[cfg(npy)]
+        "dense_array" => core::Shape::Array(
+            numbers(&field(&list, "shape")?)?
+                .into_iter()
+                .map(unsigned)
+                .collect::<core::Result<_>>()?,
+        ),
         "dense_matrix" => core::Shape::Dense {
             rows: dimension(&list, "rows")?,
             columns: dimension(&list, "columns")?,
@@ -406,6 +440,21 @@ fn dm_decode(
         }
         let mut control = checkpoint;
         let components = match decoder {
+            #[cfg(npy)]
+            "npy" => {
+                let recipe = core::NpyOptions::from_json_str(&string(&field(&options, "json")?)?)?;
+                if paths.len() != recipe.names().len() {
+                    return Err(invalid("invalid NumPy inputs"));
+                }
+                paths
+                    .iter()
+                    .zip(&compressions)
+                    .zip(recipe.names())
+                    .map(|((path, coding), name)| {
+                        core::decode_npy_v1(reader(path, coding)?, name.clone(), &mut control)
+                    })
+                    .collect::<core::Result<Vec<_>>>()?
+            }
             "delimited-text" => core::decode_delimited_with_control(
                 reader(&paths[0], &compressions[0])?,
                 &delimited_options(&options)?,
@@ -577,11 +626,15 @@ fn dm_decode(
             }
         };
         let digest: Robj = if hash {
-            hex(&core::canonical_sha256_with_control(
+            #[cfg(npy)]
+            let digest = core::canonical_sha256_version(
                 &components,
+                if decoder == "npy" { 2 } else { 1 },
                 &mut control,
-            )?)
-            .into()
+            )?;
+            #[cfg(not(npy))]
+            let digest = core::canonical_sha256_with_control(&components, &mut control)?;
+            hex(&digest).into()
         } else {
             NULL.into()
         };
@@ -595,6 +648,22 @@ fn dm_decode(
         )
         .into())
     })())
+}
+
+#[extendr]
+fn dm_npy_input_roles(options: &str) -> List {
+    #[cfg(npy)]
+    let result = core::NpyOptions::from_json_str(options)
+        .map(|recipe| recipe.names().iter().map(String::as_str).collect_robj());
+    #[cfg(not(npy))]
+    let result = {
+        let _ = options;
+        Err(core::Error::new(
+            core::ErrorKind::UnsupportedDecoder,
+            "NumPy requires an updated native library",
+        ))
+    };
+    envelope(result)
 }
 
 // Encode or hash supplied logical components for conformance and diagnostics.
@@ -747,6 +816,7 @@ fn dm_validate_rdata_v1(options: &str) -> List {
 extendr_module! {
     mod datamonger;
     fn dm_decode;
+    fn dm_npy_input_roles;
     fn dm_validate_xlsx_v1;
     fn dm_validate_parquet_v1;
     fn dm_validate_rds_v1;

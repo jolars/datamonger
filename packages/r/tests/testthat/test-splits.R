@@ -478,3 +478,52 @@ test_that("TAR named members decode through public fetch", {
     )
   }
 })
+
+test_that("NumPy arrays preserve image coordinates and frame IDs", {
+  cases <- read_fixture_json("conformance", "npy.json")$cases
+  for (case in cases) {
+    name <- case$manifest$name
+    cache_dir <- tempfile("datamonger-npy-")
+    registry <- seed_decoder_case(case, cache_dir, "gzip")
+    reference <- paste0("conformance:", name, "@1")
+    if (!is.null(dm_npy_input_roles('{"components":["data"]}')$category)) {
+      expect_false(identical(Sys.getenv("DM_REQUIRE_NPY"), "true"))
+      expect_error(
+        fetch_data(reference, registry = registry, cache_dir = cache_dir, offline = TRUE),
+        class = "datamonger_unsupported_decoder"
+      )
+      next
+    }
+    result <- fetch_data(
+      reference, registry = registry, cache_dir = cache_dir, offline = TRUE,
+      return_info = TRUE
+    )
+    expect_identical(result$info$canonical_form, 2L)
+    expect_identical(
+      result$info$canonical_digest,
+      case$manifest$representation$expect$verification[[1]]$digest
+    )
+    data <- result$data
+    if (identical(name, "sidd-arrays")) {
+      expect_identical(dim(data$noisy), c(2L, 4L, 5L, 3L))
+      expect_identical(data$noisy[2, 3, 4, 1], as.raw(99))
+      expect_identical(data$reference[2, 3, 4, 1], as.raw(219))
+      expect_identical(as.character(data$pair_ids), c("101", "9223372036854775807"))
+    } else {
+      expect_identical(dim(data$frames), c(4L, 2L, 5L, 3L))
+      expect_identical(as.character(data$frame_ids), c("107", "109", "112", "119"))
+      index <- match(data$evaluation_frame_id, data$frame_ids)
+      expect_identical(index, 3L)
+      expect_identical(data$frames[index, 2, 4, 1], as.raw(84))
+      expect_identical(data$evaluation_mask, matrix(
+        c(FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE, FALSE, FALSE),
+        nrow = 2, byrow = TRUE
+      ))
+    }
+    artifact_only <- fetch_data(
+      reference, registry = registry, cache_dir = cache_dir, offline = TRUE,
+      return_info = TRUE, verify_decoded = FALSE
+    )
+    expect_null(artifact_only$info$canonical_digest)
+  }
+})

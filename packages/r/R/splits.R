@@ -75,6 +75,9 @@
 }
 
 .decode_setup <- function(setup, paths, hash) {
+  if (identical(setup$decoder, "npy")) {
+    return(.decode_npy(setup, paths, hash))
+  }
   if (identical(setup$decoder, "named-splits")) {
     if (!is.null(setup$ranges)) {
       return(.decode_row_splits(setup, paths[[1]], hash))
