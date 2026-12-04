@@ -5,7 +5,7 @@
 - [x] Support comma-separated multilabel targets in LIBSVM files.
 - [ ] Support the LIBSVM string format used by MNIST.
 - [x] Support SVMLight ranking files with `qid` fields.
-- [ ] Support Excel workbooks (`.xlsx`) such as UCI's Online Retail dataset.
+- [x] Support Excel workbooks (`.xlsx`) such as UCI's Online Retail dataset.
 - [x] Support RDS datasets, including direct fetches from Iowa Biostatistics.
 - [x] Support `.rda` and `.RData` workspaces. Let manifests select a named
   object from the file.
