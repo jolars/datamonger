@@ -251,6 +251,19 @@ def _verification(dataset: Mapping[str, Any]) -> Sequence[object]:
     return _sequence(expect.get("verification"), "representation.expect.verification")
 
 
+def _validate_libsvm_metadata(
+    metadata: Mapping[str, Any], features: Mapping[str, Any]
+) -> None:
+    if (metadata.get("kind"), metadata.get("type"), metadata.get("length")) != (
+        "vector",
+        "int64",
+        features.get("rows"),
+    ):
+        raise ValueError(
+            "LIBSVM metadata must be an int64 vector aligned with features"
+        )
+
+
 def _validate_graph_components(
     decoder: str,
     options: Mapping[str, Any],
@@ -543,6 +556,9 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
     elif decoder in {"libsvm", "libsvm-multilabel", "svmlight-ranking"}:
         target = cast(str, options["target_name"])
         expected_names = ["features", target]
+        has_metadata = decoder == "libsvm" and options.get("layout") == "sector"
+        if has_metadata:
+            expected_names.append("metadata")
         if decoder == "svmlight-ranking":
             expected_names.append("query_id")
             query = component_by_name.get("query_id", {})
@@ -558,6 +574,8 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             raise ValueError("LIBSVM components have the wrong names or order")
         features = component_by_name["features"]
         response = component_by_name[target]
+        if has_metadata:
+            _validate_libsvm_metadata(component_by_name["metadata"], features)
         multilabel = decoder == "libsvm-multilabel"
         expected_target = (
             ("sparse_matrix", "float64", response.get("rows"))
@@ -575,17 +593,22 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             raise ValueError("LIBSVM component shapes disagree with decoder options")
     elif decoder == "libsvm-split":
         target = cast(str, options["target_name"])
+        has_metadata = options.get("layout") == "sector"
+        component_names = ["features", target]
+        if has_metadata:
+            component_names.append("metadata")
         expected_names = [
-            "train_features",
-            f"train_{target}",
-            "test_features",
-            f"test_{target}",
+            f"{split}_{name}" for split in ("train", "test") for name in component_names
         ]
         if list(component_by_name) != expected_names:
             raise ValueError("LIBSVM split components have the wrong names or order")
         for split in ("train", "test"):
             features = component_by_name[f"{split}_features"]
             response = component_by_name[f"{split}_{target}"]
+            if has_metadata:
+                _validate_libsvm_metadata(
+                    component_by_name[f"{split}_metadata"], features
+                )
             if (
                 features.get("kind") != "sparse_matrix"
                 or features.get("type") != "float64"
