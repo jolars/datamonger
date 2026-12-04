@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, cast
@@ -76,3 +77,8 @@ def decode_delimited_components(
             )
         ),
     )
+
+
+def decode_xlsx(path: Path, options: Mapping[str, object]) -> DecodedTable:
+    components = tuple(_native.decode_xlsx_v1(path, json.dumps(dict(options))))
+    return DecodedTable(data=_make_dataframe(components), components=components)

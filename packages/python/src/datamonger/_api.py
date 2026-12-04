@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import Any, Literal, overload
 
+from datamonger import _native
 from datamonger._cache import (
     default_cache_root,
     verified_cache_lease,
@@ -14,7 +16,7 @@ from datamonger._cache import (
 )
 from datamonger._canonical import canonical_sha256
 from datamonger._citations import citation_metadata, citation_text, select_citations
-from datamonger._decode import decode_delimited_text
+from datamonger._decode import decode_delimited_text, decode_xlsx
 from datamonger._decode_libsvm import (
     decode_libsvm,
     decode_libsvm_multilabel,
@@ -593,6 +595,27 @@ def _prepare_representation(
     decoder = representation.get("decoder")
     decoder_version = representation.get("decoder_version")
     schema_version = dataset.get("schema_version")
+    if decoder == "xlsx":
+        if (
+            schema_version != 13
+            or type(decoder_version) is not int
+            or decoder_version != 1
+            or dataset.get("modality") != "tabular"
+        ):
+            raise UnsupportedDecoderError(
+                "XLSX version 1 requires a schema 13 tabular manifest"
+            )
+        artifacts = _artifacts_for_representation(dataset, representation, ("data",))
+        if (
+            artifacts[0].get("format") != "xlsx"
+            or _artifact_compression(artifacts[0]) != "none"
+        ):
+            raise UnsupportedDecoderError("XLSX requires a direct workbook artifact")
+        options = require_mapping(
+            representation.get("options"), "XLSX options", UnsupportedDecoderError
+        )
+        _native.validate_xlsx_options(json.dumps(dict(options)))
+        return decoder, artifacts, options, ("none",)
     if decoder in ("rds", "rdata"):
         if (
             schema_version != 13
@@ -722,6 +745,8 @@ def _decode_leaf(
     | DecodedMultilabelSparseDataset
     | DecodedRankingSparseDataset
 ):
+    if decoder == "xlsx":
+        return decode_xlsx(paths[0], options)
     if decoder in ("rds", "rdata"):
         return decode_rds(
             paths[0], compressions[0], options, workspace=decoder == "rdata"
