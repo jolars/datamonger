@@ -318,3 +318,38 @@ end
         end
     end
 end
+
+@testset "NumPy image arrays preserve coordinates and IDs" begin
+    for case in read_json("conformance", "npy.json")["cases"]
+        mktempdir() do cache_dir
+            name = case["manifest"]["name"]
+            registry = seed_split_case(case, cache_dir, "gzip")
+            reference = "conformance:$name@1"
+            if get(ENV, "DM_REQUIRE_NPY", "") != "true" && !Datamonger._supports_npy()
+                @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
+                return
+            end
+            result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+            @test result.info.canonical_form == 2
+            @test result.info.canonical_digest == case["manifest"]["representation"]["expect"]["verification"][1]["digest"]
+            data = result.data
+            if name == "sidd-arrays"
+                @test size(data["noisy"]) == (2, 4, 5, 3)
+                @test eltype(data["noisy"]) == UInt8
+                @test data["noisy"][2, 3, 4, 1] == 99
+                @test data["reference"][2, 3, 4, 1] == 219
+                @test data["pair_ids"] == [101, typemax(Int64)]
+            else
+                @test data["frame_ids"] == [107, 109, 112, 119]
+                @test size(data["frames"]) == (4, 2, 5, 3)
+                index = findfirst(==(only(data["evaluation_frame_id"])), data["frame_ids"])
+                @test index == 3
+                @test data["frames"][index, 2, 4, 1] == 84
+                @test data["evaluation_mask"] == Bool[0 0 1 1 0; 1 0 0 0 0]
+            end
+            artifact_only = fetch_data(reference; registry, cache_dir, offline=true,
+                return_info=true, verify_decoded=false)
+            @test artifact_only.info.canonical_digest === nothing
+        end
+    end
+end

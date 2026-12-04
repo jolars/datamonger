@@ -217,6 +217,7 @@ function _validate_representation(dataset)
     decoder = get(representation, "decoder", nothing)
     decoder in ("graph-tables", "hif") && return _graph_setup(dataset, representation, decoder)
     decoder == "sparse-label-join" && return _sparse_label_setup(dataset, representation)
+    decoder == "npy" && return _npy_setup(dataset, representation)
     decoder in ("xlsx", "parquet") && return _file_table_setup(dataset, representation, decoder)
     decoder in ("rds", "rdata") && return _rds_setup(dataset, representation)
     schema_version = get(dataset, "schema_version", nothing)
@@ -336,6 +337,13 @@ function _component_matches(component::LogicalDenseMatrix, expectation)
            get(expectation, "columns", nothing) == component.columns
 end
 
+function _component_matches(component::LogicalDenseArray, expectation)
+    return get(expectation, "kind", nothing) == "dense_array" &&
+        get(expectation, "type", nothing) == component.logical_type &&
+        get(expectation, "name", nothing) == component.name &&
+        get(expectation, "shape", nothing) == collect(component.shape)
+end
+
 function _validate_components(components, expected)
     expected = _require_array(expected, "expected components")
     length(components) == length(expected) ||
@@ -361,10 +369,11 @@ function _verification_record(index, dataset, expect)
         get(target, "kind", nothing) == "verification" || continue
         push!(revoked, _require_object(get(erratum, "original", nothing), "erratum original"))
     end
+    version = get(dataset["representation"], "decoder", nothing) == "npy" ? 2 : 1
     records = _require_array(get(expect, "verification", nothing), "verification records")
     for raw in Iterators.reverse(records)
         record = _require_object(raw, "verification record")
-        if get(record, "canonical_form", nothing) == 1 &&
+        if get(record, "canonical_form", nothing) === version &&
            get(record, "algorithm", nothing) == "sha256" &&
            !any(original -> original == record, revoked)
             return record
@@ -380,7 +389,8 @@ Use `source:name` or `source:name@version`. You can drop the `datamonger:`
 prefix for curated datasets. To supply `source` separately, pass a bare name.
 Omit `version` when the reference includes it. An omitted version selects the
 registry default. Graph recipes return a `GraphDataset` or
-`HypergraphDataset` with DataFrames for topology and attributes.
+`HypergraphDataset` with DataFrames for topology and attributes. NumPy recipes
+return a dictionary of named arrays with their declared axes.
 """
 function fetch_data(
     name;
@@ -413,7 +423,11 @@ function fetch_data(
             objects[artifact["sha256"]] = object
             push!(paths, object.path)
         end
-        decoded = _decode_setup(setup, paths)
+        decoded, native_digest = if setup.decoder == "npy"
+            _decode_npy(setup, paths, verify_decoded)
+        else
+            _decode_setup(setup, paths), nothing
+        end
 
         verification = :artifact
         canonical_form = nothing
@@ -426,7 +440,7 @@ function fetch_data(
             expected_digest = _require_string(get(record, "digest", nothing), "canonical digest")
             occursin(_SHA256_PATTERN, expected_digest) ||
                 throw(UnsupportedRegistryError("canonical digest is invalid"))
-            canonical_digest = canonical_sha256(decoded.components)
+            canonical_digest = native_digest === nothing ? canonical_sha256(decoded.components) : native_digest
             canonical_digest == expected_digest || throw(DecodedIntegrityError(
                 "decoded SHA-256 mismatch: expected $expected_digest, received $canonical_digest",
             ))

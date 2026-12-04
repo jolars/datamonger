@@ -226,6 +226,14 @@ struct LogicalDenseMatrix <: LogicalComponent
     end
 end
 
+struct LogicalDenseArray <: LogicalComponent
+    name::String
+    logical_type::String
+    shape::Tuple{Vararg{Int}}
+    values::AbstractVector
+    valid::BitVector
+end
+
 struct LogicalSparseMatrix <: LogicalComponent
     name::String
     rows::Int

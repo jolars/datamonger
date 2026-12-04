@@ -201,6 +201,8 @@ function _native_components(result)
             _copy_native(Int64, view.values, view.len)
         elseif view.data_type == 3
             _native_string.(_copy_native(_NativeBytes, view.values, view.len))
+        elseif view.data_type == 5
+            _copy_native(UInt8, view.values, view.len)
         else
             Bool.(_copy_native(UInt8, view.values, view.len))
         end
@@ -212,10 +214,16 @@ function _native_components(result)
                 values,
             )
         end
-        logical_type = ("float64", "int64", "string", "bool")[view.data_type]
+        logical_type = ("float64", "int64", "string", "bool", "uint8")[view.data_type]
         valid = Bool.(_copy_native(view.valid))
         if view.kind == 1
             return LogicalVector(name, logical_type, values, valid)
+        end
+        if view.kind == 4
+            dimensions = ccall(_native_symbol(:dm_result_dimensions), _NativeU64s,
+                (Ptr{Cvoid}, Csize_t), result, index)
+            shape = Tuple(Int.(_copy_native(UInt64, dimensions.data, dimensions.len)))
+            return LogicalDenseArray(name, logical_type, shape, values, BitVector(valid))
         end
         return LogicalDenseMatrix(name, logical_type, Int(view.rows), Int(view.columns), values, valid)
     end)
@@ -402,6 +410,33 @@ function _native_decode_hif(path::String, compression, directed, node_id, edge_i
         _native_artifact(path, compression), options,
     )
     return _with_native_result(_native_components, result)
+end
+
+function _supports_npy()
+    _native_symbol(:dm_abi_version)
+    return all(symbol -> Libdl.dlsym_e(_NATIVE_LIBRARY[], symbol) != C_NULL,
+        (:dm_validate_npy_v1, :dm_decode_npy_v1, :dm_result_dimensions))
+end
+
+function _validate_npy_options(options::String)
+    _supports_npy() || throw(UnsupportedDecoderError("NumPy requires an updated native artifact"))
+    result = GC.@preserve options ccall(
+        _native_symbol(:dm_validate_npy_v1), Ptr{Cvoid}, (_NativeBytes,), _NativeBytes(options))
+    return _with_native_result(_ -> nothing, result)
+end
+
+function _native_decode_npy(paths, compressions, options::String, hash::Bool)
+    encoded_paths = map(_archive_artifact_path, paths, compressions)
+    artifacts = map(_native_artifact, encoded_paths, compressions)
+    result = GC.@preserve encoded_paths artifacts options ccall(
+        _native_symbol(:dm_decode_npy_v1), Ptr{Cvoid},
+        (Ptr{_NativeArtifact}, Csize_t, _NativeBytes, UInt32),
+        artifacts, length(artifacts), _NativeBytes(options), hash)
+    return _with_native_result(result) do result
+        digest = hash ? bytes2hex(_copy_native(ccall(_native_symbol(:dm_result_digest),
+            _NativeBytes, (Ptr{Cvoid},), result))) : nothing
+        return _native_components(result), digest
+    end
 end
 
 function _supports_rds(workspace=false)
