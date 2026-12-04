@@ -162,6 +162,12 @@ def _artifacts_for_representation(
         raise UnsupportedDecoderError(
             "ZIP artifact compression requires manifest schema 11 or later"
         )
+    if dataset.get("schema_version") != 13 and any(
+        artifact.get("compression") == "xz" for artifact in artifacts
+    ):
+        raise UnsupportedDecoderError(
+            "XZ artifact compression requires manifest schema 13"
+        )
     selected: list[Mapping[str, Any]] = []
     for role in roles:
         artifact_name = _string(inputs.get(role), f"representation.inputs.{role}")
@@ -198,7 +204,7 @@ def _artifact_compression(artifact: Mapping[str, Any]) -> str:
     if (
         "member" not in artifact
         and isinstance(compression, str)
-        and compression in ("none", "gzip", "bzip2")
+        and compression in ("none", "gzip", "bzip2", "xz")
     ):
         return compression
     raise UnsupportedDecoderError("invalid artifact compression or ZIP member")

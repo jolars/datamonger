@@ -34,6 +34,7 @@ fn compression(value: &str) -> core::Result<core::Compression> {
         "none" => Ok(core::Compression::None),
         "gzip" => Ok(core::Compression::Gzip),
         "bzip2" => Ok(core::Compression::Bzip2),
+        "xz" => Ok(core::Compression::Xz),
         _ => Err(core::Error::new(
             core::ErrorKind::UnsupportedDecoder,
             format!("unsupported compression: {value:?}"),
@@ -604,8 +605,17 @@ fn decode_hif(
 
 #[pyfunction]
 fn validate_zip_member(py: Python<'_>, path: PathBuf, member: &str) -> PyResult<()> {
+    validate_artifact_stream(py, path, &format!("zip:{member}"))
+}
+
+#[pyfunction]
+fn validate_xz_artifact(py: Python<'_>, path: PathBuf) -> PyResult<()> {
+    validate_artifact_stream(py, path, "xz")
+}
+
+fn validate_artifact_stream(py: Python<'_>, path: PathBuf, compression: &str) -> PyResult<()> {
     run(py, |control| {
-        let mut reader = core::zip_member_reader(File::open(path)?, member)?;
+        let mut reader = reader(path, compression)?;
         loop {
             control.checkpoint()?;
             let count = reader.fill_buf()?.len();
@@ -632,6 +642,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(decode_delimited, module)?)?;
     module.add_function(wrap_pyfunction!(decode_libsvm, module)?)?;
     module.add_function(wrap_pyfunction!(validate_zip_member, module)?)?;
+    module.add_function(wrap_pyfunction!(validate_xz_artifact, module)?)?;
     module.add_function(wrap_pyfunction!(decode_svmlight_ranking, module)?)?;
     module.add_function(wrap_pyfunction!(decode_sparse_label_join, module)?)?;
     module.add_function(wrap_pyfunction!(decode_libsvm_multilabel, module)?)?;

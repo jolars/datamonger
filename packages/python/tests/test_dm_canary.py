@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import importlib.util
 import json
+import lzma
 import sys
 import threading
 from dataclasses import dataclass, field
@@ -182,15 +183,21 @@ def _selector(
     return path
 
 
-@pytest.mark.parametrize("schema_version", [1, 2, 3])
+@pytest.mark.parametrize("schema_version", [1, 2, 3, 13])
 def test_check_fetches_every_location_and_verifies_decoded_data(
     tmp_path: Path, local_server: tuple[str, ServerState], schema_version: int
 ) -> None:
     base_url, state = local_server
     contents = FIXTURE.read_bytes()
+    compression = "none"
+    if schema_version == 13:
+        contents = lzma.compress(contents)
+        compression = "xz"
     state.responses["/first.csv"] = Response(contents)
     state.responses["/second.csv"] = Response(contents)
-    dataset = _dataset(base_url, contents, ["/first.csv", "/second.csv"])
+    dataset = _dataset(
+        base_url, contents, ["/first.csv", "/second.csv"], compression=compression
+    )
     dataset["schema_version"] = schema_version
     if schema_version >= 2:
         dataset["provenance"]["citations"] = [

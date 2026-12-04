@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import importlib.util
 import json
+import lzma
 import struct
 import sys
 import threading
@@ -248,7 +249,7 @@ def test_build_rejects_declared_compression_mismatch(
 
 @pytest.mark.parametrize(
     ("compression", "compress"),
-    [("gzip", gzip.compress), ("bzip2", bz2.compress)],
+    [("gzip", gzip.compress), ("bzip2", bz2.compress), ("xz", lzma.compress)],
 )
 def test_build_hashes_compressed_artifact_before_decoding(
     tmp_path: Path,
@@ -261,6 +262,8 @@ def test_build_hashes_compressed_artifact_before_decoding(
     state.bodies["/mixed.csv"] = contents
     draft = delimited_draft(base_url)
     draft["artifacts"][0]["compression"] = compression
+    if compression == "xz":
+        draft["schema_version"] = 13
 
     result = dm_add.build(write_draft(tmp_path, draft), root=ROOT)
 

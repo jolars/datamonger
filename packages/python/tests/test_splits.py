@@ -398,6 +398,61 @@ def test_sparse_label_join_public_fetch(tmp_path: Path) -> None:
         )
 
 
+def test_xz_artifact_public_fetch(tmp_path: Path) -> None:
+    case = json.loads((CORPUS / "xz-artifact.json").read_bytes())
+    manifest = case["manifest"]
+    dm_index.validate_manifest(manifest)
+    registry = seed(case, tmp_path)
+    ref = "conformance:xz-libsvm@1"
+    result = fetch_data(
+        ref, registry=registry, cache_dir=tmp_path, offline=True, return_info=True
+    )
+    assert isinstance(result, FetchResult)
+    assert (
+        result.info.canonical_digest
+        == (manifest["representation"]["expect"]["verification"][0]["digest"])
+    )
+    artifact = manifest["artifacts"][0]
+    cached = tmp_path / "objects/sha256" / artifact["sha256"]
+    cached.write_bytes(cached.read_bytes()[:-1])
+    with pytest.raises(OfflineError):
+        fetch_data(ref, registry=registry, cache_dir=tmp_path, offline=True)
+
+    corrupt = tmp_path / "truncated.xz"
+    corrupt.write_bytes((CORPUS / case["artifact_paths"]["data"]).read_bytes()[:-1])
+    case["artifact_paths"]["data"] = str(corrupt)
+    registry = seed(case, tmp_path)
+    with pytest.raises(DecodeError):
+        fetch_data(
+            ref,
+            registry=registry,
+            cache_dir=tmp_path,
+            offline=True,
+            verify_decoded=False,
+        )
+
+
+@pytest.mark.parametrize(("schema", "member"), [(12, None), (13, "small.libsvm")])
+def test_invalid_xz_artifact_declaration(
+    tmp_path: Path, schema: int, member: str | None
+) -> None:
+    case = json.loads((CORPUS / "xz-artifact.json").read_bytes())
+    manifest = case["manifest"]
+    manifest["schema_version"] = schema
+    if member is not None:
+        manifest["artifacts"][0]["member"] = member
+    with pytest.raises(ValueError):
+        dm_index.validate_manifest(manifest)
+    registry = seed(case, tmp_path)
+    with pytest.raises(UnsupportedDecoderError):
+        fetch_data(
+            "conformance:xz-libsvm@1",
+            registry=registry,
+            cache_dir=tmp_path,
+            offline=True,
+        )
+
+
 @pytest.mark.parametrize("member", [None, "tables/SMALL.libsvm"])
 def test_zip_members_public_fetch(tmp_path: Path, member: str | None) -> None:
     case = json.loads((CORPUS / "zip-members.json").read_bytes())
