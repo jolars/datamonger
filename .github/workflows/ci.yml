@@ -428,6 +428,7 @@ jobs:
       - name: Test R adapter against local core
         env:
           DM_REQUIRE_RDATA: "true"
+          DM_REQUIRE_XLSX: "true"
           CARGO_NET_OFFLINE: "false"
         run: python ../../tools/dm_r_local.py -e 'pkgbuild::compile_dll(".", debug = TRUE, force = TRUE); testthat::test_local(".")'
 
