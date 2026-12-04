@@ -584,9 +584,8 @@ pub fn decode_libsvm_version_with_control<R: BufRead>(
     decode_libsvm_impl(
         reader,
         options,
-        version,
+        SparseRecordFormat::Libsvm(version),
         DecodeOptions::default(),
-        None,
         control,
     )
 }
@@ -601,9 +600,8 @@ pub fn decode_libsvm_version_with_options<R: BufRead>(
     decode_libsvm_impl(
         reader,
         options,
-        version,
+        SparseRecordFormat::Libsvm(version),
         compatibility,
-        None,
         &mut || Ok(()),
     )
 }
@@ -618,32 +616,75 @@ pub fn decode_svmlight_ranking_with_control<R: BufRead>(
     decode_libsvm_impl(
         reader,
         options,
-        2,
+        SparseRecordFormat::Ranking(index_base),
         DecodeOptions::default(),
-        Some(index_base),
         control,
     )
+}
+
+/// Decode the original Sector layout of LIBSVM version 3.
+pub fn decode_sector<R: BufRead>(
+    reader: R,
+    options: &LibsvmOptions,
+    compatibility: DecodeOptions,
+    control: &mut impl Control,
+) -> Result<Vec<Component>> {
+    decode_libsvm_impl(
+        reader,
+        options,
+        SparseRecordFormat::Sector,
+        compatibility,
+        control,
+    )
+}
+
+#[derive(Clone, Copy)]
+enum SparseRecordFormat {
+    Libsvm(u32),
+    Ranking(u64),
+    Sector,
+}
+
+impl SparseRecordFormat {
+    fn version(self) -> u32 {
+        match self {
+            Self::Libsvm(version) => version,
+            Self::Ranking(_) => 2,
+            Self::Sector => 3,
+        }
+    }
+
+    fn index_base(self) -> u64 {
+        match self {
+            Self::Libsvm(_) => 1,
+            Self::Ranking(index_base) => index_base,
+            Self::Sector => 0,
+        }
+    }
 }
 
 fn decode_libsvm_impl<R: BufRead>(
     reader: R,
     options: &LibsvmOptions,
-    version: u32,
+    format: SparseRecordFormat,
     compatibility: DecodeOptions,
-    ranking_base: Option<u64>,
     control: &mut impl Control,
 ) -> Result<Vec<Component>> {
     control.checkpoint()?;
+    let version = format.version();
     if !matches!(version, 1..=3) {
         return Err(unsupported("unsupported LIBSVM version"));
     }
-    let index_base = ranking_base.unwrap_or(1);
+    let has_metadata = matches!(format, SparseRecordFormat::Sector);
+    let ranking = matches!(format, SparseRecordFormat::Ranking(_));
+    let index_base = format.index_base();
     if index_base > 1
         || options.feature_count == 0
         || options.feature_count > (1_u64 << 53) - 1
         || options.target_name.is_empty()
         || options.target_name == "features"
-        || (ranking_base.is_some() && options.target_name == "query_id")
+        || (ranking && options.target_name == "query_id")
+        || (has_metadata && options.target_name == "metadata")
     {
         return Err(unsupported("invalid LIBSVM recipe"));
     }
@@ -656,8 +697,9 @@ fn decode_libsvm_impl<R: BufRead>(
         LabelType::Float64 => DataType::Float64,
     });
     let mut query_ids = Vec::new();
+    let mut metadata = Vec::new();
     while let Some(record) = records.next()? {
-        let record = if ranking_base.is_some() {
+        let record = if ranking {
             if record.trim_start_matches([' ', '\t']).starts_with('#') {
                 continue;
             }
@@ -682,12 +724,21 @@ fn decode_libsvm_impl<R: BufRead>(
                 token
             })
             .filter(|field| !field.is_empty());
+        if has_metadata {
+            let field = fields
+                .next()
+                .ok_or_else(|| decode_error("missing sparse row metadata"))?;
+            metadata.push(
+                integer(field, true)
+                    .map_err(|e| decode_error(format!("invalid sparse row metadata: {e}")))?,
+            );
+        }
         let label = fields
             .next()
             .ok_or_else(|| decode_error("missing LIBSVM label"))?;
         push_value(&mut labels, label, true, true, compatibility, version == 3)
             .map_err(|e| decode_error(format!("invalid LIBSVM label: {e}")))?;
-        if ranking_base.is_some() {
+        if ranking {
             let qid = fields
                 .next()
                 .and_then(|field| field.strip_prefix("qid:"))
@@ -703,8 +754,7 @@ fn decode_libsvm_impl<R: BufRead>(
         libsvm_features(
             fields,
             options.feature_count,
-            version,
-            index_base,
+            format,
             compatibility,
             &mut column_indices,
             &mut values,
@@ -735,11 +785,19 @@ fn decode_libsvm_impl<R: BufRead>(
             valid: vec![true; rows],
         },
     ];
-    if ranking_base.is_some() {
+    if ranking {
         components.push(Component {
             name: "query_id".into(),
             shape: Shape::Vector,
             values: Values::Int64(query_ids),
+            valid: vec![true; rows],
+        });
+    }
+    if has_metadata {
+        components.push(Component {
+            name: "metadata".into(),
+            shape: Shape::Vector,
+            values: Values::Int64(metadata),
             valid: vec![true; rows],
         });
     }
@@ -787,7 +845,7 @@ pub fn decode_libsvm_split_version_with_control<R: BufRead, S: BufRead>(
         train,
         test,
         options,
-        version,
+        SparseRecordFormat::Libsvm(version),
         DecodeOptions::default(),
         control,
     )
@@ -801,22 +859,47 @@ pub fn decode_libsvm_split_version_with_options<R: BufRead, S: BufRead>(
     version: u32,
     compatibility: DecodeOptions,
 ) -> Result<Vec<Component>> {
-    decode_libsvm_split_impl(train, test, options, version, compatibility, &mut || Ok(()))
+    decode_libsvm_split_impl(
+        train,
+        test,
+        options,
+        SparseRecordFormat::Libsvm(version),
+        compatibility,
+        &mut || Ok(()),
+    )
+}
+
+/// Decode train and test using the original Sector layout.
+pub fn decode_sector_split<R: BufRead, S: BufRead>(
+    train: R,
+    test: S,
+    options: &LibsvmOptions,
+    compatibility: DecodeOptions,
+    control: &mut impl Control,
+) -> Result<Vec<Component>> {
+    decode_libsvm_split_impl(
+        train,
+        test,
+        options,
+        SparseRecordFormat::Sector,
+        compatibility,
+        control,
+    )
 }
 
 fn decode_libsvm_split_impl<R: BufRead, S: BufRead>(
     train: R,
     test: S,
     options: &LibsvmOptions,
-    version: u32,
+    format: SparseRecordFormat,
     compatibility: DecodeOptions,
     control: &mut impl Control,
 ) -> Result<Vec<Component>> {
-    let mut components = decode_libsvm_impl(train, options, version, compatibility, None, control)?;
+    let mut components = decode_libsvm_impl(train, options, format, compatibility, control)?;
     for component in &mut components {
         component.name = format!("train_{}", component.name);
     }
-    let mut test = decode_libsvm_impl(test, options, version, compatibility, None, control)?;
+    let mut test = decode_libsvm_impl(test, options, format, compatibility, control)?;
     for component in &mut test {
         component.name = format!("test_{}", component.name);
     }
@@ -827,17 +910,23 @@ fn decode_libsvm_split_impl<R: BufRead, S: BufRead>(
 fn libsvm_features<'a>(
     mut fields: impl Iterator<Item = &'a str>,
     feature_count: u64,
-    version: u32,
-    index_base: u64,
+    format: SparseRecordFormat,
     compatibility: DecodeOptions,
     column_indices: &mut Vec<u64>,
     values: &mut Vec<f64>,
 ) -> Result<()> {
+    let version = format.version();
+    let index_base = format.index_base();
+    let paired = matches!(format, SparseRecordFormat::Sector);
     let mut previous = None;
     while let Some(field) = fields.next() {
-        let (index, value) = field
-            .split_once(':')
-            .ok_or_else(|| decode_error("invalid feature token"))?;
+        let (index, value) = if paired {
+            (field, "")
+        } else {
+            field
+                .split_once(':')
+                .ok_or_else(|| decode_error("invalid feature token"))?
+        };
         let index = feature_index(index)?;
         if index < index_base || index - index_base >= feature_count {
             return Err(decode_error("feature index is out of range"));
@@ -942,8 +1031,7 @@ pub fn decode_libsvm_multilabel_with_control<R: BufRead>(
         libsvm_features(
             fields,
             options.feature_count,
-            2,
-            1,
+            SparseRecordFormat::Libsvm(2),
             DecodeOptions::default(),
             &mut feature_indices,
             &mut values,
@@ -1076,8 +1164,7 @@ pub fn decode_sparse_label_join<R: BufRead>(
                 libsvm_features(
                     fields,
                     feature_count,
-                    2,
-                    1,
+                    SparseRecordFormat::Libsvm(2),
                     DecodeOptions::default(),
                     &mut indices,
                     &mut weights,

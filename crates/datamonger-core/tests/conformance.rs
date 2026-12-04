@@ -740,6 +740,57 @@ fn libsvm_v3_decodes_partial_decimals_in_labels_and_features() {
 }
 
 #[test]
+fn libsvm_sector_preserves_metadata_and_split_order() {
+    let case = document("libsvm-sector.json");
+    let options = svm_options(&case["recipe"]);
+    let input = case["input"].as_str().unwrap().as_bytes();
+    let test = case["test_input"].as_str().unwrap().as_bytes();
+    let decoded = decode_sector(input, &options, DecodeOptions::default(), &mut || Ok(())).unwrap();
+    assert_eq!(
+        hex(&canonical_sha256(&decoded).unwrap()),
+        case["expected_sha256"].as_str().unwrap()
+    );
+    let split = decode_sector_split(input, test, &options, DecodeOptions::default(), &mut || {
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(
+        hex(&canonical_sha256(&split).unwrap()),
+        case["expected_split_sha256"].as_str().unwrap()
+    );
+    assert!(decode_libsvm_version_with_control(input, &options, 3, &mut || Ok(())).is_err());
+}
+
+#[test]
+fn libsvm_sector_rejects_malformed_records() {
+    let options = svm_options(&document("libsvm-sector.json")["recipe"]);
+    for input in [
+        "7",
+        "missing 1",
+        "9223372036854775808 1",
+        "7 missing",
+        "7 1 0",
+        "7 1 0:2",
+        "7 1 -1 2",
+        "7 1 4 2",
+        "7 1 2 0 2 1",
+        "7 1 2 1 0 2",
+        "7 1 0 inf",
+    ] {
+        assert!(
+            decode_sector(
+                input.as_bytes(),
+                &options,
+                DecodeOptions::default(),
+                &mut || Ok(())
+            )
+            .is_err(),
+            "{input}"
+        );
+    }
+}
+
+#[test]
 fn libsvm_v3_rejects_malformed_pairs() {
     let options = svm_options(&document("libsvm-v3.json")["recipe"]);
     for input in [
