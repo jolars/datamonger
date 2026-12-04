@@ -59,7 +59,7 @@ def test_graph_fetch(case: dict[str, Any], compression: str, tmp_path: Path) -> 
         assert isinstance(result.data, GraphDataset)
         assert result.data.nodes["id"].tolist() == [9007199254740993, 7]
         assert result.data.edges["source"].tolist() == [9007199254740993] * 2
-    elif case["id"] == "hyperedge-list":
+    elif case["id"] == "ahorn":
         assert isinstance(result.data, HypergraphDataset)
         assert not result.data.directed
         assert result.data.nodes["id"].tolist() == ["isolate", "first", "second"]
@@ -105,10 +105,10 @@ def test_graph_verification_and_recipe(tmp_path: Path) -> None:
             "data",
             b'{"incidences":[{"node":"n","edge":1},{"node":"n","edge":1}]}',
         ),
-        ("hyperedge-list", "data", b'{"num-networks":2}\nfirst,second\n'),
-        ("hyperedge-list", "data", b"first,first\n"),
-        ("hyperedge-list", "data", b"first,second\nisolate\n"),
-        ("hyperedge-list", "data", b'first,second {"undeclared":3}\n'),
+        ("ahorn", "data", b'{"num-networks":2}\nfirst,second\n'),
+        ("ahorn", "data", b"first,first\n"),
+        ("ahorn", "data", b"first,second\nisolate\n"),
+        ("ahorn", "data", b'first,second {"undeclared":3}\n'),
     ],
 )
 def test_invalid_topology(

@@ -51,7 +51,7 @@ function _decode_setup(setup, paths)
         return _decode_rds(setup, paths[1])
     elseif setup.decoder == "sparse-label-join"
         return _decode_sparse_labels(setup, paths)
-    elseif setup.decoder in ("graph-tables", "hif", "hyperedge-list")
+    elseif setup.decoder in ("graph-tables", "hif", "ahorn")
         return _decode_graph(setup, paths)
     elseif setup.decoder == "delimited-text"
         return decode_delimited(paths[1], setup.options; compression=setup.compressions[1],

@@ -5,12 +5,12 @@ test_that("graph and HIF fetches preserve topology and verify canonical digests"
     on.exit(unlink(cache_dir, recursive = TRUE), add = TRUE)
     registry <- seed_decoder_case(case, cache_dir)
     ref <- paste0("conformance:", case$id, "@1")
-    edge_list <- identical(case$id, "hyperedge-list")
+    ahorn <- identical(case$id, "ahorn")
     fetch <- function() {
       fetch_data(ref, registry = registry, cache_dir = cache_dir,
                  offline = TRUE, return_info = TRUE)
     }
-    if (edge_list && !identical(Sys.getenv("DM_REQUIRE_HYPEREDGE_LIST"), "true")) {
+    if (ahorn && !identical(Sys.getenv("DM_REQUIRE_AHORN"), "true")) {
       result <- tryCatch(fetch(), datamonger_unsupported_decoder = identity)
       if (inherits(result, "datamonger_unsupported_decoder")) next
     } else {
@@ -23,7 +23,7 @@ test_that("graph and HIF fetches preserve topology and verify canonical digests"
       expect_s3_class(result$data, "datamonger_graph_dataset")
       expect_identical(format(result$data$nodes$id), c("9007199254740993", "7"))
       expect_equal(nrow(result$data$edges), 2L)
-    } else if (edge_list) {
+    } else if (ahorn) {
       expect_s3_class(result$data, "datamonger_hypergraph_dataset")
       expect_false(result$data$directed)
       expect_identical(result$data$nodes$id, c("isolate", "first", "second"))

@@ -540,7 +540,7 @@ def test_author_named_splits_from_shared_fixture(
 
 
 @pytest.mark.parametrize(
-    "case_id", ["graph", "hif-undirected", "hif-directed", "hyperedge-list"]
+    "case_id", ["graph", "hif-undirected", "hif-directed", "ahorn"]
 )
 def test_build_graph_manifest(
     tmp_path: Path, local_server: tuple[str, ServerState], case_id: str

@@ -554,8 +554,8 @@ fn dm_decode(
                     incidences: hif_columns(&options, "incidences")?,
                 },
             )?,
-            #[cfg(hyperedge_list)]
-            "hyperedge-list" if paths.len() == 1 => core::decode_hyperedge_list(
+            #[cfg(ahorn)]
+            "ahorn" if paths.len() == 1 => core::decode_ahorn_v1(
                 reader(&paths[0], &compressions[0])?,
                 data_type(&string(&field(&options, "node_id")?)?)?,
                 &hif_columns(&options, "nodes")?,

@@ -12,7 +12,7 @@ from datamonger._errors import UnsupportedDecoderError
 from datamonger._models import DecodedGraph, GraphDataset, HypergraphDataset
 
 _HIF_TABLES = ("nodes", "hyperedges", "incidences")
-GRAPH_DECODERS = ("graph-tables", "hif", "hyperedge-list")
+GRAPH_DECODERS = ("graph-tables", "hif", "ahorn")
 
 
 def _object(value: object, fields: set[str]) -> Mapping[str, Any]:
@@ -59,13 +59,13 @@ def validate_graph_options(
                 raise UnsupportedDecoderError(
                     "graph table format and delimiter disagree"
                 )
-    elif decoder == "hyperedge-list":
+    elif decoder == "ahorn":
         options = _object(value, {"node_id", "nodes", "hyperedges"})
         if artifacts[0].get("format") != decoder or options["node_id"] not in (
             "int64",
             "string",
         ):
-            raise UnsupportedDecoderError("invalid hyperedge-list format or node ID")
+            raise UnsupportedDecoderError("invalid AHORN format or node ID")
         return {
             **options,
             "directed": False,
@@ -112,8 +112,8 @@ def decode_graph(
         return DecodedGraph(
             GraphDataset(directed, nodes.data, edges.data), tuple(components)
         )
-    if decoder == "hyperedge-list":
-        components = _native.decode_hyperedge_list(
+    if decoder == "ahorn":
+        components = _native.decode_ahorn_v1(
             paths[0],
             compressions[0],
             options["node_id"],

@@ -304,7 +304,7 @@ fn list_attributes(columns: &mut [Component], attrs: &Map<String, Value>) -> Res
         .keys()
         .any(|key| !columns.iter().any(|column| column.name == *key))
     {
-        return Err(invalid("undeclared hyperedge-list attribute"));
+        return Err(invalid("undeclared AHORN attribute"));
     }
     for column in columns {
         push(
@@ -322,13 +322,13 @@ fn list_id(token: &str, kind: DataType) -> Result<Id<&str>> {
             .chars()
             .any(|c| c.is_control() || matches!(c, '{' | '}'))
     {
-        return Err(invalid("invalid hyperedge-list node ID"));
+        return Err(invalid("invalid AHORN node ID"));
     }
     match kind {
         DataType::Int64 => token
             .parse::<i64>()
             .map(Id::Integer)
-            .map_err(|_| invalid("expected an int64 hyperedge-list node ID")),
+            .map_err(|_| invalid("expected an int64 AHORN node ID")),
         DataType::String => Ok(Id::Text(token)),
         _ => Err(Error::new(
             ErrorKind::UnsupportedDecoder,
@@ -349,8 +349,8 @@ fn list_node(
     })
 }
 
-/// Read a single undirected hypergraph from a text list of nodes and hyperedges.
-pub fn decode_hyperedge_list(
+/// Read a single undirected hypergraph from AHORN text.
+pub fn decode_ahorn_v1(
     mut reader: impl std::io::BufRead,
     node_id: DataType,
     node_columns: &HifColumns,
@@ -374,7 +374,7 @@ pub fn decode_hyperedge_list(
             break;
         }
         let line = std::str::from_utf8(&buffer)
-            .map_err(|_| invalid("invalid UTF-8 hyperedge-list record"))?
+            .map_err(|_| invalid("invalid UTF-8 AHORN record"))?
             .trim_ascii();
         if line.is_empty() {
             continue;
@@ -389,15 +389,15 @@ pub fn decode_hyperedge_list(
             Map::new()
         } else {
             serde_json::from_str::<Map<String, Value>>(attributes)
-                .map_err(|error| invalid(&format!("invalid hyperedge-list JSON: {error}")))?
+                .map_err(|error| invalid(&format!("invalid AHORN JSON: {error}")))?
         };
         if ids.is_empty() {
             if !first_record || attrs.contains_key("num-networks") {
-                return Err(invalid("hyperedge-list supports one network"));
+                return Err(invalid("the AHORN decoder supports one network"));
             }
         } else if ids.contains(',') {
             let edge_id = i64::try_from(edges[0].values.len())
-                .map_err(|_| invalid("too many hyperedge-list edges"))?;
+                .map_err(|_| invalid("too many AHORN edges"))?;
             let edge_id = Value::from(edge_id);
             push(&mut edges[0], &edge_id, true)?;
             list_attributes(&mut edges[1..], &attrs)?;
@@ -412,13 +412,11 @@ pub fn decode_hyperedge_list(
             }
         } else {
             if !edges[0].values.is_empty() {
-                return Err(invalid(
-                    "hyperedge-list node declarations must precede edges",
-                ));
+                return Err(invalid("AHORN node declarations must precede edges"));
             }
             let (id, new) = list_node(ids, node_id, &mut known)?;
             if !new {
-                return Err(invalid("duplicate hyperedge-list node ID"));
+                return Err(invalid("duplicate AHORN node ID"));
             }
             push(&mut nodes[0], &id, true)?;
             list_attributes(&mut nodes[1..], &attrs)?;

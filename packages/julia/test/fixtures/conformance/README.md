@@ -63,7 +63,7 @@ splits. The expected bytes encode the two pairs of hand-specified sparse
 matrices under canonical form 1.
 
 `graphs.json` exercises schema 8 graph tables and HIF and the schema 13
-hyperedge list. The hyperedge-list fixture includes an isolate, an inferred
+AHORN decoder. The AHORN fixture includes an isolate, an inferred
 node, and two hyperedges with identical members. The goldens encode
 hand-specified topology columns.
 

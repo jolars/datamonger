@@ -56,7 +56,7 @@ def decode_hif(
         tuple[list[tuple[str, str]], bool],
     ],
 ) -> list[LogicalComponent]: ...
-def decode_hyperedge_list(
+def decode_ahorn_v1(
     path: Path,
     compression: str,
     node_id: str,

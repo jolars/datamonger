@@ -135,7 +135,7 @@ def test_catalog_reports_graph_and_hypergraph_structure(catalog_root: Path) -> N
     assert entries["graph"]["dimensions"][0]["edges"] == 2
     assert entries["hif-undirected"]["modality"] == "hypergraph"
     assert entries["hif-undirected"]["dimensions"][0]["hyperedges"] == 1
-    assert entries["hyperedge-list"]["dimensions"][0]["hyperedges"] == 2
+    assert entries["ahorn"]["dimensions"][0]["hyperedges"] == 2
     browser = outputs[Path("index.md")].decode()
     assert "| Structure |" in browser
     assert "150 rows · 5 columns" in browser

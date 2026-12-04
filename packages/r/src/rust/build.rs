@@ -4,7 +4,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(zip_members)");
     println!("cargo:rustc-check-cfg=cfg(xz_artifacts)");
     println!("cargo:rustc-check-cfg=cfg(npy)");
-    println!("cargo:rustc-check-cfg=cfg(hyperedge_list)");
+    println!("cargo:rustc-check-cfg=cfg(ahorn)");
     println!("cargo:rustc-check-cfg=cfg(rds)");
     println!("cargo:rustc-check-cfg=cfg(rdata)");
     println!("cargo:rustc-check-cfg=cfg(xlsx)");
@@ -54,7 +54,7 @@ fn main() {
     };
     if local_core || published_support(7) {
         println!("cargo:rustc-cfg=npy");
-        println!("cargo:rustc-cfg=hyperedge_list");
+        println!("cargo:rustc-cfg=ahorn");
         println!("cargo:rustc-cfg=delimited_v4");
         println!("cargo:rustc-cfg=parquet");
         println!("cargo:rustc-cfg=xlsx");

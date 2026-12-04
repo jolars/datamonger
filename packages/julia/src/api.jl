@@ -215,7 +215,7 @@ end
 function _validate_representation(dataset)
     representation = _require_object(get(dataset, "representation", nothing), "representation")
     decoder = get(representation, "decoder", nothing)
-    decoder in ("graph-tables", "hif", "hyperedge-list") && return _graph_setup(dataset, representation, decoder)
+    decoder in ("graph-tables", "hif", "ahorn") && return _graph_setup(dataset, representation, decoder)
     decoder == "sparse-label-join" && return _sparse_label_setup(dataset, representation)
     decoder == "npy" && return _npy_setup(dataset, representation)
     decoder in ("xlsx", "parquet") && return _file_table_setup(dataset, representation, decoder)

@@ -29,7 +29,7 @@ license:
     provides no license information.
 artifacts:
 - name: data
-  format: hyperedge-list
+  format: ahorn
   compression: gzip
   size: 1391552
   sha256: 52a53c16b25e7afc02e59544d84fe82c96f8aa6bdda107d0cd5017385a71c9ee
@@ -38,7 +38,7 @@ artifacts:
   - kind: upstream
     url: https://zenodo.org/records/17201931/files/walmart-trips.txt.gz
 representation:
-  decoder: hyperedge-list
+  decoder: ahorn
   decoder_version: 1
   inputs:
     data: data

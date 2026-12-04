@@ -221,7 +221,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
             "dm-add supports delimited-text versions 1 through 4, libsvm and "
             "libsvm-split versions 1 through 3, named-splits versions 1 and 2, "
             "and version 1 of "
-            "libsvm-multilabel, svmlight-ranking, graph-tables, hif, hyperedge-list, "
+            "libsvm-multilabel, svmlight-ranking, graph-tables, hif, ahorn, "
             "sparse-label-join, rds, rdata, xlsx, parquet, and npy"
         )
     inputs = _mapping(representation["inputs"], "representation.inputs")
@@ -258,7 +258,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
     _mapping(representation["options"], "representation.options")
     if decoder in {"rds", "rdata", "xlsx", "parquet", "npy"}:
         _prepare_representation(manifest, representation)
-    if decoder == "hyperedge-list":
+    if decoder == "ahorn":
         _prepare_graph_representation(decoder, manifest, representation)
     return manifest
 

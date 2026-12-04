@@ -412,13 +412,13 @@ function _native_decode_hif(path::String, compression, directed, node_id, edge_i
     return _with_native_result(_native_components, result)
 end
 
-function _native_decode_hyperedge_list(path::String, compression, node_id, nodes, hyperedges)
+function _native_decode_ahorn_v1(path::String, compression, node_id, nodes, hyperedges)
     roots = Any[]
     node_columns = _native_hif_columns(nodes..., roots)
     edge_columns = _native_hif_columns(hyperedges..., roots)
     path = _archive_artifact_path(path, compression)
     result = GC.@preserve path roots ccall(
-        _native_symbol(:dm_decode_hyperedge_list_v1), Ptr{Cvoid},
+        _native_symbol(:dm_decode_ahorn_v1), Ptr{Cvoid},
         (_NativeArtifact, UInt32, _NativeHifColumns, _NativeHifColumns),
         _native_artifact(path, compression), _NATIVE_TYPES[node_id], node_columns, edge_columns,
     )

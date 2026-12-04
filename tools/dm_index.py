@@ -289,17 +289,17 @@ def _validate_graph_components(
         ):
             raise ValueError("invalid graph key columns")
     else:
-        edge_list = decoder == "hyperedge-list"
-        edge_id = "int64" if edge_list else options["edge_id"]
+        ahorn = decoder == "ahorn"
+        edge_id = "int64" if ahorn else options["edge_id"]
         roles = ("nodes", "hyperedges", "incidences")
         tables = {
             "nodes": [("id", options["node_id"])],
             "hyperedges": [("id", edge_id)],
             "incidences": [("node", options["node_id"]), ("edge", edge_id)],
         }
-        if not edge_list and options["directed"]:
+        if not ahorn and options["directed"]:
             tables["incidences"].append(("direction", "string"))
-        for role in roles[:2] if edge_list else roles:
+        for role in roles[:2] if ahorn else roles:
             recipe = options[role]
             if recipe["weight"]:
                 tables[role].append(("weight", "float64"))
@@ -447,7 +447,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             raise ValueError("NumPy inputs must match the declared component names")
         if any(artifact_by_name[name]["format"] != "npy" for name in inputs.values()):
             raise ValueError("NumPy inputs require NPY artifacts")
-    elif decoder in {"rds", "rdata", "hif", "hyperedge-list"}:
+    elif decoder in {"rds", "rdata", "hif", "ahorn"}:
         if artifact_by_name[inputs["data"]]["format"] != decoder:
             raise ValueError(f"{decoder} requires an artifact of the same format")
     else:
@@ -490,7 +490,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
     if len(verification_keys) != len(set(verification_keys)):
         raise ValueError("verification records must be unique")
 
-    if decoder in {"graph-tables", "hif", "hyperedge-list"}:
+    if decoder in {"graph-tables", "hif", "ahorn"}:
         _validate_graph_components(decoder, options, component_records)
     elif decoder == "sparse-label-join":
         join_components: list[dict[str, Any]] = []

@@ -369,10 +369,10 @@ fn validate_index_semantics(index: &Value) -> Result<()> {
                     "NumPy inputs require NPY artifacts",
                 ));
             }
-            if representation["decoder"] == "hyperedge-list" && **format != "hyperedge-list" {
+            if representation["decoder"] == "ahorn" && **format != "ahorn" {
                 return Err(Error::new(
                     "unsupported-registry",
-                    "hyperedge-list decoder requires a hyperedge-list artifact",
+                    "the AHORN decoder requires an AHORN artifact",
                 ));
             }
             let recipe = match (
@@ -666,7 +666,7 @@ mod tests {
             serde_json::from_str(include_str!("../../../tests/conformance/graphs.json")).unwrap();
         let datasets = index["datasets"].as_array_mut().unwrap();
         let cases = fixture["cases"].as_array().unwrap();
-        for case in cases.iter().filter(|case| case["id"] != "hyperedge-list") {
+        for case in cases.iter().filter(|case| case["id"] != "ahorn") {
             datasets.push(case["manifest"].clone());
         }
 
@@ -677,14 +677,11 @@ mod tests {
         index["schema_version"] = json!(7);
         assert!(validate_schema(&index, "index").is_err());
 
-        let edge_list = cases
-            .iter()
-            .find(|case| case["id"] == "hyperedge-list")
-            .unwrap();
+        let ahorn = cases.iter().find(|case| case["id"] == "ahorn").unwrap();
         index["datasets"]
             .as_array_mut()
             .unwrap()
-            .push(edge_list["manifest"].clone());
+            .push(ahorn["manifest"].clone());
         index["schema_version"] = json!(12);
         assert!(validate_schema(&index, "index").is_err());
         index["schema_version"] = json!(13);

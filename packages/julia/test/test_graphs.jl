@@ -5,11 +5,11 @@
             registry = seed_split_case(case, cache_dir)
             reference = "conformance:$(case["id"])@1"
             Datamonger._native_symbol(:dm_abi_version)
-            edge_list = case["id"] == "hyperedge-list"
+            ahorn = case["id"] == "ahorn"
             symbol = case["id"] == "graph" ? :dm_assemble_graph :
-                edge_list ? :dm_decode_hyperedge_list_v1 : :dm_decode_hif
+                ahorn ? :dm_decode_ahorn_v1 : :dm_decode_hif
             if Datamonger.Libdl.dlsym_e(Datamonger._NATIVE_LIBRARY[], symbol) == C_NULL
-                edge_list && @test get(ENV, "DM_REQUIRE_HYPEREDGE_LIST", "") != "true"
+                ahorn && @test get(ENV, "DM_REQUIRE_AHORN", "") != "true"
                 @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
                 return
             end
@@ -20,7 +20,7 @@
                 @test result.data isa GraphDataset
                 @test result.data.nodes.id == [9007199254740993, 7]
                 @test result.data.edges.source == fill(9007199254740993, 2)
-            elseif edge_list
+            elseif ahorn
                 @test result.data isa HypergraphDataset
                 @test !result.data.directed
                 @test result.data.nodes.id == ["isolate", "first", "second"]

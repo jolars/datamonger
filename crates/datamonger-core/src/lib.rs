@@ -51,7 +51,7 @@ pub use decode::{
 };
 pub use error::{Error, ErrorKind, Result};
 pub use graph::{
-    assemble_graph, assemble_hypergraph, decode_hif, decode_hyperedge_list, HifColumns, HifOptions,
+    assemble_graph, assemble_hypergraph, decode_ahorn_v1, decode_hif, HifColumns, HifOptions,
 };
 pub use model::{Component, DataType, Shape, Values};
 pub use npy::{decode_npy_v1, NpyOptions};

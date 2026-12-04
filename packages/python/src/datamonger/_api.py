@@ -598,8 +598,8 @@ def _prepare_graph_representation(
         or (type(decoder_version) is not int or decoder_version != 1)
     ):
         raise UnsupportedDecoderError("graph and HIF recipes require manifest schema 8")
-    if decoder == "hyperedge-list" and dataset.get("schema_version") != 13:
-        raise UnsupportedDecoderError("hyperedge-list requires manifest schema 13")
+    if decoder == "ahorn" and dataset.get("schema_version") != 13:
+        raise UnsupportedDecoderError("AHORN requires manifest schema 13")
     roles = ("nodes", "edges") if decoder == "graph-tables" else ("data",)
     artifacts = _artifacts_for_representation(dataset, representation, roles)
     options = validate_graph_options(decoder, representation.get("options"), artifacts)

@@ -459,13 +459,12 @@ then `edges/` for graphs or `hyperedges/` and `incidences/` for hypergraphs.
 Public tables expose the original column names. Turning off decoded verification
 still requires verified artifact bytes and valid topology.
 
-## Hyperedge list version 1
+## AHORN decoder version 1
 
-Manifest schema 13 supports `hyperedge-list` version 1 for undirected
-hypergraphs. The sole input role is `data`, with artifact format
-`hyperedge-list`. This layout covers single-network [AHORN text
-files](https://ahorn.rwth-aachen.de/about/format/) with two or more members per
-hyperedge.
+Manifest schema 13 supports `ahorn` version 1 for undirected hypergraphs. Use
+the `data` input role and the `ahorn` artifact format for single-network
+[AHORN text files](https://ahorn.rwth-aachen.de/about/format/) with two or
+more members per hyperedge.
 
 The recipe declares `node_id` as `int64` or `string` and supplies `nodes` and
 `hyperedges` column specifications in the same form as [HIF](#hif). The reader

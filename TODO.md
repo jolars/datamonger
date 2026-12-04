@@ -51,7 +51,7 @@
 - [ ] Support native list columns for legal text and multilabel targets in
   Parquet. Cover ECtHR paragraph and label lists and EUR-LEX label lists.
   [LexGLUE schema](https://huggingface.co/datasets/coastalcph/lex_glue#dataset-structure)
-- [x] Decode the pinned Walmart Trips deposit with the hyperedge-list reader.
+- [x] Decode the pinned Walmart Trips deposit with the AHORN reader.
   Preserve repeated baskets and product department labels.
   [Walmart Trips](https://doi.org/10.5281/zenodo.17201931)
 - [ ] If LargeST needs direct upstream decoding, read the HDF5 traffic

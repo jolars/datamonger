@@ -12,12 +12,12 @@ use std::ptr;
 use std::slice;
 
 use datamonger_core::{
-    artifact_reader, assemble_graph, assemble_hypergraph, canonical_sha256,
-    decode_delimited_with_layout, decode_hif, decode_hyperedge_list,
-    decode_libsvm_split_version_with_options, decode_libsvm_version_with_options,
-    decode_literal_tsv_with_control, decode_sector, decode_sector_split, write_canonical, Column,
-    Component, Compression, DataType, DecodeOptions, DelimitedLayout, DelimitedOptions, Error,
-    ErrorKind, HifColumns, HifOptions, LabelType, LibsvmOptions, Result, Shape, Values,
+    artifact_reader, assemble_graph, assemble_hypergraph, canonical_sha256, decode_ahorn_v1,
+    decode_delimited_with_layout, decode_hif, decode_libsvm_split_version_with_options,
+    decode_libsvm_version_with_options, decode_literal_tsv_with_control, decode_sector,
+    decode_sector_split, write_canonical, Column, Component, Compression, DataType, DecodeOptions,
+    DelimitedLayout, DelimitedOptions, Error, ErrorKind, HifColumns, HifOptions, LabelType,
+    LibsvmOptions, Result, Shape, Values,
 };
 
 const JULIA_NUMBERS: DecodeOptions = DecodeOptions {
@@ -738,14 +738,14 @@ pub unsafe extern "C" fn dm_decode_hif(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn dm_decode_hyperedge_list_v1(
+pub unsafe extern "C" fn dm_decode_ahorn_v1(
     artifact: DmArtifact,
     node_id: u32,
     nodes: DmHifColumns,
     hyperedges: DmHifColumns,
 ) -> *mut DmResult {
     boundary(|| {
-        Ok(DmResult::new(decode_hyperedge_list(
+        Ok(DmResult::new(decode_ahorn_v1(
             std::io::BufReader::new(unsafe { reader(artifact)? }),
             data_type(node_id, ErrorKind::UnsupportedDecoder)?,
             &unsafe { hif_columns(nodes)? },

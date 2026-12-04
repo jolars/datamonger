@@ -457,7 +457,7 @@
             "xlsx",
             "parquet",
             "npy",
-            "hyperedge-list"
+            "ahorn"
           ]
         },
         "compression": {
@@ -907,7 +907,7 @@
             "xlsx",
             "parquet",
             "npy",
-            "hyperedge-list"
+            "ahorn"
           ]
         },
         "decoder_version": {
@@ -1271,7 +1271,7 @@
           "if": {
             "properties": {
               "decoder": {
-                "const": "hyperedge-list"
+                "const": "ahorn"
               }
             }
           },
@@ -2692,7 +2692,7 @@
               "decoder": {
                 "enum": [
                   "hif",
-                  "hyperedge-list"
+                  "ahorn"
                 ]
               }
             }
@@ -2707,7 +2707,7 @@
                 "not": {
                   "enum": [
                     "hif",
-                    "hyperedge-list"
+                    "ahorn"
                   ]
                 }
               }

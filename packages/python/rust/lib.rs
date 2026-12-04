@@ -723,7 +723,7 @@ fn decode_hif(
 }
 
 #[pyfunction]
-fn decode_hyperedge_list(
+fn decode_ahorn_v1(
     py: Python<'_>,
     path: PathBuf,
     compression: &str,
@@ -737,7 +737,7 @@ fn decode_hyperedge_list(
     let components = run(py, |control| {
         reader(path, compression, control)
             .and_then(|reader| {
-                core::decode_hyperedge_list(reader, node_id, &nodes, &hyperedges, &mut || {
+                core::decode_ahorn_v1(reader, node_id, &nodes, &hyperedges, &mut || {
                     control.checkpoint()
                 })
             })
@@ -794,7 +794,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(decode_parquet_v1, module)?)?;
     module.add_function(wrap_pyfunction!(decode_rdata_v1, module)?)?;
     module.add_function(wrap_pyfunction!(decode_hif, module)?)?;
-    module.add_function(wrap_pyfunction!(decode_hyperedge_list, module)?)?;
+    module.add_function(wrap_pyfunction!(decode_ahorn_v1, module)?)?;
     module.add_function(wrap_pyfunction!(decode_delimited, module)?)?;
     module.add_function(wrap_pyfunction!(decode_libsvm, module)?)?;
     module.add_function(wrap_pyfunction!(validate_zip_member, module)?)?;
