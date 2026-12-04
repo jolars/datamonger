@@ -25,6 +25,7 @@ mod graph;
 mod model;
 mod parquet;
 mod rds;
+mod tar;
 mod xlsx;
 
 pub use canonical::{
@@ -51,6 +52,7 @@ pub use graph::{assemble_graph, assemble_hypergraph, decode_hif, HifColumns, Hif
 pub use model::{Component, DataType, Shape, Values};
 pub use parquet::{decode_parquet_v1, ParquetOptions};
 pub use rds::{decode_rdata_v1, decode_rds_v1, RDataOptions, RdsOptions};
+pub use tar::tar_member_reader;
 pub use xlsx::{decode_xlsx_v1, XlsxOptions};
 
 /// A caller-supplied cancellation checkpoint. Implementations must return errors

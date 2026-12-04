@@ -705,24 +705,38 @@ fn libsvm_v2_shared_canonical_digest() {
 }
 
 #[test]
-fn xz_libsvm_shared_canonical_digest() {
-    let case = document("xz-artifact.json");
-    let representation = &case["manifest"]["representation"];
-    let path = fixtures().join(case["artifact_paths"]["data"].as_str().unwrap());
-    let source = File::open(path).unwrap();
-    let components = decode_libsvm_version_with_control(
-        artifact_reader(source, Compression::Xz),
-        &svm_options(&representation["options"]),
-        2,
-        &mut || Ok(()),
-    )
-    .unwrap();
-    assert_eq!(
-        hex(&canonical_sha256(&components).unwrap()),
-        representation["expect"]["verification"][0]["digest"]
-            .as_str()
-            .unwrap()
-    );
+fn compressed_libsvm_shared_canonical_digest() {
+    let xz = document("xz-artifact.json");
+    let tar = document("tar-members.json");
+    for case in std::iter::once(&xz).chain(tar["cases"].as_array().unwrap()) {
+        let representation = &case["manifest"]["representation"];
+        let artifact = &case["manifest"]["artifacts"][0];
+        let path = fixtures().join(case["artifact_paths"]["data"].as_str().unwrap());
+        let compression = match artifact["compression"].as_str().unwrap() {
+            "xz" | "tar.xz" => Compression::Xz,
+            "tar.bz2" => Compression::Bzip2,
+            other => panic!("unexpected compression {other}"),
+        };
+        let source = artifact_reader(File::open(path).unwrap(), compression);
+        let source = if let Some(member) = artifact["member"].as_str() {
+            datamonger_core::tar_member_reader(source, member, &mut || Ok(())).unwrap()
+        } else {
+            source
+        };
+        let components = decode_libsvm_version_with_control(
+            source,
+            &svm_options(&representation["options"]),
+            2,
+            &mut || Ok(()),
+        )
+        .unwrap();
+        assert_eq!(
+            hex(&canonical_sha256(&components).unwrap()),
+            representation["expect"]["verification"][0]["digest"]
+                .as_str()
+                .unwrap()
+        );
+    }
 }
 
 #[test]

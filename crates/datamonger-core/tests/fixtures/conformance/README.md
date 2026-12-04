@@ -40,6 +40,10 @@ according to the named splits section in `spec/decoders.md`.
 `xz-artifact.json` wraps the small LIBSVM fixture in XZ and retains its
 canonical digest.
 
+`tar-members.json` wraps the same LIBSVM fixture in three small GNU TAR
+archives modeled on the two Criteo releases and the per-day URL release.
+The `criteo-tb.tar.xz` fixture encodes the selected member size in GNU base-256.
+
 `libsvm-v2.json` adds explicit positive, negative, and underflowed zeros to the
 small LIBSVM fixture. All four decoders must reproduce the existing fixture's
 canonical-form 1 digest after omitting these entries. Decoder v1 continues to
