@@ -71,3 +71,7 @@ artifacts were generated with R `save()` using the table and arrays from
 the corresponding RDS fixtures, with a named list before the selected
 object and an integer after it. Their canonical digests match the RDS
 goldens.
+
+`xlsx.json` exercises a named sheet, the 1904 calendar, source row
+positions, blank cells, rich text, explicit empty strings, and cached
+formula values. Its digest uses the independent Python canonical encoder.

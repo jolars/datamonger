@@ -452,7 +452,8 @@
             "id-sparse",
             "label-assignments",
             "rds",
-            "rdata"
+            "rdata",
+            "xlsx"
           ]
         },
         "compression": {
@@ -539,6 +540,22 @@
               "required": [
                 "member"
               ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "xlsx"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compression": {
+                "const": "none"
+              }
             }
           }
         }
@@ -810,7 +827,8 @@
             "hif",
             "sparse-label-join",
             "rds",
-            "rdata"
+            "rdata",
+            "xlsx"
           ]
         },
         "decoder_version": {
@@ -1476,6 +1494,94 @@
                     }
                   }
                 ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "xlsx"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "type": "object",
+                "required": [
+                  "data"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000]+$"
+                  }
+                }
+              },
+              "options": {
+                "type": "object",
+                "required": [
+                  "sheet",
+                  "columns"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "sheet": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000]+$"
+                  },
+                  "columns": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 16384,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "type"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000]+$"
+                        },
+                        "type": {
+                          "enum": [
+                            "string",
+                            "int64",
+                            "float64",
+                            "bool"
+                          ]
+                        },
+                        "format": {
+                          "const": "excel-datetime"
+                        }
+                      },
+                      "if": {
+                        "required": [
+                          "format"
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "type": {
+                            "const": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -2236,7 +2342,8 @@
               "decoder": {
                 "enum": [
                   "rds",
-                  "rdata"
+                  "rdata",
+                  "xlsx"
                 ]
               }
             }

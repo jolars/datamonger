@@ -499,3 +499,31 @@ options:
 The workspace must use the serialized data records supported by RDS version 1.
 The decoder reads every entry and checks the end of the stream. The selected
 components determine the canonical digest.
+
+## XLSX version 1
+
+Manifest schema 13 supports `xlsx` decoder version 1 for tabular datasets.
+The only input role is `data`. Its artifact has format `xlsx` and compression
+`none`. The workbook itself is a ZIP package.
+
+The options are `sheet` and `columns`. The sheet name is exact and
+case-sensitive. The first row, starting at A1, must match the declared column
+names in order. Declare each column with a unique `name` and a logical
+`type` of `string`, `int64`, `float64`, or `bool`. The decoder emits
+one vector per column. Data rows follow worksheet order through the last
+populated row. Missing cells and interior blank rows produce nulls. A stored
+empty string is a valid string. Populated cells outside the declared width
+are errors.
+
+String columns decode SpreadsheetML string escapes, retain whitespace, and
+render finite numeric cells as decimal text. Numeric columns require numeric cells.
+`int64` requires a whole number in range. Boolean columns use Excel boolean
+cells. Formula cells use their stored values. Excel error cells fail decoding.
+
+A string column may declare `format: excel-datetime`. Numeric cells in that
+column are Excel date serials. The decoder uses the workbook's 1900 or 1904
+date system and rounds to milliseconds. The Gregorian date and time are
+formatted as timezone-free ISO 8601 strings. Day 60 in the 1900 system is
+invalid because it has no Gregorian date. A cell stored as an ISO date or date
+and time keeps its local clock value, drops any UTC offset, and rounds to
+milliseconds. A date alone starts at midnight.
