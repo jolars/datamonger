@@ -120,6 +120,33 @@ def test_headerless_named_split_public_fetch(tmp_path: Path) -> None:
     )
 
 
+def test_libsvm_v3_named_split_public_fetch(tmp_path: Path) -> None:
+    case = copy.deepcopy(DOCUMENT["cases"][0])
+    grammar = json.loads((CORPUS / "libsvm-v3.json").read_bytes())
+    source = tmp_path / "train.libsvm"
+    source.write_bytes(grammar["input"].encode("ascii"))
+    case["artifact_paths"]["artifact-0"] = source
+    dataset = case["manifest"]
+    dataset["representation"]["options"]["splits"][0]["decoder_version"] = 3
+    dataset["schema_version"] = 12
+    with pytest.raises(ValueError):
+        dm_index.validate_manifest(dataset)
+    dataset["schema_version"] = 13
+    dm_index.validate_manifest(dataset)
+    registry = seed(case, tmp_path)
+    result = fetch_data(
+        "conformance:three-provider-splits@1",
+        registry=registry,
+        cache_dir=tmp_path,
+        offline=True,
+        return_info=True,
+    )
+    assert (
+        result.info.canonical_digest
+        == hashlib.sha256(bytes.fromhex(case["expected_hex"])).hexdigest()
+    )
+
+
 @pytest.mark.parametrize("case", DOCUMENT["cases"], ids=lambda c: c["id"])
 @pytest.mark.parametrize("compression", ["none", "gzip", "bzip2"])
 def test_named_splits_public_fetch(

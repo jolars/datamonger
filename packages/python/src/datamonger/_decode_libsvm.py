@@ -1,4 +1,4 @@
-"""LIBSVM and SVMLight versions 1 and 2 decoding through datamonger-core."""
+"""LIBSVM and SVMLight decoding through datamonger-core."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def decode_libsvm(
     decoder_version: int = 1,
     compute_digest: bool = False,
 ) -> DecodedSparseDataset:
-    """Decode a strict LIBSVM or SVMLight version 1 or 2 representation."""
+    """Decode a LIBSVM or SVMLight representation using the declared version."""
 
     components, digest = _native.decode_libsvm(
         (Path(path), compression),

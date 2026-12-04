@@ -672,7 +672,9 @@ def _prepare_representation(
             options,
             tuple(_artifact_compression(artifact) for artifact in artifacts),
         )
-    supported_versions = (1, 2, 3) if decoder == "delimited-text" else (1, 2)
+    supported_versions = (
+        (1, 2, 3) if decoder in ("delimited-text", "libsvm", "libsvm-split") else (1, 2)
+    )
     if (
         type(decoder_version) is not int
         or decoder_version not in supported_versions
@@ -692,10 +694,13 @@ def _prepare_representation(
             "decoder version 2 requires manifest schema 5 or later"
         )
 
-    if decoder_version == 3 and schema_version not in (10, 11, 12, 13):
-        raise UnsupportedDecoderError(
-            "delimited-text version 3 requires manifest schema 10"
-        )
+    if decoder_version == 3:
+        if decoder == "delimited-text" and schema_version not in (10, 11, 12, 13):
+            raise UnsupportedDecoderError(
+                "delimited-text version 3 requires manifest schema 10"
+            )
+        if decoder != "delimited-text" and schema_version != 13:
+            raise UnsupportedDecoderError("LIBSVM v3 requires manifest schema 13")
 
     if decoder == "libsvm-multilabel" and (
         decoder_version != 1 or schema_version not in (6, 7, 8, 9, 10, 11, 12, 13)
