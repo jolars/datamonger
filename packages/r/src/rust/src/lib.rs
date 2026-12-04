@@ -523,6 +523,21 @@ fn dm_decode(
                 )?
             }
             #[cfg(local_core_v2)]
+            "sector" => core::decode_sector(
+                reader(&paths[0], &compressions[0])?,
+                &libsvm_options(&options)?,
+                core::DecodeOptions::default(),
+                &mut control,
+            )?,
+            #[cfg(local_core_v2)]
+            "sector-split" if paths.len() == 2 => core::decode_sector_split(
+                reader(&paths[0], &compressions[0])?,
+                reader(&paths[1], &compressions[1])?,
+                &libsvm_options(&options)?,
+                core::DecodeOptions::default(),
+                &mut control,
+            )?,
+            #[cfg(local_core_v2)]
             "libsvm-v2" | "libsvm-v3" => core::decode_libsvm_version_with_control(
                 reader(&paths[0], &compressions[0])?,
                 &libsvm_options(&options)?,

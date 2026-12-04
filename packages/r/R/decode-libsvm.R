@@ -1,20 +1,24 @@
-.validate_libsvm_options <- function(options) {
-  .require_exact_fields(
-    options,
-    c(
-      "index_base",
-      "feature_count",
-      "duplicate_features",
-      "label_type",
-      "row_order",
-      "target_name"
-    ),
-    "LIBSVM options",
-    "datamonger_unsupported_decoder"
+.validate_libsvm_options <- function(options, decoder_version = 1L) {
+  fields <- c(
+    "index_base",
+    "feature_count",
+    "duplicate_features",
+    "label_type",
+    "row_order",
+    "target_name"
   )
+  sector <- "layout" %in% names(options)
+  if (sector) {
+    if (decoder_version != 3L || !identical(options$layout, "sector")) {
+      .abort_category("unsupported-decoder", "layout must be sector with LIBSVM v3")
+    }
+    fields <- c(fields, "layout")
+  }
+  .require_exact_fields(options, fields, "LIBSVM options", "datamonger_unsupported_decoder")
 
+  index_base <- if (sector) 0L else 1L
   if (
-    !identical(options$index_base, 1L) ||
+    !identical(options$index_base, index_base) ||
       !identical(options$duplicate_features, "error") ||
       !.is_scalar_character(options$label_type) ||
       !(options$label_type %in% c("int64", "float64")) ||
@@ -22,6 +26,7 @@
       !.is_scalar_character(options$target_name) ||
       !nzchar(options$target_name) ||
       identical(options$target_name, "features") ||
+      (sector && identical(options$target_name, "metadata")) ||
       !.is_exact_number(options$feature_count, minimum = 1)
   ) {
     .abort_category("unsupported-decoder", "unsupported LIBSVM recipe")
@@ -32,7 +37,7 @@
 
 .sparse_data <- function(components) {
   features <- components[[1]]
-  structure(
+  data <- structure(
     list(
       features = .native_sparse_matrix(
         features$rows,
@@ -45,6 +50,10 @@
     ),
     class = "datamonger_sparse_dataset"
   )
+  if (length(components) == 3L) {
+    data$metadata <- .public_vector(components[[3]])
+  }
+  data
 }
 
 .decode_libsvm <- function(
@@ -61,9 +70,14 @@
   ) {
     .abort_category("unsupported-decoder", "unsupported LIBSVM version")
   }
-  options <- .validate_libsvm_options(options)
+  options <- .validate_libsvm_options(options, decoder_version)
+  decoder <- if (identical(options$layout, "sector")) {
+    "sector"
+  } else {
+    c("libsvm", "libsvm-v2", "libsvm-v3")[[decoder_version]]
+  }
   decoded <- .native_result(dm_decode(
-    c("libsvm", "libsvm-v2", "libsvm-v3")[[decoder_version]],
+    decoder,
     path,
     compression,
     options,
@@ -89,18 +103,25 @@
   ) {
     .abort_category("unsupported-decoder", "unsupported LIBSVM version")
   }
-  options <- .validate_libsvm_options(options)
+  options <- .validate_libsvm_options(options, decoder_version)
+  sector <- identical(options$layout, "sector")
+  decoder <- if (sector) {
+    "sector-split"
+  } else {
+    c("libsvm-split", "libsvm-split-v2", "libsvm-split-v3")[[decoder_version]]
+  }
   decoded <- .native_result(dm_decode(
-    c("libsvm-split", "libsvm-split-v2", "libsvm-split-v3")[[decoder_version]],
+    decoder,
     c(train_path, test_path),
     c(train_compression, test_compression),
     options,
     hash
   ))
+  width <- if (sector) 3L else 2L
   decoded$data <- structure(
     list(
-      train = .sparse_data(decoded$components[1:2]),
-      test = .sparse_data(decoded$components[3:4])
+      train = .sparse_data(decoded$components[seq_len(width)]),
+      test = .sparse_data(decoded$components[width + seq_len(width)])
     ),
     class = "datamonger_sparse_dataset_split"
   )
@@ -169,7 +190,7 @@
     options,
     hash
   ))
-  data <- .sparse_data(decoded$components)
+  data <- .sparse_data(decoded$components[1:2])
   data$query_id <- .public_vector(decoded$components[[3]])
   class(data) <- "datamonger_ranking_sparse_dataset"
   decoded$data <- data

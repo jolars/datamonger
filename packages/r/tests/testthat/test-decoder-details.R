@@ -261,6 +261,26 @@ test_that("LIBSVM v3 follows the shared grammar and requires native support", {
   }
 })
 
+test_that("original Sector records retain row metadata", {
+  skip_if(
+    !dm_internal("dm_supports_libsvm_v3")() &&
+      !identical(Sys.getenv("DM_REQUIRE_LIBSVM_V3"), "true"),
+    "Requires the updated core."
+  )
+  case <- read_fixture_json("conformance", "libsvm-sector.json")
+  train <- write_text(case$input)
+  test <- write_text(case$test_input)
+  digest <- dm_internal(".canonical_sha256")
+  actual <- dm_internal(".decode_libsvm")(train, case$recipe, decoder_version = 3L)
+  expect_identical(format(actual$data$metadata), c("7", "-9", "9223372036854775807"))
+  expect_identical(format(actual$data$response), c("1", "-1", "2"))
+  expect_identical(digest(actual$components), case$expected_sha256)
+  split <- dm_internal(".decode_libsvm_split")(train, test, case$recipe, decoder_version = 3L)
+  expect_identical(split$data$train$metadata, actual$data$metadata)
+  expect_identical(format(split$data$test$metadata), "42")
+  expect_identical(digest(split$components), case$expected_split_sha256)
+})
+
 test_that("multilabel LIBSVM uses declared indicator columns", {
   skip_if(
     !dm_internal("dm_supports_libsvm_multilabel")(),
