@@ -31,7 +31,7 @@ from datamonger._errors import (
     UnsupportedDecoderError,
     UnsupportedRegistryError,
 )
-from datamonger._graphs import decode_graph
+from datamonger._graphs import GRAPH_DECODERS, decode_graph
 from datamonger._models import (
     DecodedArrays,
     DecodedGraph,
@@ -349,7 +349,7 @@ def _decode_dataset(
             children.append(child)
         decoded = assemble_splits(recipes, children)
     else:
-        is_graph = decoder in ("graph-tables", "hif")
+        is_graph = decoder in GRAPH_DECODERS
         if is_graph:
             decoder, artifacts, options, compressions = _prepare_graph_representation(
                 cast(str, decoder), dataset, representation

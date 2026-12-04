@@ -30,7 +30,7 @@ from datamonger._api import (
 from datamonger._cache import DownloadedFile, download_unverified
 from datamonger._canonical import canonical_sha256
 from datamonger._errors import DatamongerError
-from datamonger._graphs import decode_graph
+from datamonger._graphs import GRAPH_DECODERS, decode_graph
 from datamonger._models import (
     DecodedArrays,
     DecodedGraph,
@@ -62,8 +62,7 @@ _SUPPORTED_DECODERS = {
     "libsvm-multilabel",
     "svmlight-ranking",
     "named-splits",
-    "graph-tables",
-    "hif",
+    *GRAPH_DECODERS,
     "sparse-label-join",
     "rds",
     "rdata",
@@ -208,8 +207,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
             in {
                 "libsvm-multilabel",
                 "svmlight-ranking",
-                "graph-tables",
-                "hif",
+                *GRAPH_DECODERS,
                 "sparse-label-join",
                 "rds",
                 "rdata",
@@ -223,7 +221,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
             "dm-add supports delimited-text versions 1 through 4, libsvm and "
             "libsvm-split versions 1 through 3, named-splits versions 1 and 2, "
             "and version 1 of "
-            "libsvm-multilabel, svmlight-ranking, graph-tables, hif, "
+            "libsvm-multilabel, svmlight-ranking, graph-tables, hif, hyperedge-list, "
             "sparse-label-join, rds, rdata, xlsx, parquet, and npy"
         )
     inputs = _mapping(representation["inputs"], "representation.inputs")
@@ -260,6 +258,8 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
     _mapping(representation["options"], "representation.options")
     if decoder in {"rds", "rdata", "xlsx", "parquet", "npy"}:
         _prepare_representation(manifest, representation)
+    if decoder == "hyperedge-list":
+        _prepare_graph_representation(decoder, manifest, representation)
     return manifest
 
 
@@ -411,7 +411,7 @@ def _decode(
         )
         paths = [artifacts[artifact["name"]].path for artifact in selected]
         return decode_sparse_labels(paths, options, compressions)
-    if decoder in {"graph-tables", "hif"}:
+    if decoder in GRAPH_DECODERS:
         decoder, selected, options, compressions = _prepare_graph_representation(
             decoder, manifest, representation
         )

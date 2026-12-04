@@ -432,7 +432,7 @@ def test_canary_verifies_named_splits_from_shared_fixture(
     )
 
 
-def test_canary_verifies_schema_8_graphs(
+def test_canary_verifies_graphs(
     tmp_path: Path, local_server: tuple[str, ServerState]
 ) -> None:
     corpus = ROOT / "tests/conformance"
@@ -449,7 +449,7 @@ def test_canary_verifies_schema_8_graphs(
                 (corpus / case["artifact_paths"][name]).read_bytes()
             )
             artifact["downloads"] = [{"kind": "upstream", "url": base_url + route}]
-    selector = _selector(tmp_path, base_url, state, datasets, schema_version=8)
+    selector = _selector(tmp_path, base_url, state, datasets, schema_version=13)
     result = dm_canary.check(selector, root=ROOT)
     assert result.ok, result.render_markdown()
     assert sum(check.kind == "dataset" for check in result.checks) == len(cases)

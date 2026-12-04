@@ -539,8 +539,10 @@ def test_author_named_splits_from_shared_fixture(
     assert expected["components"][-1]["name"] in result.report
 
 
-@pytest.mark.parametrize("case_id", ["graph", "hif-undirected", "hif-directed"])
-def test_build_schema_8_graph_manifest(
+@pytest.mark.parametrize(
+    "case_id", ["graph", "hif-undirected", "hif-directed", "hyperedge-list"]
+)
+def test_build_graph_manifest(
     tmp_path: Path, local_server: tuple[str, ServerState], case_id: str
 ) -> None:
     corpus = ROOT / "tests/conformance"

@@ -118,7 +118,7 @@ def test_counts_follow_tasks_and_splits(catalog_root: Path) -> None:
 
 def test_catalog_reports_graph_and_hypergraph_structure(catalog_root: Path) -> None:
     index = read_index(catalog_root)
-    index["schema_version"] = 8
+    index["schema_version"] = 13
     graphs = json.loads((ROOT / "tests/conformance/graphs.json").read_bytes())
     for case in graphs["cases"]:
         manifest = case["manifest"]
@@ -135,6 +135,7 @@ def test_catalog_reports_graph_and_hypergraph_structure(catalog_root: Path) -> N
     assert entries["graph"]["dimensions"][0]["edges"] == 2
     assert entries["hif-undirected"]["modality"] == "hypergraph"
     assert entries["hif-undirected"]["dimensions"][0]["hyperedges"] == 1
+    assert entries["hyperedge-list"]["dimensions"][0]["hyperedges"] == 2
     browser = outputs[Path("index.md")].decode()
     assert "| Structure |" in browser
     assert "150 rows · 5 columns" in browser
@@ -439,9 +440,9 @@ def test_removes_only_previously_generated_files(catalog_root: Path) -> None:
     assert authored.read_text() == "Retain this file."
 
 
-def test_catalog_renders_schema_8_graphs(catalog_root: Path) -> None:
+def test_catalog_renders_graphs(catalog_root: Path) -> None:
     index = read_index(catalog_root)
-    index["schema_version"] = 8
+    index["schema_version"] = 13
     cases = json.loads((ROOT / "tests/conformance/graphs.json").read_bytes())["cases"]
     for case in cases:
         manifest = case["manifest"]
