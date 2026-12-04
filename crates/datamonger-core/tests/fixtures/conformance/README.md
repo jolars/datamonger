@@ -76,6 +76,11 @@ schema 10 registry. Its semicolon-delimited artifact has two preamble lines
 and no header. It decodes to the same typed columns and canonical digest as
 `mixed.csv`.
 
+`literal-tabs.json` exercises delimited text version 4 through a schema 13
+registry. The headerless artifact follows the documented EURLEX57K layout.
+Its digest covers document IDs, the serialized label fields, and text with
+literal quotes.
+
 `rds.json` exercises schema 13 and RDS decoder version 1. The synthetic
 R-generated artifacts cover XDR serialization versions 2 and 3, native
 tables, nested member selection, both matrix axes, and missing values.

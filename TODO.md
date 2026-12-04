@@ -41,14 +41,13 @@
   read the label from the second field, and decode the zero-based,
   space-separated feature pairs. The scaled edition already decodes.
   [Sector](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#sector)
-- [ ] Add a literal-tab text mode that preserves unescaped quotes in
-  Hyperpartisan, IMDb sentiment, and the raw KDD2010 bridge tables. Confirm the
-  IMDb rating record layout when its download is available. For EURLEX57K,
-  decode the documented document ID, label list, and text or curate a lossless
-  representation.
+- [x] Add a literal-tab text mode for Hyperpartisan, IMDb sentiment, the raw
+  KDD2010 bridge tables, and the documented EURLEX57K record layout. Retain the
+  EURLEX57K document ID, serialized label list, and text as strings.
   [Binary catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html),
-  [IMDb rating](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#imdb-rating),
   [EURLEX57K](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multilabel.html#EURLEX57K)
+- [ ] Confirm the IMDb rating record layout when its download is available.
+  [IMDb rating](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#imdb-rating)
 - [ ] Support native list columns for legal text and multilabel targets in
   Parquet. Cover ECtHR paragraph and label lists and EUR-LEX label lists.
   [LexGLUE schema](https://huggingface.co/datasets/coastalcph/lex_glue#dataset-structure)

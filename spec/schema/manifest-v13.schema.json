@@ -909,7 +909,8 @@
           "enum": [
             1,
             2,
-            3
+            3,
+            4
           ]
         },
         "inputs": {
@@ -1986,7 +1987,8 @@
           "enum": [
             1,
             2,
-            3
+            3,
+            4
           ]
         },
         "options": {
@@ -2195,7 +2197,7 @@
         }
       }
     },
-    "delimitedOptionsV3": {
+    "delimitedLayoutOptions": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -2222,10 +2224,16 @@
           "type": "boolean"
         },
         "quote": {
-          "const": "\""
+          "enum": [
+            "\"",
+            null
+          ]
         },
         "escape": {
-          "const": "double"
+          "enum": [
+            "double",
+            "none"
+          ]
         },
         "missing_values": {
           "type": "array",
@@ -2252,43 +2260,84 @@
         }
       }
     },
+    "delimitedOptionsV3": {
+      "$ref": "#/$defs/delimitedLayoutOptions",
+      "properties": {
+        "quote": {
+          "const": "\""
+        },
+        "escape": {
+          "const": "double"
+        }
+      }
+    },
+    "delimitedOptionsV4": {
+      "$ref": "#/$defs/delimitedLayoutOptions",
+      "properties": {
+        "delimiter": {
+          "const": "\t"
+        },
+        "quote": {
+          "const": null
+        },
+        "escape": {
+          "const": "none"
+        }
+      }
+    },
     "delimitedRecipe": {
       "if": {
         "properties": {
           "decoder_version": {
-            "const": 3
+            "const": 4
           }
         }
       },
       "then": {
         "properties": {
           "options": {
-            "$ref": "#/$defs/delimitedOptionsV3"
+            "$ref": "#/$defs/delimitedOptionsV4"
           }
         }
       },
       "else": {
-        "properties": {
-          "options": {
-            "$ref": "#/$defs/delimitedOptions"
-          }
-        },
         "if": {
           "properties": {
             "decoder_version": {
-              "const": 1
+              "const": 3
             }
           }
         },
         "then": {
           "properties": {
             "options": {
-              "properties": {
-                "delimiter": {
-                  "enum": [
-                    ",",
-                    "\t"
-                  ]
+              "$ref": "#/$defs/delimitedOptionsV3"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "options": {
+              "$ref": "#/$defs/delimitedOptions"
+            }
+          },
+          "if": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "properties": {
+                  "delimiter": {
+                    "enum": [
+                      ",",
+                      "\t"
+                    ]
+                  }
                 }
               }
             }
@@ -2320,7 +2369,8 @@
               "enum": [
                 1,
                 2,
-                3
+                3,
+                4
               ]
             },
             "options": {

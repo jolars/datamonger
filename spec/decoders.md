@@ -87,6 +87,25 @@ For SNAP road networks such as `roadNet-CA`, use `skip_lines: 4` and
 `header: false` with two integer columns. The decoder retains source row order,
 including rows with reversed endpoint pairs.
 
+## Delimited text version 4
+
+Manifest schema 13 adds literal-tab tables for standalone `delimited-text`
+representations and for both versions of `named-splits`. Use `format: tsv`,
+`delimiter: "\t"`, `quote: null`, and `escape: none`. All other options follow
+[version 3](#delimited-text-version-3).
+
+Every tab separates fields. A double quote is an ordinary character anywhere
+in a field, including at the beginning or end. Consecutive quotes, backslashes,
+and spaces are preserved, and missing tokens match the literal field. The line
+ending, UTF-8, field count, and lexical conversion rules still apply. If
+`header` is true, the literal header fields must match the declared names.
+
+The LIBSVM catalog's Hyperpartisan and IMDb sentiment records have a label
+followed by text and use `header: false`. The raw KDD2010 bridge tables have a
+header. For the catalog's EURLEX57K records, declare three string columns for
+the document ID, serialized label list, and text. The label-list field retains
+its source spelling and order, including an empty field if present.
+
 ## LIBSVM and SVMLight version 1
 
 This document is normative for the strict common LIBSVM/SVMLight subset decoded
@@ -275,7 +294,8 @@ allows [multilabel LIBSVM version 1](#multilabel-libsvm-version-1). Manifest
 schema version 7 also allows [SVMLight ranking version
 1](#svmlight-ranking-version-1). Manifest schema version 10 also allows
 [delimited-text version 3](#delimited-text-version-3). Manifest schema version
-13 also allows [LIBSVM version 3](#libsvm-and-svmlight-version-3) and the
+13 also allows [delimited-text version 4](#delimited-text-version-4),
+[LIBSVM version 3](#libsvm-and-svmlight-version-3), and the
 [original Sector layout](#original-sector-layout).
 
 For example, the outline below assembles two labeled sparse inputs and a table
@@ -358,8 +378,9 @@ verification failures.
 
 Manifest schema 12 adds named splits from one delimited table. Set `inputs.data`
 to the table artifact. Under `options`, declare one `table` recipe with
-`decoder: delimited-text`, its `decoder_version` (1, 2, or 3), and its complete
-`options`. Declare a nonempty, ordered `splits` array. Each entry has exactly
+`decoder: delimited-text`, its `decoder_version` (1 through 3, or 4 under
+manifest schema 13), and its complete `options`. Declare a nonempty, ordered
+`splits` array. Each entry has exactly
 `name`, `start`, and `stop`. Names are nonempty and unique.
 
 A split selects the rows from `start` up to but excluding `stop`. Count data

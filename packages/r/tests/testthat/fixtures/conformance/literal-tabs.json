@@ -1,0 +1,98 @@
+{
+  "artifact_paths": {
+    "data": "artifacts/literal-tabs.tsv"
+  },
+  "manifest": {
+    "artifacts": [
+      {
+        "compression": "none",
+        "distribution": "upstream-only",
+        "downloads": [
+          {
+            "kind": "upstream",
+            "url": "https://example.invalid/literal-tabs.tsv"
+          }
+        ],
+        "format": "tsv",
+        "name": "data",
+        "sha256": "daa83b2f913c6c11c9437794d689ac34135b5ba7b79b1085a056ee21cd4587b0",
+        "size": 87
+      }
+    ],
+    "description": "A headerless table with document IDs, serialized label lists, and literal text.",
+    "license": {
+      "identifier": "CC0-1.0",
+      "status": "known"
+    },
+    "modality": "tabular",
+    "name": "literal-tabs",
+    "provenance": {
+      "landing_page": "https://example.invalid/datamonger/conformance",
+      "provider": "Datamonger",
+      "retrieved_at": "2026-08-29",
+      "upstream_name": "literal-tabs.tsv"
+    },
+    "representation": {
+      "decoder": "delimited-text",
+      "decoder_version": 4,
+      "expect": {
+        "components": [
+          {
+            "kind": "vector",
+            "length": 2,
+            "name": "document_id",
+            "type": "string"
+          },
+          {
+            "kind": "vector",
+            "length": 2,
+            "name": "labels",
+            "type": "string"
+          },
+          {
+            "kind": "vector",
+            "length": 2,
+            "name": "text",
+            "type": "string"
+          }
+        ],
+        "verification": [
+          {
+            "algorithm": "sha256",
+            "canonical_form": 1,
+            "digest": "d5ada8bf42dffaf290ea8a3ade1d2034de4937d5738414ea5429bae4de9f1e4e"
+          }
+        ]
+      },
+      "inputs": {
+        "data": "data"
+      },
+      "options": {
+        "columns": [
+          {
+            "name": "document_id",
+            "type": "string"
+          },
+          {
+            "name": "labels",
+            "type": "string"
+          },
+          {
+            "name": "text",
+            "type": "string"
+          }
+        ],
+        "delimiter": "\t",
+        "encoding": "utf-8",
+        "escape": "none",
+        "header": false,
+        "quote": null,
+        "row_order": "source"
+      }
+    },
+    "schema_version": 13,
+    "source": "conformance",
+    "title": "Literal tab text",
+    "version": "1"
+  }
+}
