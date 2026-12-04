@@ -1,0 +1,37 @@
+{
+  "ca_meta.csv": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/liuxu77/largest/ca_meta.csv?datasetVersionNumber=1",
+    "size": 570431,
+    "sha256": "57c5edb5e6f1d1802440426f2bd07f54d812859135989c740ab96b1448b087ee"
+  },
+  "ca_rn_adj.npy": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/liuxu77/largest/ca_rn_adj.npy?datasetVersionNumber=1",
+    "size": 2433223,
+    "sha256": "0ddd68e117a79c76e104083cfb5f097a294546008fddc3ddd347e41f77a2af45"
+  },
+  "ca_his_raw_2017.h5": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/liuxu77/largest/ca_his_raw_2017.h5?datasetVersionNumber=1",
+    "size": 1500577009,
+    "sha256": "1a2cd446bb17e10d80f2c7adb8789900c7a25ef98322e6d35ffa433b5847358f"
+  },
+  "ca_his_raw_2018.h5": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/liuxu77/largest/ca_his_raw_2018.h5?datasetVersionNumber=1",
+    "size": 1527058146,
+    "sha256": "ac427a2dfd9b62450ac334819973146ebae264b9b08cbc048d5123fc8b663bbb"
+  },
+  "ca_his_raw_2019.h5": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/liuxu77/largest/ca_his_raw_2019.h5?datasetVersionNumber=1",
+    "size": 1533623150,
+    "sha256": "5e4a4ce3b58c568386d3716988b124fbce34d37549afd35c0ffb0e790f303f9a"
+  },
+  "ca_his_raw_2020.h5": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/liuxu77/largest/ca_his_raw_2020.h5?datasetVersionNumber=1",
+    "size": 1495515585,
+    "sha256": "820558f03a8e5ad6a2b4fdd7807f77db8dee52d15586b6dcd8180860edf8f40a"
+  },
+  "ca_his_raw_2021.h5": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/liuxu77/largest/ca_his_raw_2021.h5?datasetVersionNumber=1",
+    "size": 1497974793,
+    "sha256": "c149ad349a83ef63854cde4289f30c634a5e3977ac263d3dd7206e8a1a9b3cdd"
+  }
+}

@@ -148,9 +148,10 @@ Covertype hyperedges from those entries.
   and matched laboratory organic carbon measurements.
   [GEO GSE28112](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE28112)
   [OSSL v1.3](https://doi.org/10.5281/zenodo.23815431)
-- [ ] **Graph TV.** Register selected SIDD noisy images and reference images,
-  and a fixed LargeST California extract with matching sensor IDs, graph
-  weights, time stamps, traffic observations, and missingness.
+- [ ] **Graph TV.** Register selected SIDD noisy images and reference images.
+  Register the five LargeST California years with matching sensor IDs, graph
+  weights, timestamps, traffic observations, and missingness. Pin the paper's
+  subset from the 2019 edition.
   [SIDD](https://abdokamel.github.io/sidd/)
   [LargeST](https://github.com/liuxu77/LargeST)
 - [ ] **Hypergraph TV.** Register Walmart Trips from the versioned AHORN
