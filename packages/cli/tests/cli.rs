@@ -1,5 +1,5 @@
 use std::fs;
-use std::io::{Read, Write};
+use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::path::Path;
 use std::process::{Command, Output};
@@ -57,11 +57,22 @@ fn server(
             stream
                 .set_read_timeout(Some(Duration::from_secs(5)))
                 .unwrap();
-            let mut request = [0_u8; 1024];
-            let _ = stream.read(&mut request).unwrap();
+            let mut request = BufReader::new(&stream);
+            let mut line = String::new();
+            loop {
+                line.clear();
+                assert_ne!(
+                    request.read_line(&mut line).unwrap(),
+                    0,
+                    "incomplete HTTP request"
+                );
+                if line == "\r\n" {
+                    break;
+                }
+            }
             write!(
                 stream,
-                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n{headers}\r\n",
+                "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: {}\r\n{headers}\r\n",
                 body.len()
             )
             .unwrap();
@@ -259,12 +270,12 @@ fn fetch_tries_next_location_verifies_and_exports_raw_bytes() {
             export.to_str().unwrap(),
         ],
     );
-    task.join().unwrap();
     assert!(
         output.status.success(),
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
+    task.join().unwrap();
     assert!(output.stderr.is_empty());
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["verification"], "artifact");
