@@ -641,6 +641,28 @@ mod tests {
     }
 
     #[test]
+    fn registry_schema_accepts_direct_xlsx_artifacts() {
+        let case: Value =
+            serde_json::from_str(include_str!("../../../tests/conformance/xlsx.json")).unwrap();
+        let mut index = schema_test_index();
+        index["schema_version"] = json!(13);
+        index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .push(case["manifest"].clone());
+        validate_schema(&index, "index").unwrap();
+        validate_index_semantics(&index).unwrap();
+
+        let workbook = index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .last_mut()
+            .unwrap();
+        workbook["artifacts"][0]["compression"] = json!("gzip");
+        assert!(validate_schema(&index, "index").is_err());
+    }
+
+    #[test]
     fn named_splits_preserve_feature_only_test_data() {
         let mut index = citation_index();
         index["schema_version"] = json!(4);
