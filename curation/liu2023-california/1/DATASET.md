@@ -34,3 +34,5 @@ The data are available under the upstream [Creative Commons
 Attribution–NonCommercial 4.0 International
 license](https://creativecommons.org/licenses/by-nc/4.0/). The authors refer
 commercial users to [Caltrans PeMS](https://pems.dot.ca.gov/).
+
+The preparation script is available under the MIT license in `LICENSE-code.txt`.

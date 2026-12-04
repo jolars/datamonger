@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Stage the raw LargeST California years as verified NumPy artifacts."""
 
 from __future__ import annotations
@@ -268,6 +269,7 @@ def prepare(output: Path, scratch_root: Path, years: list[int]) -> None:
     for name in ("sources.json", "prepare.py"):
         shutil.copyfile(HERE / name, output / name)
     shutil.copyfile(HERE / "DATASET.md", output / "README.md")
+    shutil.copyfile(ROOT / "LICENSE", output / "LICENSE-code.txt")
     if years == list(YEARS):
         write_json(
             output / "deposit.json",
@@ -301,7 +303,13 @@ def prepare(output: Path, scratch_root: Path, years: list[int]) -> None:
                     ],
                 },
                 "files": [path.name for path in artifacts]
-                + ["README.md", "prepare.py", "sources.json", "verification.json"],
+                + [
+                    "README.md",
+                    "prepare.py",
+                    "LICENSE-code.txt",
+                    "sources.json",
+                    "verification.json",
+                ],
             },
         )
 
