@@ -14,6 +14,7 @@ def decode_delimited(
     delimiter: str,
     compression: str,
     layout: tuple[bool, int],
+    literal_tabs: bool = False,
 ) -> list[LogicalValueComponent]: ...
 def decode_libsvm(
     train: tuple[Path, str],

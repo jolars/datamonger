@@ -253,6 +253,8 @@ fn decode_rdata_v1(
 }
 
 #[pyfunction]
+#[pyo3(signature = (path, columns, missing_values, delimiter, compression, layout, literal_tabs=false))]
+#[allow(clippy::too_many_arguments)]
 fn decode_delimited(
     py: Python<'_>,
     path: PathBuf,
@@ -261,6 +263,7 @@ fn decode_delimited(
     delimiter: &str,
     compression: &str,
     layout: (bool, u32),
+    literal_tabs: bool,
 ) -> PyResult<Vec<Py<PyAny>>> {
     let options = core::DelimitedOptions {
         columns: columns
@@ -285,13 +288,25 @@ fn decode_delimited(
     let components = run(py, |control| {
         reader(path, compression, control)
             .and_then(|reader| {
-                core::decode_delimited_with_layout_and_control(
-                    reader,
-                    &options,
-                    layout,
-                    core::DecodeOptions::default(),
-                    &mut || control.checkpoint(),
-                )
+                let mut checkpoint = || control.checkpoint();
+                let compatibility = core::DecodeOptions::default();
+                if literal_tabs {
+                    core::decode_literal_tsv_with_control(
+                        reader,
+                        &options,
+                        layout,
+                        compatibility,
+                        &mut checkpoint,
+                    )
+                } else {
+                    core::decode_delimited_with_layout_and_control(
+                        reader,
+                        &options,
+                        layout,
+                        compatibility,
+                        &mut checkpoint,
+                    )
+                }
             })
             .map_err(|error| artifact_error(error, compression))
     })?;

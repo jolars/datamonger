@@ -97,6 +97,62 @@ def test_headerless_public_fetch(tmp_path: Path) -> None:
     ]
 
 
+@pytest.mark.parametrize("split_version", [None, 1, 2])
+def test_literal_tabs_public_fetch(tmp_path: Path, split_version: int | None) -> None:
+    case = json.loads((CORPUS / "literal-tabs.json").read_bytes())
+    dataset = case["manifest"]
+    table_recipe = dataset["representation"]
+    if split_version is not None:
+        child = {
+            key: table_recipe[key] for key in ("decoder", "decoder_version", "options")
+        }
+        dataset["representation"] = {
+            "decoder": "named-splits",
+            "decoder_version": split_version,
+            "inputs": {"train" if split_version == 1 else "data": "data"},
+            "options": (
+                {"splits": [{"name": "train", **child}]}
+                if split_version == 1
+                else {
+                    "splits": [{"name": "train", "start": 0, "stop": 2}],
+                    "table": child,
+                }
+            ),
+            "expect": {
+                "components": [
+                    {**column, "name": f"train/{column['name']}"}
+                    for column in table_recipe["expect"]["components"]
+                ],
+                "verification": [
+                    {
+                        "algorithm": "sha256",
+                        "canonical_form": 1,
+                        "digest": (
+                            "f9df960078dd88005190376d6ce173dd9"
+                            "b1aec1934d01b720bfed9d089ea8898"
+                        ),
+                    },
+                ],
+            },
+        }
+    dm_index.validate_manifest(dataset)
+    registry = seed(case, tmp_path, "bzip2")
+    result = fetch_data(
+        "conformance:literal-tabs@1",
+        registry=registry,
+        cache_dir=tmp_path,
+        offline=True,
+    )
+    table = result if split_version is None else result["train"]
+    assert isinstance(table, pd.DataFrame)
+    assert table["document_id"].tolist() == ["32001R0001", "32019L0002"]
+    assert table["labels"].tolist() == ["12 34", ""]
+    assert table["text"].tolist() == [
+        '"Rules" apply to café owners.',
+        'Keep "" and an unmatched ".',
+    ]
+
+
 def test_headerless_named_split_public_fetch(tmp_path: Path) -> None:
     case = copy.deepcopy(DOCUMENT["cases"][0])
     dataset = case["manifest"]

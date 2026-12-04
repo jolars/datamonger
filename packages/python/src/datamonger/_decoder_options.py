@@ -61,10 +61,10 @@ def delimited_options(
     options: Mapping[str, object],
     decoder_version: int = 1,
 ) -> tuple[tuple[tuple[str, LogicalType], ...], frozenset[str], str, tuple[bool, int]]:
-    if type(decoder_version) is not int or decoder_version not in (1, 2, 3):
+    if type(decoder_version) is not int or decoder_version not in (1, 2, 3, 4):
         raise UnsupportedDecoderError("unsupported delimited-text version")
     allowed = _REQUIRED_DELIMITED_OPTIONS | {"missing_values"}
-    if decoder_version == 3:
+    if decoder_version >= 3:
         allowed.add("skip_lines")
     unknown = set(options) - allowed
     if unknown:
@@ -74,21 +74,22 @@ def delimited_options(
         raise UnsupportedDecoderError(f"missing decoder options: {sorted(missing)}")
     expected = {
         "encoding": "utf-8",
-        "quote": _QUOTE,
-        "escape": "double",
+        "quote": None if decoder_version == 4 else _QUOTE,
+        "escape": "none" if decoder_version == 4 else "double",
         "row_order": "source",
     }
     for key, value in expected.items():
         if options[key] != value:
             raise UnsupportedDecoderError(f"unsupported {key}: {options[key]!r}")
     header = options["header"]
-    if not isinstance(header, bool) or (decoder_version != 3 and not header):
+    if not isinstance(header, bool) or (decoder_version < 3 and not header):
         raise UnsupportedDecoderError(f"unsupported header: {header!r}")
     skip_lines = options.get("skip_lines", 0)
     if type(skip_lines) is not int or not 0 <= skip_lines <= 2**32 - 1:
         raise UnsupportedDecoderError("skip_lines must be an unsigned 32-bit integer")
     delimiter = options["delimiter"]
-    if not isinstance(delimiter, str) or delimiter not in _SUPPORTED_DELIMITERS:
+    supported_delimiters = {"\t"} if decoder_version == 4 else _SUPPORTED_DELIMITERS
+    if not isinstance(delimiter, str) or delimiter not in supported_delimiters:
         raise UnsupportedDecoderError(f"unsupported delimiter: {delimiter!r}")
 
     missing_values = _require_sequence(

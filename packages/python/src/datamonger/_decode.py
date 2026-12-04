@@ -74,6 +74,7 @@ def decode_delimited_components(
                 delimiter,
                 compression,
                 layout,
+                literal_tabs=decoder_version == 4,
             )
         ),
     )
