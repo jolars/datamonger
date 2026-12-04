@@ -350,6 +350,7 @@ fn push_value(
     allow_partial_decimal: bool,
 ) -> Result<()> {
     match values {
+        Values::UInt8(_) => return Err(decode_error("uint8 is unsupported in delimited text")),
         Values::Float64(v) => v.push(if valid {
             parse_binary64_with_options(text, allow_plus, compatibility, allow_partial_decimal)?
         } else {

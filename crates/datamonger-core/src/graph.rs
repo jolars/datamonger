@@ -203,6 +203,7 @@ fn vector(name: &str, data_type: DataType) -> Component {
 fn push(column: &mut Component, value: &Value, required: bool) -> Result<()> {
     let missing = value.is_null() && !required;
     match &mut column.values {
+        Values::UInt8(_) => return Err(invalid("uint8 is unsupported in HIF")),
         Values::Int64(values) => values.push(if missing {
             0
         } else {

@@ -23,14 +23,15 @@ mod decode;
 mod error;
 mod graph;
 mod model;
+mod npy;
 mod parquet;
 mod rds;
 mod tar;
 mod xlsx;
 
 pub use canonical::{
-    canonical_sha256, canonical_sha256_with_control, write_canonical, write_canonical_with_control,
-    EMIT_BYTES,
+    canonical_sha256, canonical_sha256_version, canonical_sha256_with_control, write_canonical,
+    write_canonical_version, write_canonical_with_control, EMIT_BYTES,
 };
 pub use compression::{
     artifact_reader, artifact_reader_with_options, decode_gzip_single_member, zip_member_reader,
@@ -51,6 +52,7 @@ pub use decode::{
 pub use error::{Error, ErrorKind, Result};
 pub use graph::{assemble_graph, assemble_hypergraph, decode_hif, HifColumns, HifOptions};
 pub use model::{Component, DataType, Shape, Values};
+pub use npy::{decode_npy_v1, NpyOptions};
 pub use parquet::{decode_parquet_v1, ParquetOptions};
 pub use rds::{decode_rdata_v1, decode_rds_v1, RDataOptions, RdsOptions};
 pub use tar::tar_member_reader;

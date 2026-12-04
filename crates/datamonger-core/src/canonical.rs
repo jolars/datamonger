@@ -69,6 +69,11 @@ impl<W: Write, C: Control> Emitter<'_, W, C> {
         }
         self.bitmap(valid.len(), |i| valid[i])?;
         match values {
+            Values::UInt8(values) => {
+                for (&value, &valid) in values.iter().zip(valid) {
+                    self.bytes(&[if valid { value } else { 0 }])?;
+                }
+            }
             Values::Float64(values) => {
                 for (&value, &valid) in values.iter().zip(valid) {
                     self.float(if valid { value } else { 0.0 })?;
@@ -90,7 +95,7 @@ impl<W: Write, C: Control> Emitter<'_, W, C> {
         }
         Ok(())
     }
-    fn component(&mut self, component: &Component) -> Result<()> {
+    fn component(&mut self, component: &Component, version: u16) -> Result<()> {
         let name_length = u32::try_from(component.name.len())
             .map_err(|_| invalid("component name is too long"))?;
         self.bytes(&name_length.to_le_bytes())?;
@@ -100,6 +105,8 @@ impl<W: Write, C: Control> Emitter<'_, W, C> {
             Values::Int64(_) => 2,
             Values::String(_) => 3,
             Values::Bool(_) => 4,
+            Values::UInt8(_) if version == 2 => 5,
+            Values::UInt8(_) => return Err(invalid("uint8 requires canonical form 2")),
         };
         match &component.shape {
             Shape::Vector => {
@@ -114,6 +121,19 @@ impl<W: Write, C: Control> Emitter<'_, W, C> {
                 self.bytes(&[3, type_tag, 2])?;
                 self.u64(*rows)?;
                 self.u64(*columns)?;
+                self.values(&component.values, &component.valid)?;
+            }
+            Shape::Array(dimensions) => {
+                if version != 2 || !(3..=64).contains(&dimensions.len()) {
+                    return Err(invalid("invalid canonical dense array rank or version"));
+                }
+                if crate::model::element_count(dimensions) != Some(component.values.len() as u64) {
+                    return Err(invalid("dense dimensions and values disagree"));
+                }
+                self.bytes(&[4, type_tag, dimensions.len() as u8])?;
+                for &dimension in dimensions {
+                    self.u64(dimension)?;
+                }
                 self.values(&component.values, &component.valid)?;
             }
             Shape::Sparse {
@@ -178,6 +198,19 @@ pub fn write_canonical_with_control(
     writer: impl Write,
     control: &mut impl Control,
 ) -> Result<()> {
+    write_canonical_version(components, 1, writer, control)
+}
+
+/// Write the selected canonical form with bounded temporary storage.
+pub fn write_canonical_version(
+    components: &[Component],
+    version: u16,
+    writer: impl Write,
+    control: &mut impl Control,
+) -> Result<()> {
+    if !matches!(version, 1 | 2) {
+        return Err(invalid("unsupported canonical form"));
+    }
     control.checkpoint()?;
     let count = u32::try_from(components.len()).map_err(|_| invalid("too many components"))?;
     let mut names = HashSet::new();
@@ -192,10 +225,11 @@ pub fn write_canonical_with_control(
         control,
         buffer: Vec::with_capacity(EMIT_BYTES),
     };
-    emitter.bytes(b"DMCF\x01\x00")?;
+    emitter.bytes(b"DMCF")?;
+    emitter.bytes(&version.to_le_bytes())?;
     emitter.bytes(&count.to_le_bytes())?;
     for component in components {
-        emitter.component(component)?;
+        emitter.component(component, version)?;
     }
     emitter.flush()
 }
@@ -221,7 +255,16 @@ pub fn canonical_sha256_with_control(
     components: &[Component],
     control: &mut impl Control,
 ) -> Result<[u8; 32]> {
+    canonical_sha256_version(components, 1, control)
+}
+
+/// Hash the selected canonical form without retaining its bytes.
+pub fn canonical_sha256_version(
+    components: &[Component],
+    version: u16,
+    control: &mut impl Control,
+) -> Result<[u8; 32]> {
     let mut writer = HashWriter(Sha256::new());
-    write_canonical_with_control(components, &mut writer, control)?;
+    write_canonical_version(components, version, &mut writer, control)?;
     Ok(writer.0.finalize().into())
 }

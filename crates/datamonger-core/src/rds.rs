@@ -668,6 +668,7 @@ impl Object {
                 Values::Int64(v) => Values::Int64(reorder(&v, rows, columns)),
                 Values::Bool(v) => Values::Bool(reorder(&v, rows, columns)),
                 Values::String(v) => Values::String(reorder(&v, rows, columns)),
+                Values::UInt8(v) => Values::UInt8(reorder(&v, rows, columns)),
             };
             valid = reorder(&valid, rows, columns);
             Shape::Dense {

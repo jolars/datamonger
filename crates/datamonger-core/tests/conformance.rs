@@ -169,6 +169,7 @@ fn descriptor(d: &Value) -> Component {
             Values::String(values.iter().map(|v| v.as_str().unwrap().into()).collect())
         }
         DataType::Bool => Values::Bool(values.iter().map(|v| v.as_bool().unwrap()).collect()),
+        DataType::UInt8 => panic!("uint8 requires canonical form 2"),
     };
     let shape = match d["kind"].as_str().unwrap() {
         "vector" => Shape::Vector,

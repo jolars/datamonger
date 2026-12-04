@@ -374,6 +374,7 @@ fn fill(component: &mut Component, len: usize) {
         Values::Int64(values) => values.resize(len, 0),
         Values::Float64(values) => values.resize(len, 0.0),
         Values::Bool(values) => values.resize(len, false),
+        Values::UInt8(values) => values.resize(len, 0),
     }
 }
 

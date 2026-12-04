@@ -1,4 +1,4 @@
-/// The four revision 1 logical element types.
+/// Logical element types.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DataType {
     /// IEEE 754 binary64.
@@ -9,6 +9,8 @@ pub enum DataType {
     String,
     /// Boolean values.
     Bool,
+    /// Unsigned 8-bit integers.
+    UInt8,
 }
 
 /// Contiguous logical values. Validity is stored separately on the component.
@@ -22,6 +24,8 @@ pub enum Values {
     String(Vec<String>),
     /// Booleans.
     Bool(Vec<bool>),
+    /// Unsigned bytes.
+    UInt8(Vec<u8>),
 }
 
 impl Values {
@@ -32,6 +36,7 @@ impl Values {
             Self::Int64(v) => v.len(),
             Self::String(v) => v.len(),
             Self::Bool(v) => v.len(),
+            Self::UInt8(v) => v.len(),
         }
     }
     /// Whether the value buffer is empty.
@@ -45,6 +50,7 @@ impl Values {
             Self::Int64(_) => DataType::Int64,
             Self::String(_) => DataType::String,
             Self::Bool(_) => DataType::Bool,
+            Self::UInt8(_) => DataType::UInt8,
         }
     }
     pub(crate) fn empty(data_type: DataType) -> Self {
@@ -53,6 +59,7 @@ impl Values {
             DataType::Int64 => Self::Int64(Vec::new()),
             DataType::String => Self::String(Vec::new()),
             DataType::Bool => Self::Bool(Vec::new()),
+            DataType::UInt8 => Self::UInt8(Vec::new()),
         }
     }
 }
@@ -69,6 +76,8 @@ pub enum Shape {
         /// Column count.
         columns: u64,
     },
+    /// Row-major logical values with rank three or greater.
+    Array(Vec<u64>),
     /// Zero-based compressed sparse rows, with increasing indices in each row.
     Sparse {
         /// Row count.
@@ -93,4 +102,13 @@ pub struct Component {
     pub values: Values,
     /// One validity bit per dense or vector value; empty for sparse matrices.
     pub valid: Vec<bool>,
+}
+
+pub(crate) fn element_count(dimensions: &[u64]) -> Option<u64> {
+    if dimensions.contains(&0) {
+        return Some(0);
+    }
+    dimensions
+        .iter()
+        .try_fold(1u64, |count, &axis| count.checked_mul(axis))
 }
