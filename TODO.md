@@ -51,6 +51,31 @@
 - [ ] Support native list columns for legal text and multilabel targets in
   Parquet. Cover ECtHR paragraph and label lists and EUR-LEX label lists.
   [LexGLUE schema](https://huggingface.co/datasets/coastalcph/lex_glue#dataset-structure)
+- [ ] If Walmart Trips needs to decode directly from the pinned AHORN deposit,
+  add a reader for its gzip-compressed text format. Emit one hyperedge per
+  basket record, including repeated baskets, and preserve product department
+  labels.
+  [Walmart Trips](https://doi.org/10.5281/zenodo.17201931)
+- [ ] If LargeST needs direct upstream decoding, read the HDF5 traffic
+  observations and NumPy adjacency array. Preserve sensor alignment, graph
+  weights, time stamps, and missing observations.
+  [LargeST](https://github.com/liuxu77/LargeST)
+- [ ] If the original 10-K Corpus needs direct decoding, read its tar.gz
+  collections as multiline text and match filings, extracted and tokenized
+  text, metadata, and volatility measurements by report key.
+  [10-K Corpus file layout](https://www.cs.cmu.edu/~ark/10K/data/README)
+
+### Images and sequences
+
+- [ ] Support higher-rank dense arrays in the core, canonical verification, and
+  client results if benchmarks need native image arrays from `fetch`. Preserve
+  spatial and channel axes, noisy/reference pairing for SIDD, and Wallflower
+  frame order and the frame associated with the evaluation mask.
+- [ ] If images need direct upstream decoding, support SIDD's sRGB PNG files
+  and its raw MATLAB files if selected. Verify the Wallflower archive and its
+  frame and mask formats before choosing readers.
+  [SIDD](https://abdokamel.github.io/sidd/)
+  [Wallflower](https://www.microsoft.com/en-us/download/details.aspx?id=54651)
 
 ### Split assembly and large datasets
 
@@ -66,6 +91,10 @@
   four test shards for each of the full RCV1 industry and region datasets.
 - [ ] Allow Parquet tables in named splits. Preserve the published
   train/validation/test partitions of legal corpora.
+- [ ] Allow one fetch to return a decoded graph and an observation table if
+  LargeST needs a combined result. Validate that observation sensor IDs refer
+  to graph nodes.
+  [LargeST](https://github.com/liuxu77/LargeST)
 - [ ] Design and verify bounded-memory access for `criteo_tb` and
   `splice-site`. Cover sparse archive ingestion and ordered Parquet shards
   for the original Criteo click logs. Measure full-decode peak memory for
@@ -82,6 +111,16 @@
 - [ ] Decode the `Surv` outcome matrix in Iowa's `Shedden2008` RDS. Preserve
   the time and event columns, their missing values, and the survival type.
   [Shedden2008](https://iowabiostat.github.io/data-sets/Shedden2008/Shedden2008.html)
+- [ ] If NKI needs direct decoding from Bioconductor, support extracting
+  expression, feature IDs, and patient outcomes from the serialized S4
+  `ExpressionSet`. Preserve patient alignment and missing values.
+  [NKI](https://bioconductor.org/packages/breastCancerNKI)
+
+### Task metadata
+
+- [ ] Add a survival task type if manifests need to declare survival outcomes
+  for NKI or Shedden2008. Reference the follow-up time and event indicator
+  together and define their censoring semantics.
 
 ## Datasets
 
