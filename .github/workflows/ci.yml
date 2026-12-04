@@ -433,6 +433,7 @@ jobs:
           DM_REQUIRE_XZ: "true"
           DM_REQUIRE_TAR_MEMBERS: "true"
           DM_REQUIRE_LIBSVM_V3: "true"
+          DM_REQUIRE_DELIMITED_V4: "true"
           CARGO_NET_OFFLINE: "false"
         run: python ../../tools/dm_r_local.py -e 'pkgbuild::compile_dll(".", debug = TRUE, force = TRUE); testthat::test_local(".")'
 

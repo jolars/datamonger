@@ -21,7 +21,8 @@ module.exports = function checkJuliaRegistrationJll(sha) {
           "-e",
           "using Pkg; Pkg.instantiate(); using Datamonger; " +
             "any(name -> isdefined(Datamonger, name) && !getfield(Datamonger, name)(), " +
-            "(:_supports_sparse_label_join, :_supports_delimited_v3, :_supports_zip_members, " +
+            "(:_supports_sparse_label_join, :_supports_delimited_v3, :_supports_delimited_v4, " +
+            ":_supports_zip_members, " +
             ":_supports_rds, :_supports_rdata, :_supports_xlsx, :_supports_parquet, " +
             ":_supports_xz_artifacts, :_supports_tar_members, :_supports_libsvm_v3)) && exit(42)",
         ],
