@@ -104,7 +104,7 @@
     return(.decode_sparse_labels(setup, paths, hash))
   }
 
-  if (setup$decoder %in% c("graph-tables", "hif")) {
+  if (setup$decoder %in% c("graph-tables", "hif", "hyperedge-list")) {
     return(.decode_graph(setup, paths, hash))
   }
 

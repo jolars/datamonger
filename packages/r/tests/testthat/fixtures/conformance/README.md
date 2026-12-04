@@ -62,9 +62,10 @@ splits, unordered labels, empty label sets, and a class absent from both
 splits. The expected bytes encode the two pairs of hand-specified sparse
 matrices under canonical form 1.
 
-`graphs.json` exercises graph tables and HIF through a schema 8 registry.
-The goldens encode hand-specified topology columns with the independent
-Python canonical encoder.
+`graphs.json` exercises schema 8 graph tables and HIF and the schema 13
+hyperedge list. The hyperedge-list fixture includes an isolate, an inferred
+node, and two hyperedges with identical members. The goldens encode
+hand-specified topology columns.
 
 `sparse-label-join.json` exercises schema 9 with two ordered training shards
 and one test shard. Its expected digest covers the sparse values, document

@@ -554,6 +554,14 @@ fn dm_decode(
                     incidences: hif_columns(&options, "incidences")?,
                 },
             )?,
+            #[cfg(hyperedge_list)]
+            "hyperedge-list" if paths.len() == 1 => core::decode_hyperedge_list(
+                reader(&paths[0], &compressions[0])?,
+                data_type(&string(&field(&options, "node_id")?)?)?,
+                &hif_columns(&options, "nodes")?,
+                &hif_columns(&options, "hyperedges")?,
+                &mut control,
+            )?,
             "libsvm" => core::decode_libsvm_with_control(
                 reader(&paths[0], &compressions[0])?,
                 &libsvm_options(&options)?,

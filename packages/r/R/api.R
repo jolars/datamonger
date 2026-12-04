@@ -393,7 +393,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   if (identical(decoder, "rds") || identical(decoder, "rdata")) {
     return(.rds_setup(dataset, representation))
   }
-  if (identical(decoder, "graph-tables") || identical(decoder, "hif")) {
+  if (decoder %in% c("graph-tables", "hif", "hyperedge-list")) {
     return(.graph_setup(dataset, representation))
   }
 

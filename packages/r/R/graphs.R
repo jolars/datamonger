@@ -7,6 +7,7 @@
 .graph_setup <- function(dataset, representation) {
   decoder <- representation$decoder
   graph <- identical(decoder, "graph-tables")
+  edge_list <- identical(decoder, "hyperedge-list")
   modality <- if (graph) "graph" else "hypergraph"
   fail <- function(message) .abort_category("unsupported-decoder", message)
   if (!(dataset$schema_version %in% 8:13) ||
@@ -14,14 +15,19 @@
       !identical(representation$decoder_version, 1L)) {
     fail("graph and HIF recipes require manifest schema 8")
   }
+  if (edge_list && !identical(dataset$schema_version, 13L)) {
+    fail("hyperedge-list requires manifest schema 13")
+  }
   roles <- if (graph) c("nodes", "edges") else "data"
   artifacts <- .representation_artifacts(dataset, representation, roles)
   compressions <- vapply(artifacts, .artifact_coding, character(1),
     schema = dataset$schema_version)
   options <- representation$options
-  tables <- c("nodes", "hyperedges", "incidences")
-  fields <- if (graph) roles else c("node_id", "edge_id", tables)
-  .graph_fields(options, c("directed", fields))
+  tables <- c("nodes", "hyperedges", if (!edge_list) "incidences")
+  id_fields <- c("node_id", if (!edge_list) "edge_id")
+  fields <- if (graph) roles else c(id_fields, tables)
+  .graph_fields(options, c(if (!edge_list) "directed", fields))
+  if (edge_list) options$directed <- FALSE
   if (!.is_scalar_logical(options$directed)) {
     fail("directed must be a boolean")
   }
@@ -38,11 +44,11 @@
     }
   } else {
     id_types <- c("int64", "string")
-    if (!identical(artifacts[[1L]]$format, "hif") ||
-        !all(vapply(options[c("node_id", "edge_id")], function(id) {
+    if (!identical(artifacts[[1L]]$format, decoder) ||
+        !all(vapply(options[id_fields], function(id) {
           .is_scalar_character(id) && id %in% id_types
         }, logical(1)))) {
-      fail("invalid HIF artifact format or ID type")
+      fail("invalid hypergraph artifact format or ID type")
     }
     reserved <- list(nodes = "id", hyperedges = "id", incidences = c("node", "edge", "direction"))
     for (role in tables) {
