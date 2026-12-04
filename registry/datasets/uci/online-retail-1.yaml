@@ -1,0 +1,106 @@
+schema_version: 13
+source: uci
+name: online-retail
+version: "1"
+title: Online Retail
+description:
+  Transaction lines from a UK online retailer between December 2010 and December
+  2011.
+modality: tabular
+provenance:
+  provider: UCI Machine Learning Repository
+  upstream_name: Online Retail
+  upstream_id: "352"
+  landing_page: https://archive.ics.uci.edu/dataset/352/online+retail
+  authors:
+    - Daqing Chen
+  citations:
+    - role: dataset
+      citation: Chen, D. (2015). Online Retail [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33.
+  retrieved_at: "2026-12-04"
+license:
+  status: known
+  identifier: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+  evidence: The UCI dataset page identifies the workbook as CC BY 4.0.
+preprocessing:
+  upstream:
+    status: unknown
+  datamonger:
+    evidence:
+      - spec/decoders.md#xlsx-version-1
+    status: none
+    notes: The decoder retains the workbook's row order, cancellations, and missing values.
+artifacts:
+  - name: data
+    format: xlsx
+    compression: none
+    size: 23715344
+    sha256: 43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d
+    distribution: upstream-only
+    downloads:
+      - kind: upstream
+        url: https://archive.ics.uci.edu/ml/machine-learning-databases/00352/Online%20Retail.xlsx
+representation:
+  decoder: xlsx
+  decoder_version: 1
+  inputs:
+    data: data
+  options:
+    sheet: Online Retail
+    columns:
+      - name: InvoiceNo
+        type: string
+      - name: StockCode
+        type: string
+      - name: Description
+        type: string
+      - name: Quantity
+        type: int64
+      - name: InvoiceDate
+        type: string
+        format: excel-datetime
+      - name: UnitPrice
+        type: float64
+      - name: CustomerID
+        type: string
+      - name: Country
+        type: string
+  expect:
+    components:
+      - name: InvoiceNo
+        kind: vector
+        type: string
+        length: 541909
+      - name: StockCode
+        kind: vector
+        type: string
+        length: 541909
+      - name: Description
+        kind: vector
+        type: string
+        length: 541909
+      - name: Quantity
+        kind: vector
+        type: int64
+        length: 541909
+      - name: InvoiceDate
+        kind: vector
+        type: string
+        length: 541909
+      - name: UnitPrice
+        kind: vector
+        type: float64
+        length: 541909
+      - name: CustomerID
+        kind: vector
+        type: string
+        length: 541909
+      - name: Country
+        kind: vector
+        type: string
+        length: 541909
+    verification:
+      - canonical_form: 1
+        algorithm: sha256
+        digest: 991b5b87d1cf9a483c3ab77ba02e415bc8f199b2b80061afe156636548c33a34
