@@ -428,6 +428,21 @@ fn dm_decode(
                 control()?;
                 components
             }
+            #[cfg(delimited_v4)]
+            "delimited-text-v4" => {
+                let layout = core::DelimitedLayout {
+                    header: flag(&options, "header")?,
+                    skip_lines: u32::try_from(dimension(&options, "skip_lines")?)
+                        .map_err(|_| invalid("skip_lines exceeds uint32"))?,
+                };
+                core::decode_literal_tsv_with_control(
+                    reader(&paths[0], &compressions[0])?,
+                    &delimited_options(&options)?,
+                    layout,
+                    core::DecodeOptions::default(),
+                    &mut control,
+                )?
+            }
             #[cfg(xlsx)]
             "xlsx" if paths.len() == 1 && compressions[0] == "none" => {
                 let options =
@@ -631,6 +646,11 @@ fn dm_supports_libsvm_v3() -> bool {
     cfg!(local_core_v2)
 }
 
+#[extendr]
+fn dm_supports_delimited_v4() -> bool {
+    cfg!(delimited_v4)
+}
+
 // Report whether this build includes the multilabel decoder.
 #[extendr]
 fn dm_supports_libsvm_multilabel() -> bool {
@@ -737,6 +757,7 @@ extendr_module! {
     fn dm_supports_sparse_label_join;
     fn dm_supports_libsvm_v2;
     fn dm_supports_libsvm_v3;
+    fn dm_supports_delimited_v4;
     fn dm_supports_libsvm_multilabel;
     fn dm_supports_svmlight_ranking;
     fn dm_canonical;

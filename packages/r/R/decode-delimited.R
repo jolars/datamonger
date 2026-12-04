@@ -2,7 +2,7 @@
   if (
     !is.integer(decoder_version) ||
       length(decoder_version) != 1L ||
-      !(decoder_version %in% 1:3)
+      !(decoder_version %in% 1:4)
   ) {
     .abort_category("unsupported-decoder", "unsupported delimited-text version")
   }
@@ -17,7 +17,7 @@
     "columns"
   )
   supported <- c(required, "missing_values")
-  if (identical(decoder_version, 3L)) {
+  if (decoder_version >= 3L) {
     supported <- c(supported, "skip_lines")
   }
   unknown <- setdiff(names(options), supported)
@@ -36,8 +36,8 @@
   }
   expected <- list(
     encoding = "utf-8",
-    quote = "\"",
-    escape = "double",
+    quote = if (decoder_version == 4L) NULL else "\"",
+    escape = if (decoder_version == 4L) "none" else "double",
     row_order = "source"
   )
   for (name in names(expected)) {
@@ -50,7 +50,7 @@
   }
   if (
     !.is_scalar_logical(options$header) ||
-      (!identical(decoder_version, 3L) && !options$header)
+      (decoder_version < 3L && !options$header)
   ) {
     .abort_category("unsupported-decoder", "unsupported header option")
   }
@@ -61,9 +61,10 @@
       "skip_lines must be an unsigned 32-bit integer"
     )
   }
+  delimiters <- if (decoder_version == 4L) "\t" else c(",", ";", "\t")
   if (
     !.is_scalar_character(options$delimiter) ||
-      !(options$delimiter %in% c(",", ";", "\t"))
+      !(options$delimiter %in% delimiters)
   ) {
     .abort_category("unsupported-decoder", "unsupported delimiter")
   }
@@ -138,7 +139,15 @@
   path, options, compression, hash, decoder_version
 ) {
   options <- .validate_delimited_options(options, decoder_version)
-  decoder <- if (identical(decoder_version, 3L)) {
+  decoder <- if (decoder_version == 4L) {
+    if (!dm_supports_delimited_v4()) {
+      .abort_category(
+        "unsupported-decoder",
+        "delimited-text version 4 requires an updated native decoder"
+      )
+    }
+    "delimited-text-v4"
+  } else if (decoder_version == 3L) {
     "delimited-text-v3"
   } else {
     "delimited-text"

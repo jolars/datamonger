@@ -45,10 +45,11 @@
 
     split_names <- c(split_names, split$name)
 
+    versions <- if (identical(split$decoder, "delimited-text")) 1:4 else 1:3
     if (
-      !(identical(split$decoder_version, 1L) ||
-        identical(split$decoder_version, 2L) ||
-        identical(split$decoder_version, 3L)) ||
+      !is.integer(split$decoder_version) ||
+        length(split$decoder_version) != 1L ||
+        !(split$decoder_version %in% versions) ||
         !.is_scalar_character(split$decoder) ||
         !(split$decoder %in%
           c(

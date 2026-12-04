@@ -27,6 +27,8 @@ dm_supports_libsvm_v2 <- function() .Call(wrap__dm_supports_libsvm_v2)
 
 dm_supports_libsvm_v3 <- function() .Call(wrap__dm_supports_libsvm_v3)
 
+dm_supports_delimited_v4 <- function() .Call(wrap__dm_supports_delimited_v4)
+
 dm_supports_libsvm_multilabel <- function() .Call(wrap__dm_supports_libsvm_multilabel)
 
 dm_supports_svmlight_ranking <- function() .Call(wrap__dm_supports_svmlight_ranking)

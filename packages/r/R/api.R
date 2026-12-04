@@ -436,7 +436,9 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   }
 
   decoder_version <- representation$decoder_version
-  supported_versions <- if (decoder %in% c("delimited-text", "libsvm", "libsvm-split")) {
+  supported_versions <- if (identical(decoder, "delimited-text")) {
+    1:4
+  } else if (decoder %in% c("libsvm", "libsvm-split")) {
     1:3
   } else {
     1:2
@@ -469,6 +471,21 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
       "unsupported-decoder",
       "delimited-text version 3 requires manifest schema 10"
     )
+  }
+
+  if (identical(decoder_version, 4L)) {
+    if (!identical(dataset$schema_version, 13L)) {
+      .abort_category(
+        "unsupported-decoder",
+        "delimited-text version 4 requires manifest schema 13"
+      )
+    }
+    if (!dm_supports_delimited_v4()) {
+      .abort_category(
+        "unsupported-decoder",
+        "delimited-text version 4 requires an updated native decoder"
+      )
+    }
   }
 
   if (
@@ -559,6 +576,12 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   )
 
   if (identical(decoder, "delimited-text")) {
+    if (decoder_version == 4L && !identical(formats[[1]], "tsv")) {
+      .abort_category(
+        "unsupported-decoder",
+        "delimited-text version 4 requires a TSV artifact"
+      )
+    }
     if (!(formats[[1]] %in% c("csv", "tsv"))) {
       .abort_category(
         "unsupported-decoder",

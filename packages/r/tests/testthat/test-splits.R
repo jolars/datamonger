@@ -22,6 +22,37 @@ test_that("headerless delimited fetch uses the declared column layout", {
   )
 })
 
+test_that("literal tabs preserve the EURLEX57K record fields", {
+  case <- read_fixture_json("conformance", "literal-tabs.json")
+  cache_dir <- tempfile("datamonger-literal-tabs-")
+  registry <- seed_decoder_case(case, cache_dir, "bzip2")
+  fetch <- function() {
+    fetch_data(
+      "conformance:literal-tabs@1",
+      registry = registry,
+      cache_dir = cache_dir,
+      offline = TRUE,
+      return_info = TRUE
+    )
+  }
+  if (!dm_internal("dm_supports_delimited_v4")() &&
+      !identical(Sys.getenv("DM_REQUIRE_DELIMITED_V4"), "true")) {
+    expect_error(fetch(), class = "datamonger_unsupported_decoder")
+  } else {
+    result <- fetch()
+    expect_identical(result$data$document_id, c("32001R0001", "32019L0002"))
+    expect_identical(result$data$labels, c("12 34", ""))
+    expect_identical(
+      result$data$text,
+      c('"Rules" apply to caf\u00e9 owners.', 'Keep "" and an unmatched ".')
+    )
+    expect_identical(
+      result$info$canonical_digest,
+      case$manifest$representation$expect$verification[[1]]$digest
+    )
+  }
+})
+
 test_that(
   "named splits preserve provider names, membership, and absent labels",
   {
