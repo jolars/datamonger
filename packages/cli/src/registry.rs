@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 
@@ -304,13 +304,13 @@ fn validate_index_semantics(index: &Value) -> Result<()> {
                 "duplicate dataset identity",
             ));
         }
-        let mut names = HashSet::new();
+        let mut formats = HashMap::new();
         for artifact in dataset["artifacts"]
             .as_array()
             .expect("schema checked array")
         {
             let name = artifact["name"].as_str().expect("schema checked string");
-            if !names.insert(name) {
+            if formats.insert(name, &artifact["format"]).is_some() {
                 return Err(Error::new(
                     "unsupported-registry",
                     "duplicate artifact name",
@@ -327,15 +327,37 @@ fn validate_index_semantics(index: &Value) -> Result<()> {
                 }
             }
         }
-        for artifact_name in dataset["representation"]["inputs"]
+        let representation = &dataset["representation"];
+        for (role, artifact_name) in representation["inputs"]
             .as_object()
             .expect("schema checked object")
-            .values()
         {
-            if !names.contains(artifact_name.as_str().expect("schema checked string")) {
-                return Err(Error::new(
+            let name = artifact_name.as_str().expect("schema checked string");
+            let format = formats.get(name).ok_or_else(|| {
+                Error::new(
                     "unsupported-registry",
                     "representation refers to unknown artifact",
+                )
+            })?;
+            let recipe = match (
+                representation["decoder"].as_str(),
+                representation["decoder_version"].as_u64(),
+            ) {
+                (Some("named-splits"), Some(1)) => representation["options"]["splits"]
+                    .as_array()
+                    .expect("schema checked split array")
+                    .iter()
+                    .find(|split| split["name"] == role.as_str()),
+                (Some("named-splits"), Some(2)) => Some(&representation["options"]["table"]),
+                _ => Some(representation),
+            };
+            if recipe.is_some_and(|recipe| {
+                recipe["decoder"] == "delimited-text" && recipe["decoder_version"] == 4
+            }) && **format != "tsv"
+            {
+                return Err(Error::new(
+                    "unsupported-registry",
+                    "delimited-text version 4 requires a TSV artifact",
                 ));
             }
         }
@@ -520,6 +542,38 @@ mod tests {
         assert!(validate_schema(dataset, "manifest").is_err());
         dataset["representation"]["options"]["header"] = json!(true);
         validate_schema(dataset, "manifest").unwrap();
+    }
+
+    #[test]
+    fn literal_tabs_require_schema_13_decoder_version_4_and_a_tsv_artifact() {
+        let case: Value =
+            serde_json::from_str(include_str!("../../../tests/conformance/literal-tabs.json"))
+                .unwrap();
+        let mut index = schema_test_index();
+        index["schema_version"] = json!(13);
+        index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .push(case["manifest"].clone());
+        validate_schema(&index, "index").unwrap();
+        validate_index_semantics(&index).unwrap();
+
+        let mut dataset = case["manifest"].clone();
+        dataset["schema_version"] = json!(12);
+        assert!(validate_schema(&dataset, "manifest").is_err());
+        dataset["schema_version"] = json!(13);
+        dataset["representation"]["decoder_version"] = json!(3);
+        assert!(validate_schema(&dataset, "manifest").is_err());
+        dataset["representation"]["decoder_version"] = json!(4);
+        dataset["representation"]["options"]["quote"] = json!("\"");
+        assert!(validate_schema(&dataset, "manifest").is_err());
+
+        index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .last_mut()
+            .unwrap()["artifacts"][0]["format"] = json!("csv");
+        assert!(validate_index_semantics(&index).is_err());
     }
 
     #[test]
