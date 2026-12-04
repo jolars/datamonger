@@ -634,7 +634,7 @@ fn libsvm_v2_omits_zeros_without_changing_canonical_values() {
     );
     assert!(decode_libsvm(&explicit[..], &options).is_err());
     assert!(
-        decode_libsvm_version_with_control(&implicit[..], &options, 3, &mut || Ok(())).is_err()
+        decode_libsvm_version_with_control(&implicit[..], &options, 4, &mut || Ok(())).is_err()
     );
     let split = decode_libsvm_split_version_with_control(
         &explicit[..],
@@ -702,6 +702,69 @@ fn libsvm_v2_shared_canonical_digest() {
         hex(&canonical_sha256(&components).unwrap()),
         case["expected_sha256"].as_str().unwrap()
     );
+}
+
+#[test]
+fn libsvm_v3_shared_canonical_digest() {
+    let case = document("libsvm-v3.json");
+    let options = svm_options(&case["recipe"]);
+    let input = case["input"].as_str().unwrap().as_bytes();
+    let decoded = decode_libsvm_version_with_control(input, &options, 3, &mut || Ok(())).unwrap();
+    assert_eq!(
+        hex(&canonical_sha256(&decoded).unwrap()),
+        case["expected_sha256"].as_str().unwrap()
+    );
+    for version in [1, 2] {
+        assert!(
+            decode_libsvm_version_with_control(input, &options, version, &mut || Ok(())).is_err()
+        );
+    }
+}
+
+#[test]
+fn libsvm_v3_decodes_partial_decimals_in_labels_and_features() {
+    let options = LibsvmOptions {
+        feature_count: 177,
+        label_type: LabelType::Float64,
+        target_name: "response".into(),
+    };
+    let decoded = decode_libsvm_version_with_control(
+        &b".7 4:3504. 177: .18\n-1.e+2 1:-.5\n"[..],
+        &options,
+        3,
+        &mut || Ok(()),
+    )
+    .unwrap();
+    assert_eq!(decoded[0].values, Values::Float64(vec![3504., 0.18, -0.5]));
+    assert_eq!(decoded[1].values, Values::Float64(vec![0.7, -100.]));
+}
+
+#[test]
+fn libsvm_v3_rejects_malformed_pairs() {
+    let options = svm_options(&document("libsvm-v3.json")["recipe"]);
+    for input in [
+        "1 1: ",
+        "1 1: \n2",
+        "1 1: 2:3",
+        "1 1 : .5",
+        "1 1:\u{a0}.5",
+        "1 1: .",
+        "1 1: -.e1",
+        "1 1: 00.",
+        "1 1: .5e",
+        "1 1: +.5e999",
+        "1 1: NaN",
+        "1 1: .0 1: .5",
+        "1 2: .0 1: .5",
+        "1 5: .0",
+        "1. 1: .5",
+    ] {
+        assert!(
+            decode_libsvm_version_with_control(input.as_bytes(), &options, 3, &mut || Ok(()))
+                .is_err(),
+            "{input:?}"
+        );
+    }
 }
 
 #[test]

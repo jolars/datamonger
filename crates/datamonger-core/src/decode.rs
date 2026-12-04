@@ -128,7 +128,7 @@ fn integer(value: &str, allow_plus: bool) -> Result<i64> {
 /// Parse the strict revision 1 decimal grammar with correctly rounded binary64
 /// conversion. LIBSVM permits a leading plus; delimited text does not.
 pub fn parse_binary64(value: &str, allow_plus: bool) -> Result<f64> {
-    parse_binary64_with_options(value, allow_plus, DecodeOptions::default())
+    parse_binary64_with_options(value, allow_plus, DecodeOptions::default(), false)
 }
 
 #[inline]
@@ -136,6 +136,7 @@ fn parse_binary64_with_options(
     value: &str,
     allow_plus: bool,
     compatibility: DecodeOptions,
+    allow_partial_decimal: bool,
 ) -> Result<f64> {
     let bytes = value.as_bytes();
     let mut i = match bytes.first() {
@@ -149,12 +150,18 @@ fn parse_binary64_with_options(
     }
     let mut valid = unsigned_decimal(&bytes[start..i]);
     if bytes.get(i) == Some(&b'.') {
+        let has_integer = i > start;
         i += 1;
         let start = i;
         while bytes.get(i).is_some_and(u8::is_ascii_digit) {
             i += 1;
         }
-        valid &= i > start;
+        let has_fraction = i > start;
+        valid = if allow_partial_decimal && !has_integer {
+            has_fraction
+        } else {
+            valid && (has_fraction || allow_partial_decimal)
+        };
     }
     if matches!(bytes.get(i), Some(b'e' | b'E')) {
         i += 1;
@@ -337,10 +344,11 @@ fn push_value(
     valid: bool,
     allow_plus: bool,
     compatibility: DecodeOptions,
+    allow_partial_decimal: bool,
 ) -> Result<()> {
     match values {
         Values::Float64(v) => v.push(if valid {
-            parse_binary64_with_options(text, allow_plus, compatibility)?
+            parse_binary64_with_options(text, allow_plus, compatibility, allow_partial_decimal)?
         } else {
             0.0
         }),
@@ -373,7 +381,14 @@ fn decode_delimited_row(
         let field = fields.next().ok_or_else(width_error)?;
         let text = field.as_ref();
         let valid = missing.is_empty() || !missing.contains(text);
-        if let Err(error) = push_value(&mut component.values, text, valid, false, compatibility) {
+        if let Err(error) = push_value(
+            &mut component.values,
+            text,
+            valid,
+            false,
+            compatibility,
+            false,
+        ) {
             // Report a malformed width before any invalid value in the row.
             if fields.count() != components.len() {
                 return Err(width_error());
@@ -619,7 +634,7 @@ fn decode_libsvm_impl<R: BufRead>(
     control: &mut impl Control,
 ) -> Result<Vec<Component>> {
     control.checkpoint()?;
-    if !matches!(version, 1 | 2) {
+    if !matches!(version, 1..=3) {
         return Err(unsupported("unsupported LIBSVM version"));
     }
     let index_base = ranking_base.unwrap_or(1);
@@ -670,7 +685,7 @@ fn decode_libsvm_impl<R: BufRead>(
         let label = fields
             .next()
             .ok_or_else(|| decode_error("missing LIBSVM label"))?;
-        push_value(&mut labels, label, true, true, compatibility)
+        push_value(&mut labels, label, true, true, compatibility, version == 3)
             .map_err(|e| decode_error(format!("invalid LIBSVM label: {e}")))?;
         if ranking_base.is_some() {
             let qid = fields
@@ -810,7 +825,7 @@ fn decode_libsvm_split_impl<R: BufRead, S: BufRead>(
 }
 
 fn libsvm_features<'a>(
-    fields: impl Iterator<Item = &'a str>,
+    mut fields: impl Iterator<Item = &'a str>,
     feature_count: u64,
     version: u32,
     index_base: u64,
@@ -819,7 +834,7 @@ fn libsvm_features<'a>(
     values: &mut Vec<f64>,
 ) -> Result<()> {
     let mut previous = None;
-    for field in fields {
+    while let Some(field) = fields.next() {
         let (index, value) = field
             .split_once(':')
             .ok_or_else(|| decode_error("invalid feature token"))?;
@@ -833,14 +848,22 @@ fn libsvm_features<'a>(
         if Some(index) < previous {
             return Err(decode_error("feature indices must be strictly increasing"));
         }
+        let value = if version == 3 && value.is_empty() {
+            fields
+                .next()
+                .ok_or_else(|| decode_error("missing feature value"))?
+        } else {
+            value
+        };
         let value = parse_binary64_with_options(
             value,
             true,
-            if version == 2 {
+            if version >= 2 {
                 DecodeOptions::default()
             } else {
                 compatibility
             },
+            version == 3,
         )
         .map_err(|e| decode_error(format!("invalid feature value: {e}")))?;
         previous = Some(index);
