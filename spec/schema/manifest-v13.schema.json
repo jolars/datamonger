@@ -456,7 +456,8 @@
             "rdata",
             "xlsx",
             "parquet",
-            "npy"
+            "npy",
+            "hyperedge-list"
           ]
         },
         "compression": {
@@ -905,7 +906,8 @@
             "rdata",
             "xlsx",
             "parquet",
-            "npy"
+            "npy",
+            "hyperedge-list"
           ]
         },
         "decoder_version": {
@@ -1258,6 +1260,48 @@
                     "$ref": "#/$defs/hifColumns"
                   },
                   "incidences": {
+                    "$ref": "#/$defs/hifColumns"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "hyperedge-list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "$ref": "#/$defs/inputsData"
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "node_id",
+                  "nodes",
+                  "hyperedges"
+                ],
+                "properties": {
+                  "node_id": {
+                    "enum": [
+                      "int64",
+                      "string"
+                    ]
+                  },
+                  "nodes": {
+                    "$ref": "#/$defs/hifColumns"
+                  },
+                  "hyperedges": {
                     "$ref": "#/$defs/hifColumns"
                   }
                 }
@@ -2646,7 +2690,10 @@
           "representation": {
             "properties": {
               "decoder": {
-                "const": "hif"
+                "enum": [
+                  "hif",
+                  "hyperedge-list"
+                ]
               }
             }
           }
@@ -2658,7 +2705,10 @@
             "properties": {
               "decoder": {
                 "not": {
-                  "const": "hif"
+                  "enum": [
+                    "hif",
+                    "hyperedge-list"
+                  ]
                 }
               }
             }

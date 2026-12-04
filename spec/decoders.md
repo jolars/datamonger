@@ -459,6 +459,36 @@ then `edges/` for graphs or `hyperedges/` and `incidences/` for hypergraphs.
 Public tables expose the original column names. Turning off decoded verification
 still requires verified artifact bytes and valid topology.
 
+## Hyperedge list version 1
+
+Manifest schema 13 supports `hyperedge-list` version 1 for undirected
+hypergraphs. The sole input role is `data`, with artifact format
+`hyperedge-list`. This layout covers single-network [AHORN text
+files](https://ahorn.rwth-aachen.de/about/format/) with two or more members per
+hyperedge.
+
+The recipe declares `node_id` as `int64` or `string` and supplies `nodes` and
+`hyperedges` column specifications in the same form as [HIF](#hif). The reader
+processes UTF-8 lines in order and skips blank lines. An optional JSON object on
+the first nonblank line contains dataset metadata. A `num-networks` field or a
+later metadata record is an error.
+
+A line containing a single ID declares a node. Node declarations must precede
+hyperedges. Each hyperedge line lists its member IDs separated by commas with no
+intervening whitespace. IDs cannot contain ASCII whitespace, control characters,
+commas, or braces. Integer IDs use signed decimal notation. ASCII whitespace
+separates IDs from an optional JSON object containing scalar attributes. A
+`weight` field populates the weight column when enabled. Undeclared attributes,
+duplicate node declarations, and duplicate memberships within one hyperedge are
+errors.
+
+Explicit nodes retain their declaration order. Inferred nodes follow in order of
+first appearance and have null attributes. Each hyperedge has a distinct
+zero-based `int64` ID in source order. Two lines with identical members produce
+two hyperedges. Incidences retain member order within each hyperedge. Clients
+return the same tables as HIF, with `directed` set to false, and verification
+uses canonical form 1.
+
 ## Sparse label join version 1
 
 Manifest schema 9 supports `sparse-label-join` version 1 for sparse feature
