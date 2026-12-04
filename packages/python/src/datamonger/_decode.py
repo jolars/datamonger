@@ -1,4 +1,4 @@
-"""Delimited-text decoding through datamonger-core."""
+"""Table decoding through datamonger-core."""
 
 from __future__ import annotations
 
@@ -81,4 +81,9 @@ def decode_delimited_components(
 
 def decode_xlsx(path: Path, options: Mapping[str, object]) -> DecodedTable:
     components = tuple(_native.decode_xlsx_v1(path, json.dumps(dict(options))))
+    return DecodedTable(data=_make_dataframe(components), components=components)
+
+
+def decode_parquet(path: Path, options: Mapping[str, object]) -> DecodedTable:
+    components = tuple(_native.decode_parquet_v1(path, json.dumps(dict(options))))
     return DecodedTable(data=_make_dataframe(components), components=components)

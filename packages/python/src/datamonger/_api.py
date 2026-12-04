@@ -16,7 +16,7 @@ from datamonger._cache import (
 )
 from datamonger._canonical import canonical_sha256
 from datamonger._citations import citation_metadata, citation_text, select_citations
-from datamonger._decode import decode_delimited_text, decode_xlsx
+from datamonger._decode import decode_delimited_text, decode_parquet, decode_xlsx
 from datamonger._decode_libsvm import (
     decode_libsvm,
     decode_libsvm_multilabel,
@@ -595,7 +595,8 @@ def _prepare_representation(
     decoder = representation.get("decoder")
     decoder_version = representation.get("decoder_version")
     schema_version = dataset.get("schema_version")
-    if decoder == "xlsx":
+    if decoder in ("xlsx", "parquet"):
+        label = "XLSX" if decoder == "xlsx" else "Parquet"
         if (
             schema_version != 13
             or type(decoder_version) is not int
@@ -603,18 +604,26 @@ def _prepare_representation(
             or dataset.get("modality") != "tabular"
         ):
             raise UnsupportedDecoderError(
-                "XLSX version 1 requires a schema 13 tabular manifest"
+                f"{label} version 1 requires a schema 13 tabular manifest"
             )
         artifacts = _artifacts_for_representation(dataset, representation, ("data",))
         if (
-            artifacts[0].get("format") != "xlsx"
+            artifacts[0].get("format") != decoder
             or _artifact_compression(artifacts[0]) != "none"
         ):
-            raise UnsupportedDecoderError("XLSX requires a direct workbook artifact")
+            artifact_kind = "workbook" if decoder == "xlsx" else "Parquet"
+            raise UnsupportedDecoderError(
+                f"{label} requires a direct {artifact_kind} artifact"
+            )
         options = require_mapping(
-            representation.get("options"), "XLSX options", UnsupportedDecoderError
+            representation.get("options"), f"{label} options", UnsupportedDecoderError
         )
-        _native.validate_xlsx_options(json.dumps(dict(options)))
+        validate = (
+            _native.validate_xlsx_options
+            if decoder == "xlsx"
+            else _native.validate_parquet_options
+        )
+        validate(json.dumps(dict(options)))
         return decoder, artifacts, options, ("none",)
     if decoder in ("rds", "rdata"):
         if (
@@ -747,6 +756,8 @@ def _decode_leaf(
 ):
     if decoder == "xlsx":
         return decode_xlsx(paths[0], options)
+    if decoder == "parquet":
+        return decode_parquet(paths[0], options)
     if decoder in ("rds", "rdata"):
         return decode_rds(
             paths[0], compressions[0], options, workspace=decoder == "rdata"

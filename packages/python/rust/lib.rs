@@ -173,6 +173,22 @@ fn decode_xlsx_v1(py: Python<'_>, path: PathBuf, options: &str) -> PyResult<Vec<
 }
 
 #[pyfunction]
+fn validate_parquet_options(options: &str) -> PyResult<()> {
+    core::ParquetOptions::from_json_str(options)
+        .map(|_| ())
+        .map_err(decode_error)
+}
+
+#[pyfunction]
+fn decode_parquet_v1(py: Python<'_>, path: PathBuf, options: &str) -> PyResult<Vec<Py<PyAny>>> {
+    let options = core::ParquetOptions::from_json_str(options).map_err(decode_error)?;
+    let components = run(py, |control| {
+        core::decode_parquet_v1(File::open(path)?, &options, control)
+    })?;
+    to_python(py, components)
+}
+
+#[pyfunction]
 fn validate_rds_options(options: &str) -> PyResult<()> {
     core::RdsOptions::from_json_str(options)
         .map(|_| ())
@@ -609,6 +625,8 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(validate_rdata_options, module)?)?;
     module.add_function(wrap_pyfunction!(validate_xlsx_options, module)?)?;
     module.add_function(wrap_pyfunction!(decode_xlsx_v1, module)?)?;
+    module.add_function(wrap_pyfunction!(validate_parquet_options, module)?)?;
+    module.add_function(wrap_pyfunction!(decode_parquet_v1, module)?)?;
     module.add_function(wrap_pyfunction!(decode_rdata_v1, module)?)?;
     module.add_function(wrap_pyfunction!(decode_hif, module)?)?;
     module.add_function(wrap_pyfunction!(decode_delimited, module)?)?;
