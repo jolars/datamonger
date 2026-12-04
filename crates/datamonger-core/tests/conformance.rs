@@ -1009,6 +1009,49 @@ fn delimited_layout_skips_preamble_and_reads_headerless_rows() {
 }
 
 #[test]
+fn literal_tsv_preserves_quotes_in_headers_and_fields() {
+    let options = csv_options(&serde_json::json!({
+        "delimiter": "\t",
+        "columns": [
+            {"name": "\"label\"", "type": "int64"},
+            {"name": "text", "type": "string"}
+        ],
+        "missing_values": ["\"NA\""]
+    }));
+    let input = b"\"label\"\ttext\r\n1\t\"starts with a quote\r\n2\t\"NA\"\n3\tNA\n4\t\"\"";
+    let decode = |bytes: &[u8]| {
+        decode_literal_tsv_with_control(
+            std::io::BufReader::with_capacity(8, bytes),
+            &options,
+            DelimitedLayout::default(),
+            DecodeOptions::default(),
+            &mut || Ok(()),
+        )
+    };
+    let decoded = decode(input).unwrap();
+    assert_eq!(decoded[0].values, Values::Int64(vec![1, 2, 3, 4]));
+    assert_eq!(decoded[1].valid, [true, false, true, true]);
+    assert_eq!(
+        decoded[1].values,
+        Values::String(
+            ["\"starts with a quote", "", "NA", "\"\""]
+                .map(str::to_owned)
+                .to_vec(),
+        )
+    );
+    assert!(decode_delimited(&input[..], &options).is_err());
+    for row in [
+        b"1".as_slice(),
+        b"1\t\"has\ta tab\"",
+        b"1\tbare\rCR",
+        b"1\t\xff",
+    ] {
+        let invalid = [b"\"label\"\ttext\n", row].concat();
+        assert_eq!(decode(&invalid).unwrap_err().kind, ErrorKind::Decode);
+    }
+}
+
+#[test]
 fn delimited_layout_checks_for_cancellation_during_the_preamble() {
     let options = csv_options(&document("cases.json")["cases"][0]["recipe"]);
     let preamble = b"metadata\n".repeat(1024);

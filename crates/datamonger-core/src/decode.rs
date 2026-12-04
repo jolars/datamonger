@@ -24,7 +24,7 @@ pub struct DelimitedOptions {
     pub missing_values: Vec<String>,
 }
 
-/// Physical layout for a version 3 delimited-text recipe.
+/// Physical layout for a version 3 or 4 delimited-text recipe.
 #[derive(Clone, Copy, Debug)]
 pub struct DelimitedLayout {
     /// Number of leading physical lines to discard before reading the table.
@@ -227,7 +227,10 @@ impl<R: BufRead> Records<R> {
         record_text::<false>(&self.buffer, self.number).map(|(text, _)| Some(text))
     }
 
-    fn for_each(&mut self, mut decode: impl FnMut(&str, bool) -> Result<()>) -> Result<()> {
+    fn for_each<const FIND_QUOTES: bool>(
+        &mut self,
+        mut decode: impl FnMut(&str, bool) -> Result<()>,
+    ) -> Result<()> {
         loop {
             let buffer = match self.reader.fill_buf() {
                 Ok([]) => return Ok(()),
@@ -241,7 +244,7 @@ impl<R: BufRead> Records<R> {
             let mut start = 0;
             for end in memchr::memchr_iter(b'\n', buffer) {
                 self.number += 1;
-                let result = record_text::<true>(&buffer[start..=end], self.number)
+                let result = record_text::<FIND_QUOTES>(&buffer[start..=end], self.number)
                     .and_then(|(text, quoted)| decode(text, quoted));
                 start = end + 1;
                 if let Err(error) = result {
@@ -252,7 +255,7 @@ impl<R: BufRead> Records<R> {
             let has_partial_record = start < buffer.len();
             self.reader.consume(start);
             if has_partial_record && self.read_next()? {
-                let (text, quoted) = record_text::<true>(&self.buffer, self.number)?;
+                let (text, quoted) = record_text::<FIND_QUOTES>(&self.buffer, self.number)?;
                 decode(text, quoted)?;
             }
         }
@@ -459,6 +462,30 @@ pub fn decode_delimited_with_layout_and_control<R: BufRead>(
     compatibility: DecodeOptions,
     control: &mut impl Control,
 ) -> Result<Vec<Component>> {
+    decode_delimited_impl::<_, true>(reader, options, layout, compatibility, control)
+}
+
+/// Decode version 4 TSV, where tabs separate fields and quotes are literal.
+pub fn decode_literal_tsv_with_control<R: BufRead>(
+    reader: R,
+    options: &DelimitedOptions,
+    layout: DelimitedLayout,
+    compatibility: DecodeOptions,
+    control: &mut impl Control,
+) -> Result<Vec<Component>> {
+    if options.delimiter != b'\t' {
+        return Err(unsupported("literal-tab text requires a tab delimiter"));
+    }
+    decode_delimited_impl::<_, false>(reader, options, layout, compatibility, control)
+}
+
+fn decode_delimited_impl<R: BufRead, const QUOTING: bool>(
+    reader: R,
+    options: &DelimitedOptions,
+    layout: DelimitedLayout,
+    compatibility: DecodeOptions,
+    control: &mut impl Control,
+) -> Result<Vec<Component>> {
     control.checkpoint()?;
     let mut names = HashSet::new();
     if !matches!(options.delimiter, b',' | b';' | b'\t')
@@ -483,18 +510,19 @@ pub fn decode_delimited_with_layout_and_control<R: BufRead>(
         }
     }
     if layout.header {
-        let header = fields(
-            records
-                .next()?
-                .ok_or_else(|| decode_error("delimited artifact is empty"))?,
-            options.delimiter,
-            options.columns.len(),
-        )?;
-        if header
-            .iter()
-            .map(AsRef::as_ref)
-            .ne(options.columns.iter().map(|c| c.name.as_str()))
-        {
+        let header = records
+            .next()?
+            .ok_or_else(|| decode_error("delimited artifact is empty"))?;
+        let names = options.columns.iter().map(|c| c.name.as_str());
+        let matches = if QUOTING {
+            fields(header, options.delimiter, options.columns.len())?
+                .iter()
+                .map(AsRef::as_ref)
+                .eq(names)
+        } else {
+            header.split('\t').eq(names)
+        };
+        if !matches {
             return Err(decode_error(
                 "artifact header does not match declared columns",
             ));
@@ -511,7 +539,7 @@ pub fn decode_delimited_with_layout_and_control<R: BufRead>(
         })
         .collect();
     let mut row = 0;
-    records.for_each(|record, quoted| {
+    records.for_each::<QUOTING>(|record, quoted| {
         if quoted {
             let values = fields(record, options.delimiter, components.len())?;
             decode_delimited_row(
@@ -1099,7 +1127,7 @@ pub fn decode_sparse_label_join<R: BufRead>(
     let test = inputs.split_off(1 + train_shards);
     let mut records = Records::new(inputs.remove(0));
     let mut row = 0;
-    records.for_each(|record, _| {
+    records.for_each::<true>(|record, _| {
         let mut fields = record.split_ascii_whitespace();
         let (Some(code), Some(document), Some("1"), None) =
             (fields.next(), fields.next(), fields.next(), fields.next())
@@ -1143,7 +1171,7 @@ pub fn decode_sparse_label_join<R: BufRead>(
         let mut weights = Vec::new();
         let mut ids = Vec::new();
         for reader in readers {
-            Records::new(reader).for_each(|record, _| {
+            Records::new(reader).for_each::<true>(|record, _| {
                 let mut fields = record.split_ascii_whitespace();
                 let document = sparse_document_id(
                     fields
