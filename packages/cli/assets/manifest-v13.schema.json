@@ -453,7 +453,8 @@
             "label-assignments",
             "rds",
             "rdata",
-            "xlsx"
+            "xlsx",
+            "parquet"
           ]
         },
         "compression": {
@@ -547,7 +548,10 @@
           "if": {
             "properties": {
               "format": {
-                "const": "xlsx"
+                "enum": [
+                  "xlsx",
+                  "parquet"
+                ]
               }
             }
           },
@@ -828,7 +832,8 @@
             "sparse-label-join",
             "rds",
             "rdata",
-            "xlsx"
+            "xlsx",
+            "parquet"
           ]
         },
         "decoder_version": {
@@ -1577,6 +1582,55 @@
                           "type": {
                             "const": "string"
                           }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "parquet"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "type": "object",
+                "required": [
+                  "data"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "$ref": "#/$defs/identifier"
+                  }
+                }
+              },
+              "options": {
+                "type": "object",
+                "required": [
+                  "columns"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "columns": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/column",
+                      "properties": {
+                        "name": {
+                          "pattern": "^[^\\u0000]+$"
                         }
                       }
                     }
@@ -2343,7 +2397,8 @@
                 "enum": [
                   "rds",
                   "rdata",
-                  "xlsx"
+                  "xlsx",
+                  "parquet"
                 ]
               }
             }

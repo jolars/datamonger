@@ -641,25 +641,29 @@ mod tests {
     }
 
     #[test]
-    fn registry_schema_accepts_direct_xlsx_artifacts() {
-        let case: Value =
-            serde_json::from_str(include_str!("../../../tests/conformance/xlsx.json")).unwrap();
-        let mut index = schema_test_index();
-        index["schema_version"] = json!(13);
-        index["datasets"]
-            .as_array_mut()
-            .unwrap()
-            .push(case["manifest"].clone());
-        validate_schema(&index, "index").unwrap();
-        validate_index_semantics(&index).unwrap();
+    fn registry_schema_accepts_direct_table_artifacts() {
+        for fixture in [
+            include_str!("../../../tests/conformance/xlsx.json"),
+            include_str!("../../../tests/conformance/parquet.json"),
+        ] {
+            let case: Value = serde_json::from_str(fixture).unwrap();
+            let mut index = schema_test_index();
+            index["schema_version"] = json!(13);
+            index["datasets"]
+                .as_array_mut()
+                .unwrap()
+                .push(case["manifest"].clone());
+            validate_schema(&index, "index").unwrap();
+            validate_index_semantics(&index).unwrap();
 
-        let workbook = index["datasets"]
-            .as_array_mut()
-            .unwrap()
-            .last_mut()
-            .unwrap();
-        workbook["artifacts"][0]["compression"] = json!("gzip");
-        assert!(validate_schema(&index, "index").is_err());
+            let table = index["datasets"]
+                .as_array_mut()
+                .unwrap()
+                .last_mut()
+                .unwrap();
+            table["artifacts"][0]["compression"] = json!("gzip");
+            assert!(validate_schema(&index, "index").is_err());
+        }
     }
 
     #[test]

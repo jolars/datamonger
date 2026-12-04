@@ -548,3 +548,49 @@ fn schema_13_workspace_fetch_verifies_the_artifact() {
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["artifacts"][0]["sha256"], sha256(artifact));
 }
+
+#[test]
+fn parquet_fetch_exports_verified_file_bytes() {
+    let dir = TempDir::new().unwrap();
+    let artifact = include_bytes!("../../../tests/conformance/artifacts/parquet-table.parquet");
+    let index = |base: &str| {
+        let case: Value =
+            serde_json::from_str(include_str!("../../../tests/conformance/parquet.json")).unwrap();
+        let mut dataset = case["manifest"].clone();
+        dataset["artifacts"][0]["downloads"][0]["url"] = json!(format!("{base}/table.parquet"));
+        serde_json::to_vec(&json!({
+            "schema_version": 13,
+            "release": "test-0001",
+            "datasets": [dataset],
+            "defaults": [],
+        }))
+        .unwrap()
+    };
+    let (base, server) = server(|base| vec![("", index(base)), ("", artifact.to_vec())]);
+    let selector = fixture_selector(&dir, &index(&base), &base);
+    let output = command(
+        dir.path(),
+        &[
+            "--selector",
+            &selector,
+            "--cache-dir",
+            dir.path().join("cache").to_str().unwrap(),
+            "--json",
+            "fetch",
+            "conformance:parquet-table@1",
+            "--output-dir",
+            "data",
+        ],
+    );
+    server.join().unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let exported = report["artifacts"][0]["output_path"].as_str().unwrap();
+    assert!(exported.ends_with(".parquet"));
+    assert_eq!(fs::read(dir.path().join(exported)).unwrap(), artifact);
+    assert_eq!(report["artifacts"][0]["sha256"], sha256(artifact));
+}
