@@ -626,3 +626,43 @@ data frames.
 Invalid recipes fail as `unsupported-decoder`. Malformed files and file schemas
 that disagree with the recipe fail as `decode`. A decoded digest or component
 expectation mismatch fails as `decoded-integrity`.
+
+## NumPy version 1
+
+Manifest schema 13 supports `decoder: npy` with `decoder_version: 1` and
+`modality: array`. The `options.components` list names the input roles in
+canonical order. Each role maps to a `format: npy` artifact in `inputs` and
+supplies one output component of the same name.
+
+```yaml
+decoder: npy
+decoder_version: 1
+inputs:
+  noisy: noisy
+  reference: reference
+  pair_ids: pair-ids
+options:
+  components: [noisy, reference, pair_ids]
+```
+
+Each decompressed artifact or selected archive member contains exactly one
+[NumPy format 1.0 array](https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html).
+The decoder accepts ranks 1 through 64, unsigned bytes (`|u1`), booleans
+(`|b1` with bytes zero and one), and signed 64-bit integers and binary64
+floating-point values with explicit little or big byte order. It reads both C
+and Fortran storage order and preserves coordinates. Empty axes and NaN are
+valid. Infinite values fail decoding. All elements have a set validity bit.
+Object, structured, and other unsupported dtypes, malformed headers, and
+incomplete or trailing payloads fail decoding.
+
+Expected components use `vector` for rank 1, `dense_matrix` for rank 2, and
+`dense_array` with an ordered `shape` list for higher ranks. Verification uses
+[canonical form 2](canonical-form-v2.md). Clients return named native arrays.
+R uses raw arrays for unsigned bytes and its exact `datamonger_int64` type for
+signed 64-bit integers.
+
+For paired images of the same size, use matching `noisy` and `reference`
+arrays with axes in pair, height, width, and channel order and a common
+`pair_ids` vector. For an ordered image sequence, store `frame_ids` in the
+same order as the first axis of `frames` and record the ID associated with
+`evaluation_mask` in a length-one `evaluation_frame_id` vector.

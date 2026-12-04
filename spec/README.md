@@ -3,8 +3,8 @@
 - [Registry and retrieval](registry.md) covers dataset identity, index
   generation, artifact verification, caching, and errors.
 - [Decoders](decoders.md) defines how artifact bytes become logical datasets.
-- [Canonical form](canonical-form.md) defines the bytes used for decoded
-  verification.
+- Canonical form [1](canonical-form.md) and [2](canonical-form-v2.md) define
+  the bytes used for decoded verification.
 - [JSON Schemas](schema/) define versioned authoring and generated records.
 - [Conformance fixtures](../tests/conformance/) exercise the shared behavior.
 

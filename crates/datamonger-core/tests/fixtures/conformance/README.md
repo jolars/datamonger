@@ -101,3 +101,8 @@ multiple row groups, nullable and required columns, and several page codecs. The
 expected values distinguish nulls, NaN, and empty strings, and represent 64-bit
 integers as decimal strings. The core also checks the zero-row file
 `artifacts/parquet-empty.parquet`.
+
+`npy.json` exercises paired images and ordered video frames through schema 13.
+The fixtures include C- and Fortran-order payloads, big-endian frame and pair
+IDs, and a boolean evaluation mask. Each case records independently framed
+canonical form 2 bytes and their SHA-256 digest.

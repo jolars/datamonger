@@ -1,0 +1,275 @@
+{
+  "cases": [
+    {
+      "artifact_paths": {
+        "noisy": "artifacts/sidd-arrays-noisy.npy",
+        "pair_ids": "artifacts/sidd-arrays-pair_ids.npy",
+        "reference": "artifacts/sidd-arrays-reference.npy"
+      },
+      "canonical_hex": "444d4346020003000000050000006e6f6973790405040200000000000000040000000000000005000000000000000300000000000000ffffffffffffffffffffffffffffff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7071727374757677090000007265666572656e63650405040200000000000000040000000000000005000000000000000300000000000000ffffffffffffffffffffffffffffff78797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeef08000000706169725f6964730102010200000000000000036500000000000000ffffffffffffff7f",
+      "manifest": {
+        "artifacts": [
+          {
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/artifacts/sidd-arrays-noisy.npy"
+              }
+            ],
+            "format": "npy",
+            "name": "noisy",
+            "sha256": "0deec25c1a8ed23e8b34c11c5a836fcfb0f8f650849cd41e5814046c26871989",
+            "size": 248
+          },
+          {
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/artifacts/sidd-arrays-reference.npy"
+              }
+            ],
+            "format": "npy",
+            "name": "reference",
+            "sha256": "b3c5add002181965939afa2b006af703547dc6a936abc14b85fa3c8c35ef8790",
+            "size": 248
+          },
+          {
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/artifacts/sidd-arrays-pair_ids.npy"
+              }
+            ],
+            "format": "npy",
+            "name": "pair_ids",
+            "sha256": "8c81642ff3215d85dbf27d59746e932ff70f6ea73e25c5660349037457dcfde6",
+            "size": 144
+          }
+        ],
+        "description": "Synthetic image arrays for cross-client conformance.",
+        "license": {
+          "identifier": "CC0-1.0",
+          "status": "known"
+        },
+        "modality": "array",
+        "name": "sidd-arrays",
+        "provenance": {
+          "landing_page": "https://example.invalid/datamonger/conformance",
+          "provider": "Datamonger",
+          "retrieved_at": "2026-08-29",
+          "upstream_name": "sidd-arrays"
+        },
+        "representation": {
+          "decoder": "npy",
+          "decoder_version": 1,
+          "expect": {
+            "components": [
+              {
+                "kind": "dense_array",
+                "name": "noisy",
+                "shape": [
+                  2,
+                  4,
+                  5,
+                  3
+                ],
+                "type": "uint8"
+              },
+              {
+                "kind": "dense_array",
+                "name": "reference",
+                "shape": [
+                  2,
+                  4,
+                  5,
+                  3
+                ],
+                "type": "uint8"
+              },
+              {
+                "kind": "vector",
+                "length": 2,
+                "name": "pair_ids",
+                "type": "int64"
+              }
+            ],
+            "verification": [
+              {
+                "algorithm": "sha256",
+                "canonical_form": 2,
+                "digest": "abcddac807dca1e56870a4904f85f1718ce88ab42a1de7da03f234542a40ca21"
+              }
+            ]
+          },
+          "inputs": {
+            "noisy": "noisy",
+            "pair_ids": "pair_ids",
+            "reference": "reference"
+          },
+          "options": {
+            "components": [
+              "noisy",
+              "reference",
+              "pair_ids"
+            ]
+          }
+        },
+        "schema_version": 13,
+        "source": "conformance",
+        "title": "sidd-arrays",
+        "version": "1"
+      }
+    },
+    {
+      "artifact_paths": {
+        "evaluation_frame_id": "artifacts/wallflower-arrays-evaluation_frame_id.npy",
+        "evaluation_mask": "artifacts/wallflower-arrays-evaluation_mask.npy",
+        "frame_ids": "artifacts/wallflower-arrays-frame_ids.npy",
+        "frames": "artifacts/wallflower-arrays-frames.npy"
+      },
+      "canonical_hex": "444d4346020004000000060000006672616d65730405040400000000000000020000000000000005000000000000000300000000000000ffffffffffffffffffffffffffffff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7071727374757677090000006672616d655f69647301020104000000000000000f6b000000000000006d00000000000000700000000000000077000000000000000f0000006576616c756174696f6e5f6d61736b03040202000000000000000500000000000000ff032c00130000006576616c756174696f6e5f6672616d655f69640102010100000000000000017000000000000000",
+      "manifest": {
+        "artifacts": [
+          {
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/artifacts/wallflower-arrays-frames.npy"
+              }
+            ],
+            "format": "npy",
+            "name": "frames",
+            "sha256": "0c42ff7a7dc9115ea3f5f6dced5b6207f74b6bc70d42f8d7aefe552ae6ed50b2",
+            "size": 248
+          },
+          {
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/artifacts/wallflower-arrays-frame_ids.npy"
+              }
+            ],
+            "format": "npy",
+            "name": "frame_ids",
+            "sha256": "3755afa9c697d252fcdd9e3229ba8f711e9896f74c26e3703053c9f9b7262579",
+            "size": 160
+          },
+          {
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/artifacts/wallflower-arrays-evaluation_mask.npy"
+              }
+            ],
+            "format": "npy",
+            "name": "evaluation_mask",
+            "sha256": "b5665c2bfff8b16d462ed4bc9a250f750286a93d83e42e7e8a0a1f954de50728",
+            "size": 138
+          },
+          {
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/artifacts/wallflower-arrays-evaluation_frame_id.npy"
+              }
+            ],
+            "format": "npy",
+            "name": "evaluation_frame_id",
+            "sha256": "c2a01185ea73104b929356c122ab662072a89ad4da753158941e90c02f2ede45",
+            "size": 136
+          }
+        ],
+        "description": "Synthetic image arrays for cross-client conformance.",
+        "license": {
+          "identifier": "CC0-1.0",
+          "status": "known"
+        },
+        "modality": "array",
+        "name": "wallflower-arrays",
+        "provenance": {
+          "landing_page": "https://example.invalid/datamonger/conformance",
+          "provider": "Datamonger",
+          "retrieved_at": "2026-08-29",
+          "upstream_name": "wallflower-arrays"
+        },
+        "representation": {
+          "decoder": "npy",
+          "decoder_version": 1,
+          "expect": {
+            "components": [
+              {
+                "kind": "dense_array",
+                "name": "frames",
+                "shape": [
+                  4,
+                  2,
+                  5,
+                  3
+                ],
+                "type": "uint8"
+              },
+              {
+                "kind": "vector",
+                "length": 4,
+                "name": "frame_ids",
+                "type": "int64"
+              },
+              {
+                "columns": 5,
+                "kind": "dense_matrix",
+                "name": "evaluation_mask",
+                "rows": 2,
+                "type": "bool"
+              },
+              {
+                "kind": "vector",
+                "length": 1,
+                "name": "evaluation_frame_id",
+                "type": "int64"
+              }
+            ],
+            "verification": [
+              {
+                "algorithm": "sha256",
+                "canonical_form": 2,
+                "digest": "311cdf54cf70f3d6c27505c1f797b0578a6300c27c300281300ba491dee96aa2"
+              }
+            ]
+          },
+          "inputs": {
+            "evaluation_frame_id": "evaluation_frame_id",
+            "evaluation_mask": "evaluation_mask",
+            "frame_ids": "frame_ids",
+            "frames": "frames"
+          },
+          "options": {
+            "components": [
+              "frames",
+              "frame_ids",
+              "evaluation_mask",
+              "evaluation_frame_id"
+            ]
+          }
+        },
+        "schema_version": 13,
+        "source": "conformance",
+        "title": "wallflower-arrays",
+        "version": "1"
+      }
+    }
+  ]
+}
