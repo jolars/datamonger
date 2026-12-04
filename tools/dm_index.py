@@ -398,6 +398,8 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
     elif decoder == "delimited-text":
         artifact = artifact_by_name[cast(str, inputs["data"])]
         artifact_format = artifact.get("format")
+        if representation["decoder_version"] == 4 and artifact_format != "tsv":
+            raise ValueError("delimited-text version 4 requires a TSV artifact")
         if artifact_format not in {"csv", "tsv"}:
             raise ValueError("delimited-text requires a CSV or TSV artifact")
         delimiters: tuple[str, ...] = (",",) if artifact_format == "csv" else ("\t",)

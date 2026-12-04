@@ -187,9 +187,11 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         "representation",
     )
     decoder = _string(representation["decoder"], "representation.decoder")
-    supported_versions = (
-        (1, 2, 3) if decoder in ("delimited-text", "libsvm", "libsvm-split") else (1, 2)
-    )
+    supported_versions: tuple[int, ...] = (1, 2)
+    if decoder == "delimited-text":
+        supported_versions = (1, 2, 3, 4)
+    elif decoder in ("libsvm", "libsvm-split"):
+        supported_versions = (1, 2, 3)
     if (
         decoder not in _SUPPORTED_DECODERS
         or type(representation["decoder_version"]) is not int
@@ -211,8 +213,9 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         )
     ):
         raise ValueError(
-            "dm-add supports delimited-text, libsvm, and libsvm-split "
-            "versions 1 through 3, named-splits versions 1 and 2, and version 1 of "
+            "dm-add supports delimited-text versions 1 through 4, libsvm and "
+            "libsvm-split versions 1 through 3, named-splits versions 1 and 2, "
+            "and version 1 of "
             "libsvm-multilabel, svmlight-ranking, graph-tables, hif, "
             "sparse-label-join, rds, rdata, xlsx, and parquet"
         )
