@@ -67,10 +67,9 @@
 
 ### Images and sequences
 
-- [ ] Support higher-rank dense arrays in the core, canonical verification, and
-  client results if benchmarks need native image arrays from `fetch`. Preserve
-  spatial and channel axes, noisy/reference pairing for SIDD, and Wallflower
-  frame order and the frame associated with the evaluation mask.
+- [x] Support higher-rank dense arrays in the core, canonical verification, and
+  client results for prepared NumPy files. Cover spatial and channel axes,
+  noisy/reference pairs, and the frame associated with an evaluation mask.
 - [ ] If images need direct upstream decoding, support SIDD's sRGB PNG files
   and its raw MATLAB files if selected. Verify the Wallflower archive and its
   frame and mask formats before choosing readers.
