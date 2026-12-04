@@ -11,6 +11,8 @@ pub enum Compression {
     Gzip,
     /// Bzip2 compression.
     Bzip2,
+    /// XZ compression.
+    Xz,
 }
 
 /// Wrap an artifact reader without materializing its decompressed contents.
@@ -57,6 +59,31 @@ pub fn artifact_reader_with_options<'a, R: Read + 'a>(
         }
         Compression::Gzip => Box::new(BufReader::new(flate2::read::MultiGzDecoder::new(reader))),
         Compression::Bzip2 => Box::new(BufReader::new(bzip2::read::MultiBzDecoder::new(reader))),
+        Compression::Xz => {
+            use liblzma::stream::{Stream, CONCATENATED, TELL_UNSUPPORTED_CHECK};
+
+            let decoder =
+                Stream::new_stream_decoder(u64::MAX, CONCATENATED | TELL_UNSUPPORTED_CHECK)
+                    .map(|stream| {
+                        liblzma::bufread::XzDecoder::new_stream(BufReader::new(reader), stream)
+                    })
+                    .map_err(io::Error::from);
+            Box::new(BufReader::new(XzReader(decoder)))
+        }
+    }
+}
+
+struct XzReader<R>(io::Result<liblzma::bufread::XzDecoder<BufReader<R>>>);
+
+impl<R: Read> Read for XzReader<R> {
+    fn read(&mut self, output: &mut [u8]) -> io::Result<usize> {
+        if output.is_empty() {
+            return Ok(0);
+        }
+        match &mut self.0 {
+            Ok(decoder) => decoder.read(output),
+            Err(error) => Err(io::Error::new(error.kind(), error.to_string())),
+        }
     }
 }
 
@@ -191,6 +218,11 @@ mod tests {
                 encoder.write_all(bytes).unwrap();
                 encoder.finish().unwrap()
             }
+            Compression::Xz => {
+                let mut encoder = liblzma::write::XzEncoder::new(Vec::new(), 0);
+                encoder.write_all(bytes).unwrap();
+                encoder.finish().unwrap()
+            }
             Compression::None => bytes.to_vec(),
         }
     }
@@ -199,6 +231,39 @@ mod tests {
         gzip_zero_padding: true,
         bzip2_trailing_data: true,
     };
+
+    #[test]
+    fn xz_validates_streams_padding_and_checks() {
+        let first = compressed(Compression::Xz, b"first\n");
+        let second = compressed(Compression::Xz, b"second\n");
+        let mut contents = first.clone();
+        contents.extend_from_slice(&[0; 4]);
+        contents.extend_from_slice(&second);
+        contents.extend_from_slice(&[0; 8]);
+
+        let mut output = Vec::new();
+        artifact_reader(contents.as_slice(), Compression::Xz)
+            .read_to_end(&mut output)
+            .unwrap();
+        assert_eq!(output, b"first\nsecond\n");
+
+        let mut corrupt = first.clone();
+        // This fixture's single block has a CRC64 check before its index.
+        let check_byte = corrupt.len() - 12 - 8 - 1;
+        corrupt[check_byte] ^= 1;
+        for invalid in [
+            Vec::new(),
+            first[..first.len() - 1].to_vec(),
+            [&first[..], b"junk"].concat(),
+            [&first[..], &[0; 3]].concat(),
+            [&first[..], &second[..second.len() - 1]].concat(),
+            corrupt,
+        ] {
+            assert!(artifact_reader(invalid.as_slice(), Compression::Xz)
+                .read_to_end(&mut Vec::new())
+                .is_err());
+        }
+    }
 
     #[test]
     fn trailing_data_requires_explicit_compatibility() {

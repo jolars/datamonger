@@ -705,6 +705,27 @@ fn libsvm_v2_shared_canonical_digest() {
 }
 
 #[test]
+fn xz_libsvm_shared_canonical_digest() {
+    let case = document("xz-artifact.json");
+    let representation = &case["manifest"]["representation"];
+    let path = fixtures().join(case["artifact_paths"]["data"].as_str().unwrap());
+    let source = File::open(path).unwrap();
+    let components = decode_libsvm_version_with_control(
+        artifact_reader(source, Compression::Xz),
+        &svm_options(&representation["options"]),
+        2,
+        &mut || Ok(()),
+    )
+    .unwrap();
+    assert_eq!(
+        hex(&canonical_sha256(&components).unwrap()),
+        representation["expect"]["verification"][0]["digest"]
+            .as_str()
+            .unwrap()
+    );
+}
+
+#[test]
 fn multilabel_targets_use_declared_columns() {
     for base in [0, 1] {
         let options = LibsvmMultilabelOptions {
