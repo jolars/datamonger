@@ -538,6 +538,7 @@ fn output_path(root: &Path, dataset: &Value, artifact: &Value) -> PathBuf {
     {
         "gzip" => extension.push_str(".gz"),
         "bzip2" => extension.push_str(".bz2"),
+        "xz" => extension.push_str(".xz"),
         "zip" => extension.push_str(".zip"),
         _ => {}
     }

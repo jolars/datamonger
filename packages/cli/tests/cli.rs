@@ -509,6 +509,52 @@ fn zip_artifact_exports_the_verified_archive() {
 }
 
 #[test]
+fn xz_artifact_exports_the_verified_compressed_bytes() {
+    let dir = TempDir::new().unwrap();
+    let archive = include_bytes!("../../../tests/conformance/artifacts/small.libsvm.xz");
+    let index = |base: &str| {
+        let mut fixture: Value =
+            serde_json::from_str(include_str!("../../../tests/conformance/xz-artifact.json"))
+                .unwrap();
+        fixture["manifest"]["artifacts"][0]["downloads"][0]["url"] =
+            json!(format!("{base}/small.libsvm.xz"));
+        serde_json::to_vec(&json!({
+            "schema_version": 13,
+            "release": "test-0001",
+            "defaults": [],
+            "datasets": [fixture["manifest"]],
+        }))
+        .unwrap()
+    };
+    let (base, server) = server(|base| vec![("", index(base)), ("", archive.to_vec())]);
+    let selector = fixture_selector(&dir, &index(&base), &base);
+    let output = command(
+        dir.path(),
+        &[
+            "--selector",
+            &selector,
+            "--cache-dir",
+            "cache",
+            "--json",
+            "fetch",
+            "conformance:xz-libsvm@1",
+            "--output-dir",
+            "output",
+        ],
+    );
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    server.join().unwrap();
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let path = report["artifacts"][0]["output_path"].as_str().unwrap();
+    assert!(path.ends_with(".libsvm.xz"));
+    assert_eq!(fs::read(dir.path().join(path)).unwrap(), archive);
+}
+
+#[test]
 fn schema_13_workspace_fetch_verifies_the_artifact() {
     let dir = TempDir::new().unwrap();
     let artifact = include_bytes!("../../../tests/conformance/artifacts/workspace-arrays.rda");

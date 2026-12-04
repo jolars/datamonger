@@ -462,6 +462,7 @@
             "none",
             "gzip",
             "bzip2",
+            "xz",
             "zip"
           ]
         },
