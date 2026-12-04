@@ -1,0 +1,271 @@
+{
+  "cases": [
+    {
+      "id": "tar-criteo",
+      "manifest": {
+        "schema_version": 13,
+        "source": "conformance",
+        "name": "tar-criteo",
+        "version": "1",
+        "title": "TAR criteo conformance fixture",
+        "description": "A two-row sparse classification dataset.",
+        "modality": "tabular",
+        "license": {
+          "status": "known",
+          "identifier": "CC0-1.0"
+        },
+        "provenance": {
+          "provider": "Datamonger",
+          "upstream_name": "criteo.tar.xz",
+          "landing_page": "https://example.invalid/datamonger/conformance",
+          "retrieved_at": "2026-08-29"
+        },
+        "artifacts": [
+          {
+            "name": "data",
+            "format": "libsvm",
+            "compression": "tar.xz",
+            "size": 240,
+            "sha256": "ac66d300056f612682466eef238eb35b50716650fa8a52fc912b567f778125ec",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/criteo.tar.xz"
+              }
+            ],
+            "member": "criteo.kaggle2014.svm/test.txt.svm"
+          }
+        ],
+        "representation": {
+          "decoder": "libsvm",
+          "decoder_version": 2,
+          "inputs": {
+            "data": "data"
+          },
+          "options": {
+            "index_base": 1,
+            "feature_count": 4,
+            "duplicate_features": "error",
+            "label_type": "int64",
+            "row_order": "source",
+            "target_name": "response"
+          },
+          "expect": {
+            "components": [
+              {
+                "name": "features",
+                "kind": "sparse_matrix",
+                "type": "float64",
+                "rows": 2,
+                "columns": 4
+              },
+              {
+                "name": "response",
+                "kind": "vector",
+                "type": "int64",
+                "length": 2
+              }
+            ],
+            "verification": [
+              {
+                "canonical_form": 1,
+                "algorithm": "sha256",
+                "digest": "50b077922f6ffc77054622fd807fbc8de48d1c3fcb3be644027422b244b0190b"
+              }
+            ]
+          }
+        },
+        "tasks": [
+          {
+            "name": "default",
+            "type": "classification",
+            "features": "features",
+            "target": "response"
+          }
+        ]
+      },
+      "artifact_paths": {
+        "data": "artifacts/criteo.tar.xz"
+      }
+    },
+    {
+      "id": "tar-criteo-tb",
+      "manifest": {
+        "schema_version": 13,
+        "source": "conformance",
+        "name": "tar-criteo-tb",
+        "version": "1",
+        "title": "TAR criteo-tb conformance fixture",
+        "description": "A two-row sparse classification dataset.",
+        "modality": "tabular",
+        "license": {
+          "status": "known",
+          "identifier": "CC0-1.0"
+        },
+        "provenance": {
+          "provider": "Datamonger",
+          "upstream_name": "criteo-tb.tar.xz",
+          "landing_page": "https://example.invalid/datamonger/conformance",
+          "retrieved_at": "2026-08-29"
+        },
+        "artifacts": [
+          {
+            "name": "data",
+            "format": "libsvm",
+            "compression": "tar.xz",
+            "size": 228,
+            "sha256": "4dfe05b57d3943d4614f7a3d1514566cf90ede0f800840eeeceacda6cc6c5218",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/criteo-tb.tar.xz"
+              }
+            ],
+            "member": "criteo_tb.svm/criteo_tb"
+          }
+        ],
+        "representation": {
+          "decoder": "libsvm",
+          "decoder_version": 2,
+          "inputs": {
+            "data": "data"
+          },
+          "options": {
+            "index_base": 1,
+            "feature_count": 4,
+            "duplicate_features": "error",
+            "label_type": "int64",
+            "row_order": "source",
+            "target_name": "response"
+          },
+          "expect": {
+            "components": [
+              {
+                "name": "features",
+                "kind": "sparse_matrix",
+                "type": "float64",
+                "rows": 2,
+                "columns": 4
+              },
+              {
+                "name": "response",
+                "kind": "vector",
+                "type": "int64",
+                "length": 2
+              }
+            ],
+            "verification": [
+              {
+                "canonical_form": 1,
+                "algorithm": "sha256",
+                "digest": "50b077922f6ffc77054622fd807fbc8de48d1c3fcb3be644027422b244b0190b"
+              }
+            ]
+          }
+        },
+        "tasks": [
+          {
+            "name": "default",
+            "type": "classification",
+            "features": "features",
+            "target": "response"
+          }
+        ]
+      },
+      "artifact_paths": {
+        "data": "artifacts/criteo-tb.tar.xz"
+      }
+    },
+    {
+      "id": "tar-url",
+      "manifest": {
+        "schema_version": 13,
+        "source": "conformance",
+        "name": "tar-url",
+        "version": "1",
+        "title": "TAR url conformance fixture",
+        "description": "A two-row sparse classification dataset.",
+        "modality": "tabular",
+        "license": {
+          "status": "known",
+          "identifier": "CC0-1.0"
+        },
+        "provenance": {
+          "provider": "Datamonger",
+          "upstream_name": "url.tar.bz2",
+          "landing_page": "https://example.invalid/datamonger/conformance",
+          "retrieved_at": "2026-08-29"
+        },
+        "artifacts": [
+          {
+            "name": "data",
+            "format": "libsvm",
+            "compression": "tar.bz2",
+            "size": 185,
+            "sha256": "6d843b2e4ee4f5ad5f5f1ce69a9c3046a49ebf44c3fd7d7fdeb9490e3eb36c0d",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/url.tar.bz2"
+              }
+            ],
+            "member": "url_svmlight/Day33.svm"
+          }
+        ],
+        "representation": {
+          "decoder": "libsvm",
+          "decoder_version": 2,
+          "inputs": {
+            "data": "data"
+          },
+          "options": {
+            "index_base": 1,
+            "feature_count": 4,
+            "duplicate_features": "error",
+            "label_type": "int64",
+            "row_order": "source",
+            "target_name": "response"
+          },
+          "expect": {
+            "components": [
+              {
+                "name": "features",
+                "kind": "sparse_matrix",
+                "type": "float64",
+                "rows": 2,
+                "columns": 4
+              },
+              {
+                "name": "response",
+                "kind": "vector",
+                "type": "int64",
+                "length": 2
+              }
+            ],
+            "verification": [
+              {
+                "canonical_form": 1,
+                "algorithm": "sha256",
+                "digest": "50b077922f6ffc77054622fd807fbc8de48d1c3fcb3be644027422b244b0190b"
+              }
+            ]
+          }
+        },
+        "tasks": [
+          {
+            "name": "default",
+            "type": "classification",
+            "features": "features",
+            "target": "response"
+          }
+        ]
+      },
+      "artifact_paths": {
+        "data": "artifacts/url.tar.bz2"
+      }
+    }
+  ]
+}

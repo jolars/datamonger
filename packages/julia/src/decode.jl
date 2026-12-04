@@ -88,7 +88,7 @@ function _decode_delimited_components(path, options, compression, decoder_versio
     missing_strings = collect(missing_values)
     missing_views = _NativeBytes.(missing_strings)
     columns = [_NativeColumn(_NativeBytes(name), _NATIVE_TYPES[type]) for (name, type) in zip(names, types)]
-    path = _zip_artifact_path(path, compression)
+    path = _archive_artifact_path(path, compression)
     artifact = _native_artifact(path, compression)
     GC.@preserve path names missing_strings missing_views columns begin
         recipe = _NativeDelimitedOptions(delimiter, pointer(columns), length(columns),
@@ -138,7 +138,7 @@ function decode_libsvm(path, options::AbstractDict;
         throw(UnsupportedDecoderError("unsupported LIBSVM version"))
     feature_count, label_type, target_name = _validate_libsvm_options(options)
     path, prefix = String(path), String(prefix)
-    path = _zip_artifact_path(path, compression)
+    path = _archive_artifact_path(path, compression)
     artifact = _native_artifact(path, compression)
     GC.@preserve path prefix target_name begin
         recipe = _NativeLibsvmOptions(feature_count, _NATIVE_TYPES[label_type], _NativeBytes(target_name))
@@ -156,8 +156,8 @@ function decode_libsvm_split(train_path, test_path, options::AbstractDict;
         throw(UnsupportedDecoderError("unsupported LIBSVM version"))
     feature_count, label_type, target_name = _validate_libsvm_options(options)
     train_path, test_path = String(train_path), String(test_path)
-    train_path = _zip_artifact_path(train_path, train_compression)
-    test_path = _zip_artifact_path(test_path, test_compression)
+    train_path = _archive_artifact_path(train_path, train_compression)
+    test_path = _archive_artifact_path(test_path, test_compression)
     train = _native_artifact(train_path, train_compression)
     test = _native_artifact(test_path, test_compression)
     GC.@preserve train_path test_path target_name begin
@@ -188,7 +188,7 @@ end
 function decode_libsvm_multilabel(path, options; compression="none")
     features, count, base, target = _validate_libsvm_multilabel_options(options)
     path = String(path)
-    path = _zip_artifact_path(path, compression)
+    path = _archive_artifact_path(path, compression)
     GC.@preserve path target begin
         artifact = _native_artifact(path, compression)
         recipe = _NativeLibsvmMultilabelOptions(features, count, base, _NativeBytes(target))
@@ -206,7 +206,7 @@ function decode_svmlight_ranking(path, options; compression="none")
         throw(UnsupportedDecoderError("invalid SVMLight ranking options"))
     features, label_type, target = _validate_libsvm_options(merge(options, Dict("index_base" => 1)))
     path = String(path)
-    path = _zip_artifact_path(path, compression)
+    path = _archive_artifact_path(path, compression)
     GC.@preserve path target begin
         artifact = _native_artifact(path, compression)
         recipe = _NativeLibsvmOptions(features, _NATIVE_TYPES[label_type], _NativeBytes(target))
@@ -253,7 +253,7 @@ function _sparse_label_setup(dataset, representation)
 end
 
 function _decode_sparse_labels(setup, paths)
-    paths = _zip_artifact_path.(String.(paths), setup.compressions)
+    paths = _archive_artifact_path.(String.(paths), setup.compressions)
     artifacts = _native_artifact.(paths, setup.compressions)
     options = setup.options
     GC.@preserve paths artifacts begin

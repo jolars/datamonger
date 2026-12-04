@@ -209,6 +209,11 @@ function _supports_zip_members()
     return Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_supports_zip_members) != C_NULL
 end
 
+function _supports_tar_members()
+    _native_symbol(:dm_abi_version)
+    return Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_supports_tar_members) != C_NULL
+end
+
 function _supports_xz_artifacts()
     _native_symbol(:dm_abi_version)
     return Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_supports_xz_artifacts) != C_NULL
@@ -224,6 +229,14 @@ function _artifact_coding(artifact, schema)
             throw(UnsupportedDecoderError("ZIP members require an updated native library"))
         return "zip:" * member
     end
+    if coding in ("tar.xz", "tar.bz2")
+        member = get(artifact, "member", nothing)
+        schema == 13 && member isa String && !isempty(member) && !occursin('\0', member) ||
+            throw(UnsupportedDecoderError("invalid TAR member declaration"))
+        _supports_tar_members() ||
+            throw(UnsupportedDecoderError("TAR members require an updated native library"))
+        return coding * ":" * member
+    end
     if coding == "xz"
         schema == 13 && !haskey(artifact, "member") ||
             throw(UnsupportedDecoderError("invalid XZ artifact declaration"))
@@ -236,13 +249,18 @@ function _artifact_coding(artifact, schema)
     return coding
 end
 
-_zip_artifact_path(path, coding) =
-    startswith(coding, "zip:") ? string(path, '\0', SubString(coding, 5)) : path
+_archive_artifact_path(path, coding) =
+    if startswith(coding, "zip:") || startswith(coding, "tar.xz:") || startswith(coding, "tar.bz2:")
+        string(path, '\0', split(coding, ':'; limit=2)[2])
+    else
+        path
+    end
 
 function _native_artifact(path::String, compression)
     tag = compression == "none" ? 0 : compression == "gzip" ? 1 :
           compression == "bzip2" ? 2 : startswith(compression, "zip:") ? 3 :
-          compression == "xz" ? 4 :
+          compression == "xz" ? 4 : startswith(compression, "tar.xz:") ? 5 :
+          startswith(compression, "tar.bz2:") ? 6 :
           throw(UnsupportedDecoderError("unsupported artifact compression '$compression'"))
     return _NativeArtifact(_NativeBytes(path), tag)
 end
@@ -361,7 +379,7 @@ function _native_decode_hif(path::String, compression, directed, node_id, edge_i
         _native_hif_columns(hyperedges..., roots),
         _native_hif_columns(incidences..., roots),
     )
-    path = _zip_artifact_path(path, compression)
+    path = _archive_artifact_path(path, compression)
     result = GC.@preserve path roots ccall(
         _native_symbol(:dm_decode_hif), Ptr{Cvoid}, (_NativeArtifact, _NativeHifOptions),
         _native_artifact(path, compression), options,
@@ -393,7 +411,7 @@ end
 
 function _native_decode_rds(path::String, compression, options::String, workspace)
     decode = workspace ? :dm_decode_rdata_v1 : :dm_decode_rds_v1
-    path = _zip_artifact_path(path, compression)
+    path = _archive_artifact_path(path, compression)
     result = GC.@preserve path options ccall(
         _native_symbol(decode), Ptr{Cvoid}, (_NativeArtifact, _NativeBytes),
         _native_artifact(path, compression), _NativeBytes(options),

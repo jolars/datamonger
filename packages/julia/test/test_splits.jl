@@ -285,3 +285,19 @@ end
         @test isequal(result.data.reading, [missing, NaN, 3.125, -1.0])
     end
 end
+
+@testset "TAR named member public fetch" begin
+    for case in read_json("conformance", "tar-members.json")["cases"]
+        mktempdir() do cache_dir
+            registry = seed_split_case(case, cache_dir)
+            reference = "conformance:$(case["id"])@1"
+            if get(ENV, "DM_REQUIRE_TAR_MEMBERS", "") != "true" && !Datamonger._supports_tar_members()
+                @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
+                return
+            end
+            result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+            @test result.info.canonical_digest ==
+                only(case["manifest"]["representation"]["expect"]["verification"])["digest"]
+        end
+    end
+end
