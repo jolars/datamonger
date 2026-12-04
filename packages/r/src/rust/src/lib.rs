@@ -136,6 +136,19 @@ fn reader(path: &str, coding: &str) -> core::Result<Box<dyn std::io::BufRead>> {
             "ZIP members require an updated native library",
         ));
     }
+    #[cfg(local_core_v2)]
+    if let Some((archive, member)) = coding.split_once(':') {
+        let coding = match archive {
+            "tar.xz" => core::Compression::Xz,
+            "tar.bz2" => core::Compression::Bzip2,
+            _ => return Err(invalid("unsupported archive compression")),
+        };
+        return core::tar_member_reader(
+            core::artifact_reader(File::open(path)?, coding),
+            member,
+            &mut checkpoint,
+        );
+    }
     Ok(core::artifact_reader(
         File::open(path)?,
         compression(coding)?,
@@ -622,6 +635,11 @@ fn dm_supports_zip_members() -> bool {
 }
 
 #[extendr]
+fn dm_supports_tar_members() -> bool {
+    cfg!(local_core_v2)
+}
+
+#[extendr]
 fn dm_supports_xz_artifacts() -> bool {
     cfg!(xz_artifacts)
 }
@@ -694,6 +712,7 @@ extendr_module! {
     fn dm_validate_rds_v1;
     fn dm_validate_rdata_v1;
     fn dm_supports_zip_members;
+    fn dm_supports_tar_members;
     fn dm_supports_xz_artifacts;
     fn dm_supports_sparse_label_join;
     fn dm_supports_libsvm_v2;

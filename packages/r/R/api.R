@@ -772,6 +772,13 @@ fetch_data <- function(
     if (schema %in% 11:13 && .is_scalar_character(member) && nzchar(member)) {
       return(paste0("zip:", member))
     }
+  } else if (.is_scalar_character(coding) && coding %in% c("tar.xz", "tar.bz2")) {
+    if (schema %in% 13L && .is_scalar_character(member) && nzchar(member)) {
+      if (!dm_supports_tar_members()) {
+        .abort_category("unsupported-decoder", "TAR members require an updated native core")
+      }
+      return(paste0(coding, ":", member))
+    }
   } else if (identical(coding, "xz")) {
     if (schema %in% 13L && !("member" %in% names(artifact))) {
       if (!dm_supports_xz_artifacts()) {
@@ -784,5 +791,5 @@ fetch_data <- function(
              !("member" %in% names(artifact))) {
     return(coding)
   }
-  .abort_category("unsupported-decoder", "invalid artifact compression or ZIP member")
+  .abort_category("unsupported-decoder", "invalid artifact compression or archive member")
 }

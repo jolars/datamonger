@@ -418,3 +418,32 @@ test_that("Parquet fetch preserves typed columns and verifies their digest", {
     )
   }
 })
+
+test_that("TAR named members decode through public fetch", {
+  for (case in read_fixture_json("conformance", "tar-members.json")$cases) {
+    cache_dir <- tempfile("datamonger-tar-")
+    registry <- seed_decoder_case(case, cache_dir)
+    reference <- paste0("conformance:", case$id, "@1")
+    if (!dm_supports_tar_members() &&
+        !identical(Sys.getenv("DM_REQUIRE_TAR_MEMBERS"), "true")) {
+      expect_error(
+        fetch_data(reference, registry = registry, cache_dir = cache_dir, offline = TRUE),
+        class = "datamonger_unsupported_decoder"
+      )
+      next
+    }
+    result <- fetch_data(
+      reference,
+      registry = registry, cache_dir = cache_dir, offline = TRUE, return_info = TRUE
+    )
+    expect_equal(
+      unname(as.matrix(result$data$features)),
+      rbind(c(1.5, 0, 0, -2), c(0, 3, 0, 0))
+    )
+    expect_equal(as.numeric(result$data$response), c(1, -1))
+    expect_identical(
+      result$info$canonical_digest,
+      case$manifest$representation$expect$verification[[1]]$digest
+    )
+  }
+})
