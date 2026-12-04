@@ -223,7 +223,7 @@ compressed artifact before a decoder removes `gzip` or `bzip2` compression.
 
 Starting with manifest schema 11, artifacts also support `compression: zip`. A
 ZIP artifact must declare a nonempty `member` containing the full,
-case-sensitive entry name. Other compression modes forbid `member`. For example,
+case-sensitive entry name. The TAR modes below also use `member`. For example,
 a CSV input can select `YearPredictionMSD.txt` from the UCI Year Prediction MSD
 archive. The artifact `format` describes the member, and the artifact size and
 digest describe the whole ZIP.
@@ -239,6 +239,21 @@ decoders. The artifact size and digest cover the complete compressed file.
 Clients stream XZ data, accept concatenated streams and XZ stream padding,
 and reject invalid compression data, including truncated streams and failed
 checks. CLI exports retain the compressed bytes with an `.xz` suffix.
+
+Manifest schema 13 also supports `compression: tar.xz` and
+`compression: tar.bz2` for streaming decoders. Both require a nonempty
+`member` with the full, case-sensitive TAR path. The artifact size and digest
+cover the entire compressed archive. The artifact format describes the member.
+The remaining compression modes forbid `member`.
+
+Clients select the first exact GNU TAR or POSIX ustar name and stream the
+declared payload from a regular file. They validate headers while scanning
+and accept octal and GNU base-256 member sizes. Missing members, truncated
+payloads, and unsupported entry types encountered during the search are decode
+errors. PAX extensions, GNU long names, and sparse TAR entries are unsupported.
+Reading ends at the selected payload, so later archive entries need no
+decompression. CLI exports retain the compressed archive with its
+`.tar.xz` or `.tar.bz2` suffix.
 
 ### Location fallback
 

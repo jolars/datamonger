@@ -27,7 +27,7 @@
   `smallNORB`, and `SVHN`.
   [Binary catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html),
   [multiclass catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html)
-- [ ] Select named TAR members after decompression. Cover both Criteo
+- [x] Select named TAR members after decompression. Cover both Criteo
   `.tar.xz` editions, including the GNU base-256 member size in `criteo_tb`,
   and the optional per-day `url` release in `.tar.bz2`.
   [Binary catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html)
