@@ -436,7 +436,11 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   }
 
   decoder_version <- representation$decoder_version
-  supported_versions <- if (identical(decoder, "delimited-text")) 1:3 else 1:2
+  supported_versions <- if (decoder %in% c("delimited-text", "libsvm", "libsvm-split")) {
+    1:3
+  } else {
+    1:2
+  }
   if (
     !is.integer(decoder_version) ||
       length(decoder_version) != 1L ||
@@ -456,7 +460,11 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
     )
   }
 
-  if (identical(decoder_version, 3L) && !(dataset$schema_version %in% 10:13)) {
+  if (
+    identical(decoder_version, 3L) &&
+      identical(decoder, "delimited-text") &&
+      !(dataset$schema_version %in% 10:13)
+  ) {
     .abort_category(
       "unsupported-decoder",
       "delimited-text version 3 requires manifest schema 10"
@@ -482,6 +490,15 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
       "unsupported-decoder",
       "LIBSVM v2 requires the updated native core"
     )
+  }
+
+  if (identical(decoder_version, 3L) && decoder %in% c("libsvm", "libsvm-split")) {
+    if (!identical(dataset$schema_version, 13L)) {
+      .abort_category("unsupported-decoder", "LIBSVM v3 requires manifest schema 13")
+    }
+    if (!dm_supports_libsvm_v3()) {
+      .abort_category("unsupported-decoder", "LIBSVM v3 requires the updated native core")
+    }
   }
 
   if (identical(decoder, "svmlight-ranking")) {

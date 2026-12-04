@@ -49,6 +49,10 @@ small LIBSVM fixture. All four decoders must reproduce the existing fixture's
 canonical-form 1 digest after omitting these entries. Decoder v1 continues to
 reject this input. The version 1 fixture and its digest remain unchanged.
 
+`libsvm-v3.json` expresses the same sparse values with spaces and tabs after
+the feature colon and decimals with a leading or trailing dot. Its digest
+matches the version 1 fixture.
+
 `libsvm-multilabel.json` describes a schema 6 dataset with train and test
 splits, unordered labels, empty label sets, and a class absent from both
 splits. The expected bytes encode the two pairs of hand-specified sparse

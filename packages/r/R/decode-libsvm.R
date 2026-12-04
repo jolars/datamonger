@@ -54,12 +54,16 @@
   hash = FALSE,
   decoder_version = 1L
 ) {
-  if (!(identical(decoder_version, 1L) || identical(decoder_version, 2L))) {
+  if (
+    !(identical(decoder_version, 1L) ||
+      identical(decoder_version, 2L) ||
+      identical(decoder_version, 3L))
+  ) {
     .abort_category("unsupported-decoder", "unsupported LIBSVM version")
   }
   options <- .validate_libsvm_options(options)
   decoded <- .native_result(dm_decode(
-    if (decoder_version == 2L) "libsvm-v2" else "libsvm",
+    c("libsvm", "libsvm-v2", "libsvm-v3")[[decoder_version]],
     path,
     compression,
     options,
@@ -78,12 +82,16 @@
   hash = FALSE,
   decoder_version = 1L
 ) {
-  if (!(identical(decoder_version, 1L) || identical(decoder_version, 2L))) {
+  if (
+    !(identical(decoder_version, 1L) ||
+      identical(decoder_version, 2L) ||
+      identical(decoder_version, 3L))
+  ) {
     .abort_category("unsupported-decoder", "unsupported LIBSVM version")
   }
   options <- .validate_libsvm_options(options)
   decoded <- .native_result(dm_decode(
-    if (decoder_version == 2L) "libsvm-split-v2" else "libsvm-split",
+    c("libsvm-split", "libsvm-split-v2", "libsvm-split-v3")[[decoder_version]],
     c(train_path, test_path),
     c(train_compression, test_compression),
     options,

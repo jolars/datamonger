@@ -523,26 +523,26 @@ fn dm_decode(
                 )?
             }
             #[cfg(local_core_v2)]
-            "libsvm-v2" => core::decode_libsvm_version_with_control(
+            "libsvm-v2" | "libsvm-v3" => core::decode_libsvm_version_with_control(
                 reader(&paths[0], &compressions[0])?,
                 &libsvm_options(&options)?,
-                2,
+                if decoder == "libsvm-v3" { 3 } else { 2 },
                 &mut control,
             )?,
             #[cfg(local_core_v2)]
-            "libsvm-split-v2" if paths.len() == 2 => {
+            "libsvm-split-v2" | "libsvm-split-v3" if paths.len() == 2 => {
                 core::decode_libsvm_split_version_with_control(
                     reader(&paths[0], &compressions[0])?,
                     reader(&paths[1], &compressions[1])?,
                     &libsvm_options(&options)?,
-                    2,
+                    if decoder == "libsvm-split-v3" { 3 } else { 2 },
                     &mut control,
                 )?
             }
             _ => {
                 return Err(core::Error::new(
                     core::ErrorKind::UnsupportedDecoder,
-                    "unsupported decoder or inputs (LIBSVM v2 requires the updated core)",
+                    "unsupported decoder or inputs",
                 ))
             }
         };
@@ -608,6 +608,11 @@ fn dm_parse_binary64(value: &str) -> List {
 // Report whether this build includes the updated core decoder API.
 #[extendr]
 fn dm_supports_libsvm_v2() -> bool {
+    cfg!(local_core_v2)
+}
+
+#[extendr]
+fn dm_supports_libsvm_v3() -> bool {
     cfg!(local_core_v2)
 }
 
@@ -716,6 +721,7 @@ extendr_module! {
     fn dm_supports_xz_artifacts;
     fn dm_supports_sparse_label_join;
     fn dm_supports_libsvm_v2;
+    fn dm_supports_libsvm_v3;
     fn dm_supports_libsvm_multilabel;
     fn dm_supports_svmlight_ranking;
     fn dm_canonical;

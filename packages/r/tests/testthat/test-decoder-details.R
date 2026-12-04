@@ -230,6 +230,37 @@ test_that("LIBSVM v2 capability is checked before artifact retrieval", {
   }
 })
 
+test_that("LIBSVM v3 follows the shared grammar and requires native support", {
+  dataset <- read_fixture_json("conformance", "named-splits.json")$cases[[
+    1
+  ]]$manifest
+  dataset$representation$options$splits[[1]]$decoder_version <- 3L
+  validate <- dm_internal(".validate_representation")
+  dataset$schema_version <- 12L
+  expect_error(validate(dataset), "schema 13", class = "datamonger_unsupported_decoder")
+  dataset$schema_version <- 13L
+  if (!dm_internal("dm_supports_libsvm_v3")() &&
+      !identical(Sys.getenv("DM_REQUIRE_LIBSVM_V3"), "true")) {
+    expect_error(
+      validate(dataset),
+      "updated native core",
+      class = "datamonger_unsupported_decoder"
+    )
+  } else {
+    expect_identical(validate(dataset)$children[[1]]$representation$decoder_version, 3L)
+    case <- read_fixture_json("conformance", "libsvm-v3.json")
+    path <- write_text(case$input)
+    strict <- write_text("+1 1:1.5 4:-2\n-1 2:3\n")
+    digest <- dm_internal(".canonical_sha256")
+    actual <- dm_internal(".decode_libsvm")(path, case$recipe, decoder_version = 3L)
+    expect_identical(digest(actual$components), case$expected_sha256)
+    split <- dm_internal(".decode_libsvm_split")
+    actual_split <- split(path, strict, case$recipe, decoder_version = 3L)
+    expected_split <- split(strict, strict, case$recipe)
+    expect_identical(digest(actual_split$components), digest(expected_split$components))
+  }
+})
+
 test_that("multilabel LIBSVM uses declared indicator columns", {
   skip_if(
     !dm_internal("dm_supports_libsvm_multilabel")(),

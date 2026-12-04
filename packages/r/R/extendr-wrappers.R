@@ -25,6 +25,8 @@ dm_supports_sparse_label_join <- function() .Call(wrap__dm_supports_sparse_label
 
 dm_supports_libsvm_v2 <- function() .Call(wrap__dm_supports_libsvm_v2)
 
+dm_supports_libsvm_v3 <- function() .Call(wrap__dm_supports_libsvm_v3)
+
 dm_supports_libsvm_multilabel <- function() .Call(wrap__dm_supports_libsvm_multilabel)
 
 dm_supports_svmlight_ranking <- function() .Call(wrap__dm_supports_svmlight_ranking)
