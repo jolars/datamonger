@@ -1,0 +1,131 @@
+schema_version: 13
+source: datamonger
+name: liu2023-california-2019
+version: '1'
+title: LargeST California traffic flow, 2019
+description: Raw five-minute California traffic-flow observations for 2019 with PeMS
+  sensor IDs and the shared LargeST road-network adjacency matrix.
+modality: array
+provenance:
+  provider: Datamonger; derived from LargeST
+  upstream_name: The LargeST Benchmark Dataset
+  upstream_version: '1'
+  landing_page: https://www.kaggle.com/datasets/liuxu77/largest
+  retrieved_at: '2026-12-04'
+  authors:
+  - Liu, Xu
+  - Xia, Yutong
+  - Liang, Yuxuan
+  - Hu, Junfeng
+  - Wang, Yiwei
+  - Bai, Lei
+  - Huang, Chao
+  - Liu, Zhenguang
+  - Hooi, Bryan
+  - Zimmermann, Roger
+  citations:
+  - citation: Liu et al. (2023). LargeST. https://doi.org/10.48550/arXiv.2306.08259
+    role: paper
+  - citation: LargeST California NumPy edition, version 1. https://doi.org/10.5281/zenodo.24837063
+    role: dataset
+license:
+  status: known
+  identifier: CC-BY-NC-4.0
+  url: https://creativecommons.org/licenses/by-nc/4.0/
+  evidence: LargeST paper section 4.3 licenses the benchmark under CC BY-NC 4.0. The
+    deposit preserves those terms. See curation/liu2023-california/1/RIGHTS.md.
+  reviewed_by: Codex (automated source and deposit verification)
+  reviewed_at: '2026-12-04'
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://doi.org/10.48550/arXiv.2306.08259
+    steps:
+    - kind: graph-construction
+      description: Construct a weighted adjacency matrix from road-network distances
+        between PeMS sensors.
+  datamonger:
+    status: documented
+    evidence:
+    - curation/liu2023-california/1/DATASET.md
+    - curation/liu2023-california/1/prepare.py
+    steps:
+    - kind: format-conversion
+      description: Match observation columns to adjacency positions by PeMS ID and
+        write NumPy arrays.
+artifacts:
+- name: sensor_ids
+  format: npy
+  compression: gzip
+  distribution: mirror
+  size: 19190
+  sha256: cc5513c37f35becb44a932177e30e294559974384bb95f8f07f3550c20fa2a89
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/api/records/24837063/files/sensor_ids.npy.gz/content
+- name: timestamps
+  format: npy
+  compression: gzip
+  distribution: mirror
+  size: 512621
+  sha256: 760c7c8af707310cbe9351b545eceab331cdde4b5cea3bbc141432b9ae0849f2
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/api/records/24837063/files/timestamps-2019.npy.gz/content
+- name: observations
+  format: npy
+  compression: gzip
+  distribution: mirror
+  size: 1576736308
+  sha256: ff3bb71e5f45cc317d82abafaf238b0c9da5cebafed6b5b5b64059ce0f768546
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/api/records/24837063/files/observations-2019.npy.gz/content
+- name: adjacency
+  format: npy
+  compression: gzip
+  distribution: mirror
+  size: 2716627
+  sha256: d7afbb37289a7d52b9f662f88ec0ced91cdfdd877d75b78175b4ed487bc9fa99
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/api/records/24837063/files/adjacency.npy.gz/content
+representation:
+  decoder: npy
+  decoder_version: 1
+  inputs:
+    sensor_ids: sensor_ids
+    timestamps: timestamps
+    observations: observations
+    adjacency: adjacency
+  options:
+    components:
+    - sensor_ids
+    - timestamps
+    - observations
+    - adjacency
+  expect:
+    components:
+    - name: sensor_ids
+      kind: vector
+      type: int64
+      length: 8600
+    - name: timestamps
+      kind: vector
+      type: int64
+      length: 105120
+    - name: observations
+      kind: dense_matrix
+      type: float64
+      rows: 105120
+      columns: 8600
+    - name: adjacency
+      kind: dense_matrix
+      type: float64
+      rows: 8600
+      columns: 8600
+    verification:
+    - canonical_form: 2
+      algorithm: sha256
+      digest: 6a941860c1844ec83b92fcab4d253ce8977a2d67717faa59e2b360080767a197

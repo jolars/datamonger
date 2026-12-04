@@ -1,0 +1,84 @@
+{
+  "id": 24837063,
+  "doi": "10.5281/zenodo.24837063",
+  "url": "https://zenodo.org/records/24837063",
+  "verified_at": "2026-12-04",
+  "verified_by": "Codex (automated source and deposit verification)",
+  "files": {
+    "LICENSE-code.txt": {
+      "size": 1080,
+      "sha256": "bfc2dd3b099506cc71e65e8af09e3f9b3860d8fddf59801b30313c5d21caac36"
+    },
+    "README.md": {
+      "size": 2589,
+      "sha256": "f60833934b31fc82b5f23733d9209e7402ad5a435caf10dd1146ce3785751cdf"
+    },
+    "adjacency.npy.gz": {
+      "size": 2716627,
+      "sha256": "d7afbb37289a7d52b9f662f88ec0ced91cdfdd877d75b78175b4ed487bc9fa99"
+    },
+    "observations-2017.npy.gz": {
+      "size": 1548693215,
+      "sha256": "e98ef7652759f4738f6ba19924e7294a714b82d7795bfb61cf2214a02a920bed"
+    },
+    "observations-2018.npy.gz": {
+      "size": 1571770021,
+      "sha256": "1241a9beeaa308fa2fce139cbd840074cfb2af5fb22df5553c48498f613dd3f4"
+    },
+    "observations-2019.npy.gz": {
+      "size": 1576736308,
+      "sha256": "ff3bb71e5f45cc317d82abafaf238b0c9da5cebafed6b5b5b64059ce0f768546"
+    },
+    "observations-2020.npy.gz": {
+      "size": 1547997983,
+      "sha256": "f86034c9f31ab4deaae90fdf7d58b1911cbfeedd6742d692b354f0b1b2b8c939"
+    },
+    "observations-2021.npy.gz": {
+      "size": 1545886419,
+      "sha256": "655e2e07f1488325008de3232f78d629ac279adf5ec3fe2657431a9be32a41e9"
+    },
+    "prepare.py": {
+      "size": 12591,
+      "sha256": "46cd1b9e0322a648c61ac3cb3f22d6b91638ea4abe31186eb0ba314fc83f107a"
+    },
+    "sensor_ids.npy.gz": {
+      "size": 19190,
+      "sha256": "cc5513c37f35becb44a932177e30e294559974384bb95f8f07f3550c20fa2a89"
+    },
+    "sources.json": {
+      "size": 1764,
+      "sha256": "7358adbd7fa754cd8aa60193777b9d8057d579a44c0ffd55916b3677faf965c2"
+    },
+    "timestamps-2017.npy.gz": {
+      "size": 513303,
+      "sha256": "49511b2c8db471a598c2dc50cddfa7b07dae23d590cb7bfb6a32d3d7b2bab0c0"
+    },
+    "timestamps-2018.npy.gz": {
+      "size": 512620,
+      "sha256": "78939ee6f716c0282a4adb5e200825bcf8a334a3362b755295a73c569dab9489"
+    },
+    "timestamps-2019.npy.gz": {
+      "size": 512621,
+      "sha256": "760c7c8af707310cbe9351b545eceab331cdde4b5cea3bbc141432b9ae0849f2"
+    },
+    "timestamps-2020.npy.gz": {
+      "size": 515367,
+      "sha256": "e845109a0103f9a83b2cc97021449cec62a965cc842b7368823167c467812b4a"
+    },
+    "timestamps-2021.npy.gz": {
+      "size": 513898,
+      "sha256": "9628802560824f871657e27ba36ddd09e16852e91f4979c38fc09f5875f4fe69"
+    },
+    "verification.json": {
+      "size": 6073,
+      "sha256": "94e93bb0d7e2c377960d9ce19ebad2b2835c4ad818e487cd992d7b73f9a8cde7"
+    }
+  },
+  "state": "published",
+  "access": {
+    "record": "public",
+    "files": "public"
+  },
+  "license": "CC-BY-NC-4.0",
+  "download_verification": "anonymous-public"
+}

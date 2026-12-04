@@ -22,6 +22,16 @@ datasets:
       versions: ["1"]
     lewis2004:
       versions: ["1"]
+    liu2023-california-2017:
+      versions: ["1"]
+    liu2023-california-2018:
+      versions: ["1"]
+    liu2023-california-2019:
+      versions: ["1"]
+    liu2023-california-2020:
+      versions: ["1"]
+    liu2023-california-2021:
+      versions: ["1"]
     nash1994:
       versions: ["1"]
     rhee2006:
