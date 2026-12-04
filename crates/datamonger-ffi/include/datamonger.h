@@ -96,6 +96,9 @@ DM_API DmResult *dm_decode_rds_v1(DmArtifact, DmBytes options);
 DM_API DmResult *dm_validate_rdata_v1(DmBytes options);
 DM_API DmResult *dm_decode_rdata_v1(DmArtifact, DmBytes options);
 DM_API DmResult *dm_decode_hif(DmArtifact, DmHifOptions);
+DM_API DmResult *dm_decode_hyperedge_list_v1(DmArtifact, uint32_t node_id,
+                                           DmHifColumns nodes,
+                                           DmHifColumns hyperedges);
 DM_API DmResult *dm_decode_delimited(DmArtifact, DmDelimitedOptions);
 /* Skip leading physical lines, then read a column header (1) or data (0). */
 DM_API DmResult *dm_decode_delimited_v3(DmArtifact, DmDelimitedOptions,
