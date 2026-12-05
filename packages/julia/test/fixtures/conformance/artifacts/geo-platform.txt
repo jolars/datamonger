@@ -1,0 +1,7 @@
+^PLATFORM = GPL1
+!platform_table_begin
+ID	LOCATION
+12	chr1:1-3
+13	probe with "quotes"
+!platform_table_end
+^SAMPLE = GSM1

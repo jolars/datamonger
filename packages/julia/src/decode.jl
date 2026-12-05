@@ -337,22 +337,28 @@ end
 
 
 function _file_table_setup(dataset, representation, decoder)
-    label = decoder == "xlsx" ? "XLSX" : "Parquet"
+    label = decoder == "geo-table" ? "GEO table" : decoder == "xlsx" ? "XLSX" : "Parquet"
     dataset["schema_version"] === 13 && get(dataset, "modality", nothing) == "tabular" &&
         get(representation, "decoder_version", nothing) === 1 ||
         throw(UnsupportedDecoderError("$label version 1 requires a schema 13 tabular manifest"))
     artifacts = _representation_artifacts(dataset, representation, ["data"])
     artifact = only(artifacts)
-    kind = decoder == "xlsx" ? "workbook" : "Parquet"
-    get(artifact, "format", nothing) == decoder && _artifact_coding(artifact, 13) == "none" ||
-        throw(UnsupportedDecoderError("$label requires a direct $kind artifact"))
+    compression = _artifact_coding(artifact, 13)
+    if decoder == "geo-table"
+        get(artifact, "format", nothing) == decoder && compression in ("none", "gzip") ||
+            throw(UnsupportedDecoderError("GEO table requires a plain or gzip GEO table artifact"))
+    else
+        kind = decoder == "xlsx" ? "workbook" : "Parquet"
+        get(artifact, "format", nothing) == decoder && compression == "none" ||
+            throw(UnsupportedDecoderError("$label requires a direct $kind artifact"))
+    end
     encoded = JSON3.write(get(representation, "options", nothing))
     _validate_file_table_options(decoder, label, encoded)
-    return (; representation, decoder, artifacts, encoded)
+    return (; representation, decoder, artifacts, encoded, compression)
 end
 
 function _decode_file_table(setup, path)
-    components = Tuple(_native_decode_file_table(setup.decoder, path, setup.encoded))
+    components = Tuple(_native_decode_file_table(setup.decoder, path, setup.encoded, setup.compression))
     return Decoded(_decoded_dataframe(components), components)
 end
 

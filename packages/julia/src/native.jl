@@ -510,22 +510,28 @@ function _native_decode_rds(path::String, compression, options::String, workspac
 end
 
 
-function _supports_xlsx()
-    _native_symbol(:dm_abi_version)
-    return all(name -> Libdl.dlsym_e(_NATIVE_LIBRARY[], name) != C_NULL,
-               (:dm_validate_xlsx_v1, :dm_decode_xlsx_v1))
+function _file_table_symbols(decoder)
+    if decoder == "geo-table"
+        return (:dm_validate_geo_table_v1, :dm_decode_geo_table_v1)
+    elseif decoder == "xlsx"
+        return (:dm_validate_xlsx_v1, :dm_decode_xlsx_v1)
+    end
+    return (:dm_validate_parquet_v1, :dm_decode_parquet_v1)
 end
 
-function _supports_parquet()
+function _supports_file_table(decoder)
     _native_symbol(:dm_abi_version)
     return all(name -> Libdl.dlsym_e(_NATIVE_LIBRARY[], name) != C_NULL,
-               (:dm_validate_parquet_v1, :dm_decode_parquet_v1))
+               _file_table_symbols(decoder))
 end
+
+_supports_xlsx() = _supports_file_table("xlsx")
+_supports_parquet() = _supports_file_table("parquet")
 
 function _validate_file_table_options(decoder, label, options::String)
-    supported = decoder == "xlsx" ? _supports_xlsx() : _supports_parquet()
-    supported || throw(UnsupportedDecoderError("$label requires an updated native artifact"))
-    symbol = decoder == "xlsx" ? :dm_validate_xlsx_v1 : :dm_validate_parquet_v1
+    _supports_file_table(decoder) ||
+        throw(UnsupportedDecoderError("$label requires an updated native artifact"))
+    symbol, _ = _file_table_symbols(decoder)
     result = GC.@preserve options ccall(
         _native_symbol(symbol), Ptr{Cvoid}, (_NativeBytes,),
         _NativeBytes(options),
@@ -534,11 +540,11 @@ function _validate_file_table_options(decoder, label, options::String)
     return nothing
 end
 
-function _native_decode_file_table(decoder, path::String, options::String)
-    symbol = decoder == "xlsx" ? :dm_decode_xlsx_v1 : :dm_decode_parquet_v1
+function _native_decode_file_table(decoder, path::String, options::String, compression)
+    _, symbol = _file_table_symbols(decoder)
     result = GC.@preserve path options ccall(
         _native_symbol(symbol), Ptr{Cvoid}, (_NativeArtifact, _NativeBytes),
-        _native_artifact(path, "none"), _NativeBytes(options),
+        _native_artifact(path, compression), _NativeBytes(options),
     )
     return _with_native_result(_native_components, result)
 end

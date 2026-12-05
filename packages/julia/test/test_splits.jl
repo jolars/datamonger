@@ -382,3 +382,21 @@ end
         @test artifact_only.info.canonical_digest === nothing
     end
 end
+
+@testset "GEO tables fetch from gzip and match their canonical digest" begin
+    for case in read_json("conformance", "geo-table.json")["cases"]
+        mktempdir() do cache_dir
+            registry = seed_split_case(case, cache_dir, "gzip")
+            reference = "conformance:$(case["manifest"]["name"])@1"
+            if get(ENV, "DM_REQUIRE_GEO_TABLE", "") != "true" &&
+                    !Datamonger._supports_file_table("geo-table")
+                @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
+                return
+            end
+            result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+            expected = only(case["manifest"]["representation"]["expect"]["verification"])["digest"]
+            @test result.data isa DataFrame
+            @test result.info.canonical_digest == expected
+        end
+    end
+end

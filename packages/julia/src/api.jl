@@ -218,7 +218,7 @@ function _validate_representation(dataset)
     decoder in ("graph-tables", "hif", "ahorn") && return _graph_setup(dataset, representation, decoder)
     decoder == "sparse-label-join" && return _sparse_label_setup(dataset, representation)
     decoder in ("npy", "hdf5") && return _array_setup(dataset, representation, decoder)
-    decoder in ("xlsx", "parquet") && return _file_table_setup(dataset, representation, decoder)
+    decoder in ("xlsx", "parquet", "geo-table") && return _file_table_setup(dataset, representation, decoder)
     decoder in ("rds", "rdata") && return _rds_setup(dataset, representation)
     schema_version = get(dataset, "schema_version", nothing)
     if decoder == "named-splits"
