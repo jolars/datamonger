@@ -1,3 +1,35 @@
+# datamonger 0.3.0
+
+## Features
+
+- fetch HDF5 arrays in R ([`e9442b4`](https://github.com/jolars/datamonger/commit/e9442b4b339838d9f4deb7165711378453d3933f))
+- fetch hyperedge lists in R ([`e6bc400`](https://github.com/jolars/datamonger/commit/e6bc40027b5e215e17cb0caf5a9846fd26120cf4))
+- fetch NumPy arrays in R ([`24d4805`](https://github.com/jolars/datamonger/commit/24d4805fd9185afdbedf5ab7c9b8f6c5919ac5df))
+- decode literal-tab tables in R ([`9aabda1`](https://github.com/jolars/datamonger/commit/9aabda14b569823f5fdb69d1ab9191aed228894a))
+- decode the LIBSVM v3 Sector layout in R ([`cd95c29`](https://github.com/jolars/datamonger/commit/cd95c29128dea9a5d3473a14530a5e0ce7327cb4))
+- decode LIBSVM version 3 in R ([`a54d206`](https://github.com/jolars/datamonger/commit/a54d20617f857f82cb3fe789abcc785d46b8c019))
+- decode named TAR members in R ([`b55cd28`](https://github.com/jolars/datamonger/commit/b55cd289a5a7f1046bc53251feb2888928062ece))
+- decode XZ artifacts in R with the local core ([`5b76d18`](https://github.com/jolars/datamonger/commit/5b76d18df3496cd75ff9e71943242773a0c78658))
+- fetch Parquet datasets in R ([`9275729`](https://github.com/jolars/datamonger/commit/9275729ac44e087916ef4619b0e0cb77db257819))
+- fetch XLSX datasets in R ([`bd0c7b8`](https://github.com/jolars/datamonger/commit/bd0c7b84d6f5688607c55f73967566c0d83685fc))
+- fetch R workspace datasets in R ([`40b521b`](https://github.com/jolars/datamonger/commit/40b521bb1de2bd6083d217eb911341c085d27a3b))
+- fetch RDS datasets in R ([`713ba6a`](https://github.com/jolars/datamonger/commit/713ba6a02baf83b63cc279a9d99d2897b6c6dd17))
+- allow curated dataset shorthand in R ([`b3786a4`](https://github.com/jolars/datamonger/commit/b3786a436daa1fc93db095c23b76e9f5e76be887))
+- bundle registry 1.10.0 (#95) ([`e2b2983`](https://github.com/jolars/datamonger/commit/e2b29835425090201bf737e6f544a2be4c84bfac))
+- bundle registry 1.9.0 (#93) ([`9545f4c`](https://github.com/jolars/datamonger/commit/9545f4cfac9d0612e9316fde68e96f04c360526d))
+- support native Windows ARM64 builds in R ([`11dc73d`](https://github.com/jolars/datamonger/commit/11dc73d3c16e573efbf85381967d105df6307750))
+- decode named row-range splits in R ([`7cdb71a`](https://github.com/jolars/datamonger/commit/7cdb71a9edaa2dc88d05ce19d9faa2e0b987d707))
+- decode ZIP artifact members in R ([`45b15f1`](https://github.com/jolars/datamonger/commit/45b15f19eb94bbd9d4fb7d82db2a551a3d0130b3))
+- fetch headerless delimited tables in R ([`eb2a25f`](https://github.com/jolars/datamonger/commit/eb2a25ffe4b81597a51bf541581d906482dab2b0))
+- fetch sparse label joins in R ([`10bf049`](https://github.com/jolars/datamonger/commit/10bf0491627818e10965aa9aca0d0e50c8025b88))
+- bundle registry 1.7.0 (#74) ([`ec6d033`](https://github.com/jolars/datamonger/commit/ec6d0331ba80541737bedaf8a96207461529cafe))
+- fetch graphs and hypergraphs in R ([`09c325f`](https://github.com/jolars/datamonger/commit/09c325fb9ddd823acaaa61a9cc5113c21a0383f9))
+- **r:** update datamonger_core to 0.4 ([`40d5c50`](https://github.com/jolars/datamonger/commit/40d5c500af707fa80333da91cdff8bbe8bd4ba48))
+
+## Bug fixes
+
+- name the AHORN decoder for its format ([`365743c`](https://github.com/jolars/datamonger/commit/365743c704174eb1381386275bb3b0078aa58e5d))
+
 # datamonger 0.2.0
 
 ## Features
