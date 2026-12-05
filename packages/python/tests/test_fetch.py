@@ -66,6 +66,7 @@ class ServerState:
     headers: dict[str, dict[str, str | list[str]]] = field(default_factory=dict)
     online: bool = True
     requests: list[tuple[str, str | None]] = field(default_factory=list)
+    require_datamonger_user_agent: set[str] = field(default_factory=set)
     chunked: set[str] = field(default_factory=set)
     redirects: dict[str, str] = field(default_factory=dict)
     truncate_content_length: set[str] = field(default_factory=set)
@@ -79,6 +80,12 @@ def local_server() -> Iterator[tuple[str, ServerState]]:
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
             state.requests.append((self.path, self.headers.get("Accept-Encoding")))
+            if (
+                self.path in state.require_datamonger_user_agent
+                and self.headers.get("User-Agent") != "datamonger"
+            ):
+                self.send_error(403)
+                return
             if self.path in state.redirects:
                 self.send_response(302)
                 self.send_header("Location", state.redirects[self.path])
@@ -1150,6 +1157,7 @@ def test_redirected_response_uses_final_coding_and_identity_request(
     base_url, state = local_server
     registry = make_registry(base_url, state)
     artifact = FIXTURE.read_bytes()
+    state.require_datamonger_user_agent.add("/mixed.csv")
     state.redirects["/mixed.csv"] = "/redirected.csv"
     state.bodies["/redirected.csv"] = gzip.compress(artifact)
     state.headers["/redirected.csv"] = {"Content-Encoding": "gzip"}

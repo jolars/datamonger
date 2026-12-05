@@ -369,7 +369,9 @@ def _download_to_temporary(
     label = f"Downloading {progress_subject}" if progress_subject is not None else None
     temporary_path: Path | None = None
     try:
-        request = urllib.request.Request(url, headers={"Accept-Encoding": "identity"})
+        request = urllib.request.Request(
+            url, headers={"Accept-Encoding": "identity", "User-Agent": "datamonger"}
+        )
         with urllib.request.urlopen(request, timeout=30) as response:
             final_url = response.geturl()
             if not _is_http_url(final_url):
