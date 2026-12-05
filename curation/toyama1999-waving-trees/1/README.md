@@ -1,6 +1,6 @@
 # Preparing Wallflower Waving Trees
 
-The planned dataset ID is `datamonger:toyama1999-waving-trees@1`. The
+The dataset ID is `datamonger:toyama1999-waving-trees@1`. The
 Waving Trees scene and Microsoft's 200-frame training interval match the
 benchmark shown in [Qin and Goldfarb (2012), Figure 7](https://www.jmlr.org/papers/volume13/qin12a/qin12a.pdf#page=21).
 The curation preserves the full source sequence and the original mask.
@@ -23,6 +23,7 @@ The script uses Pillow to decode the BMPs, writes NumPy format 1.0, and decodes
 the arrays with Datamonger's NumPy decoder to compute the canonical digest.
 It also reports the individual file digests.
 
-The staged output includes the original Microsoft terms and its sequence
-notes. The user README identifies the changed files and date. Use the
-Microsoft Research License Terms as a custom license on any Zenodo record.
+The [Zenodo deposit](https://doi.org/10.5281/zenodo.24872847) includes the
+original Microsoft terms and sequence notes. The user README identifies the
+changed files and date. [zenodo-record.json](zenodo-record.json) records the
+custom license, public access, and verification of all seven files.

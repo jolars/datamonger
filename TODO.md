@@ -69,10 +69,8 @@
   client results for prepared NumPy files. Cover spatial and channel axes,
   noisy/reference pairs, and the frame associated with an evaluation mask.
 - [ ] If images need direct upstream decoding, support SIDD's sRGB PNG files
-  and its raw MATLAB files if selected. Verify the Wallflower archive and its
-  frame and mask formats before choosing readers.
+  and its raw MATLAB files if selected.
   [SIDD](https://abdokamel.github.io/sidd/)
-  [Wallflower](https://www.microsoft.com/en-us/download/details.aspx?id=54651)
 
 ### Split assembly and large datasets
 
@@ -158,10 +156,10 @@ Covertype hyperedges from those entries.
 - [ ] **Overlapping group infinity norms.** Register the Van de Vijver NKI
   cohort with expression measurements and outcome metadata, including
   censoring indicators. Pin the pathway definitions used by the paper.
-  Register the selected Microsoft Wallflower sequence and its evaluation
-  mask, preserving the frame order.
   [NKI](https://bioconductor.org/packages/breastCancerNKI)
-  [Wallflower](https://www.microsoft.com/en-us/download/details.aspx?id=54651)
+- [x] **Wallflower.** Register the full Waving Trees sequence and its evaluation
+  mask as `datamonger:toyama1999-waving-trees@1`.
+  [Zenodo deposit](https://doi.org/10.5281/zenodo.24872847)
 - [ ] **AqSolDB fallback.** If the paper needs a substitute for E2006, register
   the Harvard Dataverse release with SMILES and measured log-solubility.
   Record the recipe and dimensions for the sparse fingerprint design.

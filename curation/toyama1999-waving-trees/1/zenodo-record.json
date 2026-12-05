@@ -1,0 +1,59 @@
+{
+  "dataset_id": "datamonger:toyama1999-waving-trees@1",
+  "id": "24872847",
+  "state": "published",
+  "url": "https://zenodo.org/records/24872847",
+  "doi": "10.5281/zenodo.24872847",
+  "access": {
+    "record": "public",
+    "files": "public",
+    "embargo": {
+      "active": false,
+      "reason": null
+    },
+    "status": "open"
+  },
+  "rights": [
+    {
+      "title": {
+        "en": "Microsoft Research License Terms – Test Images for Wallflower Paper"
+      },
+      "description": {
+        "en": "Use and redistribution are limited to noncommercial or research purposes under the original Microsoft terms included in MICROSOFT-LICENSE.docx."
+      },
+      "link": "https://www.microsoft.com/en-us/download/details.aspx?id=54651"
+    }
+  ],
+  "files": {
+    "frames.npy": {
+      "size": 16531328,
+      "sha256": "d13e2c2ab48cef176a2cb52ae9bf8782f6eb432694cb69c8055e378c25c8cde1"
+    },
+    "frame_ids.npy": {
+      "size": 2424,
+      "sha256": "da8e5791366f28d36da769f6d96a459930d8b2cd23a16869747ddde3bb4fd564"
+    },
+    "evaluation_mask.npy": {
+      "size": 57728,
+      "sha256": "a6060679fec230e1d4bedcecde49ff6f9402c7f3b5d71f9ae0829f66cf112b3c"
+    },
+    "evaluation_frame_id.npy": {
+      "size": 136,
+      "sha256": "279e20f2090d1ed1455addfb26b0c8aa51a29bd004aba9d77c1dc2426acdea18"
+    },
+    "script.txt": {
+      "size": 142,
+      "sha256": "f0ffecf2224877aca2067fb381873b968f8b77f8278b4f3ca7899b0daa043106"
+    },
+    "MICROSOFT-LICENSE.docx": {
+      "size": 46794,
+      "sha256": "3d8c17eb3cd9528312c556dab2c33c687297c0fc7f433485d331330c0ea57201"
+    },
+    "README.md": {
+      "size": 1871,
+      "sha256": "0ab3aec01d0fa168d5953233358bcc9e2523e9cfe6a00307495de6171e76bd53"
+    }
+  },
+  "public_downloads_verified": true,
+  "verified_at": "2026-12-05"
+}

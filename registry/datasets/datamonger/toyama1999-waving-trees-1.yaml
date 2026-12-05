@@ -1,0 +1,159 @@
+schema_version: 13
+source: datamonger
+name: toyama1999-waving-trees
+version: '1'
+title: Wallflower Waving Trees
+description: The complete 287-frame Waving Trees background subtraction sequence and the original
+  hand-segmented mask for frame 247. RGB pixel values and numeric frame order are preserved.
+modality: array
+provenance:
+  provider: Datamonger; derived from Microsoft Research
+  upstream_name: Test Images for Wallflower Paper
+  upstream_version: '1.0'
+  landing_page: https://www.microsoft.com/en-us/download/details.aspx?id=54651
+  retrieved_at: '2026-12-05'
+  authors:
+  - Toyama, Kentaro
+  - Krumm, John
+  - Brumitt, Barry
+  - Meyers, Brian
+  citations:
+  - citation: 'Toyama et al. (1999). Wallflower: Principles and Practice of Background Maintenance.
+      https://www.microsoft.com/en-us/research/publication/wallflower-principles-and-practice-of-background-maintenance/'
+    role: paper
+  - citation: Wallflower Waving Trees, version 1. https://doi.org/10.5281/zenodo.24872847
+    role: dataset
+license:
+  status: known
+  url: https://zenodo.org/records/24872847/files/MICROSOFT-LICENSE.docx
+  evidence: Microsoft Research License Terms for Test Images for Wallflower Paper permit modification
+    and redistribution for noncommercial or research purposes under the same terms. The deposit
+    includes the original terms and a dated modification notice.
+  reviewed_by: Codex (automated source and deposit verification)
+  reviewed_at: '2026-12-05'
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.microsoft.com/en-us/research/publication/wallflower-principles-and-practice-of-background-maintenance/
+    steps:
+    - kind: other
+      description: Record 160 by 120 pixel RGB frames at 4 Hz and hand-segment the evaluation
+        frame.
+  datamonger:
+    status: documented
+    evidence:
+    - curation/toyama1999-waving-trees/1/DATASET.md
+    - curation/toyama1999-waving-trees/1/prepare.py
+    steps:
+    - kind: format-conversion
+      description: Decode the original BMP pixels, sort frames by numeric ID, and store the
+        frames, IDs, mask, and evaluation frame ID as NumPy arrays.
+artifacts:
+- name: frames
+  format: npy
+  compression: none
+  size: 16531328
+  sha256: d13e2c2ab48cef176a2cb52ae9bf8782f6eb432694cb69c8055e378c25c8cde1
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/api/records/24872847/files/frames.npy/content
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.24872847
+    evidence: Published version-specific Zenodo deposit. All seven files matched their prepared
+      SHA-256 digests on anonymous download. See curation/toyama1999-waving-trees/1/zenodo-record.json.
+    reviewed_by: Codex (automated source and deposit verification)
+    reviewed_at: '2026-12-05'
+- name: frame_ids
+  format: npy
+  compression: none
+  size: 2424
+  sha256: da8e5791366f28d36da769f6d96a459930d8b2cd23a16869747ddde3bb4fd564
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/api/records/24872847/files/frame_ids.npy/content
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.24872847
+    evidence: Published version-specific Zenodo deposit. All seven files matched their prepared
+      SHA-256 digests on anonymous download. See curation/toyama1999-waving-trees/1/zenodo-record.json.
+    reviewed_by: Codex (automated source and deposit verification)
+    reviewed_at: '2026-12-05'
+- name: evaluation_mask
+  format: npy
+  compression: none
+  size: 57728
+  sha256: a6060679fec230e1d4bedcecde49ff6f9402c7f3b5d71f9ae0829f66cf112b3c
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/api/records/24872847/files/evaluation_mask.npy/content
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.24872847
+    evidence: Published version-specific Zenodo deposit. All seven files matched their prepared
+      SHA-256 digests on anonymous download. See curation/toyama1999-waving-trees/1/zenodo-record.json.
+    reviewed_by: Codex (automated source and deposit verification)
+    reviewed_at: '2026-12-05'
+- name: evaluation_frame_id
+  format: npy
+  compression: none
+  size: 136
+  sha256: 279e20f2090d1ed1455addfb26b0c8aa51a29bd004aba9d77c1dc2426acdea18
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/api/records/24872847/files/evaluation_frame_id.npy/content
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.24872847
+    evidence: Published version-specific Zenodo deposit. All seven files matched their prepared
+      SHA-256 digests on anonymous download. See curation/toyama1999-waving-trees/1/zenodo-record.json.
+    reviewed_by: Codex (automated source and deposit verification)
+    reviewed_at: '2026-12-05'
+representation:
+  decoder: npy
+  decoder_version: 1
+  inputs:
+    frames: frames
+    frame_ids: frame_ids
+    evaluation_mask: evaluation_mask
+    evaluation_frame_id: evaluation_frame_id
+  options:
+    components:
+    - frames
+    - frame_ids
+    - evaluation_mask
+    - evaluation_frame_id
+  expect:
+    components:
+    - name: frames
+      kind: dense_array
+      type: uint8
+      shape:
+      - 287
+      - 120
+      - 160
+      - 3
+    - name: frame_ids
+      kind: vector
+      type: int64
+      length: 287
+    - name: evaluation_mask
+      kind: dense_array
+      type: uint8
+      shape:
+      - 120
+      - 160
+      - 3
+    - name: evaluation_frame_id
+      kind: vector
+      type: int64
+      length: 1
+    verification:
+    - canonical_form: 2
+      algorithm: sha256
+      digest: a230006b179e3e96597238b6adb549f1c1724e573fc78819f31911bcd11f317e
