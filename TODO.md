@@ -140,7 +140,7 @@ Covertype hyperedges from those entries.
   permitted artifacts and prioritize E2006-tfidf for the paper.
   [CMU 10-K Corpus](https://www.cs.cmu.edu/~ark/10K/)
   [LIBSVM E2006](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html#E2006-tfidf)
-- [ ] **Chain fused lasso.** Select the paper's profiles from
+- [x] **Chain fused lasso.** Select the paper's profiles from
   `geo:gse28112@1` and join probe coordinates from `geo:gpl8736@1`.
   Join `ossl:icraf-isric-visnir@1` to `ossl:icraf-isric-soillab@1` on
   `id.layer_local_c` and select layers with measured organic carbon.
