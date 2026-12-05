@@ -357,30 +357,43 @@ function _decode_file_table(setup, path)
 end
 
 
-function _npy_setup(dataset, representation)
+function _array_setup(dataset, representation, decoder)
+    label = decoder == "npy" ? "NumPy" : "HDF5"
     dataset["schema_version"] === 13 && get(dataset, "modality", nothing) == "array" &&
         get(representation, "decoder_version", nothing) === 1 ||
-        throw(UnsupportedDecoderError("NumPy version 1 requires a schema 13 array manifest"))
+        throw(UnsupportedDecoderError("$label version 1 requires a schema 13 array manifest"))
     options = get(representation, "options", nothing)
     encoded = JSON3.write(options)
+    if decoder == "hdf5"
+        _validate_hdf5_options(encoded)
+        artifacts = _representation_artifacts(dataset, representation, ("data",))
+        artifact = only(artifacts)
+        get(artifact, "format", nothing) == "hdf5" && _artifact_coding(artifact, 13) == "none" ||
+            throw(UnsupportedDecoderError("HDF5 requires a direct HDF5 artifact"))
+        return (; representation, decoder, artifacts, encoded)
+    end
     _validate_npy_options(encoded)
     roles = String.(options["components"])
     artifacts = _representation_artifacts(dataset, representation, roles)
     all(artifact -> get(artifact, "format", nothing) == "npy", artifacts) ||
         throw(UnsupportedDecoderError("NumPy inputs require NPY artifacts"))
     compressions = [_artifact_coding(artifact, 13) for artifact in artifacts]
-    return (; representation, decoder="npy", artifacts, encoded, compressions)
+    return (; representation, decoder, artifacts, encoded, compressions)
 end
 
-function _decode_npy(setup, paths, hash)
-    components, digest = _native_decode_npy(paths, setup.compressions, setup.encoded, hash)
-    data = Dict(component.name => _npy_array(component) for component in components)
+function _decode_arrays(setup, paths, hash)
+    components, digest = if setup.decoder == "hdf5"
+        _native_decode_hdf5(only(paths), setup.encoded, hash)
+    else
+        _native_decode_npy(paths, setup.compressions, setup.encoded, hash)
+    end
+    data = Dict(component.name => _native_array(component) for component in components)
     return Decoded(data, components), digest
 end
 
-_npy_array(component::LogicalVector) = component.values
-_npy_array(component::LogicalDenseMatrix) = _rds_array(component)
-function _npy_array(component::LogicalDenseArray)
+_native_array(component::LogicalVector) = component.values
+_native_array(component::LogicalDenseMatrix) = _rds_array(component)
+function _native_array(component::LogicalDenseArray)
     dimensions = reverse(component.shape)
     return permutedims(reshape(component.values, dimensions), reverse(1:length(dimensions)))
 end

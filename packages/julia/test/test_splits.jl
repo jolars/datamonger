@@ -353,3 +353,32 @@ end
         end
     end
 end
+
+@testset "HDF5 arrays preserve axes, types, and values" begin
+    case = only(read_json("conformance", "hdf5.json")["cases"])
+    mktempdir() do cache_dir
+        registry = seed_split_case(case, cache_dir)
+        reference = "conformance:hdf5-arrays@1"
+        if get(ENV, "DM_REQUIRE_HDF5", "") != "true" && !Datamonger._supports_hdf5()
+            @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
+            return
+        end
+        result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+        @test result.info.canonical_form == 2
+        @test result.info.canonical_digest ==
+            only(case["manifest"]["representation"]["expect"]["verification"])["digest"]
+        data = result.data
+        @test size(data["frames"]) == (2, 3, 4)
+        @test data["frames"][2, 3, 4] === 5.75
+        @test isnan(data["frames"][1, 2, 2])
+        @test data["ids"] == Int64[0, 9007199254740993, typemax(Int64)]
+        @test data["offsets"] == Int64[-32768 -1 0; 1 4 32767]
+        @test data["mask"] == Bool[false, true, true]
+        @test data["pixels"][1, 2] === UInt8(255)
+        @test size(data["empty"]) == (2, 0, 3)
+        @test data["filled"] == [1.5, -0.0, -3.25, -3.25, -3.25]
+        artifact_only = fetch_data(reference; registry, cache_dir, offline=true,
+            return_info=true, verify_decoded=false)
+        @test artifact_only.info.canonical_digest === nothing
+    end
+end

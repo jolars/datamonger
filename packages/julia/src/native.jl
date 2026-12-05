@@ -445,6 +445,31 @@ function _native_decode_npy(paths, compressions, options::String, hash::Bool)
         _native_symbol(:dm_decode_npy_v1), Ptr{Cvoid},
         (Ptr{_NativeArtifact}, Csize_t, _NativeBytes, UInt32),
         artifacts, length(artifacts), _NativeBytes(options), hash)
+    return _native_array_result(result, hash)
+end
+
+function _supports_hdf5()
+    _native_symbol(:dm_abi_version)
+    return all(symbol -> Libdl.dlsym_e(_NATIVE_LIBRARY[], symbol) != C_NULL,
+        (:dm_validate_hdf5_v1, :dm_decode_hdf5_v1, :dm_result_dimensions))
+end
+
+function _validate_hdf5_options(options::String)
+    _supports_hdf5() || throw(UnsupportedDecoderError("HDF5 requires an updated native artifact"))
+    result = GC.@preserve options ccall(
+        _native_symbol(:dm_validate_hdf5_v1), Ptr{Cvoid}, (_NativeBytes,), _NativeBytes(options))
+    return _with_native_result(_ -> nothing, result)
+end
+
+function _native_decode_hdf5(path::String, options::String, hash::Bool)
+    result = GC.@preserve path options ccall(
+        _native_symbol(:dm_decode_hdf5_v1), Ptr{Cvoid},
+        (_NativeArtifact, _NativeBytes, UInt32),
+        _native_artifact(path, "none"), _NativeBytes(options), hash)
+    return _native_array_result(result, hash)
+end
+
+function _native_array_result(result, hash)
     return _with_native_result(result) do result
         digest = hash ? bytes2hex(_copy_native(ccall(_native_symbol(:dm_result_digest),
             _NativeBytes, (Ptr{Cvoid},), result))) : nothing

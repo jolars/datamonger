@@ -217,7 +217,7 @@ function _validate_representation(dataset)
     decoder = get(representation, "decoder", nothing)
     decoder in ("graph-tables", "hif", "ahorn") && return _graph_setup(dataset, representation, decoder)
     decoder == "sparse-label-join" && return _sparse_label_setup(dataset, representation)
-    decoder == "npy" && return _npy_setup(dataset, representation)
+    decoder in ("npy", "hdf5") && return _array_setup(dataset, representation, decoder)
     decoder in ("xlsx", "parquet") && return _file_table_setup(dataset, representation, decoder)
     decoder in ("rds", "rdata") && return _rds_setup(dataset, representation)
     schema_version = get(dataset, "schema_version", nothing)
@@ -369,7 +369,7 @@ function _verification_record(index, dataset, expect)
         get(target, "kind", nothing) == "verification" || continue
         push!(revoked, _require_object(get(erratum, "original", nothing), "erratum original"))
     end
-    version = get(dataset["representation"], "decoder", nothing) == "npy" ? 2 : 1
+    version = get(dataset["representation"], "decoder", nothing) in ("npy", "hdf5") ? 2 : 1
     records = _require_array(get(expect, "verification", nothing), "verification records")
     for raw in Iterators.reverse(records)
         record = _require_object(raw, "verification record")
@@ -389,8 +389,8 @@ Use `source:name` or `source:name@version`. You can drop the `datamonger:`
 prefix for curated datasets. To supply `source` separately, pass a bare name.
 Omit `version` when the reference includes it. An omitted version selects the
 registry default. Graph recipes return a `GraphDataset` or
-`HypergraphDataset` with DataFrames for topology and attributes. NumPy recipes
-return a dictionary of named arrays with their declared axes.
+`HypergraphDataset` with DataFrames for topology and attributes. NumPy and HDF5
+recipes return a dictionary of named arrays with their declared axes.
 """
 function fetch_data(
     name;
@@ -423,8 +423,8 @@ function fetch_data(
             objects[artifact["sha256"]] = object
             push!(paths, object.path)
         end
-        decoded, native_digest = if setup.decoder == "npy"
-            _decode_npy(setup, paths, verify_decoded)
+        decoded, native_digest = if setup.decoder in ("npy", "hdf5")
+            _decode_arrays(setup, paths, verify_decoded)
         else
             _decode_setup(setup, paths), nothing
         end
