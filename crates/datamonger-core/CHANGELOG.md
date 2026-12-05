@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.7.0](https://github.com/jolars/datamonger/compare/datamonger-core-v0.6.0...datamonger-core-v0.7.0) (2026-12-05)
+
+### Features
+
+- decode HDF5 arrays in the shared core ([`f21fceb`](https://github.com/jolars/datamonger/commit/f21fceb7fbc249d4e556cf5bf661dc2727a531f7))
+- decode hyperedge lists in the shared core ([`ffd643d`](https://github.com/jolars/datamonger/commit/ffd643d2aa5cca35af21e5b6ed7fb5db05d24b88))
+- decode NumPy arrays in the shared core ([`731daec`](https://github.com/jolars/datamonger/commit/731daecc22c128744f9bd8c2f9d5023589238ac9))
+- decode literal-tab text in the shared core ([`04a4c88`](https://github.com/jolars/datamonger/commit/04a4c88bd56d6bd5e5c9966cab56bd58145a83c4))
+- decode the original Sector layout in LIBSVM v3 ([`0111a09`](https://github.com/jolars/datamonger/commit/0111a09143c0edd7006995015627dca727479aa1))
+- decode LIBSVM version 3 ([`1fa70f4`](https://github.com/jolars/datamonger/commit/1fa70f4948dbe31353529f00b28c1f1ab63142f5))
+- stream named TAR members in the Rust core ([`7b6069e`](https://github.com/jolars/datamonger/commit/7b6069e383063df3b7097c4a672868abb2f5ab8a))
+- stream XZ artifacts in the Rust core ([`56fd9de`](https://github.com/jolars/datamonger/commit/56fd9ded59a11ca4717f947ed16dfe8d6d5befcc))
+- decode Parquet tables in the Rust core ([`5356e1a`](https://github.com/jolars/datamonger/commit/5356e1acc9e6a7c621fc8335540f974c7e2678b4))
+- decode XLSX workbooks in the Rust core ([`26f5fa7`](https://github.com/jolars/datamonger/commit/26f5fa7e3e45eafa7ffa5225de0d78d01f571ede))
+- decode named objects from R workspaces ([`fbd69ca`](https://github.com/jolars/datamonger/commit/fbd69cac0527e8c1922d7733bb078fea29de4472))
+- decode RDS in the Rust core ([`090f621`](https://github.com/jolars/datamonger/commit/090f621a0236f136df865d2b79e3ffc7769a9b18))
+
+### Bug Fixes
+
+- name the AHORN decoder for its format ([`365743c`](https://github.com/jolars/datamonger/commit/365743c704174eb1381386275bb3b0078aa58e5d))
+
 ## [0.6.0](https://github.com/jolars/datamonger/compare/datamonger-core-v0.5.0...datamonger-core-v0.6.0) (2026-11-30)
 
 ### Features

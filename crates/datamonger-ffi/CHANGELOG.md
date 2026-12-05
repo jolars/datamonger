@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.7.0](https://github.com/jolars/datamonger/compare/datamonger-ffi-v0.6.0...datamonger-ffi-v0.7.0) (2026-12-05)
+
+### Features
+
+- expose HDF5 decoding through the C ABI ([`9f16b6a`](https://github.com/jolars/datamonger/commit/9f16b6a62bc23eb811016c7b1ad105637604f727))
+- expose hyperedge list decoding through the C ABI ([`41d11ad`](https://github.com/jolars/datamonger/commit/41d11ad26ef9b570be12bad515a9c8dcacb810c8))
+- expose NumPy arrays through the C ABI ([`bef6534`](https://github.com/jolars/datamonger/commit/bef653404a3e15fd808834325c5ef9bbdf379689))
+- expose delimited-text v4 through the C ABI ([`dd30133`](https://github.com/jolars/datamonger/commit/dd3013340025d02b3914fd1ef02e1a4fe5d3380a))
+- expose the Sector layout through the C ABI ([`17487fe`](https://github.com/jolars/datamonger/commit/17487fe70d66cc7099e1d3e62680c826d2f08690))
+- expose LIBSVM version 3 through the C ABI ([`a1fe4b4`](https://github.com/jolars/datamonger/commit/a1fe4b4d4ecdccca318acb35c71af102384dce54))
+- expose named TAR members through the C ABI ([`4448148`](https://github.com/jolars/datamonger/commit/4448148c2bc3b46992c7db2e0a1ab68f547b350a))
+- expose XZ artifact compression through the C ABI ([`38d19bc`](https://github.com/jolars/datamonger/commit/38d19bc81136710f8c4d2b9acb1f19f880abe4c1))
+- expose the Parquet decoder through the C ABI ([`a7e293b`](https://github.com/jolars/datamonger/commit/a7e293b6f6cc1fd6551f3a0423307ee8cbabc0d2))
+- expose the XLSX decoder through the C ABI ([`692107b`](https://github.com/jolars/datamonger/commit/692107b13ff42ee1073edded301a2e43ee6c4295))
+- expose the R workspace decoder through the C ABI ([`c65b13d`](https://github.com/jolars/datamonger/commit/c65b13ddabfb8a755df3c3b2873c7829eee0c760))
+- expose the RDS decoder through the C ABI ([`89ef376`](https://github.com/jolars/datamonger/commit/89ef376d2cdfc5585944958b8fa7398508ea096f))
+
+### Bug Fixes
+
+- name the AHORN decoder for its format ([`365743c`](https://github.com/jolars/datamonger/commit/365743c704174eb1381386275bb3b0078aa58e5d))
+
+### Dependencies
+
+- updated crates/datamonger-core to v0.7.0
+
 ## [0.6.0](https://github.com/jolars/datamonger/compare/datamonger-ffi-v0.5.0...datamonger-ffi-v0.6.0) (2026-11-30)
 
 ### Features
