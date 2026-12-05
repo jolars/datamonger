@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.11.0](https://github.com/jolars/datamonger/compare/datamonger-v0.10.0...datamonger-v0.11.0) (2026-12-05)
+
+### Features
+
+- validate HDF5 manifests in the CLI ([`1fbc31a`](https://github.com/jolars/datamonger/commit/1fbc31a354d2cc5195f395a2796067663278967e))
+- validate hyperedge list manifests in the CLI ([`bfc4ad3`](https://github.com/jolars/datamonger/commit/bfc4ad3ba7ae84cb623e24d4dd5c866a06ff82ce))
+- validate NumPy array recipes in the CLI ([`bf2bfc4`](https://github.com/jolars/datamonger/commit/bf2bfc4fc2a4fe1f8601564efc9eb1eb1fc69e50))
+- validate literal-tab recipes in the CLI ([`b8df79b`](https://github.com/jolars/datamonger/commit/b8df79b91c0cacb4cdcc1aff84c06c373154b20d))
+- validate the LIBSVM v3 Sector layout in the CLI ([`da55574`](https://github.com/jolars/datamonger/commit/da55574b83a543aa175b6cd5878c8d6ec85e6697))
+- accept LIBSVM version 3 registry entries in the CLI ([`b436308`](https://github.com/jolars/datamonger/commit/b436308bab8d766fbcd862d30b24f74eb09169f8))
+- fetch and export TAR artifacts in the CLI ([`8a13381`](https://github.com/jolars/datamonger/commit/8a13381351e0edaa1f466632873885cffd7fbde7))
+- fetch and export XZ artifacts in the CLI ([`f89575c`](https://github.com/jolars/datamonger/commit/f89575c684d01b8f8ed7f8c079146b3342226484))
+- fetch Parquet artifacts in the CLI ([`6fd1606`](https://github.com/jolars/datamonger/commit/6fd16061c35a37893e8ed079ae11ff5e1fe73378))
+- fetch XLSX artifacts in the CLI ([`bdafe6d`](https://github.com/jolars/datamonger/commit/bdafe6d904eb2876178d0f9a09ec04da1297213b))
+- fetch R workspace artifacts in the CLI ([`fe41f60`](https://github.com/jolars/datamonger/commit/fe41f60a6e39e5d6bfa03a46b1c4f5993ec97f31))
+- fetch RDS artifacts in the CLI ([`8245d57`](https://github.com/jolars/datamonger/commit/8245d57ae5965d234707ab28388e3a0580b7b2e8))
+- allow curated dataset shorthand in the CLI ([`e960d88`](https://github.com/jolars/datamonger/commit/e960d88253ac330702f302ae187e78d17c2ade34))
+
+### Bug Fixes
+
+- name the AHORN decoder for its format ([`365743c`](https://github.com/jolars/datamonger/commit/365743c704174eb1381386275bb3b0078aa58e5d))
+
 ## [0.10.0](https://github.com/jolars/datamonger/compare/datamonger-v0.9.0...datamonger-v0.10.0) (2026-12-01)
 
 ### Features
