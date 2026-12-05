@@ -146,7 +146,7 @@ Covertype hyperedges from those entries.
   and matched laboratory organic carbon measurements.
   [GEO GSE28112](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE28112)
   [OSSL v1.3](https://doi.org/10.5281/zenodo.23815431)
-- [ ] **Graph TV.** Register selected SIDD noisy images and reference images.
+- [x] **Graph TV.** Register selected SIDD noisy images and reference images.
   Register the five LargeST California years with matching sensor IDs, graph
   weights, timestamps, traffic observations, and missingness. Pin the paper's
   subset from the 2019 edition.
