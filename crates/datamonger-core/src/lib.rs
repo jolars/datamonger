@@ -22,6 +22,7 @@ mod compression;
 mod decode;
 mod error;
 mod graph;
+mod hdf5;
 mod model;
 mod npy;
 mod parquet;
@@ -53,6 +54,7 @@ pub use error::{Error, ErrorKind, Result};
 pub use graph::{
     assemble_graph, assemble_hypergraph, decode_ahorn_v1, decode_hif, HifColumns, HifOptions,
 };
+pub use hdf5::{decode_hdf5_v1, Hdf5Options};
 pub use model::{Component, DataType, Shape, Values};
 pub use npy::{decode_npy_v1, NpyOptions};
 pub use parquet::{decode_parquet_v1, ParquetOptions};

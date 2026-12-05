@@ -112,3 +112,11 @@ pub(crate) fn element_count(dimensions: &[u64]) -> Option<u64> {
         .iter()
         .try_fold(1u64, |count, &axis| count.checked_mul(axis))
 }
+
+pub(crate) fn is_identifier(name: &str) -> bool {
+    let alphanumeric = |byte: u8| byte.is_ascii_lowercase() || byte.is_ascii_digit();
+    name.bytes().next().is_some_and(alphanumeric)
+        && name
+            .bytes()
+            .all(|byte| alphanumeric(byte) || b"._-".contains(&byte))
+}

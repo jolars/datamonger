@@ -3,7 +3,7 @@ use std::io::Read;
 
 use serde_json::Value;
 
-use crate::model::element_count;
+use crate::model::{element_count, is_identifier};
 use crate::{Component, Control, Error, ErrorKind, Result, Shape, Values};
 
 /// Ordered output names and corresponding input roles for NumPy decoder v1.
@@ -28,13 +28,7 @@ impl NpyOptions {
             .iter()
             .map(|name| {
                 let name = name.as_str().ok_or_else(invalid)?;
-                let identifier = |byte: u8| byte.is_ascii_lowercase() || byte.is_ascii_digit();
-                if !name.bytes().next().is_some_and(identifier)
-                    || !name
-                        .bytes()
-                        .all(|byte| identifier(byte) || b"._-".contains(&byte))
-                    || !seen.insert(name)
-                {
+                if !is_identifier(name) || !seen.insert(name) {
                     return Err(invalid());
                 }
                 Ok(name.to_owned())
