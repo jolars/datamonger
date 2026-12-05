@@ -436,6 +436,9 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
                 raise ValueError(
                     "sparse label join artifact format disagrees with its role"
                 )
+    elif decoder == "geo-table":
+        if artifact_by_name[inputs["data"]]["format"] != "geo-table":
+            raise ValueError("GEO table requires a GEO table artifact")
     elif decoder in {"xlsx", "parquet", "hdf5"}:
         artifact = artifact_by_name[inputs["data"]]
         if (artifact["format"], artifact["compression"]) != (decoder, "none"):
@@ -564,7 +567,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             or len({component["length"] for component in component_records}) != 1
         ):
             raise ValueError("RDS table columns must be vectors of equal length")
-    elif decoder in {"delimited-text", "xlsx", "parquet"}:
+    elif decoder in {"delimited-text", "xlsx", "parquet", "geo-table"}:
         columns = [
             _mapping(raw, "column")
             for raw in _sequence(options.get("columns"), "options.columns")

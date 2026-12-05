@@ -68,6 +68,7 @@ _SUPPORTED_DECODERS = {
     "rdata",
     "xlsx",
     "parquet",
+    "geo-table",
     "npy",
     "hdf5",
 }
@@ -214,6 +215,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
                 "rdata",
                 "xlsx",
                 "parquet",
+                "geo-table",
             }
             and representation["decoder_version"] != 1
         )
@@ -223,7 +225,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
             "libsvm-split versions 1 through 3, named-splits versions 1 and 2, "
             "and version 1 of "
             "libsvm-multilabel, svmlight-ranking, graph-tables, hif, ahorn, "
-            "sparse-label-join, rds, rdata, xlsx, parquet, npy, and hdf5"
+            "sparse-label-join, rds, rdata, xlsx, parquet, geo-table, npy, and hdf5"
         )
     inputs = _mapping(representation["inputs"], "representation.inputs")
     roles = {"train", "test"} if decoder == "libsvm-split" else {"data"}
@@ -257,7 +259,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
                 f"{artifact_name!r}"
             )
     _mapping(representation["options"], "representation.options")
-    if decoder in {"rds", "rdata", "xlsx", "parquet", "npy", "hdf5"}:
+    if decoder in {"rds", "rdata", "xlsx", "parquet", "geo-table", "npy", "hdf5"}:
         _prepare_representation(manifest, representation)
     if decoder == "ahorn":
         _prepare_graph_representation(decoder, manifest, representation)

@@ -682,6 +682,29 @@ def test_build_derives_parquet_manifest(
     )
 
 
+def test_build_derives_gzip_geo_table_manifest(
+    tmp_path: Path, local_server: tuple[str, ServerState]
+) -> None:
+    base_url, state = local_server
+    corpus = ROOT / "tests" / "conformance"
+    case = json.loads((corpus / "geo-table.json").read_bytes())["cases"][0]
+    draft = case["manifest"]
+    artifact = draft["artifacts"][0]
+    contents = gzip.compress((corpus / case["artifact_paths"]["data"]).read_bytes())
+    state.bodies["/matrix.txt.gz"] = contents
+    artifact["compression"] = "gzip"
+    artifact["downloads"] = [{"kind": "upstream", "url": f"{base_url}/matrix.txt.gz"}]
+    del artifact["size"], artifact["sha256"]
+    expected = draft["representation"].pop("expect")
+
+    result = dm_add.build(write_draft(tmp_path, draft), root=ROOT)
+    assert result.manifest["representation"]["expect"] == expected
+    assert (
+        result.manifest["artifacts"][0]["sha256"]
+        == hashlib.sha256(contents).hexdigest()
+    )
+
+
 def test_build_derives_npy_shapes_and_canonical_form_2(
     tmp_path: Path, local_server: tuple[str, ServerState]
 ) -> None:
