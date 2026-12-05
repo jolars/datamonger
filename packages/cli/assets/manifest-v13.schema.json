@@ -1590,9 +1590,26 @@
                     "type": "string",
                     "minLength": 1,
                     "pattern": "^[^\\u0000]+$"
+                  },
+                  "object_class": {
+                    "const": "ExpressionSet"
                   }
                 },
                 "allOf": [
+                  {
+                    "if": {
+                      "required": [
+                        "object_class"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "layout": {
+                          "const": "arrays"
+                        }
+                      }
+                    }
+                  },
                   {
                     "if": {
                       "properties": {
