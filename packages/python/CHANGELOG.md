@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.6.0](https://github.com/jolars/datamonger/compare/datamonger-python-v0.5.0...datamonger-python-v0.6.0) (2026-12-05)
+
+### Features
+
+- fetch HDF5 arrays in Python ([`8e0fcbb`](https://github.com/jolars/datamonger/commit/8e0fcbb46e7c2827db45f0ffbf440fb2a49e081a))
+- fetch hyperedge lists in Python ([`9b8d570`](https://github.com/jolars/datamonger/commit/9b8d5707447716f24bc6616a38d8ff86cbec9d7c))
+- fetch NumPy arrays in Python ([`039c45f`](https://github.com/jolars/datamonger/commit/039c45fe1d23eef0ab720abe85c8c9761cbcd802))
+- decode literal-tab tables in Python ([`ba0a4d0`](https://github.com/jolars/datamonger/commit/ba0a4d0ba20dacd56943bd482b160748c2073b0c))
+- decode the LIBSVM v3 Sector layout in Python ([`e159c31`](https://github.com/jolars/datamonger/commit/e159c314503d30eba89efc3ab497805d52417a6c))
+- decode LIBSVM version 3 in Python ([`3a4a388`](https://github.com/jolars/datamonger/commit/3a4a388c8a93162cc0818542697be36f14224fec))
+- decode named TAR members in Python ([`07df9a1`](https://github.com/jolars/datamonger/commit/07df9a148d5fc70bc6107374414bb8a9be017e17))
+- decode XZ artifacts in Python ([`6655679`](https://github.com/jolars/datamonger/commit/6655679ba6afef668ef5d662d98f30cb1cb24172))
+- fetch Parquet datasets in Python ([`eca302e`](https://github.com/jolars/datamonger/commit/eca302ea1a821871774e703946e1f0be01c6455d))
+- fetch XLSX datasets in Python ([`37be88e`](https://github.com/jolars/datamonger/commit/37be88e67499a561fef1d33aa046da658b11b2d1))
+- fetch R workspace datasets in Python ([`c59147d`](https://github.com/jolars/datamonger/commit/c59147d13ccea33cb7d49b193336eb4d7b26660b))
+- fetch RDS datasets in Python ([`dcf658e`](https://github.com/jolars/datamonger/commit/dcf658ef34e6b8b97c547b5553d88ae5e6c6c7d4))
+- allow curated dataset shorthand in Python ([`acd9fa9`](https://github.com/jolars/datamonger/commit/acd9fa99efc9d57f1b514637f9e2130a34d914ab))
+
+### Bug Fixes
+
+- name the AHORN decoder for its format ([`365743c`](https://github.com/jolars/datamonger/commit/365743c704174eb1381386275bb3b0078aa58e5d))
+
 ## [0.5.0](https://github.com/jolars/datamonger/compare/datamonger-python-v0.4.0...datamonger-python-v0.5.0) (2026-12-01)
 
 ### Features
