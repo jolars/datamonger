@@ -1,0 +1,190 @@
+schema_version: 13
+source: ossl
+name: icraf-isric-soillab
+version: '1'
+title: ICRAF–ISRIC laboratory soil measurements
+description: OSSL v1.3 ICRAF–ISRIC laboratory measurements for 18 soil properties. Organic
+  carbon by mass is recorded as oc_usda.c1059_w.pct. Use id.layer_local_c to match reflectance
+  spectra in ossl:icraf-isric-visnir@1.
+modality: tabular
+provenance:
+  provider: Open Soil Spectral Library (OSSL)
+  upstream_name: ICRAF_ISRIC/ossl_soillab_v1.3.parquet
+  upstream_id: 10.5281/zenodo.23815431; ICRAF_ISRIC/ossl_soillab_v1.3.parquet
+  upstream_version: v1.3
+  landing_page: https://docs.soilspectroscopy.org/datasets/ICRAF_ISRIC.html
+  authors:
+  - José Lucas Safanelli
+  - Ran Zhi
+  - Jonathan Sanderman
+  - Tomislav Hengl
+  - Leandro Parente
+  citations:
+  - citation: Safanelli JL, Zhi R, Sanderman J, Hengl T, Parente L (2026). Open Soil Spectral
+      Library (OSSL), v1.3. Zenodo. https://doi.org/10.5281/zenodo.23815431
+    role: collection
+  - citation: World Agroforestry (ICRAF) and ISRIC – World Soil Information. ICRAF-ISRIC Soil
+      VNIR Spectral Library. https://www.landscapealliance.org/knowledge/dataset/MFHA9C/
+    role: dataset
+  - citation: 'Safanelli JL et al. (2025). Open Soil Spectral Library (OSSL): Building reproducible
+      soil calibration models through open development and community engagement. PLOS ONE
+      20(1), e0296545. https://doi.org/10.1371/journal.pone.0296545'
+    role: paper
+  retrieved_at: '2026-12-05'
+license:
+  status: known
+  identifier: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+  evidence: OSSL v1.3 declares CC BY 4.0, and the original ICRAF–ISRIC library lists the same
+    terms. https://doi.org/10.5281/zenodo.23815431 https://www.landscapealliance.org/knowledge/dataset/MFHA9C/
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://docs.soilspectroscopy.org/datasets/ICRAF_ISRIC.html
+    - https://doi.org/10.5281/zenodo.23815431
+    steps:
+    - kind: harmonization
+      description: OSSL harmonized ICRAF–ISRIC soil laboratory variable names and measurement
+        units.
+  datamonger:
+    status: none
+    evidence:
+    - https://storage.googleapis.com/soilspec4gg-public/datasets/ICRAF_ISRIC/ossl_soillab_v1.3.parquet
+artifacts:
+- name: data
+  format: parquet
+  compression: none
+  size: 106864
+  sha256: 36d0d23ba4b93d6f36282e95b6b855a429d44f79e11c5cfd875a86730d08ab3d
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://storage.googleapis.com/soilspec4gg-public/datasets/ICRAF_ISRIC/ossl_soillab_v1.3.parquet
+representation:
+  decoder: parquet
+  decoder_version: 1
+  inputs:
+    data: data
+  options:
+    columns:
+    - name: id.layer_local_c
+      type: string
+    - name: ph.h2o_usda.a268_index
+      type: float64
+    - name: ph.cacl2_usda.a481_index
+      type: float64
+    - name: caco3_usda.a54_w.pct
+      type: float64
+    - name: oc_usda.c1059_w.pct
+      type: float64
+    - name: ca.ext_usda.a722_cmolc.kg
+      type: float64
+    - name: mg.ext_usda.a724_cmolc.kg
+      type: float64
+    - name: na.ext_usda.a726_cmolc.kg
+      type: float64
+    - name: k.ext_usda.a725_cmolc.kg
+      type: float64
+    - name: acidity_usda.a795_cmolc.kg
+      type: float64
+    - name: al.ext_usda.a69_cmolc.kg
+      type: float64
+    - name: cec_usda.a723_cmolc.kg
+      type: float64
+    - name: sand.tot_usda.c60_w.pct
+      type: float64
+    - name: silt.tot_usda.c62_w.pct
+      type: float64
+    - name: clay.tot_usda.a334_w.pct
+      type: float64
+    - name: bd_usda.a21_g.cm3
+      type: float64
+    - name: wr.10kPa_usda.a8_w.pct
+      type: float64
+    - name: wr.50kPa_usda.a9_w.pct
+      type: float64
+    - name: wr.1500kPa_usda.a417_w.pct
+      type: float64
+  expect:
+    components:
+    - name: id.layer_local_c
+      kind: vector
+      type: string
+      length: 4073
+    - name: ph.h2o_usda.a268_index
+      kind: vector
+      type: float64
+      length: 4073
+    - name: ph.cacl2_usda.a481_index
+      kind: vector
+      type: float64
+      length: 4073
+    - name: caco3_usda.a54_w.pct
+      kind: vector
+      type: float64
+      length: 4073
+    - name: oc_usda.c1059_w.pct
+      kind: vector
+      type: float64
+      length: 4073
+    - name: ca.ext_usda.a722_cmolc.kg
+      kind: vector
+      type: float64
+      length: 4073
+    - name: mg.ext_usda.a724_cmolc.kg
+      kind: vector
+      type: float64
+      length: 4073
+    - name: na.ext_usda.a726_cmolc.kg
+      kind: vector
+      type: float64
+      length: 4073
+    - name: k.ext_usda.a725_cmolc.kg
+      kind: vector
+      type: float64
+      length: 4073
+    - name: acidity_usda.a795_cmolc.kg
+      kind: vector
+      type: float64
+      length: 4073
+    - name: al.ext_usda.a69_cmolc.kg
+      kind: vector
+      type: float64
+      length: 4073
+    - name: cec_usda.a723_cmolc.kg
+      kind: vector
+      type: float64
+      length: 4073
+    - name: sand.tot_usda.c60_w.pct
+      kind: vector
+      type: float64
+      length: 4073
+    - name: silt.tot_usda.c62_w.pct
+      kind: vector
+      type: float64
+      length: 4073
+    - name: clay.tot_usda.a334_w.pct
+      kind: vector
+      type: float64
+      length: 4073
+    - name: bd_usda.a21_g.cm3
+      kind: vector
+      type: float64
+      length: 4073
+    - name: wr.10kPa_usda.a8_w.pct
+      kind: vector
+      type: float64
+      length: 4073
+    - name: wr.50kPa_usda.a9_w.pct
+      kind: vector
+      type: float64
+      length: 4073
+    - name: wr.1500kPa_usda.a417_w.pct
+      kind: vector
+      type: float64
+      length: 4073
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 945af04660fc6338d061e960fcf5de44904c70a7c08f6fd12f4187b097dc3add

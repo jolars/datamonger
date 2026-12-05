@@ -144,6 +144,12 @@ datasets:
     yearpredictionmsd:
       versions: ["1"]
 
+  ossl:
+    icraf-isric-soillab:
+      versions: ["1"]
+    icraf-isric-visnir:
+      versions: ["1"]
+
   uci:
     abalone:
       versions: ["1"]

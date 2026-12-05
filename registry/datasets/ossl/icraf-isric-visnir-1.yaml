@@ -1,0 +1,6537 @@
+schema_version: 13
+source: ossl
+name: icraf-isric-visnir
+version: '1'
+title: ICRAF–ISRIC visible and near-infrared soil spectra
+description: OSSL v1.3 ICRAF–ISRIC visible and near-infrared diffuse reflectance at 1,076
+  wavelengths from 350 to 2500 nm in 2 nm steps. Each row represents a soil layer. Use id.layer_local_c
+  to match laboratory measurements in ossl:icraf-isric-soillab@1.
+modality: tabular
+provenance:
+  provider: Open Soil Spectral Library (OSSL)
+  upstream_name: ICRAF_ISRIC/ossl_visnir_v1.3.parquet
+  upstream_id: 10.5281/zenodo.23815431; ICRAF_ISRIC/ossl_visnir_v1.3.parquet
+  upstream_version: v1.3
+  landing_page: https://docs.soilspectroscopy.org/datasets/ICRAF_ISRIC.html
+  authors:
+  - José Lucas Safanelli
+  - Ran Zhi
+  - Jonathan Sanderman
+  - Tomislav Hengl
+  - Leandro Parente
+  citations:
+  - citation: Safanelli JL, Zhi R, Sanderman J, Hengl T, Parente L (2026). Open Soil Spectral
+      Library (OSSL), v1.3. Zenodo. https://doi.org/10.5281/zenodo.23815431
+    role: collection
+  - citation: World Agroforestry (ICRAF) and ISRIC – World Soil Information. ICRAF-ISRIC Soil
+      VNIR Spectral Library. https://www.landscapealliance.org/knowledge/dataset/MFHA9C/
+    role: dataset
+  - citation: 'Safanelli JL et al. (2025). Open Soil Spectral Library (OSSL): Building reproducible
+      soil calibration models through open development and community engagement. PLOS ONE
+      20(1), e0296545. https://doi.org/10.1371/journal.pone.0296545'
+    role: paper
+  retrieved_at: '2026-12-05'
+license:
+  status: known
+  identifier: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+  evidence: OSSL v1.3 declares CC BY 4.0, and the original ICRAF–ISRIC library lists the same
+    terms. https://doi.org/10.5281/zenodo.23815431 https://www.landscapealliance.org/knowledge/dataset/MFHA9C/
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://docs.soilspectroscopy.org/datasets/ICRAF_ISRIC.html
+    - https://doi.org/10.5281/zenodo.23815431
+    steps:
+    - kind: harmonization
+      description: OSSL standardized ICRAF–ISRIC reflectance to its 2 nm wavelength grid.
+  datamonger:
+    status: none
+    evidence:
+    - https://storage.googleapis.com/soilspec4gg-public/datasets/ICRAF_ISRIC/ossl_visnir_v1.3.parquet
+artifacts:
+- name: data
+  format: parquet
+  compression: none
+  size: 38447482
+  sha256: 9e52727130fd5b46bfe84db23db5726b2f082e3b0e3dd7bea4e5b71a54e29f00
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://storage.googleapis.com/soilspec4gg-public/datasets/ICRAF_ISRIC/ossl_visnir_v1.3.parquet
+representation:
+  decoder: parquet
+  decoder_version: 1
+  inputs:
+    data: data
+  options:
+    columns:
+    - name: id.layer_local_c
+      type: string
+    - name: scan_visnir.350_ref
+      type: float64
+    - name: scan_visnir.352_ref
+      type: float64
+    - name: scan_visnir.354_ref
+      type: float64
+    - name: scan_visnir.356_ref
+      type: float64
+    - name: scan_visnir.358_ref
+      type: float64
+    - name: scan_visnir.360_ref
+      type: float64
+    - name: scan_visnir.362_ref
+      type: float64
+    - name: scan_visnir.364_ref
+      type: float64
+    - name: scan_visnir.366_ref
+      type: float64
+    - name: scan_visnir.368_ref
+      type: float64
+    - name: scan_visnir.370_ref
+      type: float64
+    - name: scan_visnir.372_ref
+      type: float64
+    - name: scan_visnir.374_ref
+      type: float64
+    - name: scan_visnir.376_ref
+      type: float64
+    - name: scan_visnir.378_ref
+      type: float64
+    - name: scan_visnir.380_ref
+      type: float64
+    - name: scan_visnir.382_ref
+      type: float64
+    - name: scan_visnir.384_ref
+      type: float64
+    - name: scan_visnir.386_ref
+      type: float64
+    - name: scan_visnir.388_ref
+      type: float64
+    - name: scan_visnir.390_ref
+      type: float64
+    - name: scan_visnir.392_ref
+      type: float64
+    - name: scan_visnir.394_ref
+      type: float64
+    - name: scan_visnir.396_ref
+      type: float64
+    - name: scan_visnir.398_ref
+      type: float64
+    - name: scan_visnir.400_ref
+      type: float64
+    - name: scan_visnir.402_ref
+      type: float64
+    - name: scan_visnir.404_ref
+      type: float64
+    - name: scan_visnir.406_ref
+      type: float64
+    - name: scan_visnir.408_ref
+      type: float64
+    - name: scan_visnir.410_ref
+      type: float64
+    - name: scan_visnir.412_ref
+      type: float64
+    - name: scan_visnir.414_ref
+      type: float64
+    - name: scan_visnir.416_ref
+      type: float64
+    - name: scan_visnir.418_ref
+      type: float64
+    - name: scan_visnir.420_ref
+      type: float64
+    - name: scan_visnir.422_ref
+      type: float64
+    - name: scan_visnir.424_ref
+      type: float64
+    - name: scan_visnir.426_ref
+      type: float64
+    - name: scan_visnir.428_ref
+      type: float64
+    - name: scan_visnir.430_ref
+      type: float64
+    - name: scan_visnir.432_ref
+      type: float64
+    - name: scan_visnir.434_ref
+      type: float64
+    - name: scan_visnir.436_ref
+      type: float64
+    - name: scan_visnir.438_ref
+      type: float64
+    - name: scan_visnir.440_ref
+      type: float64
+    - name: scan_visnir.442_ref
+      type: float64
+    - name: scan_visnir.444_ref
+      type: float64
+    - name: scan_visnir.446_ref
+      type: float64
+    - name: scan_visnir.448_ref
+      type: float64
+    - name: scan_visnir.450_ref
+      type: float64
+    - name: scan_visnir.452_ref
+      type: float64
+    - name: scan_visnir.454_ref
+      type: float64
+    - name: scan_visnir.456_ref
+      type: float64
+    - name: scan_visnir.458_ref
+      type: float64
+    - name: scan_visnir.460_ref
+      type: float64
+    - name: scan_visnir.462_ref
+      type: float64
+    - name: scan_visnir.464_ref
+      type: float64
+    - name: scan_visnir.466_ref
+      type: float64
+    - name: scan_visnir.468_ref
+      type: float64
+    - name: scan_visnir.470_ref
+      type: float64
+    - name: scan_visnir.472_ref
+      type: float64
+    - name: scan_visnir.474_ref
+      type: float64
+    - name: scan_visnir.476_ref
+      type: float64
+    - name: scan_visnir.478_ref
+      type: float64
+    - name: scan_visnir.480_ref
+      type: float64
+    - name: scan_visnir.482_ref
+      type: float64
+    - name: scan_visnir.484_ref
+      type: float64
+    - name: scan_visnir.486_ref
+      type: float64
+    - name: scan_visnir.488_ref
+      type: float64
+    - name: scan_visnir.490_ref
+      type: float64
+    - name: scan_visnir.492_ref
+      type: float64
+    - name: scan_visnir.494_ref
+      type: float64
+    - name: scan_visnir.496_ref
+      type: float64
+    - name: scan_visnir.498_ref
+      type: float64
+    - name: scan_visnir.500_ref
+      type: float64
+    - name: scan_visnir.502_ref
+      type: float64
+    - name: scan_visnir.504_ref
+      type: float64
+    - name: scan_visnir.506_ref
+      type: float64
+    - name: scan_visnir.508_ref
+      type: float64
+    - name: scan_visnir.510_ref
+      type: float64
+    - name: scan_visnir.512_ref
+      type: float64
+    - name: scan_visnir.514_ref
+      type: float64
+    - name: scan_visnir.516_ref
+      type: float64
+    - name: scan_visnir.518_ref
+      type: float64
+    - name: scan_visnir.520_ref
+      type: float64
+    - name: scan_visnir.522_ref
+      type: float64
+    - name: scan_visnir.524_ref
+      type: float64
+    - name: scan_visnir.526_ref
+      type: float64
+    - name: scan_visnir.528_ref
+      type: float64
+    - name: scan_visnir.530_ref
+      type: float64
+    - name: scan_visnir.532_ref
+      type: float64
+    - name: scan_visnir.534_ref
+      type: float64
+    - name: scan_visnir.536_ref
+      type: float64
+    - name: scan_visnir.538_ref
+      type: float64
+    - name: scan_visnir.540_ref
+      type: float64
+    - name: scan_visnir.542_ref
+      type: float64
+    - name: scan_visnir.544_ref
+      type: float64
+    - name: scan_visnir.546_ref
+      type: float64
+    - name: scan_visnir.548_ref
+      type: float64
+    - name: scan_visnir.550_ref
+      type: float64
+    - name: scan_visnir.552_ref
+      type: float64
+    - name: scan_visnir.554_ref
+      type: float64
+    - name: scan_visnir.556_ref
+      type: float64
+    - name: scan_visnir.558_ref
+      type: float64
+    - name: scan_visnir.560_ref
+      type: float64
+    - name: scan_visnir.562_ref
+      type: float64
+    - name: scan_visnir.564_ref
+      type: float64
+    - name: scan_visnir.566_ref
+      type: float64
+    - name: scan_visnir.568_ref
+      type: float64
+    - name: scan_visnir.570_ref
+      type: float64
+    - name: scan_visnir.572_ref
+      type: float64
+    - name: scan_visnir.574_ref
+      type: float64
+    - name: scan_visnir.576_ref
+      type: float64
+    - name: scan_visnir.578_ref
+      type: float64
+    - name: scan_visnir.580_ref
+      type: float64
+    - name: scan_visnir.582_ref
+      type: float64
+    - name: scan_visnir.584_ref
+      type: float64
+    - name: scan_visnir.586_ref
+      type: float64
+    - name: scan_visnir.588_ref
+      type: float64
+    - name: scan_visnir.590_ref
+      type: float64
+    - name: scan_visnir.592_ref
+      type: float64
+    - name: scan_visnir.594_ref
+      type: float64
+    - name: scan_visnir.596_ref
+      type: float64
+    - name: scan_visnir.598_ref
+      type: float64
+    - name: scan_visnir.600_ref
+      type: float64
+    - name: scan_visnir.602_ref
+      type: float64
+    - name: scan_visnir.604_ref
+      type: float64
+    - name: scan_visnir.606_ref
+      type: float64
+    - name: scan_visnir.608_ref
+      type: float64
+    - name: scan_visnir.610_ref
+      type: float64
+    - name: scan_visnir.612_ref
+      type: float64
+    - name: scan_visnir.614_ref
+      type: float64
+    - name: scan_visnir.616_ref
+      type: float64
+    - name: scan_visnir.618_ref
+      type: float64
+    - name: scan_visnir.620_ref
+      type: float64
+    - name: scan_visnir.622_ref
+      type: float64
+    - name: scan_visnir.624_ref
+      type: float64
+    - name: scan_visnir.626_ref
+      type: float64
+    - name: scan_visnir.628_ref
+      type: float64
+    - name: scan_visnir.630_ref
+      type: float64
+    - name: scan_visnir.632_ref
+      type: float64
+    - name: scan_visnir.634_ref
+      type: float64
+    - name: scan_visnir.636_ref
+      type: float64
+    - name: scan_visnir.638_ref
+      type: float64
+    - name: scan_visnir.640_ref
+      type: float64
+    - name: scan_visnir.642_ref
+      type: float64
+    - name: scan_visnir.644_ref
+      type: float64
+    - name: scan_visnir.646_ref
+      type: float64
+    - name: scan_visnir.648_ref
+      type: float64
+    - name: scan_visnir.650_ref
+      type: float64
+    - name: scan_visnir.652_ref
+      type: float64
+    - name: scan_visnir.654_ref
+      type: float64
+    - name: scan_visnir.656_ref
+      type: float64
+    - name: scan_visnir.658_ref
+      type: float64
+    - name: scan_visnir.660_ref
+      type: float64
+    - name: scan_visnir.662_ref
+      type: float64
+    - name: scan_visnir.664_ref
+      type: float64
+    - name: scan_visnir.666_ref
+      type: float64
+    - name: scan_visnir.668_ref
+      type: float64
+    - name: scan_visnir.670_ref
+      type: float64
+    - name: scan_visnir.672_ref
+      type: float64
+    - name: scan_visnir.674_ref
+      type: float64
+    - name: scan_visnir.676_ref
+      type: float64
+    - name: scan_visnir.678_ref
+      type: float64
+    - name: scan_visnir.680_ref
+      type: float64
+    - name: scan_visnir.682_ref
+      type: float64
+    - name: scan_visnir.684_ref
+      type: float64
+    - name: scan_visnir.686_ref
+      type: float64
+    - name: scan_visnir.688_ref
+      type: float64
+    - name: scan_visnir.690_ref
+      type: float64
+    - name: scan_visnir.692_ref
+      type: float64
+    - name: scan_visnir.694_ref
+      type: float64
+    - name: scan_visnir.696_ref
+      type: float64
+    - name: scan_visnir.698_ref
+      type: float64
+    - name: scan_visnir.700_ref
+      type: float64
+    - name: scan_visnir.702_ref
+      type: float64
+    - name: scan_visnir.704_ref
+      type: float64
+    - name: scan_visnir.706_ref
+      type: float64
+    - name: scan_visnir.708_ref
+      type: float64
+    - name: scan_visnir.710_ref
+      type: float64
+    - name: scan_visnir.712_ref
+      type: float64
+    - name: scan_visnir.714_ref
+      type: float64
+    - name: scan_visnir.716_ref
+      type: float64
+    - name: scan_visnir.718_ref
+      type: float64
+    - name: scan_visnir.720_ref
+      type: float64
+    - name: scan_visnir.722_ref
+      type: float64
+    - name: scan_visnir.724_ref
+      type: float64
+    - name: scan_visnir.726_ref
+      type: float64
+    - name: scan_visnir.728_ref
+      type: float64
+    - name: scan_visnir.730_ref
+      type: float64
+    - name: scan_visnir.732_ref
+      type: float64
+    - name: scan_visnir.734_ref
+      type: float64
+    - name: scan_visnir.736_ref
+      type: float64
+    - name: scan_visnir.738_ref
+      type: float64
+    - name: scan_visnir.740_ref
+      type: float64
+    - name: scan_visnir.742_ref
+      type: float64
+    - name: scan_visnir.744_ref
+      type: float64
+    - name: scan_visnir.746_ref
+      type: float64
+    - name: scan_visnir.748_ref
+      type: float64
+    - name: scan_visnir.750_ref
+      type: float64
+    - name: scan_visnir.752_ref
+      type: float64
+    - name: scan_visnir.754_ref
+      type: float64
+    - name: scan_visnir.756_ref
+      type: float64
+    - name: scan_visnir.758_ref
+      type: float64
+    - name: scan_visnir.760_ref
+      type: float64
+    - name: scan_visnir.762_ref
+      type: float64
+    - name: scan_visnir.764_ref
+      type: float64
+    - name: scan_visnir.766_ref
+      type: float64
+    - name: scan_visnir.768_ref
+      type: float64
+    - name: scan_visnir.770_ref
+      type: float64
+    - name: scan_visnir.772_ref
+      type: float64
+    - name: scan_visnir.774_ref
+      type: float64
+    - name: scan_visnir.776_ref
+      type: float64
+    - name: scan_visnir.778_ref
+      type: float64
+    - name: scan_visnir.780_ref
+      type: float64
+    - name: scan_visnir.782_ref
+      type: float64
+    - name: scan_visnir.784_ref
+      type: float64
+    - name: scan_visnir.786_ref
+      type: float64
+    - name: scan_visnir.788_ref
+      type: float64
+    - name: scan_visnir.790_ref
+      type: float64
+    - name: scan_visnir.792_ref
+      type: float64
+    - name: scan_visnir.794_ref
+      type: float64
+    - name: scan_visnir.796_ref
+      type: float64
+    - name: scan_visnir.798_ref
+      type: float64
+    - name: scan_visnir.800_ref
+      type: float64
+    - name: scan_visnir.802_ref
+      type: float64
+    - name: scan_visnir.804_ref
+      type: float64
+    - name: scan_visnir.806_ref
+      type: float64
+    - name: scan_visnir.808_ref
+      type: float64
+    - name: scan_visnir.810_ref
+      type: float64
+    - name: scan_visnir.812_ref
+      type: float64
+    - name: scan_visnir.814_ref
+      type: float64
+    - name: scan_visnir.816_ref
+      type: float64
+    - name: scan_visnir.818_ref
+      type: float64
+    - name: scan_visnir.820_ref
+      type: float64
+    - name: scan_visnir.822_ref
+      type: float64
+    - name: scan_visnir.824_ref
+      type: float64
+    - name: scan_visnir.826_ref
+      type: float64
+    - name: scan_visnir.828_ref
+      type: float64
+    - name: scan_visnir.830_ref
+      type: float64
+    - name: scan_visnir.832_ref
+      type: float64
+    - name: scan_visnir.834_ref
+      type: float64
+    - name: scan_visnir.836_ref
+      type: float64
+    - name: scan_visnir.838_ref
+      type: float64
+    - name: scan_visnir.840_ref
+      type: float64
+    - name: scan_visnir.842_ref
+      type: float64
+    - name: scan_visnir.844_ref
+      type: float64
+    - name: scan_visnir.846_ref
+      type: float64
+    - name: scan_visnir.848_ref
+      type: float64
+    - name: scan_visnir.850_ref
+      type: float64
+    - name: scan_visnir.852_ref
+      type: float64
+    - name: scan_visnir.854_ref
+      type: float64
+    - name: scan_visnir.856_ref
+      type: float64
+    - name: scan_visnir.858_ref
+      type: float64
+    - name: scan_visnir.860_ref
+      type: float64
+    - name: scan_visnir.862_ref
+      type: float64
+    - name: scan_visnir.864_ref
+      type: float64
+    - name: scan_visnir.866_ref
+      type: float64
+    - name: scan_visnir.868_ref
+      type: float64
+    - name: scan_visnir.870_ref
+      type: float64
+    - name: scan_visnir.872_ref
+      type: float64
+    - name: scan_visnir.874_ref
+      type: float64
+    - name: scan_visnir.876_ref
+      type: float64
+    - name: scan_visnir.878_ref
+      type: float64
+    - name: scan_visnir.880_ref
+      type: float64
+    - name: scan_visnir.882_ref
+      type: float64
+    - name: scan_visnir.884_ref
+      type: float64
+    - name: scan_visnir.886_ref
+      type: float64
+    - name: scan_visnir.888_ref
+      type: float64
+    - name: scan_visnir.890_ref
+      type: float64
+    - name: scan_visnir.892_ref
+      type: float64
+    - name: scan_visnir.894_ref
+      type: float64
+    - name: scan_visnir.896_ref
+      type: float64
+    - name: scan_visnir.898_ref
+      type: float64
+    - name: scan_visnir.900_ref
+      type: float64
+    - name: scan_visnir.902_ref
+      type: float64
+    - name: scan_visnir.904_ref
+      type: float64
+    - name: scan_visnir.906_ref
+      type: float64
+    - name: scan_visnir.908_ref
+      type: float64
+    - name: scan_visnir.910_ref
+      type: float64
+    - name: scan_visnir.912_ref
+      type: float64
+    - name: scan_visnir.914_ref
+      type: float64
+    - name: scan_visnir.916_ref
+      type: float64
+    - name: scan_visnir.918_ref
+      type: float64
+    - name: scan_visnir.920_ref
+      type: float64
+    - name: scan_visnir.922_ref
+      type: float64
+    - name: scan_visnir.924_ref
+      type: float64
+    - name: scan_visnir.926_ref
+      type: float64
+    - name: scan_visnir.928_ref
+      type: float64
+    - name: scan_visnir.930_ref
+      type: float64
+    - name: scan_visnir.932_ref
+      type: float64
+    - name: scan_visnir.934_ref
+      type: float64
+    - name: scan_visnir.936_ref
+      type: float64
+    - name: scan_visnir.938_ref
+      type: float64
+    - name: scan_visnir.940_ref
+      type: float64
+    - name: scan_visnir.942_ref
+      type: float64
+    - name: scan_visnir.944_ref
+      type: float64
+    - name: scan_visnir.946_ref
+      type: float64
+    - name: scan_visnir.948_ref
+      type: float64
+    - name: scan_visnir.950_ref
+      type: float64
+    - name: scan_visnir.952_ref
+      type: float64
+    - name: scan_visnir.954_ref
+      type: float64
+    - name: scan_visnir.956_ref
+      type: float64
+    - name: scan_visnir.958_ref
+      type: float64
+    - name: scan_visnir.960_ref
+      type: float64
+    - name: scan_visnir.962_ref
+      type: float64
+    - name: scan_visnir.964_ref
+      type: float64
+    - name: scan_visnir.966_ref
+      type: float64
+    - name: scan_visnir.968_ref
+      type: float64
+    - name: scan_visnir.970_ref
+      type: float64
+    - name: scan_visnir.972_ref
+      type: float64
+    - name: scan_visnir.974_ref
+      type: float64
+    - name: scan_visnir.976_ref
+      type: float64
+    - name: scan_visnir.978_ref
+      type: float64
+    - name: scan_visnir.980_ref
+      type: float64
+    - name: scan_visnir.982_ref
+      type: float64
+    - name: scan_visnir.984_ref
+      type: float64
+    - name: scan_visnir.986_ref
+      type: float64
+    - name: scan_visnir.988_ref
+      type: float64
+    - name: scan_visnir.990_ref
+      type: float64
+    - name: scan_visnir.992_ref
+      type: float64
+    - name: scan_visnir.994_ref
+      type: float64
+    - name: scan_visnir.996_ref
+      type: float64
+    - name: scan_visnir.998_ref
+      type: float64
+    - name: scan_visnir.1000_ref
+      type: float64
+    - name: scan_visnir.1002_ref
+      type: float64
+    - name: scan_visnir.1004_ref
+      type: float64
+    - name: scan_visnir.1006_ref
+      type: float64
+    - name: scan_visnir.1008_ref
+      type: float64
+    - name: scan_visnir.1010_ref
+      type: float64
+    - name: scan_visnir.1012_ref
+      type: float64
+    - name: scan_visnir.1014_ref
+      type: float64
+    - name: scan_visnir.1016_ref
+      type: float64
+    - name: scan_visnir.1018_ref
+      type: float64
+    - name: scan_visnir.1020_ref
+      type: float64
+    - name: scan_visnir.1022_ref
+      type: float64
+    - name: scan_visnir.1024_ref
+      type: float64
+    - name: scan_visnir.1026_ref
+      type: float64
+    - name: scan_visnir.1028_ref
+      type: float64
+    - name: scan_visnir.1030_ref
+      type: float64
+    - name: scan_visnir.1032_ref
+      type: float64
+    - name: scan_visnir.1034_ref
+      type: float64
+    - name: scan_visnir.1036_ref
+      type: float64
+    - name: scan_visnir.1038_ref
+      type: float64
+    - name: scan_visnir.1040_ref
+      type: float64
+    - name: scan_visnir.1042_ref
+      type: float64
+    - name: scan_visnir.1044_ref
+      type: float64
+    - name: scan_visnir.1046_ref
+      type: float64
+    - name: scan_visnir.1048_ref
+      type: float64
+    - name: scan_visnir.1050_ref
+      type: float64
+    - name: scan_visnir.1052_ref
+      type: float64
+    - name: scan_visnir.1054_ref
+      type: float64
+    - name: scan_visnir.1056_ref
+      type: float64
+    - name: scan_visnir.1058_ref
+      type: float64
+    - name: scan_visnir.1060_ref
+      type: float64
+    - name: scan_visnir.1062_ref
+      type: float64
+    - name: scan_visnir.1064_ref
+      type: float64
+    - name: scan_visnir.1066_ref
+      type: float64
+    - name: scan_visnir.1068_ref
+      type: float64
+    - name: scan_visnir.1070_ref
+      type: float64
+    - name: scan_visnir.1072_ref
+      type: float64
+    - name: scan_visnir.1074_ref
+      type: float64
+    - name: scan_visnir.1076_ref
+      type: float64
+    - name: scan_visnir.1078_ref
+      type: float64
+    - name: scan_visnir.1080_ref
+      type: float64
+    - name: scan_visnir.1082_ref
+      type: float64
+    - name: scan_visnir.1084_ref
+      type: float64
+    - name: scan_visnir.1086_ref
+      type: float64
+    - name: scan_visnir.1088_ref
+      type: float64
+    - name: scan_visnir.1090_ref
+      type: float64
+    - name: scan_visnir.1092_ref
+      type: float64
+    - name: scan_visnir.1094_ref
+      type: float64
+    - name: scan_visnir.1096_ref
+      type: float64
+    - name: scan_visnir.1098_ref
+      type: float64
+    - name: scan_visnir.1100_ref
+      type: float64
+    - name: scan_visnir.1102_ref
+      type: float64
+    - name: scan_visnir.1104_ref
+      type: float64
+    - name: scan_visnir.1106_ref
+      type: float64
+    - name: scan_visnir.1108_ref
+      type: float64
+    - name: scan_visnir.1110_ref
+      type: float64
+    - name: scan_visnir.1112_ref
+      type: float64
+    - name: scan_visnir.1114_ref
+      type: float64
+    - name: scan_visnir.1116_ref
+      type: float64
+    - name: scan_visnir.1118_ref
+      type: float64
+    - name: scan_visnir.1120_ref
+      type: float64
+    - name: scan_visnir.1122_ref
+      type: float64
+    - name: scan_visnir.1124_ref
+      type: float64
+    - name: scan_visnir.1126_ref
+      type: float64
+    - name: scan_visnir.1128_ref
+      type: float64
+    - name: scan_visnir.1130_ref
+      type: float64
+    - name: scan_visnir.1132_ref
+      type: float64
+    - name: scan_visnir.1134_ref
+      type: float64
+    - name: scan_visnir.1136_ref
+      type: float64
+    - name: scan_visnir.1138_ref
+      type: float64
+    - name: scan_visnir.1140_ref
+      type: float64
+    - name: scan_visnir.1142_ref
+      type: float64
+    - name: scan_visnir.1144_ref
+      type: float64
+    - name: scan_visnir.1146_ref
+      type: float64
+    - name: scan_visnir.1148_ref
+      type: float64
+    - name: scan_visnir.1150_ref
+      type: float64
+    - name: scan_visnir.1152_ref
+      type: float64
+    - name: scan_visnir.1154_ref
+      type: float64
+    - name: scan_visnir.1156_ref
+      type: float64
+    - name: scan_visnir.1158_ref
+      type: float64
+    - name: scan_visnir.1160_ref
+      type: float64
+    - name: scan_visnir.1162_ref
+      type: float64
+    - name: scan_visnir.1164_ref
+      type: float64
+    - name: scan_visnir.1166_ref
+      type: float64
+    - name: scan_visnir.1168_ref
+      type: float64
+    - name: scan_visnir.1170_ref
+      type: float64
+    - name: scan_visnir.1172_ref
+      type: float64
+    - name: scan_visnir.1174_ref
+      type: float64
+    - name: scan_visnir.1176_ref
+      type: float64
+    - name: scan_visnir.1178_ref
+      type: float64
+    - name: scan_visnir.1180_ref
+      type: float64
+    - name: scan_visnir.1182_ref
+      type: float64
+    - name: scan_visnir.1184_ref
+      type: float64
+    - name: scan_visnir.1186_ref
+      type: float64
+    - name: scan_visnir.1188_ref
+      type: float64
+    - name: scan_visnir.1190_ref
+      type: float64
+    - name: scan_visnir.1192_ref
+      type: float64
+    - name: scan_visnir.1194_ref
+      type: float64
+    - name: scan_visnir.1196_ref
+      type: float64
+    - name: scan_visnir.1198_ref
+      type: float64
+    - name: scan_visnir.1200_ref
+      type: float64
+    - name: scan_visnir.1202_ref
+      type: float64
+    - name: scan_visnir.1204_ref
+      type: float64
+    - name: scan_visnir.1206_ref
+      type: float64
+    - name: scan_visnir.1208_ref
+      type: float64
+    - name: scan_visnir.1210_ref
+      type: float64
+    - name: scan_visnir.1212_ref
+      type: float64
+    - name: scan_visnir.1214_ref
+      type: float64
+    - name: scan_visnir.1216_ref
+      type: float64
+    - name: scan_visnir.1218_ref
+      type: float64
+    - name: scan_visnir.1220_ref
+      type: float64
+    - name: scan_visnir.1222_ref
+      type: float64
+    - name: scan_visnir.1224_ref
+      type: float64
+    - name: scan_visnir.1226_ref
+      type: float64
+    - name: scan_visnir.1228_ref
+      type: float64
+    - name: scan_visnir.1230_ref
+      type: float64
+    - name: scan_visnir.1232_ref
+      type: float64
+    - name: scan_visnir.1234_ref
+      type: float64
+    - name: scan_visnir.1236_ref
+      type: float64
+    - name: scan_visnir.1238_ref
+      type: float64
+    - name: scan_visnir.1240_ref
+      type: float64
+    - name: scan_visnir.1242_ref
+      type: float64
+    - name: scan_visnir.1244_ref
+      type: float64
+    - name: scan_visnir.1246_ref
+      type: float64
+    - name: scan_visnir.1248_ref
+      type: float64
+    - name: scan_visnir.1250_ref
+      type: float64
+    - name: scan_visnir.1252_ref
+      type: float64
+    - name: scan_visnir.1254_ref
+      type: float64
+    - name: scan_visnir.1256_ref
+      type: float64
+    - name: scan_visnir.1258_ref
+      type: float64
+    - name: scan_visnir.1260_ref
+      type: float64
+    - name: scan_visnir.1262_ref
+      type: float64
+    - name: scan_visnir.1264_ref
+      type: float64
+    - name: scan_visnir.1266_ref
+      type: float64
+    - name: scan_visnir.1268_ref
+      type: float64
+    - name: scan_visnir.1270_ref
+      type: float64
+    - name: scan_visnir.1272_ref
+      type: float64
+    - name: scan_visnir.1274_ref
+      type: float64
+    - name: scan_visnir.1276_ref
+      type: float64
+    - name: scan_visnir.1278_ref
+      type: float64
+    - name: scan_visnir.1280_ref
+      type: float64
+    - name: scan_visnir.1282_ref
+      type: float64
+    - name: scan_visnir.1284_ref
+      type: float64
+    - name: scan_visnir.1286_ref
+      type: float64
+    - name: scan_visnir.1288_ref
+      type: float64
+    - name: scan_visnir.1290_ref
+      type: float64
+    - name: scan_visnir.1292_ref
+      type: float64
+    - name: scan_visnir.1294_ref
+      type: float64
+    - name: scan_visnir.1296_ref
+      type: float64
+    - name: scan_visnir.1298_ref
+      type: float64
+    - name: scan_visnir.1300_ref
+      type: float64
+    - name: scan_visnir.1302_ref
+      type: float64
+    - name: scan_visnir.1304_ref
+      type: float64
+    - name: scan_visnir.1306_ref
+      type: float64
+    - name: scan_visnir.1308_ref
+      type: float64
+    - name: scan_visnir.1310_ref
+      type: float64
+    - name: scan_visnir.1312_ref
+      type: float64
+    - name: scan_visnir.1314_ref
+      type: float64
+    - name: scan_visnir.1316_ref
+      type: float64
+    - name: scan_visnir.1318_ref
+      type: float64
+    - name: scan_visnir.1320_ref
+      type: float64
+    - name: scan_visnir.1322_ref
+      type: float64
+    - name: scan_visnir.1324_ref
+      type: float64
+    - name: scan_visnir.1326_ref
+      type: float64
+    - name: scan_visnir.1328_ref
+      type: float64
+    - name: scan_visnir.1330_ref
+      type: float64
+    - name: scan_visnir.1332_ref
+      type: float64
+    - name: scan_visnir.1334_ref
+      type: float64
+    - name: scan_visnir.1336_ref
+      type: float64
+    - name: scan_visnir.1338_ref
+      type: float64
+    - name: scan_visnir.1340_ref
+      type: float64
+    - name: scan_visnir.1342_ref
+      type: float64
+    - name: scan_visnir.1344_ref
+      type: float64
+    - name: scan_visnir.1346_ref
+      type: float64
+    - name: scan_visnir.1348_ref
+      type: float64
+    - name: scan_visnir.1350_ref
+      type: float64
+    - name: scan_visnir.1352_ref
+      type: float64
+    - name: scan_visnir.1354_ref
+      type: float64
+    - name: scan_visnir.1356_ref
+      type: float64
+    - name: scan_visnir.1358_ref
+      type: float64
+    - name: scan_visnir.1360_ref
+      type: float64
+    - name: scan_visnir.1362_ref
+      type: float64
+    - name: scan_visnir.1364_ref
+      type: float64
+    - name: scan_visnir.1366_ref
+      type: float64
+    - name: scan_visnir.1368_ref
+      type: float64
+    - name: scan_visnir.1370_ref
+      type: float64
+    - name: scan_visnir.1372_ref
+      type: float64
+    - name: scan_visnir.1374_ref
+      type: float64
+    - name: scan_visnir.1376_ref
+      type: float64
+    - name: scan_visnir.1378_ref
+      type: float64
+    - name: scan_visnir.1380_ref
+      type: float64
+    - name: scan_visnir.1382_ref
+      type: float64
+    - name: scan_visnir.1384_ref
+      type: float64
+    - name: scan_visnir.1386_ref
+      type: float64
+    - name: scan_visnir.1388_ref
+      type: float64
+    - name: scan_visnir.1390_ref
+      type: float64
+    - name: scan_visnir.1392_ref
+      type: float64
+    - name: scan_visnir.1394_ref
+      type: float64
+    - name: scan_visnir.1396_ref
+      type: float64
+    - name: scan_visnir.1398_ref
+      type: float64
+    - name: scan_visnir.1400_ref
+      type: float64
+    - name: scan_visnir.1402_ref
+      type: float64
+    - name: scan_visnir.1404_ref
+      type: float64
+    - name: scan_visnir.1406_ref
+      type: float64
+    - name: scan_visnir.1408_ref
+      type: float64
+    - name: scan_visnir.1410_ref
+      type: float64
+    - name: scan_visnir.1412_ref
+      type: float64
+    - name: scan_visnir.1414_ref
+      type: float64
+    - name: scan_visnir.1416_ref
+      type: float64
+    - name: scan_visnir.1418_ref
+      type: float64
+    - name: scan_visnir.1420_ref
+      type: float64
+    - name: scan_visnir.1422_ref
+      type: float64
+    - name: scan_visnir.1424_ref
+      type: float64
+    - name: scan_visnir.1426_ref
+      type: float64
+    - name: scan_visnir.1428_ref
+      type: float64
+    - name: scan_visnir.1430_ref
+      type: float64
+    - name: scan_visnir.1432_ref
+      type: float64
+    - name: scan_visnir.1434_ref
+      type: float64
+    - name: scan_visnir.1436_ref
+      type: float64
+    - name: scan_visnir.1438_ref
+      type: float64
+    - name: scan_visnir.1440_ref
+      type: float64
+    - name: scan_visnir.1442_ref
+      type: float64
+    - name: scan_visnir.1444_ref
+      type: float64
+    - name: scan_visnir.1446_ref
+      type: float64
+    - name: scan_visnir.1448_ref
+      type: float64
+    - name: scan_visnir.1450_ref
+      type: float64
+    - name: scan_visnir.1452_ref
+      type: float64
+    - name: scan_visnir.1454_ref
+      type: float64
+    - name: scan_visnir.1456_ref
+      type: float64
+    - name: scan_visnir.1458_ref
+      type: float64
+    - name: scan_visnir.1460_ref
+      type: float64
+    - name: scan_visnir.1462_ref
+      type: float64
+    - name: scan_visnir.1464_ref
+      type: float64
+    - name: scan_visnir.1466_ref
+      type: float64
+    - name: scan_visnir.1468_ref
+      type: float64
+    - name: scan_visnir.1470_ref
+      type: float64
+    - name: scan_visnir.1472_ref
+      type: float64
+    - name: scan_visnir.1474_ref
+      type: float64
+    - name: scan_visnir.1476_ref
+      type: float64
+    - name: scan_visnir.1478_ref
+      type: float64
+    - name: scan_visnir.1480_ref
+      type: float64
+    - name: scan_visnir.1482_ref
+      type: float64
+    - name: scan_visnir.1484_ref
+      type: float64
+    - name: scan_visnir.1486_ref
+      type: float64
+    - name: scan_visnir.1488_ref
+      type: float64
+    - name: scan_visnir.1490_ref
+      type: float64
+    - name: scan_visnir.1492_ref
+      type: float64
+    - name: scan_visnir.1494_ref
+      type: float64
+    - name: scan_visnir.1496_ref
+      type: float64
+    - name: scan_visnir.1498_ref
+      type: float64
+    - name: scan_visnir.1500_ref
+      type: float64
+    - name: scan_visnir.1502_ref
+      type: float64
+    - name: scan_visnir.1504_ref
+      type: float64
+    - name: scan_visnir.1506_ref
+      type: float64
+    - name: scan_visnir.1508_ref
+      type: float64
+    - name: scan_visnir.1510_ref
+      type: float64
+    - name: scan_visnir.1512_ref
+      type: float64
+    - name: scan_visnir.1514_ref
+      type: float64
+    - name: scan_visnir.1516_ref
+      type: float64
+    - name: scan_visnir.1518_ref
+      type: float64
+    - name: scan_visnir.1520_ref
+      type: float64
+    - name: scan_visnir.1522_ref
+      type: float64
+    - name: scan_visnir.1524_ref
+      type: float64
+    - name: scan_visnir.1526_ref
+      type: float64
+    - name: scan_visnir.1528_ref
+      type: float64
+    - name: scan_visnir.1530_ref
+      type: float64
+    - name: scan_visnir.1532_ref
+      type: float64
+    - name: scan_visnir.1534_ref
+      type: float64
+    - name: scan_visnir.1536_ref
+      type: float64
+    - name: scan_visnir.1538_ref
+      type: float64
+    - name: scan_visnir.1540_ref
+      type: float64
+    - name: scan_visnir.1542_ref
+      type: float64
+    - name: scan_visnir.1544_ref
+      type: float64
+    - name: scan_visnir.1546_ref
+      type: float64
+    - name: scan_visnir.1548_ref
+      type: float64
+    - name: scan_visnir.1550_ref
+      type: float64
+    - name: scan_visnir.1552_ref
+      type: float64
+    - name: scan_visnir.1554_ref
+      type: float64
+    - name: scan_visnir.1556_ref
+      type: float64
+    - name: scan_visnir.1558_ref
+      type: float64
+    - name: scan_visnir.1560_ref
+      type: float64
+    - name: scan_visnir.1562_ref
+      type: float64
+    - name: scan_visnir.1564_ref
+      type: float64
+    - name: scan_visnir.1566_ref
+      type: float64
+    - name: scan_visnir.1568_ref
+      type: float64
+    - name: scan_visnir.1570_ref
+      type: float64
+    - name: scan_visnir.1572_ref
+      type: float64
+    - name: scan_visnir.1574_ref
+      type: float64
+    - name: scan_visnir.1576_ref
+      type: float64
+    - name: scan_visnir.1578_ref
+      type: float64
+    - name: scan_visnir.1580_ref
+      type: float64
+    - name: scan_visnir.1582_ref
+      type: float64
+    - name: scan_visnir.1584_ref
+      type: float64
+    - name: scan_visnir.1586_ref
+      type: float64
+    - name: scan_visnir.1588_ref
+      type: float64
+    - name: scan_visnir.1590_ref
+      type: float64
+    - name: scan_visnir.1592_ref
+      type: float64
+    - name: scan_visnir.1594_ref
+      type: float64
+    - name: scan_visnir.1596_ref
+      type: float64
+    - name: scan_visnir.1598_ref
+      type: float64
+    - name: scan_visnir.1600_ref
+      type: float64
+    - name: scan_visnir.1602_ref
+      type: float64
+    - name: scan_visnir.1604_ref
+      type: float64
+    - name: scan_visnir.1606_ref
+      type: float64
+    - name: scan_visnir.1608_ref
+      type: float64
+    - name: scan_visnir.1610_ref
+      type: float64
+    - name: scan_visnir.1612_ref
+      type: float64
+    - name: scan_visnir.1614_ref
+      type: float64
+    - name: scan_visnir.1616_ref
+      type: float64
+    - name: scan_visnir.1618_ref
+      type: float64
+    - name: scan_visnir.1620_ref
+      type: float64
+    - name: scan_visnir.1622_ref
+      type: float64
+    - name: scan_visnir.1624_ref
+      type: float64
+    - name: scan_visnir.1626_ref
+      type: float64
+    - name: scan_visnir.1628_ref
+      type: float64
+    - name: scan_visnir.1630_ref
+      type: float64
+    - name: scan_visnir.1632_ref
+      type: float64
+    - name: scan_visnir.1634_ref
+      type: float64
+    - name: scan_visnir.1636_ref
+      type: float64
+    - name: scan_visnir.1638_ref
+      type: float64
+    - name: scan_visnir.1640_ref
+      type: float64
+    - name: scan_visnir.1642_ref
+      type: float64
+    - name: scan_visnir.1644_ref
+      type: float64
+    - name: scan_visnir.1646_ref
+      type: float64
+    - name: scan_visnir.1648_ref
+      type: float64
+    - name: scan_visnir.1650_ref
+      type: float64
+    - name: scan_visnir.1652_ref
+      type: float64
+    - name: scan_visnir.1654_ref
+      type: float64
+    - name: scan_visnir.1656_ref
+      type: float64
+    - name: scan_visnir.1658_ref
+      type: float64
+    - name: scan_visnir.1660_ref
+      type: float64
+    - name: scan_visnir.1662_ref
+      type: float64
+    - name: scan_visnir.1664_ref
+      type: float64
+    - name: scan_visnir.1666_ref
+      type: float64
+    - name: scan_visnir.1668_ref
+      type: float64
+    - name: scan_visnir.1670_ref
+      type: float64
+    - name: scan_visnir.1672_ref
+      type: float64
+    - name: scan_visnir.1674_ref
+      type: float64
+    - name: scan_visnir.1676_ref
+      type: float64
+    - name: scan_visnir.1678_ref
+      type: float64
+    - name: scan_visnir.1680_ref
+      type: float64
+    - name: scan_visnir.1682_ref
+      type: float64
+    - name: scan_visnir.1684_ref
+      type: float64
+    - name: scan_visnir.1686_ref
+      type: float64
+    - name: scan_visnir.1688_ref
+      type: float64
+    - name: scan_visnir.1690_ref
+      type: float64
+    - name: scan_visnir.1692_ref
+      type: float64
+    - name: scan_visnir.1694_ref
+      type: float64
+    - name: scan_visnir.1696_ref
+      type: float64
+    - name: scan_visnir.1698_ref
+      type: float64
+    - name: scan_visnir.1700_ref
+      type: float64
+    - name: scan_visnir.1702_ref
+      type: float64
+    - name: scan_visnir.1704_ref
+      type: float64
+    - name: scan_visnir.1706_ref
+      type: float64
+    - name: scan_visnir.1708_ref
+      type: float64
+    - name: scan_visnir.1710_ref
+      type: float64
+    - name: scan_visnir.1712_ref
+      type: float64
+    - name: scan_visnir.1714_ref
+      type: float64
+    - name: scan_visnir.1716_ref
+      type: float64
+    - name: scan_visnir.1718_ref
+      type: float64
+    - name: scan_visnir.1720_ref
+      type: float64
+    - name: scan_visnir.1722_ref
+      type: float64
+    - name: scan_visnir.1724_ref
+      type: float64
+    - name: scan_visnir.1726_ref
+      type: float64
+    - name: scan_visnir.1728_ref
+      type: float64
+    - name: scan_visnir.1730_ref
+      type: float64
+    - name: scan_visnir.1732_ref
+      type: float64
+    - name: scan_visnir.1734_ref
+      type: float64
+    - name: scan_visnir.1736_ref
+      type: float64
+    - name: scan_visnir.1738_ref
+      type: float64
+    - name: scan_visnir.1740_ref
+      type: float64
+    - name: scan_visnir.1742_ref
+      type: float64
+    - name: scan_visnir.1744_ref
+      type: float64
+    - name: scan_visnir.1746_ref
+      type: float64
+    - name: scan_visnir.1748_ref
+      type: float64
+    - name: scan_visnir.1750_ref
+      type: float64
+    - name: scan_visnir.1752_ref
+      type: float64
+    - name: scan_visnir.1754_ref
+      type: float64
+    - name: scan_visnir.1756_ref
+      type: float64
+    - name: scan_visnir.1758_ref
+      type: float64
+    - name: scan_visnir.1760_ref
+      type: float64
+    - name: scan_visnir.1762_ref
+      type: float64
+    - name: scan_visnir.1764_ref
+      type: float64
+    - name: scan_visnir.1766_ref
+      type: float64
+    - name: scan_visnir.1768_ref
+      type: float64
+    - name: scan_visnir.1770_ref
+      type: float64
+    - name: scan_visnir.1772_ref
+      type: float64
+    - name: scan_visnir.1774_ref
+      type: float64
+    - name: scan_visnir.1776_ref
+      type: float64
+    - name: scan_visnir.1778_ref
+      type: float64
+    - name: scan_visnir.1780_ref
+      type: float64
+    - name: scan_visnir.1782_ref
+      type: float64
+    - name: scan_visnir.1784_ref
+      type: float64
+    - name: scan_visnir.1786_ref
+      type: float64
+    - name: scan_visnir.1788_ref
+      type: float64
+    - name: scan_visnir.1790_ref
+      type: float64
+    - name: scan_visnir.1792_ref
+      type: float64
+    - name: scan_visnir.1794_ref
+      type: float64
+    - name: scan_visnir.1796_ref
+      type: float64
+    - name: scan_visnir.1798_ref
+      type: float64
+    - name: scan_visnir.1800_ref
+      type: float64
+    - name: scan_visnir.1802_ref
+      type: float64
+    - name: scan_visnir.1804_ref
+      type: float64
+    - name: scan_visnir.1806_ref
+      type: float64
+    - name: scan_visnir.1808_ref
+      type: float64
+    - name: scan_visnir.1810_ref
+      type: float64
+    - name: scan_visnir.1812_ref
+      type: float64
+    - name: scan_visnir.1814_ref
+      type: float64
+    - name: scan_visnir.1816_ref
+      type: float64
+    - name: scan_visnir.1818_ref
+      type: float64
+    - name: scan_visnir.1820_ref
+      type: float64
+    - name: scan_visnir.1822_ref
+      type: float64
+    - name: scan_visnir.1824_ref
+      type: float64
+    - name: scan_visnir.1826_ref
+      type: float64
+    - name: scan_visnir.1828_ref
+      type: float64
+    - name: scan_visnir.1830_ref
+      type: float64
+    - name: scan_visnir.1832_ref
+      type: float64
+    - name: scan_visnir.1834_ref
+      type: float64
+    - name: scan_visnir.1836_ref
+      type: float64
+    - name: scan_visnir.1838_ref
+      type: float64
+    - name: scan_visnir.1840_ref
+      type: float64
+    - name: scan_visnir.1842_ref
+      type: float64
+    - name: scan_visnir.1844_ref
+      type: float64
+    - name: scan_visnir.1846_ref
+      type: float64
+    - name: scan_visnir.1848_ref
+      type: float64
+    - name: scan_visnir.1850_ref
+      type: float64
+    - name: scan_visnir.1852_ref
+      type: float64
+    - name: scan_visnir.1854_ref
+      type: float64
+    - name: scan_visnir.1856_ref
+      type: float64
+    - name: scan_visnir.1858_ref
+      type: float64
+    - name: scan_visnir.1860_ref
+      type: float64
+    - name: scan_visnir.1862_ref
+      type: float64
+    - name: scan_visnir.1864_ref
+      type: float64
+    - name: scan_visnir.1866_ref
+      type: float64
+    - name: scan_visnir.1868_ref
+      type: float64
+    - name: scan_visnir.1870_ref
+      type: float64
+    - name: scan_visnir.1872_ref
+      type: float64
+    - name: scan_visnir.1874_ref
+      type: float64
+    - name: scan_visnir.1876_ref
+      type: float64
+    - name: scan_visnir.1878_ref
+      type: float64
+    - name: scan_visnir.1880_ref
+      type: float64
+    - name: scan_visnir.1882_ref
+      type: float64
+    - name: scan_visnir.1884_ref
+      type: float64
+    - name: scan_visnir.1886_ref
+      type: float64
+    - name: scan_visnir.1888_ref
+      type: float64
+    - name: scan_visnir.1890_ref
+      type: float64
+    - name: scan_visnir.1892_ref
+      type: float64
+    - name: scan_visnir.1894_ref
+      type: float64
+    - name: scan_visnir.1896_ref
+      type: float64
+    - name: scan_visnir.1898_ref
+      type: float64
+    - name: scan_visnir.1900_ref
+      type: float64
+    - name: scan_visnir.1902_ref
+      type: float64
+    - name: scan_visnir.1904_ref
+      type: float64
+    - name: scan_visnir.1906_ref
+      type: float64
+    - name: scan_visnir.1908_ref
+      type: float64
+    - name: scan_visnir.1910_ref
+      type: float64
+    - name: scan_visnir.1912_ref
+      type: float64
+    - name: scan_visnir.1914_ref
+      type: float64
+    - name: scan_visnir.1916_ref
+      type: float64
+    - name: scan_visnir.1918_ref
+      type: float64
+    - name: scan_visnir.1920_ref
+      type: float64
+    - name: scan_visnir.1922_ref
+      type: float64
+    - name: scan_visnir.1924_ref
+      type: float64
+    - name: scan_visnir.1926_ref
+      type: float64
+    - name: scan_visnir.1928_ref
+      type: float64
+    - name: scan_visnir.1930_ref
+      type: float64
+    - name: scan_visnir.1932_ref
+      type: float64
+    - name: scan_visnir.1934_ref
+      type: float64
+    - name: scan_visnir.1936_ref
+      type: float64
+    - name: scan_visnir.1938_ref
+      type: float64
+    - name: scan_visnir.1940_ref
+      type: float64
+    - name: scan_visnir.1942_ref
+      type: float64
+    - name: scan_visnir.1944_ref
+      type: float64
+    - name: scan_visnir.1946_ref
+      type: float64
+    - name: scan_visnir.1948_ref
+      type: float64
+    - name: scan_visnir.1950_ref
+      type: float64
+    - name: scan_visnir.1952_ref
+      type: float64
+    - name: scan_visnir.1954_ref
+      type: float64
+    - name: scan_visnir.1956_ref
+      type: float64
+    - name: scan_visnir.1958_ref
+      type: float64
+    - name: scan_visnir.1960_ref
+      type: float64
+    - name: scan_visnir.1962_ref
+      type: float64
+    - name: scan_visnir.1964_ref
+      type: float64
+    - name: scan_visnir.1966_ref
+      type: float64
+    - name: scan_visnir.1968_ref
+      type: float64
+    - name: scan_visnir.1970_ref
+      type: float64
+    - name: scan_visnir.1972_ref
+      type: float64
+    - name: scan_visnir.1974_ref
+      type: float64
+    - name: scan_visnir.1976_ref
+      type: float64
+    - name: scan_visnir.1978_ref
+      type: float64
+    - name: scan_visnir.1980_ref
+      type: float64
+    - name: scan_visnir.1982_ref
+      type: float64
+    - name: scan_visnir.1984_ref
+      type: float64
+    - name: scan_visnir.1986_ref
+      type: float64
+    - name: scan_visnir.1988_ref
+      type: float64
+    - name: scan_visnir.1990_ref
+      type: float64
+    - name: scan_visnir.1992_ref
+      type: float64
+    - name: scan_visnir.1994_ref
+      type: float64
+    - name: scan_visnir.1996_ref
+      type: float64
+    - name: scan_visnir.1998_ref
+      type: float64
+    - name: scan_visnir.2000_ref
+      type: float64
+    - name: scan_visnir.2002_ref
+      type: float64
+    - name: scan_visnir.2004_ref
+      type: float64
+    - name: scan_visnir.2006_ref
+      type: float64
+    - name: scan_visnir.2008_ref
+      type: float64
+    - name: scan_visnir.2010_ref
+      type: float64
+    - name: scan_visnir.2012_ref
+      type: float64
+    - name: scan_visnir.2014_ref
+      type: float64
+    - name: scan_visnir.2016_ref
+      type: float64
+    - name: scan_visnir.2018_ref
+      type: float64
+    - name: scan_visnir.2020_ref
+      type: float64
+    - name: scan_visnir.2022_ref
+      type: float64
+    - name: scan_visnir.2024_ref
+      type: float64
+    - name: scan_visnir.2026_ref
+      type: float64
+    - name: scan_visnir.2028_ref
+      type: float64
+    - name: scan_visnir.2030_ref
+      type: float64
+    - name: scan_visnir.2032_ref
+      type: float64
+    - name: scan_visnir.2034_ref
+      type: float64
+    - name: scan_visnir.2036_ref
+      type: float64
+    - name: scan_visnir.2038_ref
+      type: float64
+    - name: scan_visnir.2040_ref
+      type: float64
+    - name: scan_visnir.2042_ref
+      type: float64
+    - name: scan_visnir.2044_ref
+      type: float64
+    - name: scan_visnir.2046_ref
+      type: float64
+    - name: scan_visnir.2048_ref
+      type: float64
+    - name: scan_visnir.2050_ref
+      type: float64
+    - name: scan_visnir.2052_ref
+      type: float64
+    - name: scan_visnir.2054_ref
+      type: float64
+    - name: scan_visnir.2056_ref
+      type: float64
+    - name: scan_visnir.2058_ref
+      type: float64
+    - name: scan_visnir.2060_ref
+      type: float64
+    - name: scan_visnir.2062_ref
+      type: float64
+    - name: scan_visnir.2064_ref
+      type: float64
+    - name: scan_visnir.2066_ref
+      type: float64
+    - name: scan_visnir.2068_ref
+      type: float64
+    - name: scan_visnir.2070_ref
+      type: float64
+    - name: scan_visnir.2072_ref
+      type: float64
+    - name: scan_visnir.2074_ref
+      type: float64
+    - name: scan_visnir.2076_ref
+      type: float64
+    - name: scan_visnir.2078_ref
+      type: float64
+    - name: scan_visnir.2080_ref
+      type: float64
+    - name: scan_visnir.2082_ref
+      type: float64
+    - name: scan_visnir.2084_ref
+      type: float64
+    - name: scan_visnir.2086_ref
+      type: float64
+    - name: scan_visnir.2088_ref
+      type: float64
+    - name: scan_visnir.2090_ref
+      type: float64
+    - name: scan_visnir.2092_ref
+      type: float64
+    - name: scan_visnir.2094_ref
+      type: float64
+    - name: scan_visnir.2096_ref
+      type: float64
+    - name: scan_visnir.2098_ref
+      type: float64
+    - name: scan_visnir.2100_ref
+      type: float64
+    - name: scan_visnir.2102_ref
+      type: float64
+    - name: scan_visnir.2104_ref
+      type: float64
+    - name: scan_visnir.2106_ref
+      type: float64
+    - name: scan_visnir.2108_ref
+      type: float64
+    - name: scan_visnir.2110_ref
+      type: float64
+    - name: scan_visnir.2112_ref
+      type: float64
+    - name: scan_visnir.2114_ref
+      type: float64
+    - name: scan_visnir.2116_ref
+      type: float64
+    - name: scan_visnir.2118_ref
+      type: float64
+    - name: scan_visnir.2120_ref
+      type: float64
+    - name: scan_visnir.2122_ref
+      type: float64
+    - name: scan_visnir.2124_ref
+      type: float64
+    - name: scan_visnir.2126_ref
+      type: float64
+    - name: scan_visnir.2128_ref
+      type: float64
+    - name: scan_visnir.2130_ref
+      type: float64
+    - name: scan_visnir.2132_ref
+      type: float64
+    - name: scan_visnir.2134_ref
+      type: float64
+    - name: scan_visnir.2136_ref
+      type: float64
+    - name: scan_visnir.2138_ref
+      type: float64
+    - name: scan_visnir.2140_ref
+      type: float64
+    - name: scan_visnir.2142_ref
+      type: float64
+    - name: scan_visnir.2144_ref
+      type: float64
+    - name: scan_visnir.2146_ref
+      type: float64
+    - name: scan_visnir.2148_ref
+      type: float64
+    - name: scan_visnir.2150_ref
+      type: float64
+    - name: scan_visnir.2152_ref
+      type: float64
+    - name: scan_visnir.2154_ref
+      type: float64
+    - name: scan_visnir.2156_ref
+      type: float64
+    - name: scan_visnir.2158_ref
+      type: float64
+    - name: scan_visnir.2160_ref
+      type: float64
+    - name: scan_visnir.2162_ref
+      type: float64
+    - name: scan_visnir.2164_ref
+      type: float64
+    - name: scan_visnir.2166_ref
+      type: float64
+    - name: scan_visnir.2168_ref
+      type: float64
+    - name: scan_visnir.2170_ref
+      type: float64
+    - name: scan_visnir.2172_ref
+      type: float64
+    - name: scan_visnir.2174_ref
+      type: float64
+    - name: scan_visnir.2176_ref
+      type: float64
+    - name: scan_visnir.2178_ref
+      type: float64
+    - name: scan_visnir.2180_ref
+      type: float64
+    - name: scan_visnir.2182_ref
+      type: float64
+    - name: scan_visnir.2184_ref
+      type: float64
+    - name: scan_visnir.2186_ref
+      type: float64
+    - name: scan_visnir.2188_ref
+      type: float64
+    - name: scan_visnir.2190_ref
+      type: float64
+    - name: scan_visnir.2192_ref
+      type: float64
+    - name: scan_visnir.2194_ref
+      type: float64
+    - name: scan_visnir.2196_ref
+      type: float64
+    - name: scan_visnir.2198_ref
+      type: float64
+    - name: scan_visnir.2200_ref
+      type: float64
+    - name: scan_visnir.2202_ref
+      type: float64
+    - name: scan_visnir.2204_ref
+      type: float64
+    - name: scan_visnir.2206_ref
+      type: float64
+    - name: scan_visnir.2208_ref
+      type: float64
+    - name: scan_visnir.2210_ref
+      type: float64
+    - name: scan_visnir.2212_ref
+      type: float64
+    - name: scan_visnir.2214_ref
+      type: float64
+    - name: scan_visnir.2216_ref
+      type: float64
+    - name: scan_visnir.2218_ref
+      type: float64
+    - name: scan_visnir.2220_ref
+      type: float64
+    - name: scan_visnir.2222_ref
+      type: float64
+    - name: scan_visnir.2224_ref
+      type: float64
+    - name: scan_visnir.2226_ref
+      type: float64
+    - name: scan_visnir.2228_ref
+      type: float64
+    - name: scan_visnir.2230_ref
+      type: float64
+    - name: scan_visnir.2232_ref
+      type: float64
+    - name: scan_visnir.2234_ref
+      type: float64
+    - name: scan_visnir.2236_ref
+      type: float64
+    - name: scan_visnir.2238_ref
+      type: float64
+    - name: scan_visnir.2240_ref
+      type: float64
+    - name: scan_visnir.2242_ref
+      type: float64
+    - name: scan_visnir.2244_ref
+      type: float64
+    - name: scan_visnir.2246_ref
+      type: float64
+    - name: scan_visnir.2248_ref
+      type: float64
+    - name: scan_visnir.2250_ref
+      type: float64
+    - name: scan_visnir.2252_ref
+      type: float64
+    - name: scan_visnir.2254_ref
+      type: float64
+    - name: scan_visnir.2256_ref
+      type: float64
+    - name: scan_visnir.2258_ref
+      type: float64
+    - name: scan_visnir.2260_ref
+      type: float64
+    - name: scan_visnir.2262_ref
+      type: float64
+    - name: scan_visnir.2264_ref
+      type: float64
+    - name: scan_visnir.2266_ref
+      type: float64
+    - name: scan_visnir.2268_ref
+      type: float64
+    - name: scan_visnir.2270_ref
+      type: float64
+    - name: scan_visnir.2272_ref
+      type: float64
+    - name: scan_visnir.2274_ref
+      type: float64
+    - name: scan_visnir.2276_ref
+      type: float64
+    - name: scan_visnir.2278_ref
+      type: float64
+    - name: scan_visnir.2280_ref
+      type: float64
+    - name: scan_visnir.2282_ref
+      type: float64
+    - name: scan_visnir.2284_ref
+      type: float64
+    - name: scan_visnir.2286_ref
+      type: float64
+    - name: scan_visnir.2288_ref
+      type: float64
+    - name: scan_visnir.2290_ref
+      type: float64
+    - name: scan_visnir.2292_ref
+      type: float64
+    - name: scan_visnir.2294_ref
+      type: float64
+    - name: scan_visnir.2296_ref
+      type: float64
+    - name: scan_visnir.2298_ref
+      type: float64
+    - name: scan_visnir.2300_ref
+      type: float64
+    - name: scan_visnir.2302_ref
+      type: float64
+    - name: scan_visnir.2304_ref
+      type: float64
+    - name: scan_visnir.2306_ref
+      type: float64
+    - name: scan_visnir.2308_ref
+      type: float64
+    - name: scan_visnir.2310_ref
+      type: float64
+    - name: scan_visnir.2312_ref
+      type: float64
+    - name: scan_visnir.2314_ref
+      type: float64
+    - name: scan_visnir.2316_ref
+      type: float64
+    - name: scan_visnir.2318_ref
+      type: float64
+    - name: scan_visnir.2320_ref
+      type: float64
+    - name: scan_visnir.2322_ref
+      type: float64
+    - name: scan_visnir.2324_ref
+      type: float64
+    - name: scan_visnir.2326_ref
+      type: float64
+    - name: scan_visnir.2328_ref
+      type: float64
+    - name: scan_visnir.2330_ref
+      type: float64
+    - name: scan_visnir.2332_ref
+      type: float64
+    - name: scan_visnir.2334_ref
+      type: float64
+    - name: scan_visnir.2336_ref
+      type: float64
+    - name: scan_visnir.2338_ref
+      type: float64
+    - name: scan_visnir.2340_ref
+      type: float64
+    - name: scan_visnir.2342_ref
+      type: float64
+    - name: scan_visnir.2344_ref
+      type: float64
+    - name: scan_visnir.2346_ref
+      type: float64
+    - name: scan_visnir.2348_ref
+      type: float64
+    - name: scan_visnir.2350_ref
+      type: float64
+    - name: scan_visnir.2352_ref
+      type: float64
+    - name: scan_visnir.2354_ref
+      type: float64
+    - name: scan_visnir.2356_ref
+      type: float64
+    - name: scan_visnir.2358_ref
+      type: float64
+    - name: scan_visnir.2360_ref
+      type: float64
+    - name: scan_visnir.2362_ref
+      type: float64
+    - name: scan_visnir.2364_ref
+      type: float64
+    - name: scan_visnir.2366_ref
+      type: float64
+    - name: scan_visnir.2368_ref
+      type: float64
+    - name: scan_visnir.2370_ref
+      type: float64
+    - name: scan_visnir.2372_ref
+      type: float64
+    - name: scan_visnir.2374_ref
+      type: float64
+    - name: scan_visnir.2376_ref
+      type: float64
+    - name: scan_visnir.2378_ref
+      type: float64
+    - name: scan_visnir.2380_ref
+      type: float64
+    - name: scan_visnir.2382_ref
+      type: float64
+    - name: scan_visnir.2384_ref
+      type: float64
+    - name: scan_visnir.2386_ref
+      type: float64
+    - name: scan_visnir.2388_ref
+      type: float64
+    - name: scan_visnir.2390_ref
+      type: float64
+    - name: scan_visnir.2392_ref
+      type: float64
+    - name: scan_visnir.2394_ref
+      type: float64
+    - name: scan_visnir.2396_ref
+      type: float64
+    - name: scan_visnir.2398_ref
+      type: float64
+    - name: scan_visnir.2400_ref
+      type: float64
+    - name: scan_visnir.2402_ref
+      type: float64
+    - name: scan_visnir.2404_ref
+      type: float64
+    - name: scan_visnir.2406_ref
+      type: float64
+    - name: scan_visnir.2408_ref
+      type: float64
+    - name: scan_visnir.2410_ref
+      type: float64
+    - name: scan_visnir.2412_ref
+      type: float64
+    - name: scan_visnir.2414_ref
+      type: float64
+    - name: scan_visnir.2416_ref
+      type: float64
+    - name: scan_visnir.2418_ref
+      type: float64
+    - name: scan_visnir.2420_ref
+      type: float64
+    - name: scan_visnir.2422_ref
+      type: float64
+    - name: scan_visnir.2424_ref
+      type: float64
+    - name: scan_visnir.2426_ref
+      type: float64
+    - name: scan_visnir.2428_ref
+      type: float64
+    - name: scan_visnir.2430_ref
+      type: float64
+    - name: scan_visnir.2432_ref
+      type: float64
+    - name: scan_visnir.2434_ref
+      type: float64
+    - name: scan_visnir.2436_ref
+      type: float64
+    - name: scan_visnir.2438_ref
+      type: float64
+    - name: scan_visnir.2440_ref
+      type: float64
+    - name: scan_visnir.2442_ref
+      type: float64
+    - name: scan_visnir.2444_ref
+      type: float64
+    - name: scan_visnir.2446_ref
+      type: float64
+    - name: scan_visnir.2448_ref
+      type: float64
+    - name: scan_visnir.2450_ref
+      type: float64
+    - name: scan_visnir.2452_ref
+      type: float64
+    - name: scan_visnir.2454_ref
+      type: float64
+    - name: scan_visnir.2456_ref
+      type: float64
+    - name: scan_visnir.2458_ref
+      type: float64
+    - name: scan_visnir.2460_ref
+      type: float64
+    - name: scan_visnir.2462_ref
+      type: float64
+    - name: scan_visnir.2464_ref
+      type: float64
+    - name: scan_visnir.2466_ref
+      type: float64
+    - name: scan_visnir.2468_ref
+      type: float64
+    - name: scan_visnir.2470_ref
+      type: float64
+    - name: scan_visnir.2472_ref
+      type: float64
+    - name: scan_visnir.2474_ref
+      type: float64
+    - name: scan_visnir.2476_ref
+      type: float64
+    - name: scan_visnir.2478_ref
+      type: float64
+    - name: scan_visnir.2480_ref
+      type: float64
+    - name: scan_visnir.2482_ref
+      type: float64
+    - name: scan_visnir.2484_ref
+      type: float64
+    - name: scan_visnir.2486_ref
+      type: float64
+    - name: scan_visnir.2488_ref
+      type: float64
+    - name: scan_visnir.2490_ref
+      type: float64
+    - name: scan_visnir.2492_ref
+      type: float64
+    - name: scan_visnir.2494_ref
+      type: float64
+    - name: scan_visnir.2496_ref
+      type: float64
+    - name: scan_visnir.2498_ref
+      type: float64
+    - name: scan_visnir.2500_ref
+      type: float64
+  expect:
+    components:
+    - name: id.layer_local_c
+      kind: vector
+      type: string
+      length: 4438
+    - name: scan_visnir.350_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.352_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.354_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.356_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.358_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.360_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.362_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.364_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.366_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.368_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.370_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.372_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.374_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.376_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.378_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.380_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.382_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.384_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.386_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.388_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.390_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.392_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.394_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.396_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.398_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.400_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.402_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.404_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.406_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.408_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.410_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.412_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.414_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.416_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.418_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.420_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.422_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.424_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.426_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.428_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.430_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.432_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.434_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.436_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.438_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.440_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.442_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.444_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.446_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.448_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.450_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.452_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.454_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.456_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.458_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.460_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.462_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.464_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.466_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.468_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.470_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.472_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.474_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.476_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.478_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.480_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.482_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.484_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.486_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.488_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.490_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.492_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.494_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.496_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.498_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.500_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.502_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.504_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.506_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.508_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.510_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.512_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.514_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.516_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.518_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.520_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.522_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.524_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.526_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.528_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.530_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.532_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.534_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.536_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.538_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.540_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.542_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.544_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.546_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.548_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.550_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.552_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.554_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.556_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.558_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.560_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.562_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.564_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.566_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.568_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.570_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.572_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.574_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.576_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.578_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.580_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.582_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.584_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.586_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.588_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.590_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.592_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.594_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.596_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.598_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.600_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.602_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.604_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.606_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.608_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.610_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.612_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.614_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.616_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.618_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.620_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.622_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.624_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.626_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.628_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.630_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.632_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.634_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.636_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.638_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.640_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.642_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.644_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.646_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.648_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.650_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.652_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.654_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.656_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.658_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.660_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.662_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.664_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.666_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.668_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.670_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.672_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.674_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.676_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.678_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.680_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.682_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.684_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.686_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.688_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.690_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.692_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.694_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.696_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.698_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.700_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.702_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.704_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.706_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.708_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.710_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.712_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.714_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.716_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.718_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.720_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.722_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.724_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.726_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.728_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.730_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.732_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.734_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.736_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.738_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.740_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.742_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.744_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.746_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.748_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.750_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.752_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.754_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.756_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.758_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.760_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.762_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.764_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.766_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.768_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.770_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.772_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.774_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.776_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.778_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.780_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.782_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.784_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.786_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.788_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.790_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.792_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.794_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.796_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.798_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.800_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.802_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.804_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.806_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.808_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.810_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.812_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.814_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.816_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.818_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.820_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.822_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.824_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.826_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.828_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.830_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.832_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.834_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.836_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.838_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.840_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.842_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.844_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.846_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.848_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.850_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.852_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.854_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.856_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.858_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.860_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.862_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.864_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.866_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.868_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.870_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.872_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.874_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.876_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.878_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.880_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.882_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.884_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.886_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.888_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.890_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.892_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.894_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.896_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.898_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.900_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.902_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.904_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.906_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.908_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.910_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.912_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.914_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.916_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.918_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.920_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.922_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.924_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.926_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.928_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.930_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.932_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.934_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.936_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.938_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.940_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.942_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.944_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.946_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.948_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.950_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.952_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.954_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.956_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.958_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.960_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.962_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.964_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.966_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.968_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.970_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.972_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.974_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.976_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.978_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.980_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.982_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.984_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.986_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.988_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.990_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.992_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.994_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.996_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.998_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1000_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1002_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1004_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1006_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1008_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1010_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1012_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1014_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1016_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1018_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1020_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1022_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1024_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1026_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1028_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1030_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1032_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1034_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1036_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1038_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1040_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1042_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1044_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1046_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1048_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1050_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1052_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1054_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1056_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1058_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1060_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1062_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1064_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1066_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1068_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1070_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1072_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1074_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1076_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1078_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1080_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1082_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1084_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1086_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1088_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1090_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1092_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1094_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1096_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1098_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1100_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1102_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1104_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1106_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1108_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1110_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1112_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1114_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1116_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1118_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1120_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1122_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1124_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1126_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1128_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1130_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1132_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1134_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1136_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1138_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1140_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1142_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1144_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1146_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1148_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1150_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1152_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1154_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1156_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1158_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1160_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1162_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1164_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1166_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1168_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1170_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1172_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1174_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1176_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1178_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1180_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1182_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1184_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1186_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1188_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1190_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1192_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1194_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1196_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1198_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1200_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1202_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1204_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1206_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1208_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1210_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1212_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1214_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1216_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1218_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1220_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1222_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1224_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1226_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1228_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1230_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1232_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1234_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1236_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1238_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1240_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1242_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1244_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1246_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1248_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1250_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1252_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1254_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1256_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1258_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1260_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1262_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1264_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1266_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1268_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1270_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1272_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1274_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1276_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1278_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1280_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1282_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1284_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1286_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1288_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1290_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1292_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1294_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1296_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1298_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1300_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1302_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1304_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1306_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1308_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1310_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1312_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1314_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1316_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1318_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1320_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1322_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1324_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1326_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1328_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1330_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1332_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1334_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1336_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1338_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1340_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1342_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1344_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1346_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1348_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1350_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1352_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1354_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1356_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1358_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1360_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1362_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1364_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1366_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1368_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1370_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1372_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1374_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1376_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1378_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1380_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1382_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1384_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1386_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1388_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1390_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1392_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1394_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1396_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1398_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1400_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1402_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1404_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1406_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1408_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1410_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1412_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1414_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1416_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1418_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1420_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1422_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1424_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1426_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1428_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1430_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1432_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1434_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1436_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1438_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1440_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1442_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1444_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1446_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1448_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1450_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1452_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1454_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1456_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1458_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1460_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1462_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1464_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1466_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1468_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1470_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1472_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1474_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1476_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1478_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1480_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1482_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1484_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1486_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1488_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1490_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1492_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1494_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1496_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1498_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1500_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1502_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1504_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1506_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1508_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1510_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1512_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1514_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1516_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1518_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1520_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1522_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1524_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1526_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1528_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1530_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1532_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1534_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1536_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1538_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1540_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1542_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1544_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1546_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1548_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1550_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1552_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1554_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1556_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1558_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1560_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1562_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1564_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1566_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1568_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1570_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1572_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1574_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1576_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1578_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1580_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1582_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1584_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1586_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1588_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1590_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1592_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1594_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1596_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1598_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1600_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1602_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1604_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1606_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1608_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1610_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1612_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1614_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1616_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1618_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1620_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1622_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1624_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1626_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1628_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1630_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1632_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1634_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1636_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1638_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1640_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1642_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1644_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1646_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1648_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1650_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1652_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1654_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1656_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1658_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1660_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1662_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1664_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1666_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1668_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1670_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1672_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1674_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1676_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1678_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1680_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1682_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1684_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1686_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1688_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1690_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1692_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1694_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1696_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1698_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1700_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1702_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1704_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1706_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1708_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1710_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1712_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1714_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1716_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1718_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1720_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1722_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1724_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1726_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1728_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1730_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1732_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1734_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1736_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1738_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1740_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1742_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1744_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1746_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1748_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1750_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1752_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1754_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1756_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1758_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1760_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1762_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1764_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1766_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1768_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1770_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1772_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1774_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1776_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1778_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1780_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1782_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1784_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1786_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1788_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1790_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1792_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1794_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1796_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1798_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1800_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1802_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1804_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1806_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1808_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1810_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1812_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1814_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1816_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1818_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1820_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1822_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1824_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1826_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1828_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1830_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1832_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1834_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1836_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1838_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1840_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1842_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1844_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1846_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1848_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1850_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1852_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1854_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1856_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1858_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1860_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1862_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1864_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1866_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1868_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1870_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1872_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1874_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1876_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1878_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1880_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1882_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1884_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1886_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1888_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1890_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1892_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1894_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1896_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1898_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1900_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1902_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1904_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1906_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1908_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1910_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1912_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1914_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1916_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1918_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1920_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1922_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1924_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1926_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1928_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1930_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1932_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1934_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1936_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1938_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1940_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1942_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1944_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1946_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1948_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1950_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1952_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1954_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1956_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1958_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1960_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1962_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1964_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1966_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1968_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1970_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1972_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1974_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1976_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1978_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1980_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1982_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1984_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1986_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1988_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1990_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1992_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1994_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1996_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.1998_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2000_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2002_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2004_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2006_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2008_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2010_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2012_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2014_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2016_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2018_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2020_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2022_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2024_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2026_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2028_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2030_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2032_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2034_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2036_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2038_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2040_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2042_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2044_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2046_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2048_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2050_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2052_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2054_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2056_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2058_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2060_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2062_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2064_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2066_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2068_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2070_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2072_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2074_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2076_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2078_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2080_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2082_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2084_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2086_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2088_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2090_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2092_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2094_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2096_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2098_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2100_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2102_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2104_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2106_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2108_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2110_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2112_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2114_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2116_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2118_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2120_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2122_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2124_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2126_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2128_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2130_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2132_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2134_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2136_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2138_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2140_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2142_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2144_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2146_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2148_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2150_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2152_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2154_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2156_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2158_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2160_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2162_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2164_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2166_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2168_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2170_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2172_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2174_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2176_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2178_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2180_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2182_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2184_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2186_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2188_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2190_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2192_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2194_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2196_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2198_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2200_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2202_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2204_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2206_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2208_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2210_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2212_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2214_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2216_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2218_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2220_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2222_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2224_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2226_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2228_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2230_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2232_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2234_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2236_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2238_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2240_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2242_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2244_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2246_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2248_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2250_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2252_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2254_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2256_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2258_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2260_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2262_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2264_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2266_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2268_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2270_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2272_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2274_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2276_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2278_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2280_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2282_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2284_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2286_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2288_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2290_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2292_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2294_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2296_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2298_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2300_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2302_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2304_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2306_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2308_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2310_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2312_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2314_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2316_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2318_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2320_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2322_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2324_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2326_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2328_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2330_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2332_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2334_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2336_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2338_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2340_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2342_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2344_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2346_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2348_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2350_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2352_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2354_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2356_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2358_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2360_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2362_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2364_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2366_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2368_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2370_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2372_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2374_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2376_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2378_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2380_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2382_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2384_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2386_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2388_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2390_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2392_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2394_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2396_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2398_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2400_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2402_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2404_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2406_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2408_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2410_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2412_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2414_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2416_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2418_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2420_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2422_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2424_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2426_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2428_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2430_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2432_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2434_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2436_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2438_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2440_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2442_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2444_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2446_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2448_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2450_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2452_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2454_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2456_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2458_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2460_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2462_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2464_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2466_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2468_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2470_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2472_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2474_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2476_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2478_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2480_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2482_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2484_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2486_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2488_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2490_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2492_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2494_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2496_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2498_ref
+      kind: vector
+      type: float64
+      length: 4438
+    - name: scan_visnir.2500_ref
+      kind: vector
+      type: float64
+      length: 4438
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 9919c7979429f8bdf1fe08065a0ffb47103c5867577c9d3b1f9fd78af3bb8b26
