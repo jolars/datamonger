@@ -527,3 +527,39 @@ test_that("NumPy arrays preserve image coordinates and frame IDs", {
     expect_null(artifact_only$info$canonical_digest)
   }
 })
+
+test_that("HDF5 arrays preserve axes, types, and values", {
+  case <- read_fixture_json("conformance", "hdf5.json")$cases[[1L]]
+  cache_dir <- tempfile("datamonger-hdf5-")
+  registry <- seed_decoder_case(case, cache_dir)
+  options <- jsonlite::toJSON(case$manifest$representation$options, auto_unbox = TRUE)
+  fetch <- function(verify_decoded = TRUE) {
+    fetch_data(
+      "conformance:hdf5-arrays@1", registry = registry, cache_dir = cache_dir,
+      offline = TRUE, return_info = TRUE, verify_decoded = verify_decoded
+    )
+  }
+  if (!is.null(dm_validate_hdf5_v1(as.character(options))$category) &&
+      !identical(Sys.getenv("DM_REQUIRE_HDF5"), "true")) {
+    expect_error(fetch(), class = "datamonger_unsupported_decoder")
+  } else {
+    result <- fetch()
+    expect_identical(result$info$canonical_form, 2L)
+    expect_identical(
+      result$info$canonical_digest,
+      case$manifest$representation$expect$verification[[1L]]$digest
+    )
+    data <- result$data
+    expect_identical(names(data), c("frames", "ids", "offsets", "mask", "pixels", "empty", "filled"))
+    expect_identical(dim(data$frames), c(2L, 3L, 4L))
+    expect_identical(data$frames[2L, 3L, 4L], 5.75)
+    expect_true(is.nan(data$frames[1L, 2L, 2L]))
+    expect_identical(as.character(data$ids), c("0", "9007199254740993", "9223372036854775807"))
+    expect_identical(as.character(data$offsets[1L, 2L]), "-1")
+    expect_identical(data$mask, c(FALSE, TRUE, TRUE))
+    expect_identical(data$pixels[1L, 2L], as.raw(255))
+    expect_identical(dim(data$empty), c(2L, 0L, 3L))
+    expect_identical(data$filled, c(1.5, -0.0, -3.25, -3.25, -3.25))
+    expect_null(fetch(verify_decoded = FALSE)$info$canonical_digest)
+  }
+})

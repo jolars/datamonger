@@ -4,6 +4,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(zip_members)");
     println!("cargo:rustc-check-cfg=cfg(xz_artifacts)");
     println!("cargo:rustc-check-cfg=cfg(npy)");
+    println!("cargo:rustc-check-cfg=cfg(hdf5)");
     println!("cargo:rustc-check-cfg=cfg(ahorn)");
     println!("cargo:rustc-check-cfg=cfg(rds)");
     println!("cargo:rustc-check-cfg=cfg(rdata)");
@@ -41,6 +42,15 @@ fn main() {
     });
     if local_core || published_xz {
         println!("cargo:rustc-cfg=xz_artifacts");
+    }
+    let published_hdf5 = core_package.is_some_and(|package| {
+        package
+            .lines()
+            .map(str::trim)
+            .any(|line| line == "\"hdf5-reader\"," || line.starts_with("\"hdf5-reader "))
+    });
+    if local_core || published_hdf5 {
+        println!("cargo:rustc-cfg=hdf5");
     }
     let published_support = |minimum| {
         core_version.is_some_and(|version| {

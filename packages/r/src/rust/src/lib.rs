@@ -455,6 +455,11 @@ fn dm_decode(
                     })
                     .collect::<core::Result<Vec<_>>>()?
             }
+            #[cfg(hdf5)]
+            "hdf5" if paths.len() == 1 && compressions[0] == "none" => {
+                let recipe = core::Hdf5Options::from_json_str(&string(&field(&options, "json")?)?)?;
+                core::decode_hdf5_v1(&paths[0], &recipe, &mut control)?
+            }
             "delimited-text" => core::decode_delimited_with_control(
                 reader(&paths[0], &compressions[0])?,
                 &delimited_options(&options)?,
@@ -637,7 +642,11 @@ fn dm_decode(
             #[cfg(npy)]
             let digest = core::canonical_sha256_version(
                 &components,
-                if decoder == "npy" { 2 } else { 1 },
+                if matches!(decoder, "npy" | "hdf5") {
+                    2
+                } else {
+                    1
+                },
                 &mut control,
             )?;
             #[cfg(not(npy))]
@@ -762,6 +771,21 @@ fn dm_supports_xz_artifacts() -> bool {
 }
 
 #[extendr]
+fn dm_validate_hdf5_v1(options: &str) -> List {
+    #[cfg(hdf5)]
+    let result = core::Hdf5Options::from_json_str(options).map(|_| Robj::from(true));
+    #[cfg(not(hdf5))]
+    let result = {
+        let _ = options;
+        Err(core::Error::new(
+            core::ErrorKind::UnsupportedDecoder,
+            "HDF5 requires an updated native library",
+        ))
+    };
+    envelope(result)
+}
+
+#[extendr]
 fn dm_validate_xlsx_v1(options: &str) -> List {
     #[cfg(xlsx)]
     let result = core::XlsxOptions::from_json_str(options).map(|_| Robj::from(true));
@@ -825,6 +849,7 @@ extendr_module! {
     mod datamonger;
     fn dm_decode;
     fn dm_npy_input_roles;
+    fn dm_validate_hdf5_v1;
     fn dm_validate_xlsx_v1;
     fn dm_validate_parquet_v1;
     fn dm_validate_rds_v1;

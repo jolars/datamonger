@@ -355,7 +355,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
     }
   }
 
-  version <- if (identical(dataset$representation$decoder, "npy")) 2L else 1L
+  version <- if (dataset$representation$decoder %in% c("npy", "hdf5")) 2L else 1L
   records <- .require_array(expect$verification, "verification records")
 
   for (index in rev(seq_along(records))) {
@@ -384,8 +384,8 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   )
 
   decoder <- representation$decoder
-  if (identical(decoder, "npy")) {
-    return(.npy_setup(dataset, representation))
+  if (decoder %in% c("npy", "hdf5")) {
+    return(.array_setup(dataset, representation, decoder))
   }
   if (identical(decoder, "xlsx") || identical(decoder, "parquet")) {
     return(.file_table_setup(dataset, representation))
@@ -680,8 +680,8 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
 #' result, or `datamonger_dataset_splits` named list in provider split order.
 #' An RDS recipe with the `arrays` layout returns a named list of
 #' vectors and matrices.
-#' NumPy recipes return a named list of native arrays or vectors. Byte arrays
-#' use raw values, and signed 64-bit arrays use the exact
+#' NumPy and HDF5 recipes return a named list of native arrays or vectors.
+#' Byte arrays use raw values, and signed 64-bit arrays use the exact
 #' `datamonger_int64` type. With `return_info = TRUE`, the function returns a
 #' `datamonger_fetch_result`.
 #' `fetch_artifact()` returns a cache path. Metadata functions return one or a
