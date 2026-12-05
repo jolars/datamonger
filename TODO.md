@@ -106,10 +106,6 @@
 - [ ] Decode the `Surv` outcome matrix in Iowa's `Shedden2008` RDS. Preserve
   the time and event columns, their missing values, and the survival type.
   [Shedden2008](https://iowabiostat.github.io/data-sets/Shedden2008/Shedden2008.html)
-- [ ] If NKI needs direct decoding from Bioconductor, support extracting
-  expression, feature IDs, and patient outcomes from the serialized S4
-  `ExpressionSet`. Preserve patient alignment and missing values.
-  [NKI](https://bioconductor.org/packages/breastCancerNKI)
 
 ### Task metadata
 
@@ -153,10 +149,9 @@ Covertype hyperedges from those entries.
 - [x] **Hypergraph TV.** Register Walmart Trips as `ahorn:walmart-trips@1`
   from the versioned AHORN deposit.
   [Walmart Trips](https://doi.org/10.5281/zenodo.17201931)
-- [ ] **Overlapping group infinity norms.** Register the Van de Vijver NKI
-  cohort with expression measurements and outcome metadata, including
-  censoring indicators. Pin the pathway definitions used by the paper.
-  [NKI](https://bioconductor.org/packages/breastCancerNKI)
+- [x] **Van de Vijver NKI cohort.** Register the expression measurements and
+  outcome metadata as `bioconductor:seventygenedata-van-de-vijver@1`.
+  [Bioconductor](https://bioconductor.org/packages/seventyGeneData)
 - [x] **Wallflower.** Register the full Waving Trees sequence and its evaluation
   mask as `datamonger:toyama1999-waving-trees@1`.
   [Zenodo deposit](https://doi.org/10.5281/zenodo.24872847)

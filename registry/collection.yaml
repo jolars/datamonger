@@ -5,6 +5,9 @@ datasets:
   ahorn:
     walmart-trips:
       versions: ["1"]
+  bioconductor:
+    seventygenedata-van-de-vijver:
+      versions: ["1"]
   datamonger:
     bertinmahieux2011:
       versions: ["1"]

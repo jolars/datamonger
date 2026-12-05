@@ -1,0 +1,299 @@
+schema_version: 13
+source: bioconductor
+name: seventygenedata-van-de-vijver
+version: '1'
+title: Van de Vijver NKI breast cancer cohort
+description: Normalized log-ratio expression for 24,496 microarray features and 295 tumor
+  samples. The expression matrix has features in rows and samples in columns. Probe and sample
+  IDs align with gene annotations and clinical columns. Overall survival (OS), time to metastasis
+  (TTM), and recurrence-free survival (RFS) are in years. OSevent and TTMevent are 1 for an
+  event and 0 for censoring. The package defines RFSevent as RFS < OS.
+modality: tabular
+provenance:
+  provider: Bioconductor
+  upstream_name: 'seventyGeneData: vanDeVijver'
+  upstream_id: 10.18129/B9.bioc.seventyGeneData
+  upstream_version: 1.50.0 (da5a0e3e4269d15f0beefffc86f7938335e8d2fb)
+  landing_page: https://bioconductor.org/packages/seventyGeneData
+  citations:
+  - citation: Van de Vijver et al. (2002). A gene-expression signature as a predictor of survival
+      in breast cancer. https://doi.org/10.1056/NEJMoa021967
+    role: paper
+  - citation: Marchionni, L., Zanettini, C., and Queiroz, L. seventyGeneData, version 1.50.0.
+      https://doi.org/10.18129/B9.bioc.seventyGeneData
+    role: dataset
+  retrieved_at: '2026-12-05'
+license:
+  status: unknown
+  evidence: Bioconductor lists Artistic-2.0 for the seventyGeneData package. Its applicability
+    to republication of the underlying patient-level data has not been verified.
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://bioconductor.org/packages/3.24/data/experiment/vignettes/seventyGeneData/inst/doc/seventyGeneData.html
+    steps:
+    - kind: other
+      description: The study published normalized microarray log ratios. The Bioconductor
+        package assembled the Van de Vijver cohort, aligned expression and clinical records
+        by sample ID, and added feature annotations. The package defines RFSevent as RFS <
+        OS.
+  datamonger:
+    status: documented
+    evidence:
+    - spec/decoders.md#r-workspace-version-1
+    steps:
+    - kind: format-conversion
+      description: Read the expression data frame as a dense matrix and expose probe IDs,
+        sample IDs, clinical columns, and gene annotation columns in source order.
+artifacts:
+- name: data
+  format: rdata
+  compression: xz
+  size: 45482316
+  sha256: 87c8f560dcc55a757d631bd19f7955549cccf619c669641dd1172c1b483f0609
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://raw.githubusercontent.com/bioc/seventyGeneData/da5a0e3e4269d15f0beefffc86f7938335e8d2fb/data/vanDeVijver.rda
+representation:
+  decoder: rdata
+  decoder_version: 1
+  inputs:
+    data: data
+  options:
+    object: vanDeVijver
+    object_class: ExpressionSet
+    layout: arrays
+    components:
+    - name: expression
+      path:
+      - assayData
+      - exprs
+    - name: probe_id
+      path:
+      - assayData
+      - exprs
+      axis: rows
+    - name: sample_id
+      path:
+      - assayData
+      - exprs
+      axis: columns
+    - name: phenoData/SampleID
+      path:
+      - phenoData
+      - data
+      - SampleID
+    - name: phenoData/FirstSeriesID
+      path:
+      - phenoData
+      - data
+      - FirstSeriesID
+    - name: phenoData/Posnodes
+      path:
+      - phenoData
+      - data
+      - Posnodes
+    - name: phenoData/TTMevent
+      path:
+      - phenoData
+      - data
+      - TTMevent
+    - name: phenoData/OSevent
+      path:
+      - phenoData
+      - data
+      - OSevent
+    - name: phenoData/OS
+      path:
+      - phenoData
+      - data
+      - OS
+    - name: phenoData/RFS
+      path:
+      - phenoData
+      - data
+      - RFS
+    - name: phenoData/TTM
+      path:
+      - phenoData
+      - data
+      - TTM
+    - name: phenoData/ESR1
+      path:
+      - phenoData
+      - data
+      - ESR1
+    - name: phenoData/NIH
+      path:
+      - phenoData
+      - data
+      - NIH
+    - name: phenoData/StGallen
+      path:
+      - phenoData
+      - data
+      - StGallen
+    - name: phenoData/conservFlag
+      path:
+      - phenoData
+      - data
+      - conservFlag
+    - name: phenoData/C1fromData
+      path:
+      - phenoData
+      - data
+      - C1fromData
+    - name: phenoData/C1crossvalid
+      path:
+      - phenoData
+      - data
+      - C1crossvalid
+    - name: phenoData/C1used
+      path:
+      - phenoData
+      - data
+      - C1used
+    - name: phenoData/SampleName
+      path:
+      - phenoData
+      - data
+      - SampleName
+    - name: phenoData/RFSevent
+      path:
+      - phenoData
+      - data
+      - RFSevent
+    - name: phenoData/FiveYearMetastasis
+      path:
+      - phenoData
+      - data
+      - FiveYearMetastasis
+    - name: featureData/Gene
+      path:
+      - featureData
+      - data
+      - Gene
+    - name: featureData/EntrezGene.ID
+      path:
+      - featureData
+      - data
+      - EntrezGene.ID
+    - name: featureData/NCBI.gene.symbol
+      path:
+      - featureData
+      - data
+      - NCBI.gene.symbol
+    - name: featureData/HUGO.gene.symbol
+      path:
+      - featureData
+      - data
+      - HUGO.gene.symbol
+  expect:
+    components:
+    - name: expression
+      kind: dense_matrix
+      type: float64
+      rows: 24496
+      columns: 295
+    - name: probe_id
+      kind: vector
+      type: string
+      length: 24496
+    - name: sample_id
+      kind: vector
+      type: string
+      length: 295
+    - name: phenoData/SampleID
+      kind: vector
+      type: int64
+      length: 295
+    - name: phenoData/FirstSeriesID
+      kind: vector
+      type: float64
+      length: 295
+    - name: phenoData/Posnodes
+      kind: vector
+      type: string
+      length: 295
+    - name: phenoData/TTMevent
+      kind: vector
+      type: int64
+      length: 295
+    - name: phenoData/OSevent
+      kind: vector
+      type: int64
+      length: 295
+    - name: phenoData/OS
+      kind: vector
+      type: float64
+      length: 295
+    - name: phenoData/RFS
+      kind: vector
+      type: float64
+      length: 295
+    - name: phenoData/TTM
+      kind: vector
+      type: float64
+      length: 295
+    - name: phenoData/ESR1
+      kind: vector
+      type: int64
+      length: 295
+    - name: phenoData/NIH
+      kind: vector
+      type: int64
+      length: 295
+    - name: phenoData/StGallen
+      kind: vector
+      type: int64
+      length: 295
+    - name: phenoData/conservFlag
+      kind: vector
+      type: int64
+      length: 295
+    - name: phenoData/C1fromData
+      kind: vector
+      type: float64
+      length: 295
+    - name: phenoData/C1crossvalid
+      kind: vector
+      type: float64
+      length: 295
+    - name: phenoData/C1used
+      kind: vector
+      type: float64
+      length: 295
+    - name: phenoData/SampleName
+      kind: vector
+      type: string
+      length: 295
+    - name: phenoData/RFSevent
+      kind: vector
+      type: bool
+      length: 295
+    - name: phenoData/FiveYearMetastasis
+      kind: vector
+      type: bool
+      length: 295
+    - name: featureData/Gene
+      kind: vector
+      type: string
+      length: 24496
+    - name: featureData/EntrezGene.ID
+      kind: vector
+      type: string
+      length: 24496
+    - name: featureData/NCBI.gene.symbol
+      kind: vector
+      type: string
+      length: 24496
+    - name: featureData/HUGO.gene.symbol
+      kind: vector
+      type: string
+      length: 24496
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 14fc8c2a43d86b1c5074ab1e455b006485d6e3996e879df84c72eb32db8d185b
