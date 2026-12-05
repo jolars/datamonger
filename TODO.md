@@ -155,7 +155,7 @@ Covertype hyperedges from those entries.
 - [x] **Wallflower.** Register the full Waving Trees sequence and its evaluation
   mask as `datamonger:toyama1999-waving-trees@1`.
   [Zenodo deposit](https://doi.org/10.5281/zenodo.24872847)
-- [ ] **AqSolDB fallback.** If the paper needs a substitute for E2006, generate
+- [x] **AqSolDB fallback.** If the paper needs a substitute for E2006, generate
   sparse molecular fingerprints from `harvard-dataverse:aqsoldb@1` using the
   released SMILES and `Solubility` as the response. Record the fingerprint
   recipe and design dimensions.
