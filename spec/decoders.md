@@ -591,6 +591,21 @@ The workspace must use the serialized data records supported by RDS version 1.
 The decoder reads every entry and checks the end of the stream. The selected
 components determine the canonical digest.
 
+Set `object_class: ExpressionSet` with `layout: arrays` to read a Biobase
+`ExpressionSet`. Paths select an assay by `[assayData, name]` or a column of
+an `AnnotatedDataFrame` by `[phenoData, data, name]` or
+`[featureData, data, name]`. Assays can be numeric matrices or data frames
+with numeric columns. The latter yield binary64 matrices. Rows are features
+and columns are samples. Set `axis: rows` or `axis: columns` on an assay
+selector to return its identifiers.
+
+Assay data can be a named list or a serialized environment with an empty
+parent. The decoder reads S4 slots and environment bindings as serialized
+data. It requires unique, nonempty character identifiers on both axes,
+matching metadata row names in source order. Each selected assay must match
+`exprs` on both axes. Selected metadata columns must be vectors with the
+matching axis length. Missing values retain their R validity semantics.
+
 ## XLSX version 1
 
 Manifest schema 13 supports `xlsx` decoder version 1 for tabular datasets.

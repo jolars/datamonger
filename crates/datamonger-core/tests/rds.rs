@@ -2,6 +2,77 @@ use datamonger_core::{canonical_sha256, decode_rds_v1, ErrorKind, RdsOptions};
 use serde_json::Value;
 
 #[test]
+fn workspace_expression_set_preserves_axes_and_missing_values() {
+    use datamonger_core::{decode_rdata_v1, RDataOptions, Shape, Values};
+    use serde_json::json;
+
+    // Saved with Biobase. The workspace holds the same assay as a matrix in a
+    // hashed environment and a data frame in an unhashed environment. Its third
+    // object reverses the phenotypic row names without reordering the assay.
+    let input = include_bytes!("fixtures/rds/expression-set.rda").as_slice();
+    let mut recipe = json!({
+        "object_class": "ExpressionSet",
+        "layout": "arrays",
+        "components": [
+            {"name": "expression", "path": ["assayData", "exprs"]},
+            {"name": "probes", "path": ["assayData", "exprs"], "axis": "rows"},
+            {"name": "samples", "path": ["assayData", "exprs"], "axis": "columns"},
+            {"name": "event", "path": ["phenoData", "data", "event"]},
+            {"name": "symbol", "path": ["featureData", "data", "symbol"]},
+        ],
+    });
+    for name in ["matrix_set", "frame_set"] {
+        recipe["object"] = name.into();
+        let options = RDataOptions::from_json_str(&recipe.to_string()).unwrap();
+        let values = decode_rdata_v1(input, &options, &mut || Ok(())).unwrap();
+        assert_eq!(
+            values[0].shape,
+            Shape::Dense {
+                rows: 2,
+                columns: 2
+            }
+        );
+        assert_eq!(values[0].valid, [true, true, false, true]);
+        let Values::Float64(matrix) = &values[0].values else {
+            panic!("expected numeric assay")
+        };
+        assert_eq!(matrix[0], 1.0);
+        assert!(matrix[1].is_nan());
+        assert_eq!(matrix[3], 4.0);
+        assert_eq!(
+            values[1].values,
+            Values::String(vec!["probe-b".into(), "probe-a".into()])
+        );
+        assert_eq!(
+            values[2].values,
+            Values::String(vec!["sample-y".into(), "sample-x".into()])
+        );
+        assert_eq!(values[3].values, Values::Bool(vec![true, false]));
+        assert_eq!(values[3].valid, [true, false]);
+        assert_eq!(
+            values[4].values,
+            Values::String(vec![String::new(), "ABC".into()])
+        );
+        assert_eq!(values[4].valid, [false, true]);
+    }
+
+    recipe["object"] = "misaligned_set".into();
+    let options = RDataOptions::from_json_str(&recipe.to_string()).unwrap();
+    let error = decode_rdata_v1(input, &options, &mut || Ok(())).unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("assay and metadata IDs disagree"));
+
+    recipe["components"][0]["path"] = json!(["experimentData", "name"]);
+    assert_eq!(
+        RDataOptions::from_json_str(&recipe.to_string())
+            .unwrap_err()
+            .kind,
+        ErrorKind::UnsupportedDecoder
+    );
+}
+
+#[test]
 fn rds_goldens_and_invalid_payloads() {
     let source = include_str!("fixtures/conformance/rds.json");
     let document: Value = serde_json::from_str(source).unwrap();

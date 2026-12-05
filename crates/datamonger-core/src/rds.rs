@@ -6,6 +6,9 @@ use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::sync::Arc;
 
+mod expression_set;
+use expression_set::ExpressionSet;
+
 #[derive(Debug)]
 struct Selector {
     name: String,
@@ -98,6 +101,7 @@ impl RdsOptions {
 pub struct RDataOptions {
     object: String,
     selection: RdsOptions,
+    expression_set: bool,
 }
 
 impl RDataOptions {
@@ -112,8 +116,34 @@ impl RDataOptions {
             Some(Value::String(name)) if !name.is_empty() && !name.contains('\0') => name,
             _ => return Err(invalid()),
         };
+        let expression_set = match fields.remove("object_class") {
+            None => false,
+            Some(Value::String(class)) if class == "ExpressionSet" => true,
+            _ => return Err(invalid()),
+        };
         let selection = RdsOptions::from_json(&Value::Object(fields)).map_err(|_| invalid())?;
-        Ok(Self { object, selection })
+        if expression_set
+            && (selection.table
+                || selection
+                    .selectors
+                    .iter()
+                    .any(|selector| match selector.path.as_slice() {
+                        [slot, _] => slot != "assayData",
+                        [slot, data, _] => {
+                            !matches!(slot.as_str(), "phenoData" | "featureData")
+                                || data != "data"
+                                || selector.axis.is_some()
+                        }
+                        _ => true,
+                    }))
+        {
+            return Err(invalid());
+        }
+        Ok(Self {
+            object,
+            selection,
+            expression_set,
+        })
     }
 }
 
@@ -135,6 +165,9 @@ enum Data {
     DeferredStrings(Box<Data>),
     List(Vec<Object>),
     Pair(Box<Pair>),
+    S4,
+    EmptyEnvironment,
+    Environment(usize),
 }
 
 struct Sequence {
@@ -258,7 +291,13 @@ struct Reader<'a, R> {
     control: &'a mut dyn Control,
     version: i32,
     encoding: String,
-    symbols: Vec<Arc<str>>,
+    references: Vec<Reference>,
+    expression_set: bool,
+}
+
+enum Reference {
+    Symbol(Arc<str>),
+    Environment(HashMap<Arc<str>, Object>),
 }
 
 impl<R: Read> Reader<'_, R> {
@@ -329,19 +368,18 @@ impl<R: Read> Reader<'_, R> {
                 let index = index
                     .checked_sub(1)
                     .ok_or_else(|| bad("invalid reference"))?;
-                Data::Symbol(
-                    self.symbols
-                        .get(index as usize)
-                        .ok_or_else(|| bad("invalid reference"))?
-                        .clone(),
-                )
+                match self.references.get(index as usize) {
+                    Some(Reference::Symbol(name)) => Data::Symbol(name.clone()),
+                    Some(Reference::Environment(_)) => Data::Environment(index as usize),
+                    None => return Err(bad("invalid reference")),
+                }
             }
             1 => {
                 let Data::Text(Some(name)) = child(self)?.data else {
                     return Err(bad("invalid symbol"));
                 };
                 let name: Arc<str> = name.into();
-                self.symbols.push(name.clone());
+                self.references.push(Reference::Symbol(name.clone()));
                 Data::Symbol(name)
             }
             2 => {
@@ -363,6 +401,9 @@ impl<R: Read> Reader<'_, R> {
                     ..Object::default()
                 });
             }
+            4 if self.expression_set => return self.environment(depth + 1),
+            25 if self.expression_set => Data::S4,
+            242 if self.expression_set => Data::EmptyEnvironment,
             9 => {
                 let n = self.int()?;
                 if n == -1 {
@@ -435,6 +476,38 @@ impl<R: Read> Reader<'_, R> {
         }
         Ok(Object {
             data,
+            attrs,
+            ..Object::default()
+        })
+    }
+
+    fn environment(&mut self, depth: usize) -> Result<Object> {
+        if !matches!(self.int()?, 0 | 1) {
+            return Err(bad("invalid environment lock flag"));
+        }
+        let index = self.references.len();
+        self.references.push(Reference::Environment(HashMap::new()));
+        if !matches!(self.object(depth)?.data, Data::EmptyEnvironment) {
+            return Err(bad("ExpressionSet environments must have an empty parent"));
+        }
+        let mut bindings = attributes(self.object(depth)?)?;
+        match self.object(depth)?.data {
+            Data::Nil => (),
+            Data::List(buckets) => {
+                for bucket in buckets {
+                    for (name, value) in attributes(bucket)? {
+                        if bindings.insert(name, value).is_some() {
+                            return Err(bad("duplicate environment binding"));
+                        }
+                    }
+                }
+            }
+            _ => return Err(bad("invalid environment hash table")),
+        }
+        let attrs = attributes(self.object(depth)?)?;
+        self.references[index] = Reference::Environment(bindings);
+        Ok(Object {
+            data: Data::Environment(index),
             attrs,
             ..Object::default()
         })
@@ -714,6 +787,7 @@ pub fn decode_rdata_v1<R: Read>(
 ) -> Result<Vec<Component>> {
     let decode = || {
         let mut reader = read_header(input, control, true)?;
+        reader.expression_set = options.expression_set;
         let mut selected = None;
         loop {
             reader.control.checkpoint()?;
@@ -739,7 +813,17 @@ pub fn decode_rdata_v1<R: Read>(
         check_end(&mut reader.input)?;
         let root = selected
             .ok_or_else(|| bad(&format!("missing workspace object {:?}", options.object)))?;
-        select_components(&root, &options.selection, reader.control)
+        if options.expression_set {
+            let eset = ExpressionSet::new(&root, &reader.references)?;
+            options
+                .selection
+                .selectors
+                .iter()
+                .map(|selector| eset.component(selector, reader.control))
+                .collect()
+        } else {
+            select_components(&root, &options.selection, reader.control)
+        }
     };
     decode().map_err(|error| {
         if let Some(message) = error.to_string().strip_prefix("RDS: ") {
@@ -760,7 +844,8 @@ fn read_header<R: Read>(
         control,
         version: 0,
         encoding: String::new(),
-        symbols: Vec::new(),
+        references: Vec::new(),
+        expression_set: false,
     };
     reader.control.checkpoint()?;
     let workspace_version = if workspace {
