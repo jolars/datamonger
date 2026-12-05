@@ -94,10 +94,6 @@ commits. TagBot creates Julia client tags after General registration; Versionary
 owns the other release tags. Do not bump release versions or edit generated
 changelogs by hand. See `versionary.jsonc` for path exclusions.
 
-Pull requests should explain the behavioral change, link relevant issues, note
-registry or specification effects, and include tests. Before requesting review,
-run `task test` and report any intentionally skipped live-source checks.
-
 ## Maintaining this file
 
 Keep this file for knowledge useful to almost every future agent session in this
