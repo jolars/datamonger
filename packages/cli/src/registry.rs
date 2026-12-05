@@ -395,6 +395,12 @@ fn validate_index_semantics(index: &Value) -> Result<()> {
                     "NumPy inputs require NPY artifacts",
                 ));
             }
+            if representation["decoder"] == "geo-table" && **format != "geo-table" {
+                return Err(Error::new(
+                    "unsupported-registry",
+                    "GEO table requires a GEO table artifact",
+                ));
+            }
             if representation["decoder"] == "hdf5" && **format != "hdf5" {
                 return Err(Error::new(
                     "unsupported-registry",
@@ -893,6 +899,28 @@ mod tests {
             table["artifacts"][0]["compression"] = json!("gzip");
             assert!(validate_schema(&index, "index").is_err());
         }
+    }
+
+    #[test]
+    fn registry_schema_accepts_gzip_geo_tables() {
+        let cases: Value =
+            serde_json::from_str(include_str!("../../../tests/conformance/geo-table.json"))
+                .unwrap();
+        let mut index = schema_test_index();
+        index["schema_version"] = json!(13);
+        let mut dataset = cases["cases"][0]["manifest"].clone();
+        dataset["artifacts"][0]["compression"] = json!("gzip");
+        index["datasets"].as_array_mut().unwrap().push(dataset);
+        validate_schema(&index, "index").unwrap();
+        validate_index_semantics(&index).unwrap();
+
+        let dataset = index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .last_mut()
+            .unwrap();
+        dataset["artifacts"][0]["format"] = json!("tsv");
+        assert!(validate_index_semantics(&index).is_err());
     }
 
     #[test]
