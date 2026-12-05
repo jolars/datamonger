@@ -56,7 +56,7 @@ provenance:
       Journal of Machine Learning Research, 13, 3323-3348. https://www.jmlr.org/papers/v13/ho12a.html.
     role: paper
     note: Section 4.1 describes the TFIDF-2006 representation and its train/test split.
-  retrieved_at: '2026-11-18'
+  retrieved_at: '2026-12-05'
 license:
   status: unknown
   url: https://www.cs.cmu.edu/~ark/10K/
@@ -73,7 +73,7 @@ artifacts:
   distribution: upstream-only
   downloads:
   - kind: upstream
-    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/E2006.train.bz2
+    url: https://web.archive.org/web/20240704225748id_/https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/E2006.train.bz2
 - name: test
   format: libsvm
   compression: bzip2
@@ -82,7 +82,7 @@ artifacts:
   distribution: upstream-only
   downloads:
   - kind: upstream
-    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/E2006.test.bz2
+    url: https://web.archive.org/web/20240703031046id_/https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/E2006.test.bz2
 representation:
   decoder: libsvm-split
   decoder_version: 1

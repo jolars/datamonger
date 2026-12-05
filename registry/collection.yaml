@@ -91,6 +91,10 @@ datasets:
       versions: ["1"]
     duke:
       versions: ["1"]
+    e2006-log1p:
+      versions: ["1"]
+    e2006-tfidf:
+      versions: ["1"]
     glass_scale:
       versions: ["1"]
     heart_scale:
