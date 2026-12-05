@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -26,31 +25,10 @@ impl ParquetOptions {
     pub fn from_json_str(json: &str) -> Result<Self> {
         fn parse(value: Value) -> Option<ParquetOptions> {
             let object = value.as_object()?;
-            let entries = object.get("columns")?.as_array()?;
-            if object.len() != 1 || entries.is_empty() {
+            if object.len() != 1 {
                 return None;
             }
-            let mut names = HashSet::new();
-            let mut columns = Vec::with_capacity(entries.len());
-            for entry in entries {
-                let entry = entry.as_object()?;
-                let name = entry.get("name")?.as_str()?;
-                if entry.len() != 2 || name.is_empty() || name.contains('\0') || !names.insert(name)
-                {
-                    return None;
-                }
-                let data_type = match entry.get("type")?.as_str()? {
-                    "bool" => DataType::Bool,
-                    "float64" => DataType::Float64,
-                    "int64" => DataType::Int64,
-                    "string" => DataType::String,
-                    _ => return None,
-                };
-                columns.push(Column {
-                    name: name.to_owned(),
-                    data_type,
-                });
-            }
+            let columns = crate::decode::parse_table_columns(object.get("columns")?)?;
             Some(ParquetOptions { columns })
         }
 

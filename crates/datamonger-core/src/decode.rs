@@ -229,10 +229,14 @@ impl<R: BufRead> Records<R> {
 
     fn for_each<const FIND_QUOTES: bool>(
         &mut self,
+        end_marker: Option<&str>,
         mut decode: impl FnMut(&str, bool) -> Result<()>,
     ) -> Result<()> {
         loop {
             let buffer = match self.reader.fill_buf() {
+                Ok([]) if end_marker.is_some() => {
+                    return Err(decode_error("GEO table end marker is missing"));
+                }
                 Ok([]) => return Ok(()),
                 Ok(buffer) => buffer,
                 Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
@@ -244,18 +248,27 @@ impl<R: BufRead> Records<R> {
             let mut start = 0;
             for end in memchr::memchr_iter(b'\n', buffer) {
                 self.number += 1;
-                let result = record_text::<FIND_QUOTES>(&buffer[start..=end], self.number)
-                    .and_then(|(text, quoted)| decode(text, quoted));
+                let record = &buffer[start..=end];
                 start = end + 1;
-                if let Err(error) = result {
+                let result =
+                    record_text::<FIND_QUOTES>(record, self.number).and_then(|(text, quoted)| {
+                        if Some(text) == end_marker {
+                            return Ok(true);
+                        }
+                        decode(text, quoted).map(|()| false)
+                    });
+                if !matches!(result, Ok(false)) {
                     self.reader.consume(start);
-                    return Err(error);
+                    return result.map(|_| ());
                 }
             }
             let has_partial_record = start < buffer.len();
             self.reader.consume(start);
             if has_partial_record && self.read_next()? {
                 let (text, quoted) = record_text::<FIND_QUOTES>(&self.buffer, self.number)?;
+                if Some(text) == end_marker {
+                    return Ok(());
+                }
                 decode(text, quoted)?;
             }
         }
@@ -463,7 +476,7 @@ pub fn decode_delimited_with_layout_and_control<R: BufRead>(
     compatibility: DecodeOptions,
     control: &mut impl Control,
 ) -> Result<Vec<Component>> {
-    decode_delimited_impl::<_, true>(reader, options, layout, compatibility, control)
+    decode_delimited_impl::<_, true>(reader, options, layout, compatibility, None, control)
 }
 
 /// Decode version 4 TSV, where tabs separate fields and quotes are literal.
@@ -477,7 +490,113 @@ pub fn decode_literal_tsv_with_control<R: BufRead>(
     if options.delimiter != b'\t' {
         return Err(unsupported("literal-tab text requires a tab delimiter"));
     }
-    decode_delimited_impl::<_, false>(reader, options, layout, compatibility, control)
+    decode_delimited_impl::<_, false>(reader, options, layout, compatibility, None, control)
+}
+
+pub(crate) fn parse_table_columns(value: &serde_json::Value) -> Option<Vec<Column>> {
+    let entries = value.as_array()?;
+    if entries.is_empty() {
+        return None;
+    }
+    let mut names = HashSet::new();
+    let mut columns = Vec::with_capacity(entries.len());
+    for entry in entries {
+        let entry = entry.as_object()?;
+        let name = entry.get("name")?.as_str()?;
+        if entry.len() != 2 || name.is_empty() || name.contains('\0') || !names.insert(name) {
+            return None;
+        }
+        let data_type = match entry.get("type")?.as_str()? {
+            "bool" => DataType::Bool,
+            "float64" => DataType::Float64,
+            "int64" => DataType::Int64,
+            "string" => DataType::String,
+            _ => return None,
+        };
+        columns.push(Column {
+            name: name.to_owned(),
+            data_type,
+        });
+    }
+    Some(columns)
+}
+
+/// A GEO Series Matrix or SOFT platform table and its declared columns.
+pub struct GeoTableOptions {
+    series_matrix: bool,
+    table: DelimitedOptions,
+}
+
+impl GeoTableOptions {
+    /// Parse and validate a GEO table recipe.
+    pub fn from_json_str(json: &str) -> Result<Self> {
+        fn parse(value: serde_json::Value) -> Option<GeoTableOptions> {
+            let object = value.as_object()?;
+            let series_matrix = match object.get("table")?.as_str()? {
+                "series-matrix" => true,
+                "platform" => false,
+                _ => return None,
+            };
+            let columns = parse_table_columns(object.get("columns")?)?;
+            let missing_values = match object.get("missing_values") {
+                Some(values) => values
+                    .as_array()?
+                    .iter()
+                    .map(|value| value.as_str().map(str::to_owned))
+                    .collect::<Option<Vec<_>>>()?,
+                None => Vec::new(),
+            };
+            if object
+                .keys()
+                .any(|key| !matches!(key.as_str(), "columns" | "table" | "missing_values"))
+                || missing_values.iter().collect::<HashSet<_>>().len() != missing_values.len()
+            {
+                return None;
+            }
+            Some(GeoTableOptions {
+                series_matrix,
+                table: DelimitedOptions {
+                    delimiter: b'\t',
+                    columns,
+                    missing_values,
+                },
+            })
+        }
+
+        serde_json::from_str(json)
+            .ok()
+            .and_then(parse)
+            .ok_or_else(|| unsupported("invalid GEO table options"))
+    }
+}
+
+/// Read the first table delimited by the GEO markers for the selected layout.
+pub fn decode_geo_table_v1<R: BufRead>(
+    reader: R,
+    options: &GeoTableOptions,
+    control: &mut impl Control,
+) -> Result<Vec<Component>> {
+    let layout = DelimitedLayout::default();
+    let compatibility = DecodeOptions::default();
+    if options.series_matrix {
+        decode_delimited_impl::<_, true>(
+            reader,
+            &options.table,
+            layout,
+            compatibility,
+            Some(("!series_matrix_table_begin", "!series_matrix_table_end")),
+            control,
+        )
+    } else {
+        decode_delimited_impl::<_, false>(
+            reader,
+            &options.table,
+            layout,
+            compatibility,
+            Some(("!platform_table_begin", "!platform_table_end")),
+            control,
+        )
+    }
 }
 
 fn decode_delimited_impl<R: BufRead, const QUOTING: bool>(
@@ -485,6 +604,7 @@ fn decode_delimited_impl<R: BufRead, const QUOTING: bool>(
     options: &DelimitedOptions,
     layout: DelimitedLayout,
     compatibility: DecodeOptions,
+    markers: Option<(&str, &str)>,
     control: &mut impl Control,
 ) -> Result<Vec<Component>> {
     control.checkpoint()?;
@@ -502,6 +622,19 @@ fn decode_delimited_impl<R: BufRead, const QUOTING: bool>(
     }
     let missing: HashSet<&str> = options.missing_values.iter().map(String::as_str).collect();
     let mut records = Records::new(reader);
+    if let Some((start, _)) = markers {
+        loop {
+            let line = records
+                .next()?
+                .ok_or_else(|| decode_error("GEO table start marker is missing"))?;
+            if line == start {
+                break;
+            }
+            if records.number % 1024 == 0 {
+                control.checkpoint()?;
+            }
+        }
+    }
     for line in 1..=layout.skip_lines {
         records
             .next()?
@@ -540,7 +673,7 @@ fn decode_delimited_impl<R: BufRead, const QUOTING: bool>(
         })
         .collect();
     let mut row = 0;
-    records.for_each::<QUOTING>(|record, quoted| {
+    records.for_each::<QUOTING>(markers.map(|(_, end)| end), |record, quoted| {
         if quoted {
             let values = fields(record, options.delimiter, components.len())?;
             decode_delimited_row(
@@ -1128,7 +1261,7 @@ pub fn decode_sparse_label_join<R: BufRead>(
     let test = inputs.split_off(1 + train_shards);
     let mut records = Records::new(inputs.remove(0));
     let mut row = 0;
-    records.for_each::<true>(|record, _| {
+    records.for_each::<true>(None, |record, _| {
         let mut fields = record.split_ascii_whitespace();
         let (Some(code), Some(document), Some("1"), None) =
             (fields.next(), fields.next(), fields.next(), fields.next())
@@ -1172,7 +1305,7 @@ pub fn decode_sparse_label_join<R: BufRead>(
         let mut weights = Vec::new();
         let mut ids = Vec::new();
         for reader in readers {
-            Records::new(reader).for_each::<true>(|record, _| {
+            Records::new(reader).for_each::<true>(None, |record, _| {
                 let mut fields = record.split_ascii_whitespace();
                 let document = sparse_document_id(
                     fields

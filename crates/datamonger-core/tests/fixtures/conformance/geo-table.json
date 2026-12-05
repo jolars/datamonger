@@ -1,0 +1,194 @@
+{
+  "cases": [
+    {
+      "manifest": {
+        "schema_version": 13,
+        "source": "conformance",
+        "name": "geo-series-matrix",
+        "version": "1",
+        "title": "GEO series-matrix table",
+        "description": "Synthetic series-matrix table.",
+        "modality": "tabular",
+        "provenance": {
+          "provider": "Datamonger",
+          "upstream_name": "GEO series-matrix table",
+          "landing_page": "https://example.invalid/geo",
+          "retrieved_at": "2026-12-04"
+        },
+        "license": {
+          "status": "unknown"
+        },
+        "artifacts": [
+          {
+            "name": "data",
+            "format": "geo-table",
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/geo-series-matrix.txt"
+              }
+            ],
+            "size": 108,
+            "sha256": "efbb13eec453c914c95ab4bbf40da7b023fcbdd4de46d00d226c98f275914d78"
+          }
+        ],
+        "representation": {
+          "decoder": "geo-table",
+          "decoder_version": 1,
+          "inputs": {
+            "data": "data"
+          },
+          "options": {
+            "table": "series-matrix",
+            "columns": [
+              {
+                "name": "ID_REF",
+                "type": "int64"
+              },
+              {
+                "name": "GSM1",
+                "type": "float64"
+              }
+            ],
+            "missing_values": [
+              "NA"
+            ]
+          },
+          "expect": {
+            "components": [
+              {
+                "name": "ID_REF",
+                "type": "int64",
+                "kind": "vector",
+                "length": 2
+              },
+              {
+                "name": "GSM1",
+                "type": "float64",
+                "kind": "vector",
+                "length": 2
+              }
+            ],
+            "verification": [
+              {
+                "algorithm": "sha256",
+                "canonical_form": 1,
+                "digest": "a2dd979fa1caa9584b8378f8c7dc3d89c68241265f9271bcbf22c4526355f808"
+              }
+            ]
+          }
+        }
+      },
+      "artifact_paths": {
+        "data": "artifacts/geo-series-matrix.txt"
+      },
+      "values": [
+        [
+          12,
+          13
+        ],
+        [
+          -0.125,
+          null
+        ]
+      ]
+    },
+    {
+      "manifest": {
+        "schema_version": 13,
+        "source": "conformance",
+        "name": "geo-platform",
+        "version": "1",
+        "title": "GEO platform table",
+        "description": "Synthetic platform table.",
+        "modality": "tabular",
+        "provenance": {
+          "provider": "Datamonger",
+          "upstream_name": "GEO platform table",
+          "landing_page": "https://example.invalid/geo",
+          "retrieved_at": "2026-12-04"
+        },
+        "license": {
+          "status": "unknown"
+        },
+        "artifacts": [
+          {
+            "name": "data",
+            "format": "geo-table",
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/geo-platform.txt"
+              }
+            ],
+            "size": 121,
+            "sha256": "505b3e2ab746a108441429d44af3b8dee8008e8f59271159468786fc9f3885fa"
+          }
+        ],
+        "representation": {
+          "decoder": "geo-table",
+          "decoder_version": 1,
+          "inputs": {
+            "data": "data"
+          },
+          "options": {
+            "table": "platform",
+            "columns": [
+              {
+                "name": "ID",
+                "type": "int64"
+              },
+              {
+                "name": "LOCATION",
+                "type": "string"
+              }
+            ],
+            "missing_values": [
+              "NA"
+            ]
+          },
+          "expect": {
+            "components": [
+              {
+                "name": "ID",
+                "type": "int64",
+                "kind": "vector",
+                "length": 2
+              },
+              {
+                "name": "LOCATION",
+                "type": "string",
+                "kind": "vector",
+                "length": 2
+              }
+            ],
+            "verification": [
+              {
+                "algorithm": "sha256",
+                "canonical_form": 1,
+                "digest": "99b459b29dc11eb6b73795367eb0e27be68818da258e8c3837f00be243dbd8a8"
+              }
+            ]
+          }
+        }
+      },
+      "artifact_paths": {
+        "data": "artifacts/geo-platform.txt"
+      },
+      "values": [
+        [
+          12,
+          13
+        ],
+        [
+          "chr1:1-3",
+          "probe with \"quotes\""
+        ]
+      ]
+    }
+  ]
+}

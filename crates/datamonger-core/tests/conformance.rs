@@ -1077,3 +1077,44 @@ fn delimited_layout_checks_for_cancellation_during_the_preamble() {
     .unwrap_err();
     assert_eq!(error.kind, ErrorKind::Interrupted);
 }
+
+#[test]
+fn geo_tables_match_the_golden_digests() {
+    let document = document("geo-table.json");
+    for case in document["cases"].as_array().unwrap() {
+        let recipe = &case["manifest"]["representation"];
+        let options = GeoTableOptions::from_json_str(&recipe["options"].to_string()).unwrap();
+        let data = std::fs::read(fixtures().join(case["artifact_paths"]["data"].as_str().unwrap()))
+            .unwrap();
+        let expected = recipe["expect"]["verification"][0]["digest"]
+            .as_str()
+            .unwrap();
+        for capacity in [1, 16, 1024] {
+            let reader = BufReader::with_capacity(capacity, data.as_slice());
+            let components = decode_geo_table_v1(reader, &options, &mut || Ok(())).unwrap();
+            assert_eq!(hex(&canonical_sha256(&components).unwrap()), expected);
+        }
+    }
+}
+
+#[test]
+fn geo_series_matrix_requires_markers_and_a_matching_header() {
+    let options = GeoTableOptions::from_json_str(
+        r#"{"table":"series-matrix","columns":[{"name":"ID_REF","type":"int64"}]}"#,
+    )
+    .unwrap();
+    let preamble = "!Series_title\tExample\n";
+    let start = "!series_matrix_table_begin\n";
+    let end = "!series_matrix_table_end";
+    for (input, message) in [
+        (format!("{preamble}ID_REF\n1\n{end}"), "start marker"),
+        (format!("{preamble}{start}ID_REF\n1\n"), "end marker"),
+        (format!("{preamble}{start}GSM1\n1\n{end}"), "header"),
+    ] {
+        let error = decode_geo_table_v1(input.as_bytes(), &options, &mut || Ok(())).unwrap_err();
+        assert_eq!(error.kind, ErrorKind::Decode);
+        assert!(error.to_string().contains(message));
+    }
+    let input = format!("{preamble}{start}ID_REF\n1\n{end}");
+    assert!(decode_geo_table_v1(input.as_bytes(), &options, &mut || Ok(())).is_ok());
+}
