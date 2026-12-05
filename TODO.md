@@ -140,10 +140,10 @@ Covertype hyperedges from those entries.
   permitted artifacts and prioritize E2006-tfidf for the paper.
   [CMU 10-K Corpus](https://www.cs.cmu.edu/~ark/10K/)
   [LIBSVM E2006](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html#E2006-tfidf)
-- [ ] **Chain fused lasso.** Register normalized probe-level measurements and
-  platform coordinates for selected full-resolution profiles from GEO
-  GSE28112. Register the OSSL v1.3 ICRAF–ISRIC visible and near-infrared spectra
-  and matched laboratory organic carbon measurements.
+- [ ] **Chain fused lasso.** Select the paper's profiles from
+  `geo:gse28112@1` and join probe coordinates from `geo:gpl8736@1`.
+  Register the OSSL v1.3 ICRAF–ISRIC visible and near-infrared spectra and
+  matched laboratory organic carbon measurements.
   [GEO GSE28112](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE28112)
   [OSSL v1.3](https://doi.org/10.5281/zenodo.23815431)
 - [x] **Graph TV.** Register selected SIDD noisy images and reference images.
