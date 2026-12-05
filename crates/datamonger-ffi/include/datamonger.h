@@ -93,6 +93,9 @@ DM_API DmResult *dm_decode_hdf5_v1(DmArtifact, DmBytes options,
                                   uint32_t compute_digest);
 DM_API DmResult *dm_validate_xlsx_v1(DmBytes options);
 DM_API DmResult *dm_decode_xlsx_v1(DmArtifact, DmBytes options);
+DM_API DmResult *dm_validate_geo_table_v1(DmBytes options);
+DM_API DmResult *dm_decode_geo_table_v1(DmArtifact artifact, DmBytes options);
+
 DM_API DmResult *dm_validate_parquet_v1(DmBytes options);
 DM_API DmResult *dm_decode_parquet_v1(DmArtifact, DmBytes options);
 DM_API DmResult *dm_validate_rds_v1(DmBytes options);
