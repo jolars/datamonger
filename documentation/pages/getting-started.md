@@ -79,6 +79,10 @@ crates.io with Rust 1.89 or newer.
 cargo install datamonger --locked
 ```
 
+The platform archives include man pages and shell completions. See the [CLI
+guide](https://github.com/jolars/datamonger/tree/main/packages/cli#man-pages-and-shell-completions)
+for setup.
+
 List datasets, inspect the Iris record, and download the verified file.
 
 ```sh

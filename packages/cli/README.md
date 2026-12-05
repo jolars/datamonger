@@ -61,3 +61,30 @@ A selector fixes an index by SHA-256. Treat a selector obtained through an
 untrusted channel as untrusted; the checksum alone does not authenticate its
 publisher. For every command and option, see the [command-line
 reference](https://datamonger.dev/cli-reference).
+
+## Man pages and shell completions
+
+The platform archives on [GitHub
+Releases](https://github.com/jolars/datamonger/releases) contain `man/` and
+`completions/` directories. In a source checkout,
+`cargo build --locked -p datamonger` writes those directories under
+`packages/cli/target/`.
+
+From the extracted archive or `packages/cli/target/`, open the main man page or
+a command's man page.
+
+```sh
+man ./man/datamonger.1
+man ./man/datamonger-registry-resolve.1
+```
+
+Load the script for your shell from the same directory.
+
+  | Shell      | Command                                                                 |
+  | ---------- | ----------------------------------------------------------------------- |
+  | Bash       | `source ./completions/datamonger.bash`                                  |
+  | Fish       | `source ./completions/datamonger.fish`                                  |
+  | Zsh        | `autoload -Uz compinit && compinit && source ./completions/_datamonger` |
+  | PowerShell | `. ./completions/_datamonger.ps1`                                       |
+
+The `completions/` directory also contains `datamonger.elv` for Elvish.

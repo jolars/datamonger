@@ -9,7 +9,7 @@ repository = "https://github.com/jolars/datamonger"
 readme = "README.md"
 keywords = ["datasets", "reproducibility", "cli"]
 categories = ["command-line-utilities", "science"]
-include = ["src/**", "assets/**", "README.md", "LICENSE", "Cargo.toml", "Cargo.lock"]
+include = ["src/**", "assets/**", "build.rs", "README.md", "LICENSE", "Cargo.toml", "Cargo.lock"]
 
 [[bin]]
 name = "datamonger"
@@ -32,3 +32,8 @@ tempfile = "3"
 
 [dev-dependencies]
 clapdown = "0.3.0"
+
+[build-dependencies]
+clap = { version = "4", features = ["derive"] }
+clap_complete = "4.6"
+clap_mangen = "0.3.1"
