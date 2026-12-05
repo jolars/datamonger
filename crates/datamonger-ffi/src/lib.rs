@@ -906,15 +906,55 @@ pub unsafe extern "C" fn dm_decode_npy_v1(
                 })
             })
             .collect::<Result<Vec<_>>>()?;
-        let digest = if compute_digest == 1 {
-            datamonger_core::canonical_sha256_version(&components, 2, &mut || Ok(()))?.to_vec()
-        } else {
-            Vec::new()
-        };
-        let mut result = DmResult::new(components);
-        result.digest = digest;
-        Ok(result)
+        array_result(components, compute_digest == 1)
     })
+}
+
+/// Validate the options of an HDF5 decoder recipe.
+///
+/// # Safety
+/// The options buffer must satisfy the borrowing contract in the C header.
+#[no_mangle]
+pub unsafe extern "C" fn dm_validate_hdf5_v1(options: DmBytes) -> *mut DmResult {
+    boundary(|| {
+        let options = unsafe { text(options, ErrorKind::UnsupportedDecoder)? };
+        datamonger_core::Hdf5Options::from_json_str(&options)?;
+        Ok(DmResult::new(Vec::new()))
+    })
+}
+
+/// Decode selected arrays from one verified, standalone HDF5 file.
+///
+/// # Safety
+/// All buffers must satisfy the borrowing contract in the C header.
+#[no_mangle]
+pub unsafe extern "C" fn dm_decode_hdf5_v1(
+    artifact: DmArtifact,
+    options: DmBytes,
+    compute_digest: u32,
+) -> *mut DmResult {
+    boundary(|| {
+        let kind = ErrorKind::UnsupportedDecoder;
+        if artifact.compression != 0 || compute_digest > 1 {
+            return Err(invalid(kind, "invalid HDF5 input or digest flag"));
+        }
+        let options =
+            datamonger_core::Hdf5Options::from_json_str(&unsafe { text(options, kind)? })?;
+        let path = unsafe { text(artifact.path, ErrorKind::Decode)? };
+        let components = datamonger_core::decode_hdf5_v1(path, &options, &mut || Ok(()))?;
+        array_result(components, compute_digest == 1)
+    })
+}
+
+fn array_result(components: Vec<Component>, compute_digest: bool) -> Result<DmResult> {
+    let digest = if compute_digest {
+        datamonger_core::canonical_sha256_version(&components, 2, &mut || Ok(()))?.to_vec()
+    } else {
+        Vec::new()
+    };
+    let mut result = DmResult::new(components);
+    result.digest = digest;
+    Ok(result)
 }
 
 #[no_mangle]

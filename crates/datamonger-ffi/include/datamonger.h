@@ -87,6 +87,10 @@ DM_API DmResult *dm_validate_npy_v1(DmBytes options);
 /* Inputs follow options.components order. compute_digest is 0 or 1. */
 DM_API DmResult *dm_decode_npy_v1(const DmArtifact *inputs, size_t count,
                                  DmBytes options, uint32_t compute_digest);
+DM_API DmResult *dm_validate_hdf5_v1(DmBytes options);
+/* The artifact must be uncompressed. compute_digest is 0 or 1. */
+DM_API DmResult *dm_decode_hdf5_v1(DmArtifact, DmBytes options,
+                                  uint32_t compute_digest);
 DM_API DmResult *dm_validate_xlsx_v1(DmBytes options);
 DM_API DmResult *dm_decode_xlsx_v1(DmArtifact, DmBytes options);
 DM_API DmResult *dm_validate_parquet_v1(DmBytes options);
