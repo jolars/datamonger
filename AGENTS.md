@@ -70,6 +70,13 @@ release or a published registry snapshot, preserve its contract and use a new
 version for changes to accepted records or their meaning. Bump the index schema
 when it needs to accept a new manifest version.
 
+## Dataset curation
+
+The primary reason to curate a dataset is to ensure a more robust storage of
+the dataset, for instance depositing it on Zenodo instead of a website with an
+uncertain future. But if there is a stable upstream, then generally prefer to
+use that instead of depositing it ourselves.
+
 ## Testing Guidelines
 
 Use pytest for Python, testthat for R, and `Test` for Julia. Add regression
