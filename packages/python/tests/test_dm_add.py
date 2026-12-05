@@ -512,15 +512,15 @@ def test_cli_force_replaces_output_atomically(
     assert yaml.safe_load(output_path.read_text(encoding="utf-8"))["name"] == "mixed"
 
 
-@pytest.mark.parametrize("fixture", ["named-splits", "row-range-splits"])
-def test_author_named_splits_from_shared_fixture(
+@pytest.mark.parametrize("fixture", ["named-splits", "row-range-splits", "hdf5"])
+def test_author_manifest_from_shared_fixture(
     tmp_path: Path, local_server: tuple[str, ServerState], fixture: str
 ) -> None:
     import json
 
     corpus = ROOT / "tests/conformance"
     document = json.loads((corpus / f"{fixture}.json").read_bytes())
-    case = document["cases"][0] if fixture == "named-splits" else document
+    case = document.get("cases", [document])[0]
     dataset = case["manifest"]
     expected = copy.deepcopy(dataset["representation"]["expect"])
     base_url, state = local_server

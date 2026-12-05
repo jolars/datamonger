@@ -436,11 +436,14 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
                 raise ValueError(
                     "sparse label join artifact format disagrees with its role"
                 )
-    elif decoder in {"xlsx", "parquet"}:
+    elif decoder in {"xlsx", "parquet", "hdf5"}:
         artifact = artifact_by_name[inputs["data"]]
         if (artifact["format"], artifact["compression"]) != (decoder, "none"):
-            kind = "workbook" if decoder == "xlsx" else "Parquet"
-            label = "XLSX" if decoder == "xlsx" else "Parquet"
+            kind, label = {
+                "xlsx": ("workbook", "XLSX"),
+                "parquet": ("Parquet", "Parquet"),
+                "hdf5": ("HDF5", "HDF5"),
+            }[decoder]
             raise ValueError(f"{label} requires a direct {kind} artifact")
     elif decoder == "npy":
         if set(options["components"]) != set(inputs):
@@ -467,6 +470,16 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
     }
     if decoder == "npy" and list(component_by_name) != options["components"]:
         raise ValueError("NumPy component expectations must follow recipe order")
+    if decoder == "hdf5":
+        selections = options["components"]
+        if list(component_by_name) != [selection["name"] for selection in selections]:
+            raise ValueError("HDF5 component expectations must follow recipe order")
+        if any(
+            part in (".", "..")
+            for selection in selections
+            for part in selection["path"].split("/")
+        ):
+            raise ValueError("HDF5 dataset paths cannot contain dot segments")
     for component in component_records:
         if (
             component.get("kind") == "dense_array"

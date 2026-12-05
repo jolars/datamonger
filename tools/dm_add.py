@@ -69,6 +69,7 @@ _SUPPORTED_DECODERS = {
     "xlsx",
     "parquet",
     "npy",
+    "hdf5",
 }
 _SAMPLE_ROWS = 3
 _SPARSE_SAMPLE_VALUES = 8
@@ -194,7 +195,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
     supported_versions: tuple[int, ...] = (1, 2)
     if decoder == "delimited-text":
         supported_versions = (1, 2, 3, 4)
-    elif decoder == "npy":
+    elif decoder in ("npy", "hdf5"):
         supported_versions = (1,)
     elif decoder in ("libsvm", "libsvm-split"):
         supported_versions = (1, 2, 3)
@@ -222,7 +223,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
             "libsvm-split versions 1 through 3, named-splits versions 1 and 2, "
             "and version 1 of "
             "libsvm-multilabel, svmlight-ranking, graph-tables, hif, ahorn, "
-            "sparse-label-join, rds, rdata, xlsx, parquet, and npy"
+            "sparse-label-join, rds, rdata, xlsx, parquet, npy, and hdf5"
         )
     inputs = _mapping(representation["inputs"], "representation.inputs")
     roles = {"train", "test"} if decoder == "libsvm-split" else {"data"}
@@ -256,7 +257,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
                 f"{artifact_name!r}"
             )
     _mapping(representation["options"], "representation.options")
-    if decoder in {"rds", "rdata", "xlsx", "parquet", "npy"}:
+    if decoder in {"rds", "rdata", "xlsx", "parquet", "npy", "hdf5"}:
         _prepare_representation(manifest, representation)
     if decoder == "ahorn":
         _prepare_graph_representation(decoder, manifest, representation)
@@ -438,7 +439,7 @@ def _decode(
             leaf_options,
             compressions,
             recipe["decoder_version"],
-            compute_digest=leaf == "npy",
+            compute_digest=leaf in ("npy", "hdf5"),
         )
 
     if decoder == "named-splits" and representation["decoder_version"] == 2:
