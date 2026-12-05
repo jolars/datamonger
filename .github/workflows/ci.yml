@@ -435,6 +435,7 @@ jobs:
           DM_REQUIRE_TAR_MEMBERS: "true"
           DM_REQUIRE_LIBSVM_V3: "true"
           DM_REQUIRE_NPY: "true"
+          DM_REQUIRE_HDF5: "true"
           DM_REQUIRE_DELIMITED_V4: "true"
           CARGO_NET_OFFLINE: "false"
         run: |

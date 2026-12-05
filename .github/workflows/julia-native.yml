@@ -56,6 +56,7 @@ jobs:
           DM_REQUIRE_SPARSE_LABEL_JOIN: "true"
           DM_REQUIRE_DELIMITED_V3: "true"
           DM_REQUIRE_NPY: "true"
+          DM_REQUIRE_HDF5: "true"
           DM_REQUIRE_DELIMITED_V4: "true"
           DM_REQUIRE_ZIP_MEMBERS: "true"
           DM_REQUIRE_RDS: "true"
