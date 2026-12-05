@@ -50,6 +50,12 @@ datasets:
     yeoh2002:
       versions: ["1"]
 
+  geo:
+    gpl8736:
+      versions: ["1"]
+    gse28112:
+      versions: ["1"]
+
   huggingface:
     tribler-ltr:
       versions: ["1"]

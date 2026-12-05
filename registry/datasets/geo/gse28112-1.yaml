@@ -1,0 +1,300 @@
+schema_version: 13
+source: geo
+name: gse28112
+version: '1'
+title: GSE28112 Agilent 1x1M array CGH profiles
+description: GEO Series Matrix for 36 full-resolution array CGH profiles from Pinto et al.
+  Rows are Agilent feature numbers and sample columns contain normalized log10 Cy5/Cy3 ratios.
+  Join ID_REF to ID in geo:gpl8736@1 for NCBI Build 36 (hg18) probe coordinates. GEO provides
+  all replicates and both laboratory sites.
+modality: tabular
+provenance:
+  provider: NCBI Gene Expression Omnibus
+  upstream_name: A comprehensive assessment of array-based platforms and calling algorithms
+    for detection of copy number variants (1X1M)
+  upstream_id: GSE28112
+  landing_page: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE28112
+  citations:
+  - citation: A comprehensive assessment of array-based platforms and calling algorithms for
+      detection of copy number variants (1X1M). NCBI Gene Expression Omnibus accession GSE28112.
+      https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE28112
+    role: dataset
+  - citation: Pinto D et al. (2011). Comprehensive assessment of array-based platforms and
+      calling algorithms for detection of copy number variants. Nature Biotechnology 29, 512–520.
+      https://doi.org/10.1038/nbt.1852
+    role: paper
+  authors:
+  - Dalila Pinto
+  - Jeffrey R. MacDonald
+  retrieved_at: '2026-12-05'
+license:
+  status: unknown
+  evidence: NCBI places no restrictions of its own on use or redistribution of GEO data and
+    reserves terms asserted by third-party rights holders. The accession does not specify
+    a named license. https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html
+artifacts:
+- name: data
+  format: geo-table
+  compression: gzip
+  size: 234042951
+  sha256: 3da0eb7bad8ba54f43de25d115a2dface7e61ee42ff328e5eb70b5203ccc585a
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE28nnn/GSE28112/matrix/GSE28112_series_matrix.txt.gz
+representation:
+  decoder: geo-table
+  decoder_version: 1
+  inputs:
+    data: data
+  options:
+    table: series-matrix
+    columns:
+    - name: ID_REF
+      type: int64
+    - name: GSM696363
+      type: float64
+    - name: GSM696364
+      type: float64
+    - name: GSM696365
+      type: float64
+    - name: GSM696366
+      type: float64
+    - name: GSM696367
+      type: float64
+    - name: GSM696368
+      type: float64
+    - name: GSM696369
+      type: float64
+    - name: GSM696370
+      type: float64
+    - name: GSM696371
+      type: float64
+    - name: GSM696372
+      type: float64
+    - name: GSM696373
+      type: float64
+    - name: GSM696374
+      type: float64
+    - name: GSM696375
+      type: float64
+    - name: GSM696376
+      type: float64
+    - name: GSM696377
+      type: float64
+    - name: GSM696378
+      type: float64
+    - name: GSM696379
+      type: float64
+    - name: GSM696380
+      type: float64
+    - name: GSM696381
+      type: float64
+    - name: GSM696382
+      type: float64
+    - name: GSM696383
+      type: float64
+    - name: GSM696384
+      type: float64
+    - name: GSM696385
+      type: float64
+    - name: GSM696386
+      type: float64
+    - name: GSM696387
+      type: float64
+    - name: GSM696388
+      type: float64
+    - name: GSM696389
+      type: float64
+    - name: GSM696390
+      type: float64
+    - name: GSM696391
+      type: float64
+    - name: GSM696392
+      type: float64
+    - name: GSM696393
+      type: float64
+    - name: GSM696394
+      type: float64
+    - name: GSM696395
+      type: float64
+    - name: GSM696396
+      type: float64
+    - name: GSM696397
+      type: float64
+    - name: GSM696398
+      type: float64
+    missing_values:
+    - ''
+    - NA
+    - 'null'
+  expect:
+    components:
+    - name: ID_REF
+      kind: vector
+      type: int64
+      length: 974016
+    - name: GSM696363
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696364
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696365
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696366
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696367
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696368
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696369
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696370
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696371
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696372
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696373
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696374
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696375
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696376
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696377
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696378
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696379
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696380
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696381
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696382
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696383
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696384
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696385
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696386
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696387
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696388
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696389
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696390
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696391
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696392
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696393
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696394
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696395
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696396
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696397
+      kind: vector
+      type: float64
+      length: 974016
+    - name: GSM696398
+      kind: vector
+      type: float64
+      length: 974016
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 839dc61419df28a5e77b403c3d7710dd95ce376276105ebb8770c35989a3956b
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM696363
+    - https://doi.org/10.1038/nbt.1852
+    steps:
+    - kind: normalization
+      description: Agilent Feature Extraction produced normalized log10 Cy5/Cy3 ratios from
+        array images.
+      parameters:
+        software: Agilent Feature Extraction v9.5.1.1
+  datamonger:
+    status: none
+    evidence:
+    - https://ftp.ncbi.nlm.nih.gov/geo/series/GSE28nnn/GSE28112/matrix/GSE28112_series_matrix.txt.gz

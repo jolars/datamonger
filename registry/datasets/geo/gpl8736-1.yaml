@@ -1,0 +1,134 @@
+schema_version: 13
+source: geo
+name: gpl8736
+version: '1'
+title: GPL8736 Agilent 1x1M array CGH probe annotations
+description: The GPL8736 platform table embedded in the GSE28112 GEO family SOFT file. ID
+  is the Agilent feature number. CHROMOSOMAL_LOCATION and GB_RANGE encode NCBI Build 36 (hg18)
+  probe coordinates. The table retains control features, unplaced locations, and the published
+  annotation. Join ID to ID_REF in geo:gse28112@1 for normalized log ratios.
+modality: tabular
+provenance:
+  provider: NCBI Gene Expression Omnibus
+  upstream_name: Agilent-021529 Human CGH Whole Genome Microarray 1x1M (G4447A) (Feature Number
+    version)
+  upstream_id: GPL8736
+  landing_page: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL8736
+  citations:
+  - citation: Agilent-021529 Human CGH Whole Genome Microarray 1x1M (G4447A) (Feature Number
+      version). NCBI Gene Expression Omnibus accession GPL8736. https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL8736
+    role: dataset
+  - citation: Pinto D et al. (2011). Comprehensive assessment of array-based platforms and
+      calling algorithms for detection of copy number variants. Nature Biotechnology 29, 512–520.
+      https://doi.org/10.1038/nbt.1852
+    role: paper
+  retrieved_at: '2026-12-05'
+license:
+  status: unknown
+  evidence: NCBI places no restrictions of its own on use or redistribution of GEO data and
+    reserves terms asserted by third-party rights holders. The accession does not specify
+    a named license. https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html
+artifacts:
+- name: data
+  format: geo-table
+  compression: gzip
+  size: 371071458
+  sha256: ccfabb03ca6efc478f756a554a31a75df4c36d184e83568485d6f0f1298f8a2b
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE28nnn/GSE28112/soft/GSE28112_family.soft.gz
+representation:
+  decoder: geo-table
+  decoder_version: 1
+  inputs:
+    data: data
+  options:
+    table: platform
+    columns:
+    - name: ID
+      type: int64
+    - name: COL
+      type: int64
+    - name: ROW
+      type: int64
+    - name: SPOT_ID
+      type: string
+    - name: CONTROL_TYPE
+      type: string
+    - name: GB_RANGE
+      type: string
+    - name: GB_ACC
+      type: string
+    - name: GENE_SYMBOL
+      type: string
+    - name: GENE_NAME
+      type: string
+    - name: ACCESSION_STRING
+      type: string
+    - name: CHROMOSOMAL_LOCATION
+      type: string
+    - name: CYTOBAND
+      type: string
+    - name: DESCRIPTION
+      type: string
+    missing_values:
+    - ''
+  expect:
+    components:
+    - name: ID
+      kind: vector
+      type: int64
+      length: 974016
+    - name: COL
+      kind: vector
+      type: int64
+      length: 974016
+    - name: ROW
+      kind: vector
+      type: int64
+      length: 974016
+    - name: SPOT_ID
+      kind: vector
+      type: string
+      length: 974016
+    - name: CONTROL_TYPE
+      kind: vector
+      type: string
+      length: 974016
+    - name: GB_RANGE
+      kind: vector
+      type: string
+      length: 974016
+    - name: GB_ACC
+      kind: vector
+      type: string
+      length: 974016
+    - name: GENE_SYMBOL
+      kind: vector
+      type: string
+      length: 974016
+    - name: GENE_NAME
+      kind: vector
+      type: string
+      length: 974016
+    - name: ACCESSION_STRING
+      kind: vector
+      type: string
+      length: 974016
+    - name: CHROMOSOMAL_LOCATION
+      kind: vector
+      type: string
+      length: 974016
+    - name: CYTOBAND
+      kind: vector
+      type: string
+      length: 974016
+    - name: DESCRIPTION
+      kind: vector
+      type: string
+      length: 974016
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 081d636e5b223964ef4a74bcaf25c3b3d8d1557e9f0506466d714b254347f483
