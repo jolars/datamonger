@@ -1,0 +1,261 @@
+schema_version: 5
+source: harvard-dataverse
+name: aqsoldb
+version: '1'
+title: AqSolDB
+description: Experimental aqueous solubility for 9,982 compounds, with molecular identifiers,
+  SMILES, measurement reliability metadata, and 17 calculated 2D molecular descriptors. Solubility
+  is the base-10 logarithm of aqueous solubility in mol/L.
+modality: tabular
+provenance:
+  provider: Harvard Dataverse
+  upstream_name: 'AqSolDB: A curated reference set of aqueous solubility and 2D descriptors
+    for a diverse set of compounds'
+  upstream_id: 10.7910/DVN/OVHAW8
+  upstream_version: '1.0'
+  landing_page: https://doi.org/10.7910/DVN/OVHAW8
+  authors:
+  - Murat Cihan Sorkun
+  - Abhishek Khetan
+  - Süleyman Er
+  citations:
+  - role: dataset
+    citation: Sorkun MC, Khetan A, Er S (2019). AqSolDB, V1. Harvard Dataverse. https://doi.org/10.7910/DVN/OVHAW8
+  - role: paper
+    citation: Sorkun MC, Khetan A, Er S (2019). AqSolDB, a curated reference set of aqueous
+      solubility and 2D descriptors for a diverse set of compounds. Scientific Data 6, 143.
+      https://doi.org/10.1038/s41597-019-0151-1
+  retrieved_at: '2026-12-05'
+license:
+  status: known
+  identifier: CC0-1.0
+  url: https://creativecommons.org/publicdomain/zero/1.0/
+  evidence: Harvard Dataverse declares CC0 1.0 for AqSolDB v1.0. https://doi.org/10.7910/DVN/OVHAW8
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://doi.org/10.1038/s41597-019-0151-1
+    - https://github.com/mcsorkun/AqSolDB/blob/master/merge.py
+    steps:
+    - kind: harmonization
+      description: The authors standardized molecular identifiers and converted solubility
+        values from nine source datasets to log molar units.
+    - kind: aggregation
+      description: The authors grouped records by InChI, selected one measurement per compound,
+        and assigned reliability groups based on the number and agreement of measurements.
+    - kind: feature-extraction
+      description: The authors computed 17 molecular descriptors with RDKit.
+  datamonger:
+    status: none
+    evidence:
+    - https://doi.org/10.7910/DVN/OVHAW8/RLVXZU
+    notes: Datamonger decodes the original CSV in source order.
+artifacts:
+- name: data
+  format: csv
+  compression: none
+  size: 3750208
+  sha256: 7c47e021d03a5720f53cfddb7aef90c8911ea276a36306c839798733d8630332
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://dataverse.harvard.edu/api/access/datafile/:persistentId?persistentId=doi:10.7910/DVN/OVHAW8/RLVXZU&format=original
+representation:
+  decoder: delimited-text
+  decoder_version: 1
+  inputs:
+    data: data
+  options:
+    encoding: utf-8
+    delimiter: ','
+    header: true
+    quote: '"'
+    escape: double
+    missing_values: []
+    row_order: source
+    columns:
+    - name: ID
+      type: string
+    - name: Name
+      type: string
+    - name: InChI
+      type: string
+    - name: InChIKey
+      type: string
+    - name: SMILES
+      type: string
+    - name: Solubility
+      type: float64
+    - name: SD
+      type: float64
+    - name: Ocurrences
+      type: int64
+    - name: Group
+      type: string
+    - name: MolWt
+      type: float64
+    - name: MolLogP
+      type: float64
+    - name: MolMR
+      type: float64
+    - name: HeavyAtomCount
+      type: float64
+    - name: NumHAcceptors
+      type: float64
+    - name: NumHDonors
+      type: float64
+    - name: NumHeteroatoms
+      type: float64
+    - name: NumRotatableBonds
+      type: float64
+    - name: NumValenceElectrons
+      type: float64
+    - name: NumAromaticRings
+      type: float64
+    - name: NumSaturatedRings
+      type: float64
+    - name: NumAliphaticRings
+      type: float64
+    - name: RingCount
+      type: float64
+    - name: TPSA
+      type: float64
+    - name: LabuteASA
+      type: float64
+    - name: BalabanJ
+      type: float64
+    - name: BertzCT
+      type: float64
+  expect:
+    components:
+    - name: ID
+      kind: vector
+      type: string
+      length: 9982
+    - name: Name
+      kind: vector
+      type: string
+      length: 9982
+    - name: InChI
+      kind: vector
+      type: string
+      length: 9982
+    - name: InChIKey
+      kind: vector
+      type: string
+      length: 9982
+    - name: SMILES
+      kind: vector
+      type: string
+      length: 9982
+    - name: Solubility
+      kind: vector
+      type: float64
+      length: 9982
+    - name: SD
+      kind: vector
+      type: float64
+      length: 9982
+    - name: Ocurrences
+      kind: vector
+      type: int64
+      length: 9982
+    - name: Group
+      kind: vector
+      type: string
+      length: 9982
+    - name: MolWt
+      kind: vector
+      type: float64
+      length: 9982
+    - name: MolLogP
+      kind: vector
+      type: float64
+      length: 9982
+    - name: MolMR
+      kind: vector
+      type: float64
+      length: 9982
+    - name: HeavyAtomCount
+      kind: vector
+      type: float64
+      length: 9982
+    - name: NumHAcceptors
+      kind: vector
+      type: float64
+      length: 9982
+    - name: NumHDonors
+      kind: vector
+      type: float64
+      length: 9982
+    - name: NumHeteroatoms
+      kind: vector
+      type: float64
+      length: 9982
+    - name: NumRotatableBonds
+      kind: vector
+      type: float64
+      length: 9982
+    - name: NumValenceElectrons
+      kind: vector
+      type: float64
+      length: 9982
+    - name: NumAromaticRings
+      kind: vector
+      type: float64
+      length: 9982
+    - name: NumSaturatedRings
+      kind: vector
+      type: float64
+      length: 9982
+    - name: NumAliphaticRings
+      kind: vector
+      type: float64
+      length: 9982
+    - name: RingCount
+      kind: vector
+      type: float64
+      length: 9982
+    - name: TPSA
+      kind: vector
+      type: float64
+      length: 9982
+    - name: LabuteASA
+      kind: vector
+      type: float64
+      length: 9982
+    - name: BalabanJ
+      kind: vector
+      type: float64
+      length: 9982
+    - name: BertzCT
+      kind: vector
+      type: float64
+      length: 9982
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 54e148906bdd1867c7594bbec6558119402c23435c7e495951e01c73cd557a4a
+tasks:
+- name: default
+  type: regression
+  target: Solubility
+  features:
+  - MolWt
+  - MolLogP
+  - MolMR
+  - HeavyAtomCount
+  - NumHAcceptors
+  - NumHDonors
+  - NumHeteroatoms
+  - NumRotatableBonds
+  - NumValenceElectrons
+  - NumAromaticRings
+  - NumSaturatedRings
+  - NumAliphaticRings
+  - RingCount
+  - TPSA
+  - LabuteASA
+  - BalabanJ
+  - BertzCT
