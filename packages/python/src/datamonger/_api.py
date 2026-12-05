@@ -16,7 +16,12 @@ from datamonger._cache import (
 )
 from datamonger._canonical import canonical_sha256
 from datamonger._citations import citation_metadata, citation_text, select_citations
-from datamonger._decode import decode_delimited_text, decode_parquet, decode_xlsx
+from datamonger._decode import (
+    decode_delimited_text,
+    decode_geo_table,
+    decode_parquet,
+    decode_xlsx,
+)
 from datamonger._decode_libsvm import (
     decode_libsvm,
     decode_libsvm_multilabel,
@@ -648,6 +653,30 @@ def _prepare_representation(
         if any(artifact.get("format") != "npy" for artifact in artifacts):
             raise UnsupportedDecoderError("NumPy inputs require NPY artifacts")
         return decoder, artifacts, options, tuple(map(_artifact_compression, artifacts))
+    if decoder == "geo-table":
+        if (
+            schema_version != 13
+            or type(decoder_version) is not int
+            or decoder_version != 1
+            or dataset.get("modality") != "tabular"
+        ):
+            raise UnsupportedDecoderError(
+                "GEO table version 1 requires a schema 13 tabular manifest"
+            )
+        artifacts = _artifacts_for_representation(dataset, representation, ("data",))
+        compression = _artifact_compression(artifacts[0])
+        if artifacts[0].get("format") != "geo-table" or compression not in (
+            "none",
+            "gzip",
+        ):
+            raise UnsupportedDecoderError(
+                "GEO table requires a plain or gzip GEO table artifact"
+            )
+        options = require_mapping(
+            representation.get("options"), "GEO table options", UnsupportedDecoderError
+        )
+        _native.validate_geo_table_options(json.dumps(dict(options)))
+        return decoder, artifacts, options, (compression,)
     if decoder in ("xlsx", "parquet"):
         label = "XLSX" if decoder == "xlsx" else "Parquet"
         if (
@@ -830,6 +859,8 @@ def _decode_leaf(
         return decode_hdf5(paths[0], options, compute_digest=compute_digest)
     if decoder == "xlsx":
         return decode_xlsx(paths[0], options)
+    if decoder == "geo-table":
+        return decode_geo_table(paths[0], options, compressions[0])
     if decoder == "parquet":
         return decode_parquet(paths[0], options)
     if decoder in ("rds", "rdata"):

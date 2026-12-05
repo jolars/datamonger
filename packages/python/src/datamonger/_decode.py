@@ -85,6 +85,15 @@ def decode_xlsx(path: Path, options: Mapping[str, object]) -> DecodedTable:
     return DecodedTable(data=_make_dataframe(components), components=components)
 
 
+def decode_geo_table(
+    path: Path, options: Mapping[str, object], compression: str
+) -> DecodedTable:
+    components = tuple(
+        _native.decode_geo_table_v1(path, compression, json.dumps(dict(options)))
+    )
+    return DecodedTable(data=_make_dataframe(components), components=components)
+
+
 def decode_parquet(path: Path, options: Mapping[str, object]) -> DecodedTable:
     components = tuple(_native.decode_parquet_v1(path, json.dumps(dict(options))))
     return DecodedTable(data=_make_dataframe(components), components=components)
