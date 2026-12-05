@@ -15,6 +15,6 @@ Dense arrays follow the same validity bitmap and value rules as dense matrices.
 Elements follow row-major logical order, with the last axis varying fastest.
 The dimension order is independent of the host's storage order.
 
-NumPy decoder version 1 uses canonical form 2 for all its outputs, including
-datasets composed solely of vectors or matrices. Verification records follow
-the version 1 lifecycle.
+NumPy and HDF5 decoder version 1 use canonical form 2 for all their outputs,
+including datasets composed solely of vectors or matrices. Verification records
+follow the version 1 lifecycle.

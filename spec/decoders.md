@@ -695,3 +695,48 @@ arrays with axes in pair, height, width, and channel order and a common
 `pair_ids` vector. For an ordered image sequence, store `frame_ids` in the
 same order as the first axis of `frames` and record the ID associated with
 `evaluation_mask` in a length-one `evaluation_frame_id` vector.
+
+## HDF5 version 1
+
+Manifest schema 13 supports `decoder: hdf5` with `decoder_version: 1` and
+`modality: array`. Use one `format: hdf5` artifact with `compression: none` as
+the `data` input. Each entry in `options.components` supplies a unique component
+name and an absolute dataset path. Use nonempty UTF-8 path segments. The decoder
+rejects NUL bytes and the segments `.` and `..`. List the expected components in
+the same order.
+
+```yaml
+decoder: hdf5
+decoder_version: 1
+inputs:
+  data: observations
+options:
+  components:
+  - name: samples
+    path: /recording/samples
+  - name: valid_mask
+    path: /recording/valid_mask
+```
+
+The decoder reads simple dataspaces of rank 1 through 32 and preserves axis
+order, including empty axes. Supported storage layouts are compact, contiguous,
+and chunked. The decoder accepts the internal deflate, shuffle, and Fletcher32
+filters. External links, external raw data, and virtual datasets fail decoding.
+
+  | HDF5 datatype                                                 | Logical type                  |
+  | ------------------------------------------------------------- | ----------------------------- |
+  | IEEE binary32 or binary64                                     | `float64`                     |
+  | Unsigned 8-bit integer                                        | `uint8`                       |
+  | Signed 8-, 16-, 32-, or 64-bit integer                        | `int64`                       |
+  | Unsigned 16-, 32-, or 64-bit integer                          | `int64` when every value fits |
+  | One-byte integer enum with exactly `FALSE = 0` and `TRUE = 1` | `bool`                        |
+
+Standard numeric types can use either byte order. NaN is a valid value, infinity
+fails decoding, and all elements have a set validity bit. HDF5 storage fill
+values are ordinary values. A `_FillValue` attribute that would substitute for
+absent HDF5 fill metadata fails decoding. Other datatypes, including strings,
+compound values, and other enums, fail decoding.
+
+Expected components use `vector`, `dense_matrix`, or `dense_array` according to
+their rank. Clients return named native arrays and verify them with [canonical
+form 2](canonical-form-v2.md).
