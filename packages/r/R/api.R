@@ -387,7 +387,7 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
   if (decoder %in% c("npy", "hdf5")) {
     return(.array_setup(dataset, representation, decoder))
   }
-  if (identical(decoder, "xlsx") || identical(decoder, "parquet")) {
+  if (decoder %in% c("xlsx", "parquet", "geo-table")) {
     return(.file_table_setup(dataset, representation))
   }
   if (identical(decoder, "rds") || identical(decoder, "rdata")) {

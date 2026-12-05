@@ -1,0 +1,6 @@
+!Series_title	"Example"
+!series_matrix_table_begin
+"ID_REF"	"GSM1"
+12	-0.125
+13	NA
+!series_matrix_table_end

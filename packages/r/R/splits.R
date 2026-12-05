@@ -110,6 +110,7 @@
 
   switch(
     setup$decoder,
+    `geo-table` = ,
     parquet = ,
     xlsx = .decode_file_table(setup, paths[[1]], hash),
     rdata = ,

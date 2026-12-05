@@ -10,6 +10,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(rdata)");
     println!("cargo:rustc-check-cfg=cfg(xlsx)");
     println!("cargo:rustc-check-cfg=cfg(parquet)");
+    println!("cargo:rustc-check-cfg=cfg(geo_table)");
     println!("cargo:rustc-check-cfg=cfg(delimited_v4)");
     println!("cargo:rerun-if-changed=Cargo.lock");
     println!("cargo:rerun-if-env-changed=DM_R_CORE_PATH");
@@ -67,6 +68,7 @@ fn main() {
         println!("cargo:rustc-cfg=ahorn");
         println!("cargo:rustc-cfg=delimited_v4");
         println!("cargo:rustc-cfg=parquet");
+        println!("cargo:rustc-cfg=geo_table");
         println!("cargo:rustc-cfg=xlsx");
         println!("cargo:rustc-cfg=rds");
     }

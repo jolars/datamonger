@@ -563,3 +563,32 @@ test_that("HDF5 arrays preserve axes, types, and values", {
     expect_null(fetch(verify_decoded = FALSE)$info$canonical_digest)
   }
 })
+
+test_that("GEO tables fetch from gzip and match their canonical digest", {
+  for (case in read_fixture_json("conformance", "geo-table.json")$cases) {
+    cache_dir <- tempfile("datamonger-geo-")
+    registry <- seed_decoder_case(case, cache_dir, "gzip")
+    reference <- paste0("conformance:", case$manifest$name, "@1")
+    encoded <- as.character(jsonlite::toJSON(
+      case$manifest$representation$options, auto_unbox = TRUE
+    ))
+    support <- dm_validate_geo_table_v1(encoded)
+    if (identical(support$category, "unsupported-decoder") &&
+        !identical(Sys.getenv("DM_REQUIRE_GEO_TABLE"), "true")) {
+      expect_error(
+        fetch_data(reference, registry = registry, cache_dir = cache_dir, offline = TRUE),
+        class = "datamonger_unsupported_decoder"
+      )
+      next
+    }
+    result <- fetch_data(
+      reference, registry = registry, cache_dir = cache_dir,
+      offline = TRUE, return_info = TRUE
+    )
+    expect_s3_class(result$data, "data.frame")
+    expect_identical(
+      result$info$canonical_digest,
+      case$manifest$representation$expect$verification[[1]]$digest
+    )
+  }
+})

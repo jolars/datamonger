@@ -13,6 +13,8 @@ dm_validate_hdf5_v1 <- function(options) .Call(wrap__dm_validate_hdf5_v1, option
 
 dm_validate_xlsx_v1 <- function(options) .Call(wrap__dm_validate_xlsx_v1, options)
 
+dm_validate_geo_table_v1 <- function(options) .Call(wrap__dm_validate_geo_table_v1, options)
+
 dm_validate_parquet_v1 <- function(options) .Call(wrap__dm_validate_parquet_v1, options)
 
 dm_validate_rds_v1 <- function(options) .Call(wrap__dm_validate_rds_v1, options)

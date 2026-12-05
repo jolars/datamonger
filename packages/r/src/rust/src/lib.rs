@@ -503,6 +503,16 @@ fn dm_decode(
                     core::XlsxOptions::from_json_str(&string(&field(&options, "json")?)?)?;
                 core::decode_xlsx_v1(File::open(&paths[0])?, &options, &mut control)?
             }
+            #[cfg(geo_table)]
+            "geo-table" if paths.len() == 1 => {
+                let options =
+                    core::GeoTableOptions::from_json_str(&string(&field(&options, "json")?)?)?;
+                core::decode_geo_table_v1(
+                    reader(&paths[0], &compressions[0])?,
+                    &options,
+                    &mut control,
+                )?
+            }
             #[cfg(parquet)]
             "parquet" if paths.len() == 1 && compressions[0] == "none" => {
                 let options =
@@ -801,6 +811,21 @@ fn dm_validate_xlsx_v1(options: &str) -> List {
 }
 
 #[extendr]
+fn dm_validate_geo_table_v1(options: &str) -> List {
+    #[cfg(geo_table)]
+    let result = core::GeoTableOptions::from_json_str(options).map(|_| Robj::from(true));
+    #[cfg(not(geo_table))]
+    let result = {
+        let _ = options;
+        Err(core::Error::new(
+            core::ErrorKind::UnsupportedDecoder,
+            "GEO tables require an updated native library",
+        ))
+    };
+    envelope(result)
+}
+
+#[extendr]
 fn dm_validate_parquet_v1(options: &str) -> List {
     #[cfg(parquet)]
     let result = core::ParquetOptions::from_json_str(options).map(|_| Robj::from(true));
@@ -851,6 +876,7 @@ extendr_module! {
     fn dm_npy_input_roles;
     fn dm_validate_hdf5_v1;
     fn dm_validate_xlsx_v1;
+    fn dm_validate_geo_table_v1;
     fn dm_validate_parquet_v1;
     fn dm_validate_rds_v1;
     fn dm_validate_rdata_v1;
