@@ -28,6 +28,14 @@ license:
   evidence: NCBI places no restrictions of its own on use or redistribution of GEO data and
     reserves terms asserted by third-party rights holders. The accession does not specify
     a named license. https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html
+preprocessing:
+  upstream:
+    status: unknown
+  datamonger:
+    status: none
+    evidence:
+    - https://ftp.ncbi.nlm.nih.gov/geo/series/GSE28nnn/GSE28112/soft/GSE28112_family.soft.gz
+    notes: Datamonger reads the published platform table and retains the source rows.
 artifacts:
 - name: data
   format: geo-table
