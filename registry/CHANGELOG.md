@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.11.0](https://github.com/jolars/datamonger/compare/registry-v1.10.0...registry-v1.11.0) (2026-12-05)
+
+### Features
+
+- **registry:** register AqSolDB from Harvard Dataverse ([`16bd4e0`](https://github.com/jolars/datamonger/commit/16bd4e03bdaf5ce908f4825a48c76a0b96aa0c86))
+- **registry:** register the Van de Vijver NKI cohort ([`254be7b`](https://github.com/jolars/datamonger/commit/254be7b8f67b93cca89303848bacbb7aec7fe5f0))
+- **registry:** register Wallflower Waving Trees ([`0bc921b`](https://github.com/jolars/datamonger/commit/0bc921b0624869d657a0008694950d08333d8e27))
+- **registry:** add OSSL ICRAF-ISRIC tables ([`7230462`](https://github.com/jolars/datamonger/commit/7230462dbd5ec5a254ddb741aa64a7d174e1014b))
+- **registry:** add GEO GSE28112 and GPL8736 ([`dbc0f82`](https://github.com/jolars/datamonger/commit/dbc0f82620660b2de75c6bffcc93397908ea7e72))
+- **registry:** register Walmart Trips from AHORN ([`8a8921a`](https://github.com/jolars/datamonger/commit/8a8921aaa94142e656738d826d895885fee9dfba))
+- **registry:** register LargeST California traffic flows ([`0a89e32`](https://github.com/jolars/datamonger/commit/0a89e32890005a78717c38871d502466ba61d952))
+- **registry:** register Webspam unigram ([`34df83f`](https://github.com/jolars/datamonger/commit/34df83fb9eba67a4a2a1b61201edbad5eb2153c4))
+- **registry:** add UCI Online Retail ([`b72257c`](https://github.com/jolars/datamonger/commit/b72257c37fb19cace494b297841ab3ca5d45f33c))
+- **registry:** add curated Abalone dataset ([`e53ffcc`](https://github.com/jolars/datamonger/commit/e53ffcca5a819058f419e5f615ccbbfb862cf69e))
+- **registry:** add LIBSVM Australian Credit Approval ([`c4890ad`](https://github.com/jolars/datamonger/commit/c4890ad0392c7065b5b94e066329b5d6b2cd8681))
+
+### Bug Fixes
+
+- **registry:** document GPL8736 preprocessing ([`787c6ac`](https://github.com/jolars/datamonger/commit/787c6acfe634a60f052c0938221762abea9c4e74))
+- **registry:** restore LIBSVM RCV1 binary ([`aae70cb`](https://github.com/jolars/datamonger/commit/aae70cb0858dc1fe1f0d7ae27f60835c0397a81d))
+- **registry:** prefer original LIBSVM URLs for E2006 ([`1889c37`](https://github.com/jolars/datamonger/commit/1889c37806c73faa73c3e48b9ea6ebc7735d8b25))
+- **registry:** restore E2006 downloads from archived LIBSVM files ([`86e8fa8`](https://github.com/jolars/datamonger/commit/86e8fa8e78373aff562c25d267d4e2f9e66b16ab))
+- name the AHORN decoder for its format ([`365743c`](https://github.com/jolars/datamonger/commit/365743c704174eb1381386275bb3b0078aa58e5d))
+
 ## [1.10.0](https://github.com/jolars/datamonger/compare/registry-v1.9.0...registry-v1.10.0) (2026-12-01)
 
 ### Features
