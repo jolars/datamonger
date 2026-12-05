@@ -112,3 +112,6 @@ canonical form 2 bytes and their SHA-256 digest.
 covers compact, contiguous, and chunked data, deflate with shuffle and
 Fletcher32, big-endian numeric types, empty axes, exact large integers, and
 boolean enums. It records independently framed canonical form 2 bytes.
+
+`geo-table.json` exercises both GEO table layouts, including quoted Series
+Matrix fields, missing values, and literal quotes in platform annotations.
