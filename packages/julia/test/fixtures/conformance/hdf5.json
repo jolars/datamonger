@@ -1,0 +1,148 @@
+{
+  "cases": [
+    {
+      "artifact_paths": {
+        "arrays": "artifacts/arrays.h5"
+      },
+      "canonical_hex": "444d4346020007000000060000006672616d6573040103020000000000000003000000000000000400000000000000ffffff0000000000000000000000000000d03f000000000000e03f000000000000e83f000000000000f03f000000000000f87f000000000000f83f000000000000fc3f000000000000004000000000000002400000000000000440000000000000064000000000000008400000000000000a400000000000000c400000000000000e40000000000000104000000000000011400000000000001240000000000000134000000000000014400000000000001540000000000000164000000000000017400300000069647301020103000000000000000700000000000000000100000000002000ffffffffffffff7f070000006f666673657473030202020000000000000003000000000000003f0080ffffffffffffffffffffffffffff000000000000000001000000000000000400000000000000ff7f000000000000040000006d61736b0104010300000000000000070606000000706978656c73030502020000000000000003000000000000003f00ff0109080705000000656d7074790401030200000000000000000000000000000003000000000000000600000066696c6c656401010105000000000000001f000000000000f83f00000000000000000000000000000ac00000000000000ac00000000000000ac0",
+      "id": "hdf5-arrays",
+      "manifest": {
+        "artifacts": [
+          {
+            "compression": "none",
+            "distribution": "upstream-only",
+            "downloads": [
+              {
+                "kind": "upstream",
+                "url": "https://example.invalid/arrays.h5"
+              }
+            ],
+            "format": "hdf5",
+            "name": "arrays",
+            "sha256": "7b3ccc5c0eaaa7f506b6caa082bdab274fa0e13d79790b08d51309343cbd70aa",
+            "size": 22594
+          }
+        ],
+        "description": "Numeric and boolean arrays with dataset paths in one HDF5 file.",
+        "license": {
+          "identifier": "CC0-1.0",
+          "status": "known"
+        },
+        "modality": "array",
+        "name": "hdf5-arrays",
+        "provenance": {
+          "landing_page": "https://example.invalid/datamonger/conformance",
+          "provider": "Datamonger",
+          "retrieved_at": "2026-12-05",
+          "upstream_name": "arrays.h5"
+        },
+        "representation": {
+          "decoder": "hdf5",
+          "decoder_version": 1,
+          "expect": {
+            "components": [
+              {
+                "kind": "dense_array",
+                "name": "frames",
+                "shape": [
+                  2,
+                  3,
+                  4
+                ],
+                "type": "float64"
+              },
+              {
+                "kind": "vector",
+                "length": 3,
+                "name": "ids",
+                "type": "int64"
+              },
+              {
+                "columns": 3,
+                "kind": "dense_matrix",
+                "name": "offsets",
+                "rows": 2,
+                "type": "int64"
+              },
+              {
+                "kind": "vector",
+                "length": 3,
+                "name": "mask",
+                "type": "bool"
+              },
+              {
+                "columns": 3,
+                "kind": "dense_matrix",
+                "name": "pixels",
+                "rows": 2,
+                "type": "uint8"
+              },
+              {
+                "kind": "dense_array",
+                "name": "empty",
+                "shape": [
+                  2,
+                  0,
+                  3
+                ],
+                "type": "float64"
+              },
+              {
+                "kind": "vector",
+                "length": 5,
+                "name": "filled",
+                "type": "float64"
+              }
+            ],
+            "verification": [
+              {
+                "algorithm": "sha256",
+                "canonical_form": 2,
+                "digest": "60f424ebaf7733c6ecdee310a7f47f97ea992edda9ac8cccb18adb01d3c6bb83"
+              }
+            ]
+          },
+          "inputs": {
+            "data": "arrays"
+          },
+          "options": {
+            "components": [
+              {
+                "name": "frames",
+                "path": "/recording/samples"
+              },
+              {
+                "name": "ids",
+                "path": "/recording/ids"
+              },
+              {
+                "name": "offsets",
+                "path": "/recording/offsets"
+              },
+              {
+                "name": "mask",
+                "path": "/recording/mask"
+              },
+              {
+                "name": "pixels",
+                "path": "/recording/pixels"
+              },
+              {
+                "name": "empty",
+                "path": "/recording/empty"
+              },
+              {
+                "name": "filled",
+                "path": "/recording/filled"
+              }
+            ]
+          }
+        },
+        "schema_version": 13,
+        "source": "conformance",
+        "title": "HDF5 arrays",
+        "version": "1"
+      }
+    }
+  ]
+}

@@ -107,3 +107,8 @@ integers as decimal strings. The core also checks the zero-row file
 The fixtures include C- and Fortran-order payloads, big-endian frame and pair
 IDs, and a boolean evaluation mask. Each case records independently framed
 canonical form 2 bytes and their SHA-256 digest.
+
+`hdf5.json` selects arrays from a standalone HDF5 file written by h5py. It
+covers compact, contiguous, and chunked data, deflate with shuffle and
+Fletcher32, big-endian numeric types, empty axes, exact large integers, and
+boolean enums. It records independently framed canonical form 2 bytes.

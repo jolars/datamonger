@@ -20,3 +20,6 @@ packages/julia/test/fixtures/** text eol=lf
 # Preserve R workspace fixture bytes across checkouts.
 **/*.rda binary
 **/*.RData binary
+
+# Preserve HDF5 fixture bytes across checkouts.
+**/*.h5 binary
