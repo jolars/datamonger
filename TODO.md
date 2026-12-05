@@ -142,8 +142,8 @@ Covertype hyperedges from those entries.
   [LIBSVM E2006](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html#E2006-tfidf)
 - [ ] **Chain fused lasso.** Select the paper's profiles from
   `geo:gse28112@1` and join probe coordinates from `geo:gpl8736@1`.
-  Register the OSSL v1.3 ICRAF–ISRIC visible and near-infrared spectra and
-  matched laboratory organic carbon measurements.
+  Join `ossl:icraf-isric-visnir@1` to `ossl:icraf-isric-soillab@1` on
+  `id.layer_local_c` and select layers with measured organic carbon.
   [GEO GSE28112](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE28112)
   [OSSL v1.3](https://doi.org/10.5281/zenodo.23815431)
 - [x] **Graph TV.** Register selected SIDD noisy images and reference images.
