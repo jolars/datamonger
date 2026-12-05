@@ -351,6 +351,32 @@ fn validate_index_semantics(index: &Value) -> Result<()> {
                 ));
             }
         }
+        if representation["decoder"] == "hdf5" {
+            let components = representation["options"]["components"]
+                .as_array()
+                .expect("schema checked components");
+            let expected = representation["expect"]["components"]
+                .as_array()
+                .expect("schema checked expectations");
+            let mut names = HashSet::new();
+            if expected.len() != components.len()
+                || components
+                    .iter()
+                    .zip(expected)
+                    .any(|(component, expectation)| {
+                        let name = component["name"].as_str().expect("schema checked name");
+                        let path = component["path"].as_str().expect("schema checked path");
+                        component["name"] != expectation["name"]
+                            || !names.insert(name)
+                            || path.split('/').any(|segment| matches!(segment, "." | ".."))
+                    })
+            {
+                return Err(Error::new(
+                    "unsupported-registry",
+                    "invalid HDF5 component paths, names, or expectations",
+                ));
+            }
+        }
 
         for (role, artifact_name) in representation["inputs"]
             .as_object()
@@ -367,6 +393,12 @@ fn validate_index_semantics(index: &Value) -> Result<()> {
                 return Err(Error::new(
                     "unsupported-registry",
                     "NumPy inputs require NPY artifacts",
+                ));
+            }
+            if representation["decoder"] == "hdf5" && **format != "hdf5" {
+                return Err(Error::new(
+                    "unsupported-registry",
+                    "HDF5 requires a direct HDF5 artifact",
                 ));
             }
             if representation["decoder"] == "ahorn" && **format != "ahorn" {
@@ -639,6 +671,37 @@ mod tests {
         index["datasets"][0]["representation"]["expect"]["verification"][0]["canonical_form"] =
             json!(1);
         assert!(validate_schema(&index, "index").is_err());
+    }
+
+    #[test]
+    fn hdf5_requires_a_direct_artifact_and_ordered_components() {
+        let cases: Value =
+            serde_json::from_str(include_str!("../../../tests/conformance/hdf5.json")).unwrap();
+        let dataset = &cases["cases"][0]["manifest"];
+        let mut index = json!({
+            "schema_version": 13,
+            "release": "array-test",
+            "defaults": [],
+            "datasets": [dataset],
+        });
+        validate_schema(&index, "index").unwrap();
+        validate_index_semantics(&index).unwrap();
+
+        let artifact = &mut index["datasets"][0]["artifacts"][0];
+        artifact["compression"] = json!("gzip");
+        assert!(validate_schema(&index, "index").is_err());
+        index["datasets"][0] = dataset.clone();
+        index["datasets"][0]["artifacts"][0]["format"] = json!("npy");
+        assert!(validate_index_semantics(&index).is_err());
+        index["datasets"][0] = dataset.clone();
+
+        let selections = &mut index["datasets"][0]["representation"]["options"]["components"];
+        selections.as_array_mut().unwrap().swap(0, 1);
+        assert!(validate_index_semantics(&index).is_err());
+        index["datasets"][0] = dataset.clone();
+        let selections = &mut index["datasets"][0]["representation"]["options"]["components"];
+        selections[0]["path"] = json!("/recording/../frames");
+        assert!(validate_index_semantics(&index).is_err());
     }
 
     #[test]
