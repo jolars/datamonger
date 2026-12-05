@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 import pytest
 from conftest import CORPUS, EXPECTED_DIGEST
@@ -17,6 +18,7 @@ from datamonger import DatasetSplits, FetchResult, Registry, SparseDataset, fetc
 from datamonger._canonical import canonical_bytes
 from datamonger._decode import decode_delimited_text
 from datamonger._decode_libsvm import decode_libsvm, decode_libsvm_split
+from datamonger._npy import decode_npy
 from datamonger._splits import assemble_splits
 from datamonger.errors import (
     DecodedIntegrityError,
@@ -818,3 +820,98 @@ def test_invalid_tar_member_declaration(member: str | None) -> None:
         artifact["member"] = member
     with pytest.raises(ValueError):
         dm_index.validate_manifest(case["manifest"])
+
+
+def hdf5_case() -> dict[str, Any]:
+    return json.loads((CORPUS / "hdf5.json").read_bytes())["cases"][0]
+
+
+def test_hdf5_arrays_match_numpy(tmp_path: Path) -> None:
+    case = hdf5_case()
+    dm_index.validate_manifest(case["manifest"])
+    registry = seed(case, tmp_path)
+    result = fetch_data(
+        "conformance:hdf5-arrays@1",
+        registry=registry,
+        cache_dir=tmp_path,
+        offline=True,
+        return_info=True,
+    )
+    frames = np.arange(24, dtype=np.float64).reshape(2, 3, 4) / 4
+    frames[0, 1, 1] = np.nan
+    expected = {
+        "frames": frames,
+        "ids": np.array([0, (1 << 53) + 1, (1 << 63) - 1], dtype=np.int64),
+        "offsets": np.array([[-32768, -1, 0], [1, 4, 32767]], dtype=np.int64),
+        "mask": np.array([False, True, True]),
+        "pixels": np.array([[0, 255, 1], [9, 8, 7]], dtype=np.uint8),
+        "empty": np.empty((2, 0, 3)),
+        "filled": np.array([1.5, -0.0, -3.25, -3.25, -3.25]),
+    }
+    assert isinstance(result.data, dict)
+    assert list(result.data) == list(expected)
+    paths = []
+    for name, array in expected.items():
+        actual = result.data[name]
+        np.testing.assert_array_equal(actual, array, strict=True)
+        path = tmp_path / f"{name}.npy"
+        np.save(path, array, allow_pickle=False)
+        paths.append(path)
+    npy = decode_npy(
+        paths,
+        {"components": list(expected)},
+        ["none"] * len(paths),
+        compute_digest=True,
+    )
+    assert result.info.canonical_form == 2
+    assert result.info.canonical_digest == npy.canonical_digest
+    assert (
+        result.info.canonical_digest
+        == (case["manifest"]["representation"]["expect"]["verification"][0]["digest"])
+    )
+
+
+@pytest.mark.parametrize("fault", ["digest", "path", "wrapped", "truncated"])
+def test_hdf5_fetch_errors(tmp_path: Path, fault: str) -> None:
+    case = hdf5_case()
+    representation = case["manifest"]["representation"]
+    if fault == "digest":
+        representation["expect"]["verification"][0]["digest"] = "0" * 64
+        error = DecodedIntegrityError
+    elif fault == "path":
+        representation["options"]["components"][0]["path"] = "/missing"
+        error = DecodeError
+    elif fault == "wrapped":
+        case["manifest"]["artifacts"][0]["compression"] = "gzip"
+        error = UnsupportedDecoderError
+    else:
+        path = tmp_path / "truncated.h5"
+        path.write_bytes((CORPUS / case["artifact_paths"]["arrays"]).read_bytes()[:512])
+        case["artifact_paths"]["arrays"] = path
+        error = DecodeError
+    registry = seed(case, tmp_path)
+    with pytest.raises(error):
+        fetch_data(
+            "conformance:hdf5-arrays@1",
+            registry=registry,
+            cache_dir=tmp_path,
+            offline=True,
+        )
+
+
+@pytest.mark.parametrize("fault", ["order", "name", "dot", "format", "wrapped"])
+def test_hdf5_manifest_checks_recipe(fault: str) -> None:
+    manifest = hdf5_case()["manifest"]
+    selections = manifest["representation"]["options"]["components"]
+    if fault == "order":
+        selections.reverse()
+    elif fault == "name":
+        selections[1]["name"] = selections[0]["name"]
+    elif fault == "dot":
+        selections[0]["path"] = "/recording/./samples"
+    elif fault == "format":
+        manifest["artifacts"][0]["format"] = "npy"
+    else:
+        manifest["artifacts"][0]["compression"] = "gzip"
+    with pytest.raises(ValueError):
+        dm_index.validate_manifest(manifest)

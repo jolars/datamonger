@@ -220,6 +220,35 @@ fn decode_npy_v1(
             })
             .collect::<core::Result<Vec<_>>>()
     })?;
+    to_python_arrays(py, components, compute_digest)
+}
+
+#[pyfunction]
+fn validate_hdf5_options(options: &str) -> PyResult<()> {
+    core::Hdf5Options::from_json_str(options)
+        .map(|_| ())
+        .map_err(decode_error)
+}
+
+#[pyfunction]
+fn decode_hdf5_v1(
+    py: Python<'_>,
+    path: PathBuf,
+    options: &str,
+    compute_digest: bool,
+) -> PyResult<DecodedWithDigest> {
+    let options = core::Hdf5Options::from_json_str(options).map_err(decode_error)?;
+    let components = run(py, |control| {
+        core::decode_hdf5_v1(path, &options, &mut || control.checkpoint())
+    })?;
+    to_python_arrays(py, components, compute_digest)
+}
+
+fn to_python_arrays(
+    py: Python<'_>,
+    components: Vec<core::Component>,
+    compute_digest: bool,
+) -> PyResult<DecodedWithDigest> {
     let digest = compute_digest
         .then(|| hash_version(py, &components, 2))
         .transpose()?;
@@ -784,6 +813,8 @@ fn validate_artifact_stream(py: Python<'_>, path: PathBuf, compression: &str) ->
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(npy_input_roles, module)?)?;
     module.add_function(wrap_pyfunction!(decode_npy_v1, module)?)?;
+    module.add_function(wrap_pyfunction!(validate_hdf5_options, module)?)?;
+    module.add_function(wrap_pyfunction!(decode_hdf5_v1, module)?)?;
     module.add_function(wrap_pyfunction!(assemble_graph, module)?)?;
     module.add_function(wrap_pyfunction!(validate_rds_options, module)?)?;
     module.add_function(wrap_pyfunction!(decode_rds_v1, module)?)?;

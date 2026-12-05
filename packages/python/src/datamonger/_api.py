@@ -58,7 +58,7 @@ from datamonger._models import (
     Pathish,
     Registry,
 )
-from datamonger._npy import decode_npy
+from datamonger._npy import decode_hdf5, decode_npy
 from datamonger._npy import input_roles as npy_input_roles
 from datamonger._preprocessing import preprocessing_metadata
 from datamonger._rds import decode_rds, validate_rds_options
@@ -573,7 +573,7 @@ def _verification_record(
             revoked.append(_object(erratum.get("original"), "erratum.original"))
 
     representation = _object(dataset.get("representation"), "representation")
-    version = 2 if representation.get("decoder") == "npy" else 1
+    version = 2 if representation.get("decoder") in ("npy", "hdf5") else 1
     records = _array(expect.get("verification"), "representation.expect.verification")
     for raw_record in reversed(records):
         record = _object(raw_record, "verification record")
@@ -617,7 +617,8 @@ def _prepare_representation(
     decoder = representation.get("decoder")
     decoder_version = representation.get("decoder_version")
     schema_version = dataset.get("schema_version")
-    if decoder == "npy":
+    if decoder in ("npy", "hdf5"):
+        label = "NumPy" if decoder == "npy" else "HDF5"
         if (
             schema_version != 13
             or type(decoder_version) is not int
@@ -625,11 +626,22 @@ def _prepare_representation(
             or dataset.get("modality") != "array"
         ):
             raise UnsupportedDecoderError(
-                "NumPy version 1 requires a schema 13 array manifest"
+                f"{label} version 1 requires a schema 13 array manifest"
             )
         options = require_mapping(
-            representation.get("options"), "NumPy options", UnsupportedDecoderError
+            representation.get("options"), f"{label} options", UnsupportedDecoderError
         )
+        if decoder == "hdf5":
+            _native.validate_hdf5_options(json.dumps(dict(options)))
+            artifacts = _artifacts_for_representation(
+                dataset, representation, ("data",)
+            )
+            if (
+                artifacts[0].get("format") != "hdf5"
+                or _artifact_compression(artifacts[0]) != "none"
+            ):
+                raise UnsupportedDecoderError("HDF5 requires a direct HDF5 artifact")
+            return decoder, artifacts, options, ("none",)
         artifacts = _artifacts_for_representation(
             dataset, representation, npy_input_roles(options)
         )
@@ -814,6 +826,8 @@ def _decode_leaf(
 ):
     if decoder == "npy":
         return decode_npy(paths, options, compressions, compute_digest=compute_digest)
+    if decoder == "hdf5":
+        return decode_hdf5(paths[0], options, compute_digest=compute_digest)
     if decoder == "xlsx":
         return decode_xlsx(paths[0], options)
     if decoder == "parquet":
@@ -926,8 +940,8 @@ def fetch_data(
     requires the selected registry and all input artifacts to be bundled or cached.
 
     Graph recipes return a :class:`GraphDataset` or :class:`HypergraphDataset`
-    with native pandas tables for topology and attributes. NumPy recipes
-    return a dictionary of named NumPy arrays with their declared axes.
+    with native pandas tables for topology and attributes. NumPy and HDF5
+    recipes return a dictionary of named NumPy arrays with their declared axes.
     """
 
     source, name, version = parse_dataset_reference(
