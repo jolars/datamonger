@@ -456,6 +456,7 @@
             "rdata",
             "xlsx",
             "parquet",
+            "geo-table",
             "npy",
             "ahorn",
             "hdf5"
@@ -552,6 +553,25 @@
               "required": [
                 "member"
               ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "geo-table"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compression": {
+                "enum": [
+                  "none",
+                  "gzip"
+                ]
+              }
             }
           }
         },
@@ -908,6 +928,7 @@
             "rdata",
             "xlsx",
             "parquet",
+            "geo-table",
             "npy",
             "ahorn",
             "hdf5"
@@ -1686,6 +1707,60 @@
                           }
                         }
                       }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "geo-table"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "$ref": "#/$defs/inputsData"
+              },
+              "options": {
+                "type": "object",
+                "required": [
+                  "table",
+                  "columns"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "table": {
+                    "enum": [
+                      "series-matrix",
+                      "platform"
+                    ]
+                  },
+                  "columns": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/column",
+                      "properties": {
+                        "name": {
+                          "pattern": "^[^\\u0000]+$"
+                        }
+                      }
+                    }
+                  },
+                  "missing_values": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string"
                     }
                   }
                 }
@@ -2794,7 +2869,8 @@
                   "rds",
                   "rdata",
                   "xlsx",
-                  "parquet"
+                  "parquet",
+                  "geo-table"
                 ]
               }
             }

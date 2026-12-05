@@ -740,3 +740,24 @@ compound values, and other enums, fail decoding.
 Expected components use `vector`, `dense_matrix`, or `dense_array` according to
 their rank. Clients return named native arrays and verify them with [canonical
 form 2](canonical-form-v2.md).
+
+## GEO table version 1
+
+Manifest schema 13 supports `decoder: geo-table` and `decoder_version: 1` for
+standalone tabular datasets. The sole input role, `data`, references an artifact
+with format `geo-table` and compression `none` or `gzip`.
+
+Set `options.table` to `series-matrix` or `platform`. A Series Matrix table
+starts after the exact line `!series_matrix_table_begin` and ends at the exact
+line `!series_matrix_table_end`. Its tab-separated fields use double-quote
+escaping. A SOFT platform table uses `!platform_table_begin` and
+`!platform_table_end` and treats quotes as literal characters. The decoder reads
+the first table of the selected kind and requires both markers. It skips leading
+metadata and ignores content after the closing marker.
+
+Declare each column's name and logical type in `options.columns`, in header
+order. You can list exact missing tokens in `options.missing_values`. Header
+matching, lexical conversion, row order, and canonical verification follow
+[delimited text version 1](#delimited-text-version-1). The probe identifier is
+an ordinary declared column and can be used to join measurements to platform
+annotations.
