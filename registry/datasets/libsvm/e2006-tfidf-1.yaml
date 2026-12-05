@@ -73,6 +73,8 @@ artifacts:
   distribution: upstream-only
   downloads:
   - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/E2006.train.bz2
+  - kind: upstream
     url: https://web.archive.org/web/20240704225748id_/https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/E2006.train.bz2
 - name: test
   format: libsvm
@@ -81,6 +83,8 @@ artifacts:
   sha256: 163fbf13fa3ec0759934989b3e78287e2b2e2461a05f038a5990b44980f7143c
   distribution: upstream-only
   downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/E2006.test.bz2
   - kind: upstream
     url: https://web.archive.org/web/20240703031046id_/https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/E2006.test.bz2
 representation:
