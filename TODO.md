@@ -115,52 +115,6 @@
 
 ## Datasets
 
-### Hybrid coordinate descent for cluster-inducing penalties
-
-The [paper roadmap](https://github.com/jolars/clustlasso-cd/blob/main/TODO.md#real-data-benchmarks)
-lists the planned benchmarks. BRCA1 (`datamonger:brca1@1`), RCV1-v2
-(`datamonger:lewis2004@1`), and UCI Covertype (`uci:covertype@1`) already have
-registry entries. The paper will define the RCV1-v2 binary task and the
-Covertype hyperedges from those entries.
-
-- [ ] **E2006 and the 10-K Corpus.** Await a response from Noah Smith about
-  redistribution of the exact E2006-tfidf and E2006-log1p training and test
-  files, including equivalent reformatted matrices and volatility targets.
-  Ask whether the grant also covers the original filings, extracted and
-  tokenized text, and volatility measurements in the underlying corpus.
-  Record permission and downstream terms for each component. Check whether
-  Chia-Hua Ho and Chih-Jen Lin need to authorize redistribution of the
-  prepared files. If permission covers a public deposit, preserve the
-  permitted artifacts and prioritize E2006-tfidf for the paper.
-  [CMU 10-K Corpus](https://www.cs.cmu.edu/~ark/10K/)
-  [LIBSVM E2006](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html#E2006-tfidf)
-- [x] **Chain fused lasso.** Select the paper's profiles from
-  `geo:gse28112@1` and join probe coordinates from `geo:gpl8736@1`.
-  Join `ossl:icraf-isric-visnir@1` to `ossl:icraf-isric-soillab@1` on
-  `id.layer_local_c` and select layers with measured organic carbon.
-  [GEO GSE28112](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE28112)
-  [OSSL v1.3](https://doi.org/10.5281/zenodo.23815431)
-- [x] **Graph TV.** Register selected SIDD noisy images and reference images.
-  Register the five LargeST California years with matching sensor IDs, graph
-  weights, timestamps, traffic observations, and missingness. Pin the paper's
-  subset from the 2019 edition.
-  [SIDD](https://abdokamel.github.io/sidd/)
-  [LargeST](https://github.com/liuxu77/LargeST)
-- [x] **Hypergraph TV.** Register Walmart Trips as `ahorn:walmart-trips@1`
-  from the versioned AHORN deposit.
-  [Walmart Trips](https://doi.org/10.5281/zenodo.17201931)
-- [x] **Van de Vijver NKI cohort.** Register the expression measurements and
-  outcome metadata as `bioconductor:seventygenedata-van-de-vijver@1`.
-  [Bioconductor](https://bioconductor.org/packages/seventyGeneData)
-- [x] **Wallflower.** Register the full Waving Trees sequence and its evaluation
-  mask as `datamonger:toyama1999-waving-trees@1`.
-  [Zenodo deposit](https://doi.org/10.5281/zenodo.24872847)
-- [x] **AqSolDB fallback.** If the paper needs a substitute for E2006, generate
-  sparse molecular fingerprints from `harvard-dataverse:aqsoldb@1` using the
-  released SMILES and `Solubility` as the response. Record the fingerprint
-  recipe and design dimensions.
-  [AqSolDB](https://doi.org/10.7910/DVN/OVHAW8)
-
 ### LIBSVM
 
 Register these catalog entries under the `libsvm` source. See the
