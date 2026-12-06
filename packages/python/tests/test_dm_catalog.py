@@ -251,6 +251,31 @@ def test_unsupervised_task_counts(catalog_root: Path, name: str) -> None:
     ]
 
 
+def test_array_catalog_renders_component_shapes(catalog_root: Path) -> None:
+    index = json.loads((ROOT / "registry/releases/1.11.0/index.json").read_bytes())
+    name = "toyama1999-waving-trees"
+    index["release"] = "1.2.0"
+    for key in ("datasets", "defaults"):
+        index[key] = [record for record in index[key] if record["name"] == name]
+    write_snapshot(catalog_root, index)
+
+    outputs = dm_catalog.generate(catalog_root)
+    entry = json.loads(outputs[Path("catalog.json")])["datasets"][0]
+    assert entry["modality"] == "array"
+    assert entry["dimensions"][0]["components"] == 4
+    assert "4 components" in outputs[Path("index.md")].decode()
+    page = outputs[Path("datamonger") / name / "1.md"].decode()
+    assert (
+        "| frames | dense\\_array | uint8 | 287 \u00d7 120 \u00d7 160 \u00d7 3 |"
+        in page
+    )
+    assert r"| frame\_ids | vector | int64 | 287 |" in page
+
+
+def test_registry_identifiers_in_prose_render_as_code() -> None:
+    assert dm_catalog._prose("See geo:gse28112@1.") == "See `geo:gse28112@1`."
+
+
 def test_declared_defaults_take_precedence_over_version_sorting(
     catalog_root: Path,
 ) -> None:

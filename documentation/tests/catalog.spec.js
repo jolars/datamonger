@@ -32,7 +32,9 @@ test('combines categorical filters and preserves unknown task metadata', async (
   await page.getByLabel('Task', { exact: true }).selectOption('classification');
   await expect(results(page)).toHaveCount(defaults.filter(entry => entry.source === 'uci' && entry.tasks.includes('classification')).length);
   await page.getByLabel('Task', { exact: true }).selectOption('unspecified');
-  await expect(results(page)).toHaveText(['Wholesale Customers']);
+  const unspecified = defaults.filter(entry => entry.source === 'uci' && !entry.tasks.length);
+  await expect(results(page)).toHaveCount(unspecified.length);
+  await expect(results(page).filter({ hasText: 'Wholesale Customers' })).toBeVisible();
   await expect(table(page)).toContainText('Unknown');
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await page.getByLabel('Representation', { exact: true }).selectOption('sparse');
@@ -71,6 +73,8 @@ test('filters and sorts structure within each data type', async ({ page }) => {
       dimensions: [{ ...dimension, nodes: 10, edges: 20 }] },
     { ...iris, id: 'test:hif@1', title: 'Hypergraph', modality: 'hypergraph',
       dimensions: [{ ...dimension, nodes: 1000, hyperedges: 2000 }] },
+    { ...iris, id: 'test:array@1', title: 'Array dataset', modality: 'array',
+      dimensions: [{ ...dimension, components: 4 }] },
   ];
   await page.route('**/datasets/catalog.json', route => route.fulfill({ json: { ...catalog, datasets } }));
   await openCatalog(page);
@@ -78,6 +82,7 @@ test('filters and sorts structure within each data type', async ({ page }) => {
   const sort = page.getByLabel('Sort by', { exact: true });
   await expect(table(page)).toContainText('150 rows · 5 columns');
   await expect(table(page)).toContainText('100 nodes · 500 edges');
+  await expect(table(page)).toContainText('4 components');
   await expect(sort.locator('option[value="nodes-desc"]')).toBeDisabled();
   await expect(sort.locator('option[value="size-desc"]')).toBeEnabled();
   await expect(page.getByText('Filter by dimensions', { exact: true })).toBeHidden();
@@ -98,9 +103,13 @@ test('filters and sorts structure within each data type', async ({ page }) => {
   await expect(page.getByLabel('Minimum hyperedges', { exact: true })).toBeVisible();
   await expect(results(page)).toHaveText(['Hypergraph']);
   expect(new URL(page.url()).searchParams.has('min_edges')).toBe(false);
+  await type.selectOption('array');
+  await expect(results(page)).toHaveText(['Array dataset']);
+  await page.getByLabel('Minimum components', { exact: true }).fill('5');
+  await expect(results(page)).toHaveCount(0);
   await type.selectOption('');
   await expect(sort).toHaveValue('relevance');
-  await expect(results(page)).toHaveCount(4);
+  await expect(results(page)).toHaveCount(5);
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page).toHaveURL(/\/datasets\/$/);
 

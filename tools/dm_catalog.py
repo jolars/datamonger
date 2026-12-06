@@ -20,11 +20,14 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SELECTOR = Path("packages/cli/assets/selector.json")
 DEFAULT_OUTPUT = Path("documentation/generated/datasets")
 COMPONENT_LIMIT = 30
-CountField = Literal["samples", "columns", "predictors", "nodes", "edges", "hyperedges"]
+CountField = Literal[
+    "samples", "columns", "predictors", "nodes", "edges", "hyperedges", "components"
+]
 STRUCTURE_FIELDS: dict[str, tuple[CountField, ...]] = {
     "tabular": ("samples", "columns", "predictors"),
     "graph": ("nodes", "edges"),
     "hypergraph": ("nodes", "hyperedges"),
+    "array": ("components",),
 }
 DIMENSION_LABELS = {
     "samples": "Rows",
@@ -33,6 +36,7 @@ DIMENSION_LABELS = {
     "nodes": "Nodes",
     "edges": "Edges",
     "hyperedges": "Hyperedges",
+    "components": "Components",
 }
 
 
@@ -46,6 +50,7 @@ class Dimension(TypedDict):
     nodes: NotRequired[int | None]
     edges: NotRequired[int | None]
     hyperedges: NotRequired[int | None]
+    components: NotRequired[int | None]
 
 
 class Entry(TypedDict):
@@ -120,6 +125,17 @@ def dimensions(dataset: Mapping[str, Any]) -> list[Dimension]:
         for component in representation["expect"]["components"]
     }
     modality = dataset["modality"]
+    if modality == "array":
+        return [
+            {
+                "task": None,
+                "type": None,
+                "split": None,
+                "samples": None,
+                "predictors": None,
+                "components": len(components),
+            }
+        ]
     if modality != "tabular":
         counts = {
             "nodes": components.get("nodes/id", {}).get("length"),
@@ -262,8 +278,12 @@ def _link(label: str, url: str, *, local: bool = False) -> str:
 
 
 def _prose(value: object) -> str:
-    """Escape prose without introducing Markdown escapes into URL destinations."""
-    parts = re.split(r"((?:https?://|doi:10\.\d{4,9}/)[^\s<>]+)", str(value))
+    """Render URLs and dataset identifiers safely in registry prose."""
+    parts = re.split(
+        r"((?:https?://|doi:10\.\d{4,9}/)[^\s<>]+"
+        r"|\b[a-z][a-z0-9-]*:[a-zA-Z0-9][a-zA-Z0-9_-]*@[a-zA-Z0-9][a-zA-Z0-9.+_-]*)",
+        str(value),
+    )
     rendered = []
     for index, part in enumerate(parts):
         if index % 2:
@@ -273,7 +293,10 @@ def _prose(value: object) -> str:
                 if url.startswith("doi:")
                 else url
             )
-            rendered.append(_link(url, destination) + _text(part[len(url) :]))
+            if urlsplit(destination).scheme in {"http", "https"}:
+                rendered.append(_link(url, destination) + _text(part[len(url) :]))
+            else:
+                rendered.append(f"`{url}`" + _text(part[len(url) :]))
         else:
             rendered.append(_text(part))
     return "".join(rendered)
@@ -309,6 +332,14 @@ def _size(value: int | None) -> str:
         if value >= scale:
             return f"{value / scale:,.1f} {unit}"
     return f"{value:,} B"
+
+
+def _component_shape(component: Mapping[str, Any]) -> str:
+    if "shape" in component:
+        return " \u00d7 ".join(_count(axis) for axis in component["shape"])
+    if "rows" in component:
+        return f"{component['rows']:,} \u00d7 {component['columns']:,}"
+    return _count(component["length"])
 
 
 def _structure(entry: Entry, field: CountField) -> str:
@@ -490,11 +521,7 @@ def dataset_page(
                         _text(component["name"]),
                         _text(component["kind"]),
                         _text(component["type"]),
-                        (
-                            f"{component['rows']:,} \u00d7 {component['columns']:,}"
-                            if "rows" in component
-                            else _count(component["length"])
-                        ),
+                        _component_shape(component),
                     ]
                     for component in components[:COMPONENT_LIMIT]
                 ],

@@ -14,15 +14,16 @@
     ['metadata-only', 'Metadata only'],
   ]);
   const maxReportAge = 48 * 60 * 60 * 1000;
-  const modalityLabels = { tabular: 'Tabular', graph: 'Graph', hypergraph: 'Hypergraph' };
+  const modalityLabels = { tabular: 'Tabular', graph: 'Graph', hypergraph: 'Hypergraph', array: 'Array' };
   const dimensionLabels = {
     samples: 'Rows', columns: 'Columns', predictors: 'Feature columns',
-    nodes: 'Nodes', edges: 'Edges', hyperedges: 'Hyperedges',
+    nodes: 'Nodes', edges: 'Edges', hyperedges: 'Hyperedges', components: 'Components',
   };
   const dimensionFields = {
     tabular: ['samples', 'columns', 'predictors'],
     graph: ['nodes', 'edges'],
     hypergraph: ['nodes', 'hyperedges'],
+    array: ['components'],
   };
   const modalityOf = entry => entry.modality ?? 'tabular';
   let catalogPromise;
