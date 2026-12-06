@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/jolars/datamonger/compare/datamonger-v0.11.0...datamonger-v0.12.0) (2026-12-06)
+
+### Features
+
+- bundle registry 1.11.0 (#105) ([`515c9d6`](https://github.com/jolars/datamonger/commit/515c9d64a5f4e96a18276695e55fa61d669e74ae))
+- ship CLI man pages and shell completions ([`feb292b`](https://github.com/jolars/datamonger/commit/feb292bcb37548d25c8bb2d180464a54cca823bc))
+
 ## [0.11.0](https://github.com/jolars/datamonger/compare/datamonger-v0.10.0...datamonger-v0.11.0) (2026-12-05)
 
 ### Features
