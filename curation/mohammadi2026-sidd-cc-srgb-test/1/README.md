@@ -1,7 +1,7 @@
 # Preparing SIDD-CC sRGB test blocks
 
-Use the proposed dataset ID `datamonger:mohammadi2026-sidd-cc-srgb-test@1`.
-Download the four files in
+The dataset ID is `datamonger:mohammadi2026-sidd-cc-srgb-test@1`. Download the
+four files in
 [`SRGB/test`](https://huggingface.co/datasets/MhdMohammadi/SIDD-CC/tree/5eb2ab6375d7f99f36b59bb5aacb46af18409412/SRGB/test)
 into a source directory outside the checkout. The conversion script verifies the
 size and SHA-256 of every source file.
@@ -24,3 +24,6 @@ The verified canonical form 2 SHA-256 is
 
 See [RIGHTS.md](RIGHTS.md) for the licensing evidence and
 [DATASET.md](DATASET.md) for the dataset documentation staged as `README.md`.
+The [Zenodo deposit](https://doi.org/10.5281/zenodo.24933427) contains the
+converted arrays, the original scene table, and the MIT license. The [deposit
+receipt](zenodo-record.json) records the verified public file hashes.

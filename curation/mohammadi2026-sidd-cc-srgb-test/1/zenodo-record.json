@@ -1,0 +1,49 @@
+{
+  "dataset_id": "datamonger:mohammadi2026-sidd-cc-srgb-test@1",
+  "id": "24933427",
+  "state": "published",
+  "url": "https://zenodo.org/records/24933427",
+  "doi": "10.5281/zenodo.24933427",
+  "access": {
+    "record": "public",
+    "files": "public",
+    "status": "open"
+  },
+  "rights": [
+    {
+      "id": "mit-license"
+    }
+  ],
+  "files": {
+    "README.md": {
+      "size": 2900,
+      "sha256": "5977f65aa0254b143bbeace7383a4eefd8153115dc9e4c9c1c17996966845051"
+    },
+    "LICENSE.txt": {
+      "size": 1658,
+      "sha256": "27346cf735fb63ad34c1640dc5e726d5568d826c6a24eb728125bc3294fa57c0"
+    },
+    "noisy.npy": {
+      "size": 182452352,
+      "sha256": "17a85df45eb5177dbaf5ddcbbe3a61eb0625156b1fa6b3bdf76f1b1a411ea031"
+    },
+    "reference.npy": {
+      "size": 182452352,
+      "sha256": "0507e29fadedc0d26741dce75f6bc48fd69a4791a234b1ea3a781992d03a8c7a"
+    },
+    "scene_ids.npy": {
+      "size": 360,
+      "sha256": "0538f19ec265529c7932b94c9c848642b2c4e58bb7ffe821bef9373425597d5f"
+    },
+    "block_coordinates.npy": {
+      "size": 1152,
+      "sha256": "05d641a80a842bcc3be9076a4e29e69af2c6e102b59323620fdf036a7d675ddb"
+    },
+    "test_scenes_info.txt": {
+      "size": 660,
+      "sha256": "cccedc4d3fc3858aefe07daec5bf1960e807ef3573070dca0ed2553c7e08863f"
+    }
+  },
+  "public_downloads_verified": true,
+  "verified_at": "2026-12-07"
+}
