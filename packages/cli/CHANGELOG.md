@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.13.0](https://github.com/jolars/datamonger/compare/datamonger-v0.12.0...datamonger-v0.13.0) (2026-12-07)
+
+### Features
+
+- bundle registry 1.12.0 (#108) ([`48cd0d9`](https://github.com/jolars/datamonger/commit/48cd0d997027961ecb3830efef3ea0cba43ffe68))
+
 ## [0.12.0](https://github.com/jolars/datamonger/compare/datamonger-v0.11.0...datamonger-v0.12.0) (2026-12-06)
 
 ### Features
