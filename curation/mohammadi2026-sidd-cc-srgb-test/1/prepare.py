@@ -102,8 +102,14 @@ def prepare(source_dir: Path, output: Path) -> None:
 
     shutil.copyfile(scene_info, output / scene_info.name)
     shutil.copyfile(HERE / "DATASET.md", output / "README.md")
+    shutil.copyfile(HERE / "LICENSE.txt", output / "LICENSE.txt")
     print(f"Canonical SHA-256 {decoded.canonical_digest}")
-    for path in [*paths, output / scene_info.name, output / "README.md"]:
+    for path in [
+        *paths,
+        output / scene_info.name,
+        output / "README.md",
+        output / "LICENSE.txt",
+    ]:
         print(f"{sha256(path)}  {path.name}")
 
 

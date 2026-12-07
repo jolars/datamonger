@@ -32,7 +32,8 @@ release](https://huggingface.co/datasets/MhdMohammadi/SIDD-CC/tree/5eb2ab6375d7f
 The [SIDD-CC dataset
 card](https://huggingface.co/datasets/MhdMohammadi/SIDD-CC#licensing-and-attribution)
 applies the original [SIDD terms of
-use](https://abdokamel.github.io/sidd/#license).
+use](https://abdokamel.github.io/sidd/#license). The data are distributed under
+the MIT License. See `LICENSE.txt` for the license text and attribution.
 
 Cite both papers:
 

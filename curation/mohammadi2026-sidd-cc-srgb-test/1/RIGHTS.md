@@ -10,7 +10,7 @@ explicitly applies MIT to the dataset. The [MIT
 license](https://opensource.org/license/mit) permits redistribution and requires
 retaining the copyright and permission notices.
 
-Confirm the redistribution terms and the copyright notice for the corrected
-files with the SIDD-CC authors before a public deposit. The prepared files
-retain the original dataset and SIDD-CC citations and link to both license
-statements.
+The linked original license supplies the terms for the corrected release. The
+pinned release has no separate copyright notice. The deposit includes the MIT
+permission text, both source attributions, and both license links in
+[`LICENSE.txt`](LICENSE.txt).
