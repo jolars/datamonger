@@ -145,8 +145,8 @@ digest, and retrieval URL. See the package guides for registry selection and
 offline workflows.
 
 <!-- bundled-registry:start -->
-All four clients bundle the stable `1.11.0` snapshot. Its selector is
-[`registry/releases/1.11.0/selector.json`](registry/releases/1.11.0/selector.json).
+All four clients bundle the stable `1.12.0` snapshot. Its selector is
+[`registry/releases/1.12.0/selector.json`](registry/releases/1.12.0/selector.json).
 <!-- bundled-registry:end -->
 
 Only the registry index is bundled; dataset files are downloaded separately.
