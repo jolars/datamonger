@@ -1,9 +1,9 @@
 .bundled_registry <- .new_registry(
-  release = "1.11.0",
-  index_sha256 = "4b47cc0e1387905dff4dd8f514acb85a25a587689c35cbb077a9a8319c4f57af",
+  release = "1.12.0",
+  index_sha256 = "fdfc328626032b818ae51d7aaaeaa8e45f1c46a6172bbe086aedf8f97697bfaf",
   index_url = paste0(
     "https://github.com/jolars/datamonger/releases/download/",
-    "registry-v1.11.0/index.json"
+    "registry-v1.12.0/index.json"
   )
 )
 
