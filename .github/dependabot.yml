@@ -2,6 +2,7 @@ version: 2
 
 updates:
   - package-ecosystem: github-actions
+    open-pull-requests-limit: 0
     directory: /
     # Cargo-dist must generate this workflow with matching action versions.
     exclude-paths:
@@ -16,6 +17,7 @@ updates:
           - "*"
 
   - package-ecosystem: cargo
+    open-pull-requests-limit: 0
     directory: /
     exclude-paths:
       - packages/r/src/rust/**
@@ -34,6 +36,7 @@ updates:
           - patch
 
   - package-ecosystem: uv
+    open-pull-requests-limit: 0
     directory: /packages/python
     schedule:
       interval: weekly
@@ -48,6 +51,7 @@ updates:
           - patch
 
   - package-ecosystem: npm
+    open-pull-requests-limit: 0
     directory: /documentation
     schedule:
       interval: weekly

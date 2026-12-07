@@ -1,0 +1,63 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "schedule:weekly"],
+  "ignorePresets": [":semanticPrefixFixDepsChoreOthers"],
+  "enabledManagers": ["cargo", "github-actions", "npm", "pep621"],
+  "includePaths": [
+    ".github/**",
+    "Cargo.toml",
+    "crates/*/Cargo.toml",
+    "packages/cli/Cargo.toml",
+    "packages/python/Cargo.toml",
+    "documentation/package.json",
+    "packages/python/pyproject.toml"
+  ],
+  "ignorePaths": [".github/workflows/datamonger-v-release.yml"],
+  "platformAutomerge": false,
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "rebaseWhen": "automerging",
+  "prConcurrentLimit": 3,
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "vulnerabilityAlerts": {
+    "enabled": false
+  },
+  "packageRules": [
+    {
+      "matchManagers": ["github-actions"],
+      "semanticCommitType": "ci"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchIsBreaking": false,
+      "groupName": "GitHub Actions dependencies"
+    },
+    {
+      "matchManagers": ["cargo"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchIsBreaking": false,
+      "groupName": "Cargo dependencies"
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchIsBreaking": false,
+      "groupName": "npm dependencies"
+    },
+    {
+      "matchManagers": ["pep621"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchIsBreaking": false,
+      "groupName": "Python dependencies"
+    },
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchIsBreaking": false,
+      "automerge": true,
+      "assignees": ["jolars"],
+      "assignAutomerge": false
+    }
+  ]
+}
