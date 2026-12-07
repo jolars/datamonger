@@ -1,0 +1,181 @@
+schema_version: 13
+source: datamonger
+name: mohammadi2026-sidd-cc-srgb-test
+version: '1'
+title: SIDD-CC sRGB test blocks
+description: 928 noisy and clean RGB block pairs for smartphone image denoising, with 32 blocks
+  of 256 by 256 pixels per capture instance and color-corrected reference images. Preserves
+  the published test order and block coordinates.
+modality: array
+provenance:
+  provider: Datamonger, derived from the authors’ SIDD-CC release
+  upstream_name: SIDD-CC
+  upstream_version: 5eb2ab6375d7f99f36b59bb5aacb46af18409412
+  landing_page: https://mhdmohammadi.github.io/SIDD-CC/
+  authors:
+  - Mohammadi, Mohammad
+  - Honari, Sina
+  - Tsogkas, Stavros
+  - Aumentado-Armstrong, Tristan
+  - Brown, Michael S.
+  - Mohomed, Iqbal
+  - Derpanis, Konstantinos G.
+  - Levinshtein, Alex
+  - Gilitschenski, Igor
+  citations:
+  - citation: 'Mohammadi et al. (2026). Why Low-Light Cameras Go Color Blind: Removing Color
+      Bias in Raw Denoising. https://doi.org/10.48550/arXiv.2607.11090'
+    role: paper
+  - citation: Abdelhamed, Lin, and Brown (2018). A High-Quality Denoising Dataset for Smartphone
+      Cameras. https://openaccess.thecvf.com/content_cvpr_2018/html/Abdelhamed_A_High-Quality_Denoising_CVPR_2018_paper.html
+    role: paper
+  - citation: SIDD-CC sRGB test blocks (NumPy), version 1. https://doi.org/10.5281/zenodo.24933427
+    role: dataset
+  retrieved_at: '2026-12-07'
+license:
+  status: known
+  identifier: MIT
+  url: https://opensource.org/license/mit
+  evidence: The SIDD-CC dataset card applies the original SIDD terms to the corrected dataset.
+    The original SIDD site identifies the dataset license as MIT. The deposit includes the
+    permission text and both source attributions. See curation/mohammadi2026-sidd-cc-srgb-test/1/RIGHTS.md.
+  reviewed_by: Codex (automated source and deposit verification)
+  reviewed_at: '2026-12-07'
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://huggingface.co/datasets/MhdMohammadi/SIDD-CC/tree/5eb2ab6375d7f99f36b59bb5aacb46af18409412/SRGB/test
+    - https://doi.org/10.48550/arXiv.2607.11090
+    steps:
+    - kind: other
+      description: Re-estimate reference images from the original DNG bursts to correct color
+        bias, render sRGB images, and extract 32 fixed-size blocks from each of the 29 test
+        capture instances.
+  datamonger:
+    status: documented
+    evidence:
+    - curation/mohammadi2026-sidd-cc-srgb-test/1/DATASET.md
+    - curation/mohammadi2026-sidd-cc-srgb-test/1/prepare.py
+    steps:
+    - kind: format-conversion
+      description: Write the noisy and reference MATLAB arrays as NumPy arrays without changing
+        pixel values or order. Include numeric capture instance IDs and the original one-based
+        block coordinates.
+artifacts:
+- name: noisy
+  format: npy
+  compression: none
+  size: 182452352
+  sha256: 17a85df45eb5177dbaf5ddcbbe3a61eb0625156b1fa6b3bdf76f1b1a411ea031
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/api/records/24933427/files/noisy.npy/content
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.24933427
+    evidence: All seven files in the version-specific Zenodo deposit matched the staged SHA-256
+      digests on anonymous download. See curation/mohammadi2026-sidd-cc-srgb-test/1/zenodo-record.json.
+    reviewed_by: Codex (automated source and deposit verification)
+    reviewed_at: '2026-12-07'
+- name: reference
+  format: npy
+  compression: none
+  size: 182452352
+  sha256: 0507e29fadedc0d26741dce75f6bc48fd69a4791a234b1ea3a781992d03a8c7a
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/api/records/24933427/files/reference.npy/content
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.24933427
+    evidence: All seven files in the version-specific Zenodo deposit matched the staged SHA-256
+      digests on anonymous download. See curation/mohammadi2026-sidd-cc-srgb-test/1/zenodo-record.json.
+    reviewed_by: Codex (automated source and deposit verification)
+    reviewed_at: '2026-12-07'
+- name: scene_ids
+  format: npy
+  compression: none
+  size: 360
+  sha256: 0538f19ec265529c7932b94c9c848642b2c4e58bb7ffe821bef9373425597d5f
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/api/records/24933427/files/scene_ids.npy/content
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.24933427
+    evidence: All seven files in the version-specific Zenodo deposit matched the staged SHA-256
+      digests on anonymous download. See curation/mohammadi2026-sidd-cc-srgb-test/1/zenodo-record.json.
+    reviewed_by: Codex (automated source and deposit verification)
+    reviewed_at: '2026-12-07'
+- name: block_coordinates
+  format: npy
+  compression: none
+  size: 1152
+  sha256: 05d641a80a842bcc3be9076a4e29e69af2c6e102b59323620fdf036a7d675ddb
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/api/records/24933427/files/block_coordinates.npy/content
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.24933427
+    evidence: All seven files in the version-specific Zenodo deposit matched the staged SHA-256
+      digests on anonymous download. See curation/mohammadi2026-sidd-cc-srgb-test/1/zenodo-record.json.
+    reviewed_by: Codex (automated source and deposit verification)
+    reviewed_at: '2026-12-07'
+representation:
+  decoder: npy
+  decoder_version: 1
+  inputs:
+    noisy: noisy
+    reference: reference
+    scene_ids: scene_ids
+    block_coordinates: block_coordinates
+  options:
+    components:
+    - noisy
+    - reference
+    - scene_ids
+    - block_coordinates
+  expect:
+    components:
+    - name: noisy
+      kind: dense_array
+      type: uint8
+      shape:
+      - 29
+      - 32
+      - 256
+      - 256
+      - 3
+    - name: reference
+      kind: dense_array
+      type: uint8
+      shape:
+      - 29
+      - 32
+      - 256
+      - 256
+      - 3
+    - name: scene_ids
+      kind: vector
+      type: int64
+      length: 29
+    - name: block_coordinates
+      kind: dense_matrix
+      type: int64
+      rows: 32
+      columns: 4
+    verification:
+    - canonical_form: 2
+      algorithm: sha256
+      digest: 9fc11e50d1ed48bc824b5cf3a3934c9db4ba37f7eb00cbb50acf0ecf3d6d0a12
+tasks:
+- name: denoising
+  type: regression
+  features: noisy
+  target: reference

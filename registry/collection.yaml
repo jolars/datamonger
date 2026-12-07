@@ -38,6 +38,8 @@ datasets:
       versions: ["1"]
     liu2023-california-2021:
       versions: ["1"]
+    mohammadi2026-sidd-cc-srgb-test:
+      versions: ["1"]
     nash1994:
       versions: ["1"]
     rhee2006:
