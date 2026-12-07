@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.0](https://github.com/jolars/datamonger/compare/datamonger-python-v0.6.0...datamonger-python-v0.7.0) (2026-12-07)
+
+### Features
+
+- bundle registry 1.12.0 (#108) ([`48cd0d9`](https://github.com/jolars/datamonger/commit/48cd0d997027961ecb3830efef3ea0cba43ffe68))
+
 ## [0.6.0](https://github.com/jolars/datamonger/compare/datamonger-python-v0.5.0...datamonger-python-v0.6.0) (2026-12-06)
 
 ### Features
