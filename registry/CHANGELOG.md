@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.12.0](https://github.com/jolars/datamonger/compare/registry-v1.11.0...registry-v1.12.0) (2026-12-07)
+
+### Features
+
+- **registry:** register SIDD-CC sRGB test blocks ([`b010eb7`](https://github.com/jolars/datamonger/commit/b010eb7d18747da76c794a2f6884edcbc3c5e17b))
+
 ## [1.11.0](https://github.com/jolars/datamonger/compare/registry-v1.10.0...registry-v1.11.0) (2026-12-05)
 
 ### Features
