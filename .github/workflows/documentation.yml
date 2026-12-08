@@ -40,7 +40,7 @@ jobs:
           version: latest
       - uses: dtolnay/rust-toolchain@stable
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           python-version: "3.11"
@@ -52,7 +52,7 @@ jobs:
           uv pip install --python packages/python/.venv/bin/python sphinx
       - uses: julia-actions/setup-julia@v3
         with:
-          version: "1.12"
+          version: "1.13"
       - name: Build the Julia native library
         run: julia tools/dm_julia_core.jl
       - name: Prepare the Julia client

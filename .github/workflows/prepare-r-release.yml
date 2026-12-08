@@ -42,7 +42,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: "1.82.0"
+          toolchain: "1.100.1"
 
       - name: Check vendored Rust sources
         run: python tools/dm_rust_sources.py --check
