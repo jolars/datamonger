@@ -12,10 +12,8 @@
     "packages/python/pyproject.toml"
   ],
   "ignorePaths": [".github/workflows/datamonger-v-release.yml"],
-  "platformAutomerge": true,
   "automergeType": "pr",
   "automergeStrategy": "squash",
-  "rebaseWhen": "conflicted",
   "semanticCommits": "enabled",
   "vulnerabilityAlerts": {
     "enabled": true
