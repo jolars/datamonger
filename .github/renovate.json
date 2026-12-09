@@ -37,6 +37,13 @@
       "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
       "matchPackageNames": ["clap", "clap_lex", "criterion"],
       "enabled": false
+    },
+    {
+      "description": "Keep hdf5-reader on the Rust 1.82-compatible release line",
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
+      "matchPackageNames": ["hdf5-reader"],
+      "allowedVersions": "<0.13.0"
     }
   ]
 }
