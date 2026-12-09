@@ -312,8 +312,6 @@ fn stage_publishes_shared_objects_and_fetch_prefers_the_store() {
     assert!(!dir.path().join("moved/.leases").exists());
     #[cfg(unix)]
     {
-        use std::ffi::OsStr;
-        use std::os::unix::ffi::OsStrExt;
         use std::os::unix::fs::PermissionsExt;
 
         let moved = dir.path().join("moved");
@@ -321,7 +319,15 @@ fn stage_publishes_shared_objects_and_fetch_prefers_the_store() {
         let result = run();
         fs::set_permissions(&moved, fs::Permissions::from_mode(0o700)).unwrap();
         assert_eq!(report(result)["dataset_id"], graph);
+    }
 
+    // macOS rejects filenames containing invalid UTF-8.
+    #[cfg(all(unix, not(target_vendor = "apple")))]
+    {
+        use std::ffi::OsStr;
+        use std::os::unix::ffi::OsStrExt;
+
+        let moved = dir.path().join("moved");
         let non_utf8 = dir.path().join(OsStr::from_bytes(b"store-\xff"));
         fs::rename(&moved, &non_utf8).unwrap();
         let result = fixture_command(dir.path(), &fetch_args[1..])
