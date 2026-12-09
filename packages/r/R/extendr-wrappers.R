@@ -45,4 +45,6 @@ dm_http_gzip <- function(bytes) .Call(wrap__dm_http_gzip, bytes)
 
 dm_parse_binary64 <- function(value) .Call(wrap__dm_parse_binary64, value)
 
+dm_store_file_status <- function(path) .Call(wrap__dm_store_file_status, path)
+
 # nolint end

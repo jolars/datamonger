@@ -870,6 +870,17 @@ fn dm_validate_rdata_v1(options: &str) -> List {
     envelope(result)
 }
 
+#[extendr]
+fn dm_store_file_status(path: &str) -> String {
+    match std::fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.is_file() => String::from("file"),
+        Ok(metadata) if metadata.is_dir() => String::from("directory"),
+        Ok(_) => String::from("unsupported file type"),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::from("missing"),
+        Err(error) => format!("cannot inspect file: {error}"),
+    }
+}
+
 extendr_module! {
     mod datamonger;
     fn dm_decode;
@@ -892,4 +903,5 @@ extendr_module! {
     fn dm_canonical;
     fn dm_http_gzip;
     fn dm_parse_binary64;
+    fn dm_store_file_status;
 }

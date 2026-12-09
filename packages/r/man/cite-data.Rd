@@ -12,7 +12,8 @@ cite_data(
   cache_dir = NULL,
   offline = FALSE,
   include_all = FALSE,
-  format = "text"
+  format = "text",
+  store_dir = NULL
 )
 }
 \arguments{
@@ -29,12 +30,14 @@ omitted version selects the registry default.}
 \item{cache_dir}{An explicit cache directory, or \code{NULL} for the platform
 default.}
 
-\item{offline}{Whether to use only bundled or verified cached registry bytes.}
+\item{offline}{Whether to use only local registry bytes.}
 
 \item{include_all}{Whether to include every reference regardless of
 recommendation.}
 
 \item{format}{Either \code{"text"} or \code{"records"}.}
+
+\item{store_dir}{A portable artifact store. Defaults to \code{DATAMONGER_STORE}.}
 }
 \value{
 A character string with role labels, notes, and upstream instructions, or a

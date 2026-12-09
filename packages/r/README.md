@@ -116,6 +116,49 @@ flowers <- fetch_data("uci:iris@1", cache_dir = "data-cache")
 cache_info(cache_dir = "data-cache")
 ```
 
+## Portable artifact stores
+
+Pin your registry in `.datamonger/selector.json`. On a connected machine, stage
+the dataset versions your experiment uses into a directory you control.
+
+```r
+stage_data(
+  c("uci:iris@1", "libsvm:dna_scale@1"),
+  into = "/project/benchmark-data"
+)
+```
+
+`stage_data()` saves the exact registry index and the raw inputs used by
+`fetch_data()`. It reuses existing verified files, including those in the
+private R cache. To stage raw artifacts by name, supply one dataset version and
+use the `artifacts` argument.
+
+```r
+iris <- fetch_data(
+  "uci:iris@1",
+  store_dir = "/project/benchmark-data",
+  offline = TRUE
+)
+```
+
+Set `DATAMONGER_STORE` to use the same directory across calls. An explicit
+`store_dir` takes precedence. The store can be read-only. Missing objects can
+come from the private cache or, when networking is enabled, the usual download
+locations.
+
+For an [Apptainer image](../cli/README.md#apptainer), stage just the
+experiment's inputs into a fresh directory, then include it and the project
+selector in the image.
+
+```r
+stage_data(
+  "uci:iris@1",
+  into = "image-data",
+  store_dir = "/project/benchmark-data",
+  offline = TRUE
+)
+```
+
 ## Learn more
 
 See the [getting started vignette](vignettes/introduction.Rmd) for more

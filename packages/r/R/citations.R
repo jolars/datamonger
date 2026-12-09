@@ -78,7 +78,8 @@
 #' @param registry A strong selector, or `NULL` for the active selector.
 #' @param cache_dir An explicit cache directory, or `NULL` for the platform
 #'   default.
-#' @param offline Whether to use only bundled or verified cached registry bytes.
+#' @param offline Whether to use only local registry bytes.
+#' @param store_dir A portable artifact store. Defaults to `DATAMONGER_STORE`.
 #' @param include_all Whether to include every reference regardless of
 #'   recommendation.
 #' @param format Either `"text"` or `"records"`.
@@ -120,7 +121,8 @@ cite_data <- function(
   cache_dir = NULL,
   offline = FALSE,
   include_all = FALSE,
-  format = "text"
+  format = "text",
+  store_dir = NULL
 ) {
   if (!.is_scalar_logical(include_all)) {
     stop("include_all must be TRUE or FALSE", call. = FALSE)
@@ -133,7 +135,7 @@ cite_data <- function(
   ) {
     stop("format must be 'text' or 'records'", call. = FALSE)
   }
-  info <- data_info(name, source, version, registry, cache_dir, offline)
+  info <- data_info(name, source, version, registry, cache_dir, offline, store_dir)
   records <- info$citations
   known <- any(vapply(
     records,

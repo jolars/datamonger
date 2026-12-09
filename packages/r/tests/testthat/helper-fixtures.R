@@ -1,3 +1,5 @@
+Sys.unsetenv("DATAMONGER_STORE")
+
 fixture_path <- function(...) {
   testthat::test_path("fixtures", ...)
 }

@@ -15,7 +15,8 @@ fetch_data(
   cache_dir = NULL,
   offline = FALSE,
   verify_decoded = TRUE,
-  return_info = FALSE
+  return_info = FALSE,
+  store_dir = NULL
 )
 
 fetch_artifact(
@@ -25,7 +26,8 @@ fetch_artifact(
   artifact = NULL,
   registry = NULL,
   cache_dir = NULL,
-  offline = FALSE
+  offline = FALSE,
+  store_dir = NULL
 )
 
 data_info(
@@ -34,10 +36,11 @@ data_info(
   version = NULL,
   registry = NULL,
   cache_dir = NULL,
-  offline = FALSE
+  offline = FALSE,
+  store_dir = NULL
 )
 
-list_data(registry = NULL, cache_dir = NULL, offline = FALSE)
+list_data(registry = NULL, cache_dir = NULL, offline = FALSE, store_dir = NULL)
 }
 \arguments{
 \item{name}{A dataset reference in \code{source:name} or \code{source:name@version}
@@ -59,6 +62,9 @@ the registry default.}
 
 \item{return_info}{Whether to return reproducibility metadata with the data.}
 
+\item{store_dir}{A portable artifact store to check before the cache.
+Defaults to the value of \code{DATAMONGER_STORE} when set.}
+
 \item{artifact}{An artifact name. It may be omitted for a single-artifact
 dataset.}
 }
@@ -71,10 +77,10 @@ NumPy and HDF5 recipes return a named list of native arrays or vectors.
 Byte arrays use raw values, and signed 64-bit arrays use the exact
 \code{datamonger_int64} type. With \code{return_info = TRUE}, the function returns a
 \code{datamonger_fetch_result}.
-\code{fetch_artifact()} returns a cache path. Metadata functions return one or a
-list of \code{datamonger_data_info} records. Sparse features use a row-compressed
-\code{Matrix}, or an exact \code{datamonger_csr_matrix} when a declared dimension
-exceeds the \code{Matrix} integer limit.
+\code{fetch_artifact()} returns the path to the verified artifact. Metadata
+functions return one or a list of \code{datamonger_data_info} records. Sparse
+features use a row-compressed \code{Matrix} or an exact \code{datamonger_csr_matrix}
+when a declared dimension exceeds the \code{Matrix} integer limit.
 }
 \description{
 Resolve a dataset within one strongly selected registry. Artifact size and

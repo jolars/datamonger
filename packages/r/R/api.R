@@ -139,7 +139,7 @@
   )
 }
 
-.retrieve_artifact <- function(artifact, cache_dir, offline) {
+.artifact_request <- function(artifact) {
   urls <- .artifact_locations(artifact)
   digest <- .require_string(artifact$sha256, "artifact SHA-256")
 
@@ -147,16 +147,35 @@
     .abort_category("unsupported-registry", "artifact SHA-256 is invalid")
   }
 
-  .retrieve_cached_object(
-    cache_dir = cache_dir,
-    namespace = "objects",
+  list(
     digest = digest,
     size = .require_integer(artifact$size, "artifact size"),
-    urls = urls,
-    offline = offline,
-    integrity_class = "datamonger_artifact_integrity",
-    offline_class = "datamonger_artifact_offline",
-    retrieval_class = "datamonger_retrieval_exhausted"
+    urls = urls
+  )
+}
+
+.retrieve_artifact <- function(artifact, cache_dir, offline, store_root = NULL) {
+  .retrieve_artifact_object(.artifact_request(artifact), cache_dir, offline, store_root)
+}
+
+.retrieve_artifact_object <- function(request, cache_dir, offline, store_root) {
+  stored <- .store_artifact(store_root, request$digest, request$size)
+  if (!is.null(stored$value)) {
+    return(list(path = stored$value, lease = NULL))
+  }
+  .store_fallback(
+    stored$reason,
+    .retrieve_cached_object(
+      cache_dir = cache_dir,
+      namespace = "objects",
+      digest = request$digest,
+      size = request$size,
+      urls = request$urls,
+      offline = offline,
+      integrity_class = "datamonger_artifact_integrity",
+      offline_class = "datamonger_artifact_offline",
+      retrieval_class = "datamonger_retrieval_exhausted"
+    )
   )
 }
 
@@ -169,20 +188,22 @@ fetch_artifact <- function(
   artifact = NULL,
   registry = NULL,
   cache_dir = NULL,
-  offline = FALSE
+  offline = FALSE,
+  store_dir = NULL
 ) {
   reference <- .parse_dataset_reference(name, source, version)
   source <- reference$source
   name <- reference$name
   version <- reference$version
-  cache_dir <- .selected_cache_dir(cache_dir)
   registry <- .selected_registry(registry)
-  index <- .load_registry(registry, cache_dir, offline)
+  store_root <- .selected_store(store_dir)
+  index <- .load_registry(registry, cache_dir, offline, store_root)
   dataset <- .resolve_dataset(index, source, name, version)
   leased <- .retrieve_artifact(
     .select_artifact(dataset, artifact),
     cache_dir,
-    offline
+    offline,
+    store_root
   )
 
   .release_lock(leased$lease)
@@ -246,25 +267,31 @@ data_info <- function(
   version = NULL,
   registry = NULL,
   cache_dir = NULL,
-  offline = FALSE
+  offline = FALSE,
+  store_dir = NULL
 ) {
   reference <- .parse_dataset_reference(name, source, version)
   source <- reference$source
   name <- reference$name
   version <- reference$version
-  cache_dir <- .selected_cache_dir(cache_dir)
   registry <- .selected_registry(registry)
-  index <- .load_registry(registry, cache_dir, offline)
+  store_root <- .selected_store(store_dir)
+  index <- .load_registry(registry, cache_dir, offline, store_root)
 
   .data_info(.resolve_dataset(index, source, name, version), registry)
 }
 
 #' @rdname data
 #' @export
-list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
-  cache_dir <- .selected_cache_dir(cache_dir)
+list_data <- function(
+  registry = NULL,
+  cache_dir = NULL,
+  offline = FALSE,
+  store_dir = NULL
+) {
   registry <- .selected_registry(registry)
-  index <- .load_registry(registry, cache_dir, offline)
+  store_root <- .selected_store(store_dir)
+  index <- .load_registry(registry, cache_dir, offline, store_root)
 
   lapply(index$datasets, function(dataset) {
     source <- .require_string(dataset$source, "dataset source")
@@ -644,6 +671,8 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
 #'   dataset.
 #' @param registry A strong selector, or `NULL` for the active selector.
 #' @param cache_dir An explicit cache path, or `NULL` for the platform default.
+#' @param store_dir A portable artifact store to check before the cache.
+#'   Defaults to the value of `DATAMONGER_STORE` when set.
 #' @param offline Whether to forbid all network access.
 #' @param verify_decoded Whether to verify expected shape and canonical digest.
 #' @param return_info Whether to return reproducibility metadata with the data.
@@ -684,10 +713,10 @@ list_data <- function(registry = NULL, cache_dir = NULL, offline = FALSE) {
 #' Byte arrays use raw values, and signed 64-bit arrays use the exact
 #' `datamonger_int64` type. With `return_info = TRUE`, the function returns a
 #' `datamonger_fetch_result`.
-#' `fetch_artifact()` returns a cache path. Metadata functions return one or a
-#' list of `datamonger_data_info` records. Sparse features use a row-compressed
-#' `Matrix`, or an exact `datamonger_csr_matrix` when a declared dimension
-#' exceeds the `Matrix` integer limit.
+#' `fetch_artifact()` returns the path to the verified artifact. Metadata
+#' functions return one or a list of `datamonger_data_info` records. Sparse
+#' features use a row-compressed `Matrix` or an exact `datamonger_csr_matrix`
+#' when a declared dimension exceeds the `Matrix` integer limit.
 #'
 #' @examples
 #' cache <- tempfile("datamonger-cache-")
@@ -714,7 +743,8 @@ fetch_data <- function(
   cache_dir = NULL,
   offline = FALSE,
   verify_decoded = TRUE,
-  return_info = FALSE
+  return_info = FALSE,
+  store_dir = NULL
 ) {
   reference <- .parse_dataset_reference(name, source, version)
   source <- reference$source
@@ -728,9 +758,9 @@ fetch_data <- function(
     }
   }
 
-  cache_dir <- .selected_cache_dir(cache_dir)
   registry <- .selected_registry(registry)
-  index <- .load_registry(registry, cache_dir, offline)
+  store_root <- .selected_store(store_dir)
+  index <- .load_registry(registry, cache_dir, offline, store_root)
   dataset <- .resolve_dataset(index, source, name, version)
   citation_metadata <- .citation_metadata(dataset)
   preprocessing <- .preprocessing_metadata(dataset)
@@ -751,7 +781,8 @@ fetch_data <- function(
     leased[[length(leased) + 1L]] <- .retrieve_artifact(
       artifact,
       cache_dir,
-      offline
+      offline,
+      store_root
     )
   }
   paths <- vapply(leased, `[[`, character(1), "path")

@@ -398,6 +398,7 @@
   offline_class,
   retrieval_class
 ) {
+  cache_dir <- .selected_cache_dir(cache_dir)
   target <- .cache_path(cache_dir, namespace, digest)
   lease <- .acquire_lock(
     .lease_path(cache_dir, namespace, digest),

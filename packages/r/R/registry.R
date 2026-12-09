@@ -282,9 +282,19 @@ active_registry <- function(project_dir = getwd()) {
     identical(registry$index_sha256, .bundled_registry$index_sha256)
 }
 
-.load_registry <- function(registry, cache_dir, offline = FALSE) {
+.registry_bytes <- function(registry, cache_dir, offline, store_root) {
   .validate_registry(registry)
+  stored <- .store_index(store_root, registry$index_sha256)
+  if (!is.null(stored$value)) {
+    return(stored$value)
+  }
+  .store_fallback(
+    stored$reason,
+    .local_or_remote_registry_bytes(registry, cache_dir, offline)
+  )
+}
 
+.local_or_remote_registry_bytes <- function(registry, cache_dir, offline) {
   if (.is_bundled_registry(registry)) {
     contents <- .bundled_registry_bytes()
     actual <- .sha256_raw(contents)
@@ -315,6 +325,17 @@ active_registry <- function(project_dir = getwd()) {
     contents <- .read_raw(leased$path, "datamonger_registry")
   }
 
+  contents
+}
+
+.load_registry <- function(registry, cache_dir, offline = FALSE, store_root = NULL) {
+  .parse_registry_index(
+    .registry_bytes(registry, cache_dir, offline, store_root),
+    registry
+  )
+}
+
+.parse_registry_index <- function(contents, registry) {
   index <- .parse_json_raw(contents, "verified registry index")
   .require_object(index, "registry index")
 
