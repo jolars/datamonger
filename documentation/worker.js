@@ -1,5 +1,8 @@
 const repository = "jolars/datamonger";
-const installer = "datamonger-installer.sh";
+const installers = new Map([
+  ["/install", "datamonger-installer.sh"],
+  ["/install.ps1", "datamonger-installer.ps1"],
+]);
 const stableCliTag = /^datamonger-v\d+\.\d+\.\d+$/;
 const availabilityPath = "/datasets/availability.json";
 const availabilityUrl =
@@ -32,7 +35,8 @@ async function datasetAvailability(method) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
-    if (path !== "/install" && path !== availabilityPath) {
+    const installer = installers.get(path);
+    if (!installer && path !== availabilityPath) {
       return env.ASSETS.fetch(request);
     }
 

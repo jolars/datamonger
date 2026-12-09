@@ -47,10 +47,17 @@ Pkg.add("Datamonger")
 
 ### CLI
 
-Install the prebuilt CLI on supported Linux and macOS systems:
+On Linux and macOS, install the prebuilt CLI with:
 
 ```sh
 curl --proto '=https' --tlsv1.2 -LsSf https://datamonger.dev/install | sh
+```
+
+On Windows x64 or ARM64, install from PowerShell and open a new terminal to
+use `datamonger`:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://datamonger.dev/install.ps1 | iex"
 ```
 
 Download a prebuilt binary from [GitHub

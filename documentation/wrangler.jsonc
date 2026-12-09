@@ -7,7 +7,7 @@
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",
-    "run_worker_first": ["/install", "/datasets/availability.json"]
+    "run_worker_first": ["/install", "/install.ps1", "/datasets/availability.json"]
   },
   "routes": [
     {

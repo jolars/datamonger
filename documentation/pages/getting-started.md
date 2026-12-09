@@ -65,10 +65,17 @@ See the [Julia API reference](../package-pages/julia/index.md) or follow the
 
 ## Command line
 
-Install the prebuilt CLI on supported Linux and macOS systems.
+On Linux and macOS, install the prebuilt CLI with the shell installer.
 
 ```sh
 curl --proto '=https' --tlsv1.2 -LsSf https://datamonger.dev/install | sh
+```
+
+On Windows x64 or ARM64, run the PowerShell installer, then open a new terminal
+to use `datamonger`.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://datamonger.dev/install.ps1 | iex"
 ```
 
 You can also download a binary from [GitHub
