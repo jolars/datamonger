@@ -667,8 +667,6 @@ name = "datamonger-core"
 version = "0.7.0"
 dependencies = [
  "bzip2",
- "clap",
- "clap_lex",
  "codepage-437",
  "crc32fast",
  "criterion",

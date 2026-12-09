@@ -32,13 +32,6 @@
       "groupName": "Python dependencies"
     },
     {
-      "description": "Preserve Criterion and its argument parser pins for Rust 1.82",
-      "matchManagers": ["cargo"],
-      "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
-      "matchPackageNames": ["clap", "clap_lex", "criterion"],
-      "enabled": false
-    },
-    {
       "description": "Keep hdf5-reader on the Rust 1.82-compatible release line",
       "matchManagers": ["cargo"],
       "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
