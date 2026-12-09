@@ -290,14 +290,43 @@ active objects. Lease recovery must distinguish a live owner from a stale record
 after process or host failure. Client-specific paths and primitives may differ,
 but these observable guarantees may not.
 
-Offline retrieval uses verified cached indexes and artifacts only. It must not
-silently select a different release or dataset version. Cache eviction is
+Offline retrieval uses bundled indexes and verified local objects only, with the
+same registry and dataset versions as online retrieval. Cache eviction is
 manual, never automatic, and must report which objects were skipped because they
 were active.
 
 Decoded verification is enabled by default after retrieval and decoding. A
 caller may explicitly disable only decoded verification; returned metadata must
 then label the result as artifact-verified rather than decoded-verified.
+
+### Portable artifact stores
+
+An artifact store is a directory that can be shared by clients. Its paths are
+relative to the configured store root.
+
+  | Content                    | Path                                 |
+  | -------------------------- | ------------------------------------ |
+  | Exact registry index bytes | `store-v1/indexes/sha256/<digest>`   |
+  | Registered artifact bytes  | `store-v1/artifacts/sha256/<digest>` |
+
+Use the lowercase SHA-256 digest for each filename. The store can hold multiple
+registry indexes and a subset of any index's artifacts. Projects provide their
+own selector and use the usual release and index digest resolution.
+
+An explicit store directory takes precedence over `DATAMONGER_STORE`. An empty
+environment variable selects no store. Check the store before the matching
+bundled index, if applicable, the private cache, and the registered locations.
+Verify the exact index bytes before parsing, and verify artifact size and
+digest. A missing, unreadable, or invalid stored object permits fallback for the
+same identity. Preserve the store path and failure reason if retrieval fails.
+Offline retrieval permits only local sources.
+
+Store readers use regular files and acquire no leases. Published objects must
+remain immutable while readers use them. Cache management applies to private
+caches. Explicit staging verifies temporary files before publishing them with a
+hard link on the destination filesystem. Concurrent writers can reuse a verified
+existing object. A failed stage can be retried using objects it already
+published.
 
 ## Errors
 
@@ -311,7 +340,7 @@ Clients expose the following categories through their native error types.
   | `unsupported-registry` | A registry, dataset record, or schema version requires unsupported semantics.                                            |
   | `unsupported-decoder`  | A representation requires an unsupported decoder, decoder version, artifact format, compression, or verification record. |
   | `artifact-unavailable` | Distribution policy marks a required artifact as `metadata-only`.                                                        |
-  | `artifact-offline`     | Offline mode was requested, but no valid cached artifact exists.                                                         |
+  | `artifact-offline`     | Offline mode was requested and no verified local artifact is available.                                                  |
   | `retrieval-exhausted`  | Every retrieval location failed, and none returned complete bytes with a size or digest mismatch.                        |
   | `artifact-integrity`   | After fallback was exhausted, at least one location returned complete bytes that failed the registered size or digest.   |
   | `decoded-integrity`    | Decoded logical values, shape, or canonical digest do not match `expect`.                                                |

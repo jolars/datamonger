@@ -151,6 +151,11 @@ All four clients bundle the stable `1.12.0` snapshot. Its selector is
 
 Only the registry index is bundled; dataset files are downloaded separately.
 
+For shared storage or disconnected jobs, stage the pinned registry and raw
+dataset files in a [portable artifact
+store](packages/cli/README.md#portable-artifact-stores). All four clients can
+read the same store, including from a read-only container image.
+
 ## Documentation
 
 See the [documentation website](https://datamonger.dev/) for guides and API
