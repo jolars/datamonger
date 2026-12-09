@@ -44,6 +44,20 @@
       "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
       "matchPackageNames": ["sha2"],
       "allowedVersions": "<0.11.0"
+    },
+    {
+      "description": "Keep rawzip on the Rust 1.82-compatible release line",
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
+      "matchPackageNames": ["rawzip"],
+      "allowedVersions": "<0.5.0"
+    },
+    {
+      "description": "Keep quick-xml on the Rust 1.82-compatible release line",
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
+      "matchPackageNames": ["quick-xml"],
+      "allowedVersions": "<0.42.0"
     }
   ]
 }
