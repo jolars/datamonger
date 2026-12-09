@@ -2,7 +2,7 @@ use std::fs;
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::path::Path;
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -23,11 +23,25 @@ fn sha256(bytes: &[u8]) -> String {
 }
 
 fn command(cwd: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_datamonger"))
+    fixture_command(cwd, args).output().expect("CLI starts")
+}
+
+fn fixture_command(cwd: &Path, args: &[&str]) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_datamonger"));
+    command
         .current_dir(cwd)
-        .args(args)
-        .output()
-        .expect("CLI starts")
+        .env_remove("DATAMONGER_STORE")
+        .args(args);
+    command
+}
+
+fn report(output: Output) -> Value {
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).unwrap()
 }
 
 fn server(
@@ -117,6 +131,230 @@ fn graph_index(base: &str) -> Vec<u8> {
     index["schema_version"] = json!(8);
     index["datasets"].as_array_mut().unwrap().push(graph);
     serde_json::to_vec(&index).unwrap()
+}
+
+#[test]
+fn stage_publishes_shared_objects_and_fetch_prefers_the_store() {
+    let dir = TempDir::new().unwrap();
+    let mut index: Value = serde_json::from_slice(&graph_index("https://example.invalid")).unwrap();
+    let mut extra = index["datasets"][0]["artifacts"][0].clone();
+    extra["name"] = json!("notes");
+    index["datasets"]
+        .as_array_mut()
+        .unwrap()
+        .last_mut()
+        .unwrap()["artifacts"]
+        .as_array_mut()
+        .unwrap()
+        .push(extra);
+    index["datasets"]
+        .as_array_mut()
+        .unwrap()
+        .last_mut()
+        .unwrap()["source"] = json!("datamonger");
+    let index = serde_json::to_vec(&index).unwrap();
+    let selector = fixture_selector(&dir, &index, "https://example.invalid");
+    let cache = dir.path().join("source-cache");
+    for (namespace, bytes) in [
+        ("registries", index.as_slice()),
+        ("objects", GRAPH_NODES),
+        ("objects", GRAPH_EDGES),
+        ("objects", ARTIFACT),
+    ] {
+        let parent = cache.join(namespace).join("sha256");
+        fs::create_dir_all(&parent).unwrap();
+        fs::write(parent.join(sha256(bytes)), bytes).unwrap();
+    }
+
+    let graph = "datamonger:graph@1";
+    let args = [
+        "--json",
+        "--offline",
+        "--selector",
+        &selector,
+        "--cache-dir",
+        "source-cache",
+        "stage",
+        "--into",
+        "store",
+        "graph@1",
+        graph,
+    ];
+    let mut first = fixture_command(dir.path(), &args);
+    let mut second = fixture_command(dir.path(), &args);
+    let first = first
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let second = second
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let first = report(first.wait_with_output().unwrap());
+    let second = report(second.wait_with_output().unwrap());
+    assert_eq!(first["dataset_ids"], json!([graph]));
+    assert_eq!(
+        first["artifacts_added"].as_u64().unwrap() + second["artifacts_added"].as_u64().unwrap(),
+        2
+    );
+    let store = dir.path().join("store");
+    let stored_index = store.join("store-v1/indexes/sha256").join(sha256(&index));
+    assert_eq!(fs::read(stored_index).unwrap(), index);
+    let raw = store
+        .join("store-v1/artifacts/sha256")
+        .join(sha256(ARTIFACT));
+    assert!(!raw.exists());
+    let named = report(command(
+        dir.path(),
+        &[
+            "--json",
+            "--offline",
+            "--selector",
+            &selector,
+            "--cache-dir",
+            "source-cache",
+            "stage",
+            "--into",
+            "store",
+            "--artifact",
+            "notes",
+            graph,
+        ],
+    ));
+    assert_eq!(named["artifacts_added"], 1);
+    assert_eq!(fs::read(raw).unwrap(), ARTIFACT);
+
+    let second = report(command(
+        dir.path(),
+        &[
+            "--json",
+            "--offline",
+            "--selector",
+            &selector,
+            "--store-dir",
+            "store",
+            "--cache-dir",
+            "unused-cache",
+            "stage",
+            "--into",
+            "moved",
+            graph,
+        ],
+    ));
+    assert_eq!(second["artifacts_added"], 2);
+    let retry = report(command(
+        dir.path(),
+        &[
+            "--json",
+            "--offline",
+            "--selector",
+            &selector,
+            "--store-dir",
+            "unmounted",
+            "stage",
+            "--into",
+            "moved",
+            graph,
+        ],
+    ));
+    assert_eq!(retry["artifacts_reused"], 2);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::symlink;
+        let outside = dir.path().join("outside");
+        fs::create_dir(&outside).unwrap();
+        let destination = dir.path().join("linked");
+        fs::create_dir_all(destination.join("store-v1")).unwrap();
+        symlink(&outside, destination.join("store-v1/indexes")).unwrap();
+        let failed = command(
+            dir.path(),
+            &[
+                "--offline",
+                "--selector",
+                &selector,
+                "--store-dir",
+                "store",
+                "stage",
+                "--into",
+                "linked",
+                graph,
+            ],
+        );
+        assert!(!failed.status.success());
+        assert!(String::from_utf8_lossy(&failed.stderr).contains("expected a real directory"));
+        assert_eq!(fs::read_dir(outside).unwrap().count(), 0);
+    }
+    let fetch_args = [
+        "--json",
+        "--offline",
+        "--selector",
+        &selector,
+        "--cache-dir",
+        "unused-cache",
+        "fetch",
+        "--artifact",
+        "edges",
+        graph,
+    ];
+    let run = || {
+        fixture_command(dir.path(), &fetch_args)
+            .env("DATAMONGER_STORE", "moved")
+            .output()
+            .unwrap()
+    };
+    let fetched = report(run());
+    let path = Path::new(fetched["artifacts"][0]["cache_path"].as_str().unwrap());
+    assert!(path.starts_with(dir.path().canonicalize().unwrap().join("moved")));
+    assert!(!dir.path().join("unused-cache").exists());
+    assert!(!store.join(".leases").exists());
+    assert!(!dir.path().join("moved/.leases").exists());
+    #[cfg(unix)]
+    {
+        use std::ffi::OsStr;
+        use std::os::unix::ffi::OsStrExt;
+        use std::os::unix::fs::PermissionsExt;
+
+        let moved = dir.path().join("moved");
+        fs::set_permissions(&moved, fs::Permissions::from_mode(0o100)).unwrap();
+        let result = run();
+        fs::set_permissions(&moved, fs::Permissions::from_mode(0o700)).unwrap();
+        assert_eq!(report(result)["dataset_id"], graph);
+
+        let non_utf8 = dir.path().join(OsStr::from_bytes(b"store-\xff"));
+        fs::rename(&moved, &non_utf8).unwrap();
+        let result = fixture_command(dir.path(), &fetch_args[1..])
+            .env("DATAMONGER_STORE", &non_utf8)
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let result = fixture_command(dir.path(), &fetch_args)
+            .env("DATAMONGER_STORE", &non_utf8)
+            .output()
+            .unwrap();
+        assert_eq!(result.status.code(), Some(1));
+        assert_eq!(
+            serde_json::from_slice::<Value>(&result.stderr).unwrap()["error"]["category"],
+            "cache"
+        );
+        fs::rename(non_utf8, moved).unwrap();
+    }
+    fs::write(path, b"corrupt").unwrap();
+    let failed = run();
+    assert!(!failed.status.success());
+    let error: Value = serde_json::from_slice(&failed.stderr).unwrap();
+    assert_eq!(error["error"]["category"], "artifact-offline");
+    assert!(
+        error["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("failed size or SHA-256")
+    );
 }
 
 #[test]
@@ -397,6 +635,7 @@ fn fetch_tries_next_location_verifies_and_exports_raw_bytes() {
 #[test]
 fn schema_8_graph_fetch_gets_all_artifacts_unless_one_is_selected() {
     let dir = TempDir::new().unwrap();
+    fs::create_dir(dir.path().join("empty-store")).unwrap();
     let (base, task) = server(|base| {
         vec![
             ("", graph_index(base)),
@@ -410,6 +649,8 @@ fn schema_8_graph_fetch_gets_all_artifacts_unless_one_is_selected() {
     let fetched = command(
         dir.path(),
         &[
+            "--store-dir",
+            "empty-store",
             "--selector",
             &selector,
             "--cache-dir",
@@ -427,6 +668,12 @@ fn schema_8_graph_fetch_gets_all_artifacts_unless_one_is_selected() {
     );
     let report: Value = serde_json::from_slice(&fetched.stdout).unwrap();
     assert_eq!(report["artifacts"].as_array().unwrap().len(), 2);
+    assert_eq!(
+        fs::read_dir(dir.path().join("empty-store"))
+            .unwrap()
+            .count(),
+        0
+    );
     let info = command(
         dir.path(),
         &[

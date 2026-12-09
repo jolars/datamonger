@@ -26,10 +26,10 @@ datamonger registry show
 ```
 
 `fetch` retrieves every artifact in a dataset by default. Select one with
-`--artifact`. Files go into a private content-addressed cache; `--output-dir`
-also exports verified raw bytes under `SOURCE/NAME/VERSION/ARTIFACT.FORMAT`. The
-CLI preserves an artifact's registered compression. It refuses to overwrite an
-existing export.
+`--artifact`. Files come from the artifact store or private cache.
+`--output-dir` also exports verified raw bytes under
+`SOURCE/NAME/VERSION/ARTIFACT.FORMAT`. The CLI preserves an artifact's
+registered compression. It refuses to overwrite an existing export.
 
 On an interactive terminal, progress on stderr shows downloads, cache checks,
 verification, and exports. Human-readable output uses color on terminal streams.
@@ -61,6 +61,53 @@ A selector fixes an index by SHA-256. Treat a selector obtained through an
 untrusted channel as untrusted; the checksum alone does not authenticate its
 publisher. For every command and option, see the [command-line
 reference](https://datamonger.dev/cli-reference).
+
+## Portable artifact stores
+
+Stage versioned dataset inputs on a connected machine using the project's pinned
+registry selector.
+
+```sh
+datamonger --selector .datamonger/selector.json stage \
+  --into /project/benchmark-data uci:iris@1 libsvm:dna_scale@1
+```
+
+Staging saves the exact registry index and the raw files required to decode the
+requested datasets. To stage only named raw files, pass one dataset and repeat
+`--artifact` for each file. Run `stage` again to add inputs to the same store.
+With `--offline`, staging can reuse verified files from another store or the CLI
+cache without contacting upstream.
+
+```sh
+datamonger --offline --store-dir /project/benchmark-data stage \
+  --into image-data uci:iris@1
+```
+
+Use `--store-dir` or set `DATAMONGER_STORE` to read from a store. The explicit
+flag takes precedence. Store reads work from read-only storage. Missing files
+can come from the private cache or from the registered URLs if networking is
+allowed. In JSON fetch results, `cache_path` gives the path to the verified
+file, including when it lives in the store.
+
+### Apptainer
+
+Add these sections to the definition file for an image with your benchmark code
+and dependencies. [Apptainer definition file
+guide](https://apptainer.org/docs/user/latest/definition_files.html)
+
+```text
+%files
+    image-data /opt/experiment/data
+    .datamonger /opt/experiment/.datamonger
+
+%environment
+    export DATAMONGER_STORE=/opt/experiment/data
+```
+
+Run the benchmark from the project directory inside the image so it finds the
+pinned selector, or pass the selector explicitly. Exercise the actual
+data-loading calls offline with an empty private cache before submitting jobs.
+See the [R example](../r/README.md#portable-artifact-stores).
 
 ## Man pages and shell completions
 

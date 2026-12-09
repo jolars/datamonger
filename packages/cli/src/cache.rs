@@ -84,9 +84,15 @@ impl Drop for Lease {
     }
 }
 
-pub struct CachedFile {
+pub struct ObjectFile {
     pub path: PathBuf,
-    _lease: Lease,
+    _lease: Option<Lease>,
+}
+
+impl ObjectFile {
+    pub(crate) fn stored(path: PathBuf) -> Self {
+        Self { path, _lease: None }
+    }
 }
 
 fn digest_file(path: &Path, stage: Option<&Stage>) -> Result<(String, u64)> {
@@ -117,7 +123,7 @@ fn matches(path: &Path, digest: &str, size: Option<u64>, stage: Option<&Stage>) 
     matches_file(path, digest, size, stage)
 }
 
-fn matches_file(
+pub(crate) fn matches_file(
     path: &Path,
     digest: &str,
     size: Option<u64>,
@@ -139,7 +145,7 @@ pub fn get_or_fetch<F>(
     offline: bool,
     progress: (&Terminal, &str),
     download: F,
-) -> Result<CachedFile>
+) -> Result<ObjectFile>
 where
     F: FnOnce(&mut NamedTempFile) -> Result<()>,
 {
@@ -155,9 +161,9 @@ where
         matches_file(&path, digest, size, Some(&stage))
     };
     if check_cached()? {
-        return Ok(CachedFile {
+        return Ok(ObjectFile {
             path,
-            _lease: lease,
+            _lease: Some(lease),
         });
     }
     if offline {
@@ -198,13 +204,13 @@ where
             .persist(&path)
             .map_err(|error| Error::new("cache", error.error.to_string()))?;
     }
-    Ok(CachedFile {
+    Ok(ObjectFile {
         path,
-        _lease: lease,
+        _lease: Some(lease),
     })
 }
 
-pub fn read_cached(file: &CachedFile) -> Result<Vec<u8>> {
+pub fn read_cached(file: &ObjectFile) -> Result<Vec<u8>> {
     fs::read(&file.path).map_err(|error| Error::new("cache", error.to_string()))
 }
 
@@ -385,7 +391,7 @@ pub fn clean(root: &Path, dataset: Option<&str>, all: bool) -> Result<CleanResul
 }
 
 pub fn copy_verified(
-    source: &CachedFile,
+    source: &ObjectFile,
     target: &Path,
     digest: &str,
     size: u64,

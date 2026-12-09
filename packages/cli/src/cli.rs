@@ -18,7 +18,10 @@ pub(crate) struct Cli {
     /// Use this directory for the CLI's private cache.
     #[arg(long, global = true)]
     pub(crate) cache_dir: Option<PathBuf>,
-    /// Use only bundled or cached registry indexes and cached artifacts.
+    /// Check this artifact store before the private cache. Defaults to DATAMONGER_STORE.
+    #[arg(long, global = true)]
+    pub(crate) store_dir: Option<PathBuf>,
+    /// Use only local registry indexes and artifacts.
     #[arg(long, global = true)]
     pub(crate) offline: bool,
     /// Print structured JSON results and report errors as JSON on stderr.
@@ -44,8 +47,8 @@ pub(crate) enum Command {
     },
     /// Download artifacts and verify their registered sizes and SHA-256 hashes.
     ///
-    /// Fetches every artifact unless --artifact selects one. Files stay in the
-    /// private cache unless --output-dir also exports them. Registered compression
+    /// Fetches every artifact unless --artifact selects one. Files are read from
+    /// the store or private cache. Use --output-dir to also export them. Registered compression
     /// is preserved; datasets are not decoded or checked for canonical logical values.
     Fetch {
         /// Dataset reference in SOURCE:NAME or SOURCE:NAME@VERSION form.
@@ -60,6 +63,18 @@ pub(crate) enum Command {
         /// are never overwritten.
         #[arg(long)]
         output_dir: Option<PathBuf>,
+    },
+    /// Stage a pinned registry and raw artifacts into a portable store.
+    Stage {
+        /// Destination directory for the store.
+        #[arg(long)]
+        into: PathBuf,
+        /// Stage only these named artifacts from a single dataset.
+        #[arg(long = "artifact")]
+        artifacts: Vec<String>,
+        /// Dataset references with explicit versions.
+        #[arg(required = true)]
+        datasets: Vec<String>,
     },
     /// Inspect the selected registry or resolve a release through an HTTPS catalog.
     Registry {

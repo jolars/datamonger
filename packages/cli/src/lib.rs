@@ -3,23 +3,27 @@ mod cli;
 mod error;
 mod http;
 mod registry;
+mod retrieval;
+mod stage;
+mod store;
 mod terminal;
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::io::{Seek, SeekFrom, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use clap::Parser;
 use serde_json::{Value, json};
 use tempfile::NamedTempFile;
 
-use crate::cache::{CachedFile, default_root};
+use crate::cache::{ObjectFile, default_root};
 use crate::cli::{CacheCommand, Cli, Command, RegistryCommand};
 use crate::error::{Error, Result};
 use crate::http::HttpClient;
-use crate::registry::{Index, Selector, active_selector, dataset_id, parse_catalog, parse_index};
+use crate::registry::{Index, Selector, active_selector, dataset_id, parse_catalog};
 
+use crate::retrieval::{ArtifactRequest, Retrieval};
 use crate::terminal::{Terminal, cyan, dataset_label, styled};
 
 pub fn run() -> i32 {
@@ -44,14 +48,19 @@ pub fn run() -> i32 {
 }
 
 fn execute(cli: &Cli, terminal: &Terminal) -> Result<()> {
-    let cache_root = match &cli.cache_dir {
-        Some(path) => path.clone(),
-        None => default_root()?,
+    let cache_root = || cli.cache_dir.clone().map_or_else(default_root, Ok);
+    let retrieval = || {
+        Retrieval::new(
+            cli.cache_dir.as_deref(),
+            store::selected(cli.store_dir.as_deref()),
+            cli.offline,
+            terminal,
+        )
     };
     match &cli.command {
         Command::Cache { action } => match action {
             CacheCommand::List => {
-                let inventory = cache::inventory(&cache_root)?;
+                let inventory = cache::inventory(&cache_root()?)?;
                 if cli.json {
                     print_json(&inventory)?;
                 } else {
@@ -86,7 +95,7 @@ fn execute(cli: &Cli, terminal: &Terminal) -> Result<()> {
                         ));
                     }
                 }
-                let result = cache::clean(&cache_root, dataset.as_deref(), *all)?;
+                let result = cache::clean(&cache_root()?, dataset.as_deref(), *all)?;
                 if cli.json {
                     print_json(&result)?;
                 } else {
@@ -140,7 +149,7 @@ fn execute(cli: &Cli, terminal: &Terminal) -> Result<()> {
         },
         Command::List { source } => {
             let selector = selected_selector(cli)?;
-            let index = load_index(&selector, &cache_root, cli.offline, terminal)?;
+            let index = retrieval().index(selector)?;
             let datasets: Vec<Value> = index
                 .datasets()
                 .iter()
@@ -181,7 +190,7 @@ fn execute(cli: &Cli, terminal: &Terminal) -> Result<()> {
         }
         Command::Info { dataset } => {
             let selector = selected_selector(cli)?;
-            let index = load_index(&selector, &cache_root, cli.offline, terminal)?;
+            let index = retrieval().index(selector)?;
             let entry = index.resolve(dataset)?;
             if cli.json {
                 print_json(&json!({
@@ -269,16 +278,46 @@ fn execute(cli: &Cli, terminal: &Terminal) -> Result<()> {
             output_dir,
         } => {
             let selector = selected_selector(cli)?;
-            let index = load_index(&selector, &cache_root, cli.offline, terminal)?;
+            let retrieval = retrieval();
+            let index = retrieval.index(selector)?;
             fetch(
                 cli,
                 &index,
                 dataset,
                 artifact.as_deref(),
                 output_dir.as_deref(),
-                &cache_root,
+                &retrieval,
                 terminal,
             )
+        }
+        Command::Stage {
+            into,
+            datasets,
+            artifacts,
+        } => {
+            let selector = selected_selector(cli)?;
+            let into = store::destination(into)?;
+            let retrieval = retrieval();
+            let report = stage::prepare(&into, datasets, artifacts, selector, &retrieval)?;
+            if cli.json {
+                print_json(&report)
+            } else {
+                terminal.out(format_args!(
+                    "Staged {} dataset versions into {} ({} artifacts added, {} reused)",
+                    report.dataset_ids.len(),
+                    report.destination.display(),
+                    report.artifacts_added,
+                    report.artifacts_reused,
+                ));
+                terminal.out(format_args!(
+                    "Registry {} {}",
+                    report.registry.release, report.registry.index_sha256
+                ));
+                for id in &report.dataset_ids {
+                    terminal.out(format_args!("{}", dataset_label(id)));
+                }
+                Ok(())
+            }
         }
     }
 }
@@ -289,48 +328,13 @@ fn selected_selector(cli: &Cli) -> Result<Selector> {
     active_selector(cli.selector.as_deref(), &cwd)
 }
 
-fn load_index(
-    selector: &Selector,
-    root: &Path,
-    offline: bool,
-    terminal: &Terminal,
-) -> Result<Index> {
-    let bytes = if selector.is_bundled() {
-        registry::BUNDLED_INDEX.to_vec()
-    } else {
-        let client = if offline {
-            None
-        } else {
-            Some(HttpClient::new()?)
-        };
-        let cached = cache::get_or_fetch(
-            root,
-            "registries",
-            (&selector.index_sha256, None),
-            "unsupported-registry",
-            offline,
-            (terminal, &selector.release),
-            |temporary| {
-                client.as_ref().expect("online client exists").download(
-                    &selector.index_url,
-                    false,
-                    temporary.as_file_mut(),
-                    Some(&terminal.stage("Downloading registry", &selector.release, None)),
-                )
-            },
-        )?;
-        cache::read_cached(&cached)?
-    };
-    parse_index(&bytes, selector.clone())
-}
-
 struct FetchedArtifact {
     name: String,
     digest: String,
     size: u64,
     format: String,
     compression: String,
-    cached: CachedFile,
+    object: ObjectFile,
     output_path: Option<PathBuf>,
 }
 
@@ -340,7 +344,7 @@ fn fetch(
     id: &str,
     chosen: Option<&str>,
     output_dir: Option<&Path>,
-    root: &Path,
+    retrieval: &Retrieval<'_>,
     terminal: &Terminal,
 ) -> Result<()> {
     let dataset = index.resolve(id)?;
@@ -365,15 +369,10 @@ fn fetch(
             format!("unknown artifact; available: {names}"),
         ));
     }
-    if selected
+    let requests = selected
         .iter()
-        .any(|artifact| artifact["distribution"] == "metadata-only")
-    {
-        return Err(Error::new(
-            "artifact-unavailable",
-            "metadata-only artifact cannot be fetched",
-        ));
-    }
+        .map(|artifact| ArtifactRequest::new(artifact))
+        .collect::<Result<Vec<_>>>()?;
     let paths: Vec<Option<PathBuf>> = selected
         .iter()
         .map(|artifact| output_dir.map(|dir| output_path(dir, dataset, artifact)))
@@ -386,72 +385,13 @@ fn fetch(
             ));
         }
     }
-    let client = if cli.offline {
-        None
-    } else {
-        Some(HttpClient::new()?)
-    };
     let mut fetched = Vec::new();
-    for (artifact, path) in selected.iter().zip(paths) {
-        let name = artifact["name"].as_str().expect("validated name");
-        let digest = artifact["sha256"].as_str().expect("validated digest");
-        let size = artifact["size"].as_u64().expect("validated size");
-        let downloads = artifact["downloads"]
-            .as_array()
-            .expect("validated downloads");
-        let cached = cache::get_or_fetch(
-            root,
-            "objects",
-            (digest, Some(size)),
-            "artifact-integrity",
-            cli.offline,
-            (terminal, name),
-            |temporary| {
-                let mut failures = Vec::new();
-                let mut integrity_failure = false;
-                for download in downloads {
-                    temporary
-                        .as_file_mut()
-                        .set_len(0)
-                        .map_err(|error| Error::new("cache", error.to_string()))?;
-                    temporary
-                        .as_file_mut()
-                        .seek(SeekFrom::Start(0))
-                        .map_err(|error| Error::new("cache", error.to_string()))?;
-                    let url = download["url"].as_str().expect("validated URL");
-                    let download = client.as_ref().expect("online client exists").download(
-                        url,
-                        false,
-                        temporary.as_file_mut(),
-                        Some(&terminal.stage("Downloading", name, Some(size))),
-                    );
-                    match download {
-                        Ok(()) => {
-                            let verifying =
-                                terminal.stage("Verifying download of", name, Some(size));
-                            if cache::verify_path(temporary.path(), digest, size, &verifying)? {
-                                return Ok(());
-                            }
-                            integrity_failure = true;
-                            failures.push(format!("{url}: size or SHA-256 mismatch"));
-                        }
-                        Err(error) => failures.push(format!("{url}: {error}")),
-                    }
-                }
-                Err(Error::new(
-                    if integrity_failure {
-                        "artifact-integrity"
-                    } else {
-                        "retrieval-exhausted"
-                    },
-                    format!("all retrieval locations failed: {}", failures.join("; ")),
-                ))
-            },
-        )?;
+    for ((artifact, request), path) in selected.iter().zip(&requests).zip(paths) {
+        let object = retrieval.artifact(request)?;
         fetched.push(FetchedArtifact {
-            name: name.to_owned(),
-            digest: digest.to_owned(),
-            size,
+            name: request.name.to_owned(),
+            digest: request.digest.to_owned(),
+            size: request.size,
             format: artifact["format"]
                 .as_str()
                 .expect("validated format")
@@ -460,7 +400,7 @@ fn fetch(
                 .as_str()
                 .expect("validated compression")
                 .to_owned(),
-            cached,
+            object,
             output_path: path,
         });
     }
@@ -468,7 +408,7 @@ fn fetch(
     for artifact in &fetched {
         if let Some(path) = &artifact.output_path {
             if let Err(error) = cache::copy_verified(
-                &artifact.cached,
+                &artifact.object,
                 path,
                 &artifact.digest,
                 artifact.size,
@@ -483,28 +423,43 @@ fn fetch(
             created.push(path.clone());
         }
     }
-    let results: Vec<Value> = fetched
-        .iter()
-        .map(|artifact| {
-            json!({
-                "name": artifact.name,
-                "sha256": artifact.digest,
-                "size": artifact.size,
-                "format": artifact.format,
-                "compression": artifact.compression,
-                "cache_path": artifact.cached.path,
-                "output_path": artifact.output_path,
-            })
-        })
-        .collect();
-    let report = json!({
-        "dataset_id": dataset_id(dataset),
-        "registry": index.selector,
-        "verification": "artifact",
-        "artifacts": results,
-    });
     if cli.json {
-        print_json(&report)?;
+        #[derive(serde::Serialize)]
+        struct ArtifactReport<'a> {
+            name: &'a str,
+            sha256: &'a str,
+            size: u64,
+            format: &'a str,
+            compression: &'a str,
+            cache_path: &'a Path,
+            output_path: Option<&'a Path>,
+        }
+
+        #[derive(serde::Serialize)]
+        struct FetchReport<'a> {
+            dataset_id: String,
+            registry: &'a Selector,
+            verification: &'static str,
+            artifacts: Vec<ArtifactReport<'a>>,
+        }
+
+        print_json(&FetchReport {
+            dataset_id: dataset_id(dataset),
+            registry: &index.selector,
+            verification: "artifact",
+            artifacts: fetched
+                .iter()
+                .map(|artifact| ArtifactReport {
+                    name: &artifact.name,
+                    sha256: &artifact.digest,
+                    size: artifact.size,
+                    format: &artifact.format,
+                    compression: &artifact.compression,
+                    cache_path: &artifact.object.path,
+                    output_path: artifact.output_path.as_deref(),
+                })
+                .collect(),
+        })?;
     } else {
         terminal.out(format_args!(
             "{} - {}",
@@ -519,7 +474,7 @@ fn fetch(
             terminal.out(format_args!(
                 "{}\t{}",
                 artifact.name,
-                artifact.cached.path.display()
+                artifact.object.path.display()
             ));
             if let Some(path) = &artifact.output_path {
                 terminal.out(format_args!(
