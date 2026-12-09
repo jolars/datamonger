@@ -26,7 +26,7 @@ memchr = "2.8"
 # Keep the reader on the Rust 1.82-compatible release line.
 hdf5-reader = { version = "0.12.1", default-features = false }
 # Parquet 55 supports the core's Rust 1.82 minimum.
-parquet = { version = "55.2", default-features = false, features = ["brotli", "crc", "flate2", "lz4", "snap", "zstd"] }
+parquet = { version = "60.0", default-features = false, features = ["brotli", "crc", "flate2", "lz4", "snap", "zstd"] }
 sha2 = "0.10.9"
 serde_json = { version = "1.0", features = ["float_roundtrip"] }
 
