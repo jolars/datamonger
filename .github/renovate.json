@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["github>jolars/renovate-config"],
   "enabledManagers": ["cargo", "github-actions", "npm", "pep621"],
   "includePaths": [
     ".github/**",
@@ -12,19 +12,7 @@
     "packages/python/pyproject.toml"
   ],
   "ignorePaths": [".github/workflows/datamonger-v-release.yml"],
-  "automergeType": "pr",
-  "automergeStrategy": "squash",
-  "semanticCommits": "enabled",
-  "vulnerabilityAlerts": {
-    "enabled": true
-  },
   "packageRules": [
-    {
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "matchIsBreaking": false,
-      "groupName": "GitHub Actions dependencies"
-    },
     {
       "matchManagers": ["cargo"],
       "matchUpdateTypes": ["minor", "patch"],
@@ -42,13 +30,5 @@
       "matchUpdateTypes": ["minor", "patch"],
       "matchIsBreaking": false,
       "groupName": "Python dependencies"
-    },
-    {
-      "matchUpdateTypes": ["minor", "patch"],
-      "matchIsBreaking": false,
-      "automerge": true,
-      "assignees": ["jolars"],
-      "assignAutomerge": false
-    }
-  ]
+    } ]
 }
