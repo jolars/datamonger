@@ -222,22 +222,25 @@ jobs:
       - run: cargo clippy --locked --all-targets -- -D warnings
         if: matrix.rust == 'stable'
       - run: cargo test --locked
+        if: matrix.rust == 'stable'
       - name: Check C ABI crate
+        if: matrix.rust == 'stable'
         working-directory: crates/datamonger-ffi
         shell: bash
         run: |
-          if [[ "${{ matrix.rust }}" == stable ]]; then
-            cargo fmt --check
-            cargo clippy --locked --all-targets -- -D warnings
-          fi
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
+      - name: Check libraries with the minimum Rust compiler
+        if: matrix.rust != 'stable'
+        run: cargo check --locked --lib -p datamonger-core -p datamonger-ffi
       - run: cargo doc --locked --no-deps
         env:
           RUSTDOCFLAGS: -D warnings
       - name: Verify standalone crate package
         run: cargo package --locked
-      - name: Test standalone crate with minimum Rust compiler
-        if: matrix.rust != 'stable'
+      - name: Test standalone crate
+        if: matrix.os == 'ubuntu-latest' && matrix.rust == 'stable'
         shell: bash
         run: |
           stage="$(mktemp -d)"

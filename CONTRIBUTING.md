@@ -99,19 +99,19 @@ They share `Cargo.lock` and `target/`, but retain independent versions,
 editions, and minimum Rust versions. From the repository root, run
 `cargo fmt --all --check` and `cargo test --locked --workspace`, or select
 packages with `cargo test --locked -p datamonger-core -p datamonger-ffi`.
-Dependabot updates the workspace as one dependency graph. The R adapter is
+Renovate updates the workspace as one dependency graph. The R adapter is
 excluded because it resolves and vendors a published core independently.
 
 Workspace commands use current stable Cargo to read the CLI's edition 2024
 manifest. The core and C ABI still support Rust 1.82. The minimum toolchain is
-recorded in `rust-toolchain-msrv.toml`; `dm-core-cargo` combines current Cargo
-with that toolchain's compiler, documentation generator, and lint tools. CI also
-checks the core and C ABI with Rust 1.82. From the repository root:
+recorded in `rust-toolchain-msrv.toml`. `dm-core-cargo` combines current Cargo
+with that toolchain's compiler and `rustdoc`. CI and the local quality gate check
+both libraries with Rust 1.82 and run their tests and Clippy checks on stable
+Rust. From the repository root:
 
 ```sh
-dm-core-cargo test --locked --manifest-path crates/datamonger-core/Cargo.toml
-dm-core-cargo clippy --locked --manifest-path crates/datamonger-core/Cargo.toml --all-targets -- -D warnings
-dm-core-cargo doc --locked --manifest-path crates/datamonger-core/Cargo.toml --no-deps
+dm-core-cargo check --locked --lib -p datamonger-core -p datamonger-ffi
+dm-core-cargo doc --locked --no-deps -p datamonger-core
 ```
 
 The R adapter depends on a published `datamonger-core` version from crates.io.
@@ -157,8 +157,9 @@ generated files and does not require roxygen2 to build.
 Versionary manages core releases independently of the language clients. Merge
 its release PR after CI passes. Versionary creates a published GitHub Release
 with a `datamonger-core-v<version>` tag, which triggers `Publish Rust core`.
-That workflow verifies the tag and crate versions, tests and packages the crate
-with Rust 1.82, and publishes to crates.io through trusted publishing.
+That workflow verifies the tag and crate versions, runs tests on stable Rust,
+checks and packages the library with Rust 1.82, and publishes to crates.io
+through trusted publishing.
 
 After the crate is published, update the R lockfile and vendor archive:
 

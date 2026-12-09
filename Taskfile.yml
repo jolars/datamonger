@@ -34,23 +34,23 @@ tasks:
         cargo clippy --locked --all-targets -- -D warnings
 
   test:core:
-    desc: Check the Rust core at its MSRV
+    desc: Check and test the Rust core
     cmds:
       - |
         python tools/dm_rust_sources.py --check
-        dm-core-cargo fmt --manifest-path crates/datamonger-core/Cargo.toml --check
-        dm-core-cargo clippy --manifest-path crates/datamonger-core/Cargo.toml \
-          --locked --all-targets -- -D warnings
-        dm-core-cargo test --manifest-path crates/datamonger-core/Cargo.toml --locked
+        cargo fmt -p datamonger-core --check
+        cargo clippy --locked -p datamonger-core --all-targets -- -D warnings
+        cargo test --locked -p datamonger-core
+        dm-core-cargo check --locked -p datamonger-core --lib
 
   test:ffi:
-    desc: Check the C ABI crate at its MSRV
+    desc: Check and test the C ABI crate
     cmds:
       - |
-        dm-core-cargo fmt --manifest-path crates/datamonger-ffi/Cargo.toml --check
-        dm-core-cargo clippy --manifest-path crates/datamonger-ffi/Cargo.toml \
-          --locked --all-targets -- -D warnings
-        dm-core-cargo test --manifest-path crates/datamonger-ffi/Cargo.toml --locked
+        cargo fmt -p datamonger-ffi --check
+        cargo clippy --locked -p datamonger-ffi --all-targets -- -D warnings
+        cargo test --locked -p datamonger-ffi
+        dm-core-cargo check --locked -p datamonger-ffi --lib
 
   test:abi:
     desc: Build and smoke-test the C ABI

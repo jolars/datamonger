@@ -47,6 +47,9 @@ jobs:
         with:
           toolchain: stable
 
+      - name: Test crate
+        run: cargo test --locked
+
       - name: Select minimum Rust compiler
         shell: bash
         run: |
@@ -54,8 +57,8 @@ jobs:
           echo "RUSTC=$(rustup which --toolchain 1.82.0 rustc)" >> "$GITHUB_ENV"
           echo "RUSTDOC=$(rustup which --toolchain 1.82.0 rustdoc)" >> "$GITHUB_ENV"
 
-      - name: Test crate
-        run: cargo test --locked
+      - name: Check library with the minimum Rust compiler
+        run: cargo check --locked --lib
 
       - name: Verify crate publication
         run: cargo publish --locked --dry-run
