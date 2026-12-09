@@ -65,6 +65,13 @@
       "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
       "matchPackageNames": ["jiff"],
       "allowedVersions": "<1.0.0"
+    },
+    {
+      "description": "Keep parquet on the Rust 1.82-compatible release line",
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
+      "matchPackageNames": ["parquet"],
+      "allowedVersions": "<56.0.0"
     }
   ]
 }
