@@ -30,5 +30,13 @@
       "matchUpdateTypes": ["minor", "patch"],
       "matchIsBreaking": false,
       "groupName": "Python dependencies"
-    } ]
+    },
+    {
+      "description": "Preserve Criterion's argument parser pins for Rust 1.82",
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
+      "matchPackageNames": ["clap", "clap_lex"],
+      "enabled": false
+    }
+  ]
 }
