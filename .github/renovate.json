@@ -37,6 +37,13 @@
       "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
       "matchPackageNames": ["hdf5-reader"],
       "allowedVersions": "<0.13.0"
+    },
+    {
+      "description": "Keep the core on the Rust 1.82-compatible sha2 release line",
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
+      "matchPackageNames": ["sha2"],
+      "allowedVersions": "<0.11.0"
     }
   ]
 }
