@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/datamonger-core",
+    "crates/datamonger-dev",
     "crates/datamonger-ffi",
     "packages/cli",
     "packages/python",

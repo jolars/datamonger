@@ -30,17 +30,9 @@ parquet = { version = "55.2", default-features = false, features = ["brotli", "c
 sha2 = "0.10.9"
 serde_json = { version = "1.0", features = ["float_roundtrip"] }
 
-[dev-dependencies]
-criterion = { version = "~0.7.0", default-features = false }
-csv = "1.4"
-
 [lints.rust]
 unsafe_code = "forbid"
 
 [[bench]]
 name = "libsvm"
-harness = false
-
-[[bench]]
-name = "csv"
 harness = false

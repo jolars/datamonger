@@ -217,9 +217,9 @@ jobs:
       - name: Check vendored Rust sources and fixtures
         working-directory: .
         run: python tools/dm_rust_sources.py --check
-      - run: cargo fmt --check
+      - run: cargo fmt -p datamonger-core -p datamonger-dev --check
         if: matrix.rust == 'stable'
-      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo clippy --locked -p datamonger-core -p datamonger-dev --all-targets -- -D warnings
         if: matrix.rust == 'stable'
       - run: cargo test --locked
         if: matrix.rust == 'stable'

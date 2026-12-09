@@ -669,8 +669,6 @@ dependencies = [
  "bzip2",
  "codepage-437",
  "crc32fast",
- "criterion",
- "csv",
  "encoding_rs_io",
  "flate2",
  "hdf5-reader",
@@ -682,6 +680,15 @@ dependencies = [
  "rawzip",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "datamonger-dev"
+version = "0.0.0"
+dependencies = [
+ "criterion",
+ "csv",
+ "datamonger-core",
 ]
 
 [[package]]

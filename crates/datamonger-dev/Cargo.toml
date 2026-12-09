@@ -1,0 +1,18 @@
+[package]
+name = "datamonger-dev"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dev-dependencies]
+criterion = { version = "~0.7.0", default-features = false }
+csv = "1.4"
+datamonger-core = { path = "../datamonger-core" }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[[bench]]
+name = "csv"
+harness = false

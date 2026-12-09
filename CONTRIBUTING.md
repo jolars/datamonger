@@ -252,7 +252,7 @@ Run the Criterion CSV comparison from the repository root in the development
 shell.
 
 ```sh
-cargo bench --locked -p datamonger-core --bench csv
+cargo bench --locked -p datamonger-dev --bench csv
 ```
 
 The benchmark compares Datamonger's decoder with the Rust `csv` crate on

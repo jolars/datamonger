@@ -38,8 +38,8 @@ tasks:
     cmds:
       - |
         python tools/dm_rust_sources.py --check
-        cargo fmt -p datamonger-core --check
-        cargo clippy --locked -p datamonger-core --all-targets -- -D warnings
+        cargo fmt -p datamonger-core -p datamonger-dev --check
+        cargo clippy --locked -p datamonger-core -p datamonger-dev --all-targets -- -D warnings
         cargo test --locked -p datamonger-core
         dm-core-cargo check --locked -p datamonger-core --lib
 
