@@ -485,12 +485,15 @@ def test_fetch_data_verifies_decodes_reports_and_reuses_cache_offline(
 ) -> None:
     base_url, state = local_server
     registry = make_registry(base_url, state)
+    store = tmp_path / "empty-store"
+    store.mkdir()
 
     first = fetch_data(
         "mixed",
         source="fixture",
         registry=registry,
         cache_dir=tmp_path,
+        store_dir=store,
         return_info=True,
     )
     assert isinstance(first, FetchResult)
@@ -508,10 +511,12 @@ def test_fetch_data_verifies_decodes_reports_and_reuses_cache_offline(
         source="fixture",
         registry=registry,
         cache_dir=tmp_path,
+        store_dir=store,
         offline=True,
     )
     pd.testing.assert_frame_equal(first.data, second)
     assert state.requests == []
+    assert list(store.iterdir()) == []
 
 
 def test_offline_fetch_does_not_request_an_uncached_registry(

@@ -137,9 +137,11 @@ def test_cite_data_forwards_registry_selection_and_offline_loading(
     loader = _api._load_registry
     calls = []
 
-    def load(selected: Registry, cache: Path, *, offline: bool) -> Any:
+    def load(
+        selected: Registry, cache: Path, *, offline: bool, store_root: Path | None
+    ) -> Any:
         calls.append((selected, cache, offline))
-        return loader(selected, cache, offline=offline)
+        return loader(selected, cache, offline=offline, store_root=store_root)
 
     monkeypatch.setattr(_api, "_load_registry", load)
     cite_data("uci:iris", registry=registry, cache_dir=tmp_path, offline=True)

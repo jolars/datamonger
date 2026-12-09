@@ -112,8 +112,9 @@ def test_metadata_operations_forward_offline_registry_loading(
     calls: list[tuple[Registry, Path, bool]] = []
 
     def load(
-        registry: Registry, cache_root: Path, *, offline: bool
+        registry: Registry, cache_root: Path, *, offline: bool, store_root: Path | None
     ) -> dict[str, object]:
+        assert store_root is None
         calls.append((registry, cache_root, offline))
         return bundled_index()
 

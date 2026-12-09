@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from typing import Any, cast
 
+import pytest
+
 CORPUS = Path(__file__).resolve().parents[3] / "tests" / "conformance"
 CASES = json.loads((CORPUS / "cases.json").read_bytes())["cases"]
 CASE_BY_ID = {case["id"]: case for case in CASES}
@@ -36,3 +38,8 @@ CONFORMANCE_ARTIFACTS_BY_SHA256 = {
     hashlib.sha256(path.read_bytes()).hexdigest(): path
     for path in _CONFORMANCE_ARTIFACTS
 }
+
+
+@pytest.fixture(autouse=True)
+def _isolate_store_config(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DATAMONGER_STORE", raising=False)

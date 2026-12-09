@@ -279,11 +279,19 @@ def _validate_cache_target(
 ) -> Path:
     if namespace not in _NAMESPACES:
         raise CacheError(f"unsupported cache namespace {namespace!r}")
+    _validate_object_identity(digest, size, integrity_error)
+    return cache_root / namespace / "sha256" / digest
+
+
+def _validate_object_identity(
+    digest: str,
+    size: int | None,
+    integrity_error: Callable[[str], DatamongerError],
+) -> None:
     if _SHA256.fullmatch(digest) is None:
         raise integrity_error(f"invalid expected SHA-256 digest {digest!r}")
     if size is not None and size < 0:
         raise integrity_error(f"invalid expected size {size}")
-    return cache_root / namespace / "sha256" / digest
 
 
 def _ensure_cached(

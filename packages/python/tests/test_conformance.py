@@ -223,9 +223,13 @@ def test_every_initial_representation_round_trips_its_registry_golden(
 
     @contextmanager
     def retrieve(
-        artifact: Mapping[str, Any], _cache_root: Path, *, offline: bool
+        artifact: Mapping[str, Any],
+        _cache_root: Path,
+        *,
+        offline: bool,
+        store_root: Path | None,
     ) -> Iterator[Path]:
-        assert offline
+        assert offline and store_root is None
         digest = str(artifact["sha256"])
         path = CONFORMANCE_ARTIFACTS_BY_SHA256[digest]
         contents = path.read_bytes()

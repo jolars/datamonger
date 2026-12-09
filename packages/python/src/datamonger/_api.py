@@ -10,6 +10,8 @@ from typing import Any, Literal, overload
 
 from datamonger import _native
 from datamonger._cache import (
+    _matches,
+    _validate_object_identity,
     default_cache_root,
     verified_cache_lease,
     verified_download_lease,
@@ -85,6 +87,7 @@ from datamonger._splits import (
     row_split_recipe,
     split_recipes,
 )
+from datamonger._store import probe_store, selected_store, store_fallback
 from datamonger._validate import (
     require_array,
     require_integer,
@@ -113,8 +116,16 @@ def _integer(value: object, field: str) -> int:
 
 
 def _load_registry(
-    registry: Registry, cache_root: Path, *, offline: bool
+    registry: Registry,
+    cache_root: Path | None,
+    *,
+    offline: bool,
+    store_root: Path | None = None,
 ) -> Mapping[str, Any]:
+    if store_root is not None:
+        return load_registry(
+            registry, cache_root, offline=offline, store_root=store_root
+        )
     if offline:
         return load_registry(registry, cache_root, offline=True)
     return load_registry(registry, cache_root)
@@ -222,7 +233,11 @@ def _artifact_compression(artifact: Mapping[str, Any]) -> str:
 
 @contextmanager
 def _retrieve_artifact_lease(
-    artifact: Mapping[str, Any], cache_root: Path, *, offline: bool
+    artifact: Mapping[str, Any],
+    cache_root: Path | None,
+    *,
+    offline: bool,
+    store_root: Path | None = None,
 ) -> Iterator[Path]:
     artifact_name = _string(artifact.get("name"), "artifact name")
     distribution = artifact.get("distribution")
@@ -239,6 +254,39 @@ def _retrieve_artifact_lease(
         raise UnsupportedRegistryError("artifact declares no download locations")
     digest = _string(artifact.get("sha256"), "artifact SHA-256")
     size = _integer(artifact.get("size"), "artifact size")
+    if store_root is not None:
+        _validate_object_identity(digest, size, ArtifactIntegrityError)
+    path, reason = probe_store(
+        store_root,
+        "artifacts",
+        digest,
+        lambda candidate: candidate if _matches(candidate, digest, size) else None,
+    )
+    if path is not None:
+        yield path
+        return
+    with ExitStack() as stack:
+        with store_fallback(reason):
+            path = stack.enter_context(
+                _cache_artifact_lease(
+                    downloads, cache_root, artifact_name, digest, size, offline=offline
+                )
+            )
+        yield path
+
+
+@contextmanager
+def _cache_artifact_lease(
+    downloads: Sequence[object],
+    cache_root: Path | None,
+    artifact_name: str,
+    digest: str,
+    size: int,
+    *,
+    offline: bool,
+) -> Iterator[Path]:
+    if cache_root is None:
+        cache_root = default_cache_root()
     if offline:
         with verified_cache_lease(
             cache_root=cache_root,
@@ -287,13 +335,6 @@ def _retrieve_artifact_lease(
     raise failed(f"all retrieval locations failed: {'; '.join(failures)}")
 
 
-def _retrieve_artifact(
-    artifact: Mapping[str, Any], cache_root: Path, *, offline: bool
-) -> Path:
-    with _retrieve_artifact_lease(artifact, cache_root, offline=offline) as path:
-        return path
-
-
 def fetch_artifact(
     name: str,
     *,
@@ -302,6 +343,7 @@ def fetch_artifact(
     artifact: str | None = None,
     registry: Registry | None = None,
     cache_dir: Pathish | None = None,
+    store_dir: Pathish | None = None,
     offline: bool = False,
 ) -> Path:
     """Resolve and retrieve one verified artifact without decoding it.
@@ -320,12 +362,18 @@ def fetch_artifact(
     source, name, version = parse_dataset_reference(
         name, source=source, version=version
     )
-    cache_root = Path(cache_dir) if cache_dir is not None else default_cache_root()
+    cache_root = Path(cache_dir) if cache_dir is not None else None
     selected_registry = registry if registry is not None else active_registry()
-    index = _load_registry(selected_registry, cache_root, offline=offline)
+    store_root = selected_store(store_dir)
+    index = _load_registry(
+        selected_registry, cache_root, offline=offline, store_root=store_root
+    )
     dataset = resolve_dataset(index, source=source, name=name, version=version)
     selected_artifact = _select_artifact(dataset, artifact)
-    return _retrieve_artifact(selected_artifact, cache_root, offline=offline)
+    with _retrieve_artifact_lease(
+        selected_artifact, cache_root, offline=offline, store_root=store_root
+    ) as path:
+        return path
 
 
 def _records(value: object, field: str) -> tuple[Mapping[str, Any], ...]:
@@ -384,6 +432,7 @@ def data_info(
     version: str | None = None,
     registry: Registry | None = None,
     cache_dir: Pathish | None = None,
+    store_dir: Pathish | None = None,
     offline: bool = False,
 ) -> DataInfo:
     """Return registry metadata for the version selected by fetch resolution.
@@ -401,9 +450,12 @@ def data_info(
     source, name, version = parse_dataset_reference(
         name, source=source, version=version
     )
-    cache_root = Path(cache_dir) if cache_dir is not None else default_cache_root()
+    cache_root = Path(cache_dir) if cache_dir is not None else None
     selected_registry = registry if registry is not None else active_registry()
-    index = _load_registry(selected_registry, cache_root, offline=offline)
+    store_root = selected_store(store_dir)
+    index = _load_registry(
+        selected_registry, cache_root, offline=offline, store_root=store_root
+    )
     dataset = resolve_dataset(index, source=source, name=name, version=version)
     return _data_info(dataset, registry=selected_registry)
 
@@ -416,6 +468,7 @@ def cite_data(
     version: str | None = None,
     registry: Registry | None = None,
     cache_dir: Pathish | None = None,
+    store_dir: Pathish | None = None,
     offline: bool = False,
     include_all: bool = False,
     format: Literal["text"] = "text",
@@ -430,6 +483,7 @@ def cite_data(
     version: str | None = None,
     registry: Registry | None = None,
     cache_dir: Pathish | None = None,
+    store_dir: Pathish | None = None,
     offline: bool = False,
     include_all: bool = False,
     format: Literal["records"],
@@ -443,6 +497,7 @@ def cite_data(
     version: str | None = None,
     registry: Registry | None = None,
     cache_dir: Pathish | None = None,
+    store_dir: Pathish | None = None,
     offline: bool = False,
     include_all: bool = False,
     format: Literal["text", "records"] = "text",
@@ -469,6 +524,7 @@ def cite_data(
         version=version,
         registry=registry,
         cache_dir=cache_dir,
+        store_dir=store_dir,
         offline=offline,
     )
     selected = select_citations(info.citations, include_all=include_all)
@@ -481,13 +537,17 @@ def list_data(
     *,
     registry: Registry | None = None,
     cache_dir: Pathish | None = None,
+    store_dir: Pathish | None = None,
     offline: bool = False,
 ) -> tuple[DataInfo, ...]:
     """List every dataset version in the selected immutable registry release."""
 
-    cache_root = Path(cache_dir) if cache_dir is not None else default_cache_root()
+    cache_root = Path(cache_dir) if cache_dir is not None else None
     selected_registry = registry if registry is not None else active_registry()
-    index = _load_registry(selected_registry, cache_root, offline=offline)
+    store_root = selected_store(store_dir)
+    index = _load_registry(
+        selected_registry, cache_root, offline=offline, store_root=store_root
+    )
     datasets = []
     for raw_dataset in _array(index.get("datasets"), "registry.datasets"):
         candidate = _object(raw_dataset, "registry dataset")
@@ -915,6 +975,7 @@ def fetch_data(
     version: str | None = None,
     registry: Registry | None = None,
     cache_dir: Pathish | None = None,
+    store_dir: Pathish | None = None,
     offline: bool = False,
     verify_decoded: bool = True,
     return_info: Literal[False] = False,
@@ -929,6 +990,7 @@ def fetch_data(
     version: str | None = None,
     registry: Registry | None = None,
     cache_dir: Pathish | None = None,
+    store_dir: Pathish | None = None,
     offline: bool = False,
     verify_decoded: bool = True,
     return_info: Literal[True],
@@ -943,6 +1005,7 @@ def fetch_data(
     version: str | None = None,
     registry: Registry | None = None,
     cache_dir: Pathish | None = None,
+    store_dir: Pathish | None = None,
     offline: bool = False,
     verify_decoded: bool = True,
     return_info: bool,
@@ -956,6 +1019,7 @@ def fetch_data(
     version: str | None = None,
     registry: Registry | None = None,
     cache_dir: Pathish | None = None,
+    store_dir: Pathish | None = None,
     offline: bool = False,
     verify_decoded: bool = True,
     return_info: bool = False,
@@ -968,7 +1032,8 @@ def fetch_data(
     includes it. An omitted version selects the registry default.
 
     An explicit registry overrides session and project selection. ``offline=True``
-    requires the selected registry and all input artifacts to be bundled or cached.
+    uses only local inputs. An explicit ``store_dir`` or ``DATAMONGER_STORE``
+    selects a portable artifact store to check before the private cache.
 
     Graph recipes return a :class:`GraphDataset` or :class:`HypergraphDataset`
     with native pandas tables for topology and attributes. NumPy and HDF5
@@ -978,9 +1043,12 @@ def fetch_data(
     source, name, version = parse_dataset_reference(
         name, source=source, version=version
     )
-    cache_root = Path(cache_dir) if cache_dir is not None else default_cache_root()
+    cache_root = Path(cache_dir) if cache_dir is not None else None
     selected_registry = registry if registry is not None else active_registry()
-    index = _load_registry(selected_registry, cache_root, offline=offline)
+    store_root = selected_store(store_dir)
+    index = _load_registry(
+        selected_registry, cache_root, offline=offline, store_root=store_root
+    )
     dataset = resolve_dataset(index, source=source, name=name, version=version)
     resolved_version = _string(dataset.get("version"), "dataset.version")
     citations, instructions = citation_metadata(dataset)
@@ -1038,7 +1106,9 @@ def fetch_data(
         ):
             paths = tuple(
                 stack.enter_context(
-                    _retrieve_artifact_lease(artifact, cache_root, offline=offline)
+                    _retrieve_artifact_lease(
+                        artifact, cache_root, offline=offline, store_root=store_root
+                    )
                 )
                 for artifact in child_artifacts
             )

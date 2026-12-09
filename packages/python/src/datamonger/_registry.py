@@ -14,7 +14,11 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlsplit
 
-from datamonger._cache import verified_cache_lease, verified_download_lease
+from datamonger._cache import (
+    default_cache_root,
+    verified_cache_lease,
+    verified_download_lease,
+)
 from datamonger._errors import (
     RegistryError,
     RegistryIntegrityError,
@@ -25,6 +29,7 @@ from datamonger._errors import (
     UnsupportedRegistryError,
 )
 from datamonger._models import Registry
+from datamonger._store import probe_store, store_fallback
 from datamonger._validate import require_array
 
 _IDENTIFIER = re.compile(r"[a-z0-9][a-z0-9._-]*\Z")
@@ -212,7 +217,33 @@ def _is_bundled_selector(registry: Registry) -> bool:
     )
 
 
-def _registry_bytes(registry: Registry, cache_root: Path, *, offline: bool) -> bytes:
+def _registry_bytes(
+    registry: Registry,
+    cache_root: Path | None,
+    *,
+    offline: bool,
+    store_root: Path | None,
+) -> bytes:
+    def verified_bytes(path: Path) -> bytes | None:
+        contents = path.read_bytes()
+        return (
+            contents
+            if hashlib.sha256(contents).hexdigest() == registry.index_sha256
+            else None
+        )
+
+    contents, reason = probe_store(
+        store_root, "indexes", registry.index_sha256, verified_bytes
+    )
+    if contents is not None:
+        return contents
+    with store_fallback(reason):
+        return _local_or_remote_registry_bytes(registry, cache_root, offline=offline)
+
+
+def _local_or_remote_registry_bytes(
+    registry: Registry, cache_root: Path | None, *, offline: bool
+) -> bytes:
     if _is_bundled_selector(registry):
         contents = bundled_registry_bytes()
         actual = hashlib.sha256(contents).hexdigest()
@@ -223,6 +254,8 @@ def _registry_bytes(registry: Registry, cache_root: Path, *, offline: bool) -> b
             )
         return contents
 
+    if cache_root is None:
+        cache_root = default_cache_root()
     lease = (
         verified_cache_lease(
             cache_root=cache_root,
@@ -256,13 +289,21 @@ def _registry_bytes(registry: Registry, cache_root: Path, *, offline: bool) -> b
 
 
 def load_registry(
-    registry: Registry, cache_root: Path, *, offline: bool = False
+    registry: Registry,
+    cache_root: Path | None,
+    *,
+    offline: bool = False,
+    store_root: Path | None = None,
 ) -> Mapping[str, Any]:
     """Fetch, verify, parse, and minimally validate a selected registry."""
 
     validate_registry_selector(registry)
     try:
-        parsed = json.loads(_registry_bytes(registry, cache_root, offline=offline))
+        parsed = json.loads(
+            _registry_bytes(
+                registry, cache_root, offline=offline, store_root=store_root
+            )
+        )
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise RegistryError(
             f"verified registry index is invalid JSON: {error}"
