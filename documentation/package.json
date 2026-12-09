@@ -8,7 +8,7 @@
   "devDependencies": {
     "@playwright/test": "1.65.2",
     "minisearch": "7.2.0",
-    "wrangler": "4.171.1"
+    "wrangler": "4.172.1"
   },
   "overrides": {
     "miniflare": {
