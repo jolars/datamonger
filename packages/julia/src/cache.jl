@@ -15,7 +15,7 @@ end
 
 struct CachedObject
     path::String
-    lease::CacheLease
+    lease::Union{Nothing,CacheLease}
 end
 
 """Return the Julia client's private platform cache path without creating it."""
@@ -137,6 +137,49 @@ function _object_matches(path, digest, size)
     isfile(path) || return false
     actual_digest, actual_size = _file_digest_and_size(path)
     return actual_digest == digest && (size === nothing || actual_size == size)
+end
+
+function _selected_store(store_dir)
+    if store_dir === nothing
+        store_dir = get(ENV, "DATAMONGER_STORE", "")
+        isempty(store_dir) && return nothing
+    end
+    store_dir isa AbstractString && !isempty(store_dir) ||
+        throw(CacheError("store_dir must name a directory"))
+    root = abspath(expanduser(store_dir))
+    try
+        isdir(joinpath(root, ".")) || throw(CacheError("expected an accessible directory"))
+    catch error
+        throw(CacheError("cannot access artifact store '$root': $(sprint(showerror, error))"))
+    end
+    return root
+end
+
+function _probe_store(verify, root, namespace, digest)
+    root === nothing && return nothing, nothing
+    path = joinpath(root, "store-v1", namespace, "sha256", digest)
+    try
+        info = lstat(path)
+        ispath(info) || return nothing, "store object '$path' is missing"
+        isfile(info) || return nothing, "expected a regular file for store object '$path'"
+        result = verify(path)
+        result === nothing && return nothing, "store object '$path' failed size or SHA-256 verification"
+        return result, nothing
+    catch error
+        error isa Union{CacheError,Base.IOError,SystemError} || rethrow()
+        return nothing, "cannot read store object '$path': $(sprint(showerror, error))"
+    end
+end
+
+function _store_fallback(retrieve, reason)
+    try
+        return retrieve()
+    catch error
+        if reason !== nothing && error isa DatamongerError
+            throw(typeof(error)("$(sprint(showerror, error))\n$reason"))
+        end
+        rethrow()
+    end
 end
 
 function _header_values(response, name)
@@ -313,6 +356,7 @@ function _retrieve_cached_object(
     retrieval_type;
     lease=nothing,
 )
+    cache_dir = datamonger_cache_dir(cache_dir)
     path = _object_path(cache_dir, namespace, digest)
     owns_lease = lease === nothing
     if owns_lease
@@ -375,7 +419,10 @@ function _retrieve_cached_object(
     end
 end
 
-_release_cached(object::CachedObject) = _release_lease(object.lease)
+function _release_cached(object::CachedObject)
+    object.lease === nothing || _release_lease(object.lease)
+    return nothing
+end
 
 function _cached_index_records(cache_dir)
     records = Tuple{Dict{String,Any},Union{Nothing,String}}[]

@@ -78,24 +78,31 @@ function _artifact_locations(artifact)
     return urls
 end
 
-function _retrieve_artifact(artifact, cache_dir, offline; lease=nothing)
+function _retrieve_artifact(artifact, cache_dir, offline; lease=nothing, store_root=nothing)
     urls = _artifact_locations(artifact)
     digest = _require_string(get(artifact, "sha256", nothing), "artifact SHA-256")
     occursin(_SHA256_PATTERN, digest) ||
         throw(UnsupportedRegistryError("artifact SHA-256 is invalid"))
     size = _require_integer(get(artifact, "size", nothing), "artifact size")
-    return _retrieve_cached_object(
-        cache_dir,
-        "objects",
-        digest,
-        size,
-        urls,
-        offline,
-        ArtifactIntegrityError,
-        OfflineError,
-        RetrievalLocationsError;
-        lease,
-    )
+    root = lease === nothing ? store_root : nothing
+    path, reason = _probe_store(root, "artifacts", digest) do candidate
+        _object_matches(candidate, digest, size) ? candidate : nothing
+    end
+    path === nothing || return CachedObject(path, nothing)
+    return _store_fallback(reason) do
+        _retrieve_cached_object(
+            cache_dir,
+            "objects",
+            digest,
+            size,
+            urls,
+            offline,
+            ArtifactIntegrityError,
+            OfflineError,
+            RetrievalLocationsError;
+            lease,
+        )
+    end
 end
 
 """
@@ -113,15 +120,16 @@ function fetch_artifact(
     artifact=nothing,
     registry=nothing,
     cache_dir=nothing,
+    store_dir=nothing,
     offline=false,
 )
     source, name, version = _parse_dataset_reference(name, source, version)
     offline isa Bool || throw(ArgumentError("offline must be true or false"))
-    cache_dir = datamonger_cache_dir(cache_dir)
     selected = _selected_registry(registry)
-    index = _load_registry(selected, cache_dir; offline)
+    store_root = _selected_store(store_dir)
+    index = _load_registry(selected, cache_dir; offline, store_root)
     dataset = _resolve_dataset(index, source, name, version)
-    object = _retrieve_artifact(_select_artifact(dataset, artifact), cache_dir, offline)
+    object = _retrieve_artifact(_select_artifact(dataset, artifact), cache_dir, offline; store_root)
     try
         return object.path
     finally
@@ -185,22 +193,23 @@ function data_info(
     version=nothing,
     registry=nothing,
     cache_dir=nothing,
+    store_dir=nothing,
     offline=false,
 )
     source, name, version = _parse_dataset_reference(name, source, version)
     offline isa Bool || throw(ArgumentError("offline must be true or false"))
-    cache_dir = datamonger_cache_dir(cache_dir)
     selected = _selected_registry(registry)
-    index = _load_registry(selected, cache_dir; offline)
+    store_root = _selected_store(store_dir)
+    index = _load_registry(selected, cache_dir; offline, store_root)
     return _data_info(_resolve_dataset(index, source, name, version), selected)
 end
 
 """List every dataset version in the selected immutable registry."""
-function list_data(; registry=nothing, cache_dir=nothing, offline=false)
+function list_data(; registry=nothing, cache_dir=nothing, store_dir=nothing, offline=false)
     offline isa Bool || throw(ArgumentError("offline must be true or false"))
-    cache_dir = datamonger_cache_dir(cache_dir)
     selected = _selected_registry(registry)
-    index = _load_registry(selected, cache_dir; offline)
+    store_root = _selected_store(store_dir)
+    index = _load_registry(selected, cache_dir; offline, store_root)
     results = DataInfo[]
     for raw in index["datasets"]
         dataset = _require_object(raw, "dataset")
@@ -398,6 +407,7 @@ function fetch_data(
     version=nothing,
     registry=nothing,
     cache_dir=nothing,
+    store_dir=nothing,
     offline=false,
     verify_decoded=true,
     return_info=false,
@@ -405,9 +415,9 @@ function fetch_data(
     source, name, version = _parse_dataset_reference(name, source, version)
     all(value -> value isa Bool, (offline, verify_decoded, return_info)) ||
         throw(ArgumentError("offline, verify_decoded, and return_info must be booleans"))
-    cache_dir = datamonger_cache_dir(cache_dir)
     selected = _selected_registry(registry)
-    index = _load_registry(selected, cache_dir; offline)
+    store_root = _selected_store(store_dir)
+    index = _load_registry(selected, cache_dir; offline, store_root)
     dataset = _resolve_dataset(index, source, name, version)
     citations, instructions = _citation_metadata(dataset)
     preprocessing = _preprocessing_metadata(dataset)
@@ -419,7 +429,7 @@ function fetch_data(
             # Windows PID-file leases cannot be acquired twice by the same fetch.
             held = get(objects, get(artifact, "sha256", nothing), nothing)
             object = _retrieve_artifact(artifact, cache_dir, offline;
-                lease=held === nothing ? nothing : held.lease)
+                lease=held === nothing ? nothing : held.lease, store_root)
             objects[artifact["sha256"]] = object
             push!(paths, object.path)
         end

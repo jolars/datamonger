@@ -9,6 +9,8 @@ using SHA
 using SparseArrays
 using Test
 
+delete!(ENV, "DATAMONGER_STORE")
+
 include("test_canonical.jl")
 include("test_decoders.jl")
 include("test_native.jl")

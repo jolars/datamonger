@@ -311,3 +311,51 @@ end
     @test_throws ArgumentError cite_data("conformance:mixed_csv"; format="bibtex")
     @test_throws ArgumentError cite_data("conformance:mixed_csv"; include_all=1)
 end
+
+@testset "read-only artifact store" begin
+    mktempdir() do directory
+        private_cache = joinpath(directory, "seed")
+        seeded = seed_conformance_cache(private_cache)
+        store = joinpath(directory, "store")
+        mkpath(joinpath(store, "store-v1"))
+        index_dir = joinpath(store, "store-v1", "indexes")
+        artifacts = joinpath(store, "store-v1", "artifacts")
+        mv(joinpath(private_cache, "registries"), index_dir)
+        mv(joinpath(private_cache, "objects"), artifacts)
+        cache = joinpath(directory, "unused-cache")
+        registry = seeded.selector
+        withenv("DATAMONGER_STORE" => store) do
+            name = "conformance:mixed_csv@1"
+            @test data_info(name; registry, cache_dir=cache, offline=true).dataset_id == name
+            @test any(info -> info.dataset_id == name, list_data(; registry, cache_dir=cache))
+            @test cite_data(name; registry, cache_dir=cache) isa AbstractString
+            result = fetch_data(name; registry, cache_dir=cache, offline=true, return_info=true)
+            @test result.info.verification == :decoded
+            @test size(result.data) == (5, 4)
+            path = fetch_artifact(name; registry, cache_dir=cache)
+            @test startswith(path, artifacts)
+            @test !ispath(cache)
+            @test readdir(store) == ["store-v1"]
+            try
+                Sys.isunix() && chmod(store, 0o100)
+                @test fetch_artifact(name; registry, cache_dir=missing, offline=true) == path
+            finally
+                Sys.isunix() && chmod(store, 0o700)
+            end
+
+            withenv("DATAMONGER_STORE" => joinpath(directory, "missing")) do
+                @test fetch_artifact(name; registry, store_dir=store, cache_dir=cache) == path
+                @test_throws CacheError fetch_artifact(name; registry, cache_dir=cache)
+            end
+            cached = joinpath(cache, "objects", "sha256", basename(path))
+            mkpath(dirname(cached))
+            cp(path, cached)
+            write(path, "corrupt")
+            @test fetch_artifact(name; registry, cache_dir=cache, offline=true) == cached
+            rm(cached)
+            @test_throws OfflineError fetch_artifact(name; registry, cache_dir=cache, offline=true)
+            write(joinpath(index_dir, "sha256", registry.index_sha256), "corrupt")
+            @test_throws RegistryOfflineError data_info(name; registry, cache_dir=cache, offline=true)
+        end
+    end
+end

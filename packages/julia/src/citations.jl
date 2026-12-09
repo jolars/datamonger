@@ -53,13 +53,14 @@ function cite_data(
     version=nothing,
     registry=nothing,
     cache_dir=nothing,
+    store_dir=nothing,
     offline=false,
     include_all=false,
     format="text",
 )
     include_all isa Bool || throw(ArgumentError("include_all must be a boolean"))
     format in ("text", "records") || throw(ArgumentError("format must be 'text' or 'records'"))
-    info = data_info(name; source, version, registry, cache_dir, offline)
+    info = data_info(name; source, version, registry, cache_dir, store_dir, offline)
     records = info.citations
     known = any(record -> haskey(record, "recommended"), records)
     selected = include_all || !known ? records :

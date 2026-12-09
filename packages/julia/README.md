@@ -159,6 +159,21 @@ cache_clean(dataset="uci:iris@1")
 another process are skipped, and Datamonger never evicts files automatically.
 Pass `cache_dir` consistently to cache operations to use a custom location.
 
+### Portable artifact stores
+
+Use [the CLI](../cli/README.md#portable-artifact-stores) or
+[R](../r/README.md#portable-artifact-stores) to stage a registry index and raw
+dataset files into a shared directory. Set `DATAMONGER_STORE` or pass
+`store_dir` to use the store.
+
+```julia
+iris = fetch_data("uci:iris@1"; store_dir="/project/benchmark-data", offline=true)
+```
+
+Datamonger reads verified store files directly, including from read-only
+storage. Files missing from the store can come from the private cache or the
+usual download locations when networking is enabled.
+
 Julia manages native libraries separately in its artifact depot. Decoding does
 not download executable code.
 

@@ -154,37 +154,15 @@ function active_registry(; project_dir=pwd())
     return project === nothing ? BUNDLED_REGISTRY : project
 end
 
-function _load_registry(registry::Registry, cache_dir; offline=false)
+function _load_registry(registry::Registry, cache_dir; offline=false, store_root=nothing)
     validate_registry_selector(registry)
-    bytes = if registry.release == BUNDLED_REGISTRY.release &&
-               registry.index_sha256 == BUNDLED_REGISTRY.index_sha256
-        contents = try
-            read(joinpath(@__DIR__, "data", "index.json"))
-        catch error
-            throw(RegistryRetrievalError("cannot read bundled registry: $(sprint(showerror, error))"))
-        end
-        actual = bytes2hex(sha256(contents))
-        actual == registry.index_sha256 ||
-            throw(RegistryIntegrityError("bundled registry SHA-256 mismatch"))
-        contents
-    else
-        object = _retrieve_cached_object(
-            cache_dir,
-            "registries",
-            registry.index_sha256,
-            nothing,
-            [registry.index_url],
-            offline,
-            RegistryIntegrityError,
-            RegistryOfflineError,
-            RegistryRetrievalError,
-        )
-        try
-            read(object.path)
-        catch error
-            throw(RegistryRetrievalError("cannot read registry index: $(sprint(showerror, error))"))
-        finally
-            _release_cached(object)
+    bytes, reason = _probe_store(store_root, "indexes", registry.index_sha256) do path
+        contents = read(path)
+        return bytes2hex(sha256(contents)) == registry.index_sha256 ? contents : nothing
+    end
+    if bytes === nothing
+        bytes = _store_fallback(reason) do
+            _local_or_remote_registry_bytes(registry, cache_dir, offline)
         end
     end
     index = _parse_json_object(bytes, "registry index", UnsupportedRegistryError)
@@ -198,6 +176,40 @@ function _load_registry(registry::Registry, cache_dir; offline=false)
     get(index, "defaults", nothing) isa AbstractVector ||
         throw(UnsupportedRegistryError("registry defaults must be an array"))
     return index
+end
+
+function _local_or_remote_registry_bytes(registry, cache_dir, offline)
+    if registry.release == BUNDLED_REGISTRY.release &&
+               registry.index_sha256 == BUNDLED_REGISTRY.index_sha256
+        contents = try
+            read(joinpath(@__DIR__, "data", "index.json"))
+        catch error
+            throw(RegistryRetrievalError("cannot read bundled registry: $(sprint(showerror, error))"))
+        end
+        actual = bytes2hex(sha256(contents))
+        actual == registry.index_sha256 ||
+            throw(RegistryIntegrityError("bundled registry SHA-256 mismatch"))
+        return contents
+    else
+        object = _retrieve_cached_object(
+            cache_dir,
+            "registries",
+            registry.index_sha256,
+            nothing,
+            [registry.index_url],
+            offline,
+            RegistryIntegrityError,
+            RegistryOfflineError,
+            RegistryRetrievalError,
+        )
+        try
+            return read(object.path)
+        catch error
+            throw(RegistryRetrievalError("cannot read registry index: $(sprint(showerror, error))"))
+        finally
+            _release_cached(object)
+        end
+    end
 end
 
 function _parse_dataset_reference(name, source, version)
