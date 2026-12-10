@@ -1,0 +1,88 @@
+schema_version: 14
+source: openml
+name: flora
+version: '2'
+title: Flora
+description: Sparse regression benchmark from round 4 of the first ChaLearn AutoML challenge.
+  The OpenML version includes the 15,000 labeled training rows with 200,000 numeric predictors.
+  ChaLearn prepared Flora from the E2006-tfidf 10-K Corpus and added distractor features.
+  The response is the numeric challenge target.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.automl.org/wp-content/uploads/2018/11/appendix.pdf#page=15
+    - https://link.springer.com/chapter/10.1007/978-3-030-05318-5_10
+    - https://www.openml.org/api/v1/json/data/42708
+    steps:
+    - kind: feature-encoding
+      description: ChaLearn added distractor features by permuting the values of real features.
+    - kind: split-selection
+      description: OpenML published only the labeled ChaLearn training split.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#sparse-arff-version-1
+provenance:
+  provider: OpenML
+  upstream_name: Flora
+  upstream_id: '42708'
+  upstream_version: '2'
+  landing_page: https://www.openml.org/d/42708
+  citations:
+  - citation: OpenML. Flora, version 2, data set 42708. https://www.openml.org/d/42708
+    role: dataset
+  - citation: Guyon et al. (2019). Analysis of the AutoML Challenge Series 2015–2018. In Automated
+      Machine Learning, pp. 177–219. https://doi.org/10.1007/978-3-030-05318-5_10
+    role: paper
+    recommended: true
+  - citation: Kogan et al. (2009). Predicting Risk from Financial Reports with Regression.
+      NAACL-HLT, pp. 272–280. https://aclanthology.org/N09-1031/
+    role: paper
+  retrieved_at: '2026-12-10'
+license:
+  status: unknown
+  url: https://www.cs.cmu.edu/~ark/10K/
+  evidence: OpenML records the license as Public. Its dataset display maps Public to the Creative
+    Commons Public Domain Mark. The 10-K Corpus providers describe their source as available
+    for academic research. No CC0 dedication or express redistribution grant for the prepared
+    Flora data has been verified.
+artifacts:
+- name: data
+  format: sparse-arff
+  compression: none
+  size: 254492538
+  sha256: 477ceab814187956c490b0b2ed8255a12c127808a71bda6b3acbe12fa8dff136
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.openml.org/data/v1/download/22044609/Flora.sparse_arff
+representation:
+  decoder: sparse-arff
+  decoder_version: 1
+  inputs:
+    data: data
+  options:
+    feature_count: 200000
+    target_name: target
+  expect:
+    components:
+    - name: features
+      kind: sparse_matrix
+      type: float64
+      rows: 15000
+      columns: 200000
+    - name: target
+      kind: vector
+      type: float64
+      length: 15000
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 5a4ff373d4ce3f8f1f02173ec95fd752dd3e35c9aadf0ec7de00a5bdb7c1845d
+tasks:
+- name: default
+  type: regression
+  features: features
+  target: target

@@ -164,6 +164,10 @@ datasets:
     yearpredictionmsd:
       versions: ["1"]
 
+  openml:
+    flora:
+      versions: ["2"]
+
   ossl:
     icraf-isric-soillab:
       versions: ["1"]
