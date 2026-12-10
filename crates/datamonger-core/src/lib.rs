@@ -27,6 +27,7 @@ mod model;
 mod npy;
 mod parquet;
 mod rds;
+mod sparse_arff;
 mod tar;
 mod xlsx;
 
@@ -59,6 +60,7 @@ pub use model::{Component, DataType, Shape, Values};
 pub use npy::{decode_npy_v1, NpyOptions};
 pub use parquet::{decode_parquet_v1, ParquetOptions};
 pub use rds::{decode_rdata_v1, decode_rds_v1, RDataOptions, RdsOptions};
+pub use sparse_arff::{decode_sparse_arff_v1, SparseArffOptions};
 pub use tar::tar_member_reader;
 pub use xlsx::{decode_xlsx_v1, XlsxOptions};
 

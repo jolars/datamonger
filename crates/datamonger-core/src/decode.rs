@@ -85,7 +85,7 @@ fn unsigned_decimal(bytes: &[u8]) -> bool {
         && (bytes.len() == 1 || bytes[0] != b'0')
 }
 
-fn feature_index(text: &str) -> Result<u64> {
+pub(crate) fn feature_index(text: &str) -> Result<u64> {
     let digits = text.as_bytes();
     if digits.is_empty() || (digits.len() > 1 && digits[0] == b'0') {
         return Err(decode_error("invalid feature index"));
@@ -132,7 +132,7 @@ pub fn parse_binary64(value: &str, allow_plus: bool) -> Result<f64> {
 }
 
 #[inline]
-fn parse_binary64_with_options(
+pub(crate) fn parse_binary64_with_options(
     value: &str,
     allow_plus: bool,
     compatibility: DecodeOptions,
@@ -197,14 +197,14 @@ fn parse_binary64_with_options(
     Ok(parsed)
 }
 
-struct Records<R> {
+pub(crate) struct Records<R> {
     reader: R,
     buffer: Vec<u8>,
     number: usize,
 }
 
 impl<R: BufRead> Records<R> {
-    fn new(reader: R) -> Self {
+    pub(crate) fn new(reader: R) -> Self {
         Self {
             reader,
             buffer: Vec::new(),
@@ -220,7 +220,7 @@ impl<R: BufRead> Records<R> {
         Ok(true)
     }
 
-    fn next(&mut self) -> Result<Option<&str>> {
+    pub(crate) fn next(&mut self) -> Result<Option<&str>> {
         if !self.read_next()? {
             return Ok(None);
         }
