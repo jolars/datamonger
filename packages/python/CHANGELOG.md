@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.0](https://github.com/jolars/datamonger/compare/datamonger-python-v0.7.0...datamonger-python-v0.8.0) (2026-12-10)
+
+### Features
+
+- read portable artifact stores in Python ([`be7ea2e`](https://github.com/jolars/datamonger/commit/be7ea2e1df7c950d829242c02d6e80259345218d))
+
 ## [0.7.0](https://github.com/jolars/datamonger/compare/datamonger-python-v0.6.0...datamonger-python-v0.7.0) (2026-12-07)
 
 ### Features
