@@ -110,6 +110,14 @@ def test_prepare_is_deterministic_and_preserves_historical_releases(
     assert all(path.read_bytes() == contents for path, contents in first.items())
     assert all(path.read_bytes() == contents for path, contents in historical.items())
     source = yaml.safe_load((directory / "release.yaml").read_text())
+    selector = json.loads((directory / "selector.json").read_bytes())
+    assert source["schema_version"] == 2
+    assert (
+        source["index_url"]
+        == "https://registry.datamonger.dev/releases/1.1.0/index.json"
+    )
+    assert selector["index_url"] == source["index_url"]
+    assert selector["schema_version"] == 1
     assert source["release"] == "1.1.0"
     assert source["tag"] == "registry-v1.1.0"
     assert source["sequence"] == 4
@@ -138,7 +146,7 @@ def test_prepare_is_deterministic_and_preserves_historical_releases(
         directory / "selector.json"
     ).read_bytes()
     catalog = json.loads((registry_root / "registry/catalog.json").read_bytes())
-    assert json.loads((directory / "selector.json").read_bytes()) in catalog["releases"]
+    assert selector in catalog["releases"]
 
 
 def test_pending_check_reuses_manifests_and_decoded_indexes(

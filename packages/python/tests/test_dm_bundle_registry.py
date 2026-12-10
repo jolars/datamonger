@@ -59,7 +59,7 @@ def bundle_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
                 "schema_version": 1,
                 "release": "1.2.0",
                 "index_sha256": hashlib.sha256(contents).hexdigest(),
-                "index_url": "https://github.com/jolars/datamonger/releases/download/registry-v1.2.0/index.json",
+                "index_url": "https://registry.datamonger.dev/releases/1.2.0/index.json",
             }
         )
         + "\n"
@@ -112,13 +112,18 @@ def test_updates_all_clients_and_is_idempotent(
             bundled = gzip.decompress(bundled)
         assert bundled == contents
     assert not (bundle_root / "packages/r/inst/extdata/index.json").exists()
+    assert (bundle_root / "packages/cli/assets/selector.json").read_bytes() == (
+        directory / "selector.json"
+    ).read_bytes()
     for path in (
         "packages/python/src/datamonger/_registry.py",
         "packages/r/R/registry.R",
         "packages/julia/src/registry.jl",
-        "README.md",
     ):
-        assert "1.2.0" in (bundle_root / path).read_text()
+        text = (bundle_root / path).read_text()
+        assert "https://registry.datamonger.dev/releases/" in text
+        assert "1.2.0/index.json" in text
+    assert "1.2.0" in (bundle_root / "README.md").read_text()
     after = snapshot(bundle_root)
     assert all(
         after[path] == data
@@ -127,7 +132,7 @@ def test_updates_all_clients_and_is_idempotent(
     )
     dm_bundle_registry.bundle(bundle_root, "1.2.0")
     assert snapshot(bundle_root) == after
-    assert len(calls) == 2
+    assert calls == [selector["index_url"]] * 2
 
     def no_network(url: str) -> bytes:
         pytest.fail("offline check attempted network access")

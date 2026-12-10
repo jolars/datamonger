@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datamonger.dev/spec/schema/release-source-v2.schema.json",
+  "title": "Datamonger release authoring source version 2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "release",
+    "sequence",
+    "repository",
+    "tag",
+    "index_url",
+    "manifests",
+    "defaults"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "release": {"$ref": "release-source-v1.schema.json#/properties/release"},
+    "sequence": {"$ref": "release-source-v1.schema.json#/properties/sequence"},
+    "repository": {"$ref": "release-source-v1.schema.json#/properties/repository"},
+    "tag": {"$ref": "release-source-v1.schema.json#/properties/tag"},
+    "index_url": {
+      "$ref": "selector-v1.schema.json#/properties/index_url",
+      "pattern": "^https://"
+    },
+    "manifests": {"$ref": "release-source-v1.schema.json#/properties/manifests"},
+    "defaults": {"$ref": "release-source-v1.schema.json#/properties/defaults"},
+    "errata": {"$ref": "release-source-v1.schema.json#/properties/errata"}
+  }
+}

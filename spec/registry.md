@@ -175,10 +175,12 @@ agreement between distribution policies and locations, expected component shape,
 and approved errata. These semantic checks are required in addition to JSON
 Schema validation.
 
-The release authoring source is itself a version 1 document and must contain
-`schema_version`, equal to `1`. Its `sequence` is a nonnegative exact JSON
-integer, its release uses the grammar above, and its GitHub tag uses
-`[A-Za-z0-9][A-Za-z0-9._-]*`.
+The release authoring source must contain `schema_version`, equal to `1` or
+`2`. Its `sequence` is a nonnegative exact JSON integer, its release uses the
+grammar above, and its GitHub tag uses `[A-Za-z0-9][A-Za-z0-9._-]*`. Version 1
+derives the index URL from the GitHub repository and tag. Version 2 records
+the public HTTPS `index_url` explicitly. The builder copies that URL into the
+selector.
 
 ## Retrieval
 

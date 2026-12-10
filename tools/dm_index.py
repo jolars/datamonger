@@ -1114,9 +1114,10 @@ def build(
     if not release_path.is_relative_to(source_root):
         raise ValueError("release source must be inside the repository root")
     release_record = _load_yaml(release_path)
+    source_schema = 2 if release_record.get("schema_version") == 2 else 1
     _validate_schema(
         release_record,
-        "release-source-v1.schema.json",
+        f"release-source-v{source_schema}.schema.json",
         schema_directory,
         str(release_path),
     )
@@ -1239,7 +1240,8 @@ def build(
         "schema_version": 1,
         "release": release,
         "index_sha256": hashlib.sha256(index_bytes).hexdigest(),
-        "index_url": (
+        "index_url": release_record.get("index_url")
+        or (
             f"https://github.com/{release_record['repository']}/releases/download/"
             f"{release_record['tag']}/index.json"
         ),

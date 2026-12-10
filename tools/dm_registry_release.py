@@ -57,6 +57,11 @@ def _outputs(root: Path, version: str) -> dict[Path, bytes]:
         "sequence": max(sequences, default=-1) + 1,
         "tag": f"registry-v{version}",
     }
+    if source["repository"] == "jolars/datamonger":
+        source["schema_version"] = 2
+        source["index_url"] = (
+            f"https://registry.datamonger.dev/releases/{version}/index.json"
+        )
     source_bytes = yaml.safe_dump(source, sort_keys=False).encode("utf-8")
 
     # Validate the complete release before writing anything to the checkout.

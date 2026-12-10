@@ -49,6 +49,22 @@ semantic identifiers such as `1.1.0` and tags such as `registry-v1.1.0`.
 Clients continue to select a registry by its release identifier and index
 SHA-256. A new registry release does not automatically release client packages.
 
+## Registry download host
+
+New stable selectors use
+`https://registry.datamonger.dev/releases/<version>/index.json`. The registry
+Worker normally serves the index from the corresponding GitHub release. The
+publisher verifies the served bytes against the selector before proposing a
+client bundle update.
+
+To mirror a release, deposit its exact `index.json` and `selector.json` in a
+public Zenodo record for that version. Verify the SHA-256 of Zenodo's download
+against the selector. To serve that release from Zenodo, set the
+`ZENODO_RECORDS` JSON variable on the `datamonger-registry` Worker. Use the
+registry version as the key and the Zenodo record ID as a string, for example
+`{"1.12.0": "<record-id>"}`. Remove the entry to serve the release from GitHub
+again.
+
 ## Citations
 
 Use `provenance.citations` to record references in the provider’s order. Each

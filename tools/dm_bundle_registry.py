@@ -80,11 +80,13 @@ def bundle(
     schema = json.loads((root / "spec/schema/selector-v1.schema.json").read_bytes())
     Draft202012Validator(schema).validate(selector)
     url = selector["index_url"]
-    if selector["release"] != release or url != (
+    github_url = (
         "https://github.com/jolars/datamonger/releases/download/"
         f"registry-v{release}/index.json"
-    ):
-        raise ValueError("selector does not identify the requested GitHub release")
+    )
+    registry_url = f"https://registry.datamonger.dev/releases/{release}/index.json"
+    if selector["release"] != release or url not in (github_url, registry_url):
+        raise ValueError("selector does not identify the requested registry release")
     index = (directory / "index.json").read_bytes()
     digest = selector["index_sha256"]
     if hashlib.sha256(index).hexdigest() != digest:
@@ -102,22 +104,25 @@ def bundle(
         path: _gzip(index) if path.suffix == ".gz" else index for path in BUNDLE_FILES
     }
     outputs[BUNDLE_FILES[0].with_name("selector.json")] = selector_bytes
+    url_base, release_path, filename = url.rsplit("/", 2)
+    url_prefix = f"{url_base}/"
+    url_suffix = f"{release_path}/{filename}"
     declarations = {
         Path("packages/python/src/datamonger/_registry.py"): (
             r"BUNDLED_REGISTRY = Registry\(.*?\n\)",
             f'BUNDLED_REGISTRY = Registry(\n    release="{release}",\n'
             f'    index_sha256="{digest}",\n'
             "    index_url=(\n"
-            '        "https://github.com/jolars/datamonger/releases/download/"\n'
-            f'        "registry-v{release}/index.json"\n    ),\n)',
+            f'        "{url_prefix}"\n'
+            f'        "{url_suffix}"\n    ),\n)',
         ),
         Path("packages/r/R/registry.R"): (
             r"\.bundled_registry <- \.new_registry\(.*?\n\)",
             f'.bundled_registry <- .new_registry(\n  release = "{release}",\n'
             f'  index_sha256 = "{digest}",\n'
             "  index_url = paste0(\n"
-            '    "https://github.com/jolars/datamonger/releases/download/",\n'
-            f'    "registry-v{release}/index.json"\n  )\n)',
+            f'    "{url_prefix}",\n'
+            f'    "{url_suffix}"\n  )\n)',
         ),
         Path("packages/julia/src/registry.jl"): (
             r"const BUNDLED_REGISTRY = Registry\(.*?\n\)",

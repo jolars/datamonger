@@ -55,8 +55,11 @@ jobs:
           fi
           release_directory="registry/releases/$version"
           uv run --locked --project packages/python python tools/dm_registry_release.py check
-          expected_url="https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/index.json"
-          if [[ "$(jq -r .index_url "$release_directory/selector.json")" != "$expected_url" ]]; then
+          url="$(jq -er .index_url "$release_directory/selector.json")"
+          github_url="https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/index.json"
+          registry_url="https://registry.datamonger.dev/releases/$version/index.json"
+          if [[ "$url" != "$github_url" &&
+            ( "$GITHUB_REPOSITORY" != jolars/datamonger || "$url" != "$registry_url" ) ]]; then
             echo "Selector does not match this repository and release tag." >&2
             exit 1
           fi
@@ -104,6 +107,7 @@ jobs:
           url="$(jq -er .index_url "$selector")"
           digest="$(jq -er .index_sha256 "$selector")"
           curl --fail --silent --show-error --location \
+            --proto '=https' --proto-redir '=https' \
             --retry 4 --retry-all-errors --retry-max-time 30 --max-time 60 \
             --output "$index" "$url"
           printf '%s  %s\n' "$digest" "$index" | sha256sum --check
