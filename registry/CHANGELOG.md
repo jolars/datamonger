@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.0](https://github.com/jolars/datamonger/compare/registry-v1.12.0...registry-v1.13.0) (2026-12-10)
+
+### Features
+
+- **registry:** publish indexes through the dedicated host ([`bfc635c`](https://github.com/jolars/datamonger/commit/bfc635ce024a55aafc0dc6b55b6e50e4f33d47d7))
+
 ## [1.12.0](https://github.com/jolars/datamonger/compare/registry-v1.11.0...registry-v1.12.0) (2026-12-07)
 
 ### Features
