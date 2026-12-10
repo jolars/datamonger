@@ -62,6 +62,10 @@ datasets:
     yeoh2002:
       versions: ["1"]
 
+  figshare:
+    dockstring:
+      versions: ["1"]
+
   geo:
     gpl8736:
       versions: ["1"]

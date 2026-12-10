@@ -1,0 +1,475 @@
+schema_version: 5
+source: figshare
+name: dockstring
+version: '1'
+title: DOCKSTRING docking scores
+description: Computed docking scores for 260,155 molecules against 58 protein targets. Each
+  row contains an InChIKey, a SMILES string, and the published scores. The companion cluster-split
+  artifact provides the official train and test assignments by InChIKey.
+modality: tabular
+provenance:
+  provider: Figshare
+  upstream_name: dockstring dataset
+  upstream_id: 10.6084/m9.figshare.16511577.v1
+  upstream_version: '1'
+  landing_page: https://doi.org/10.6084/m9.figshare.16511577.v1
+  authors:
+  - Miguel Garcia Ortegon
+  - Austin Tripp
+  citations:
+  - role: dataset
+    citation: Garcia Ortegon M and Tripp A (2022). dockstring dataset. Figshare, version 1.
+      https://doi.org/10.6084/m9.figshare.16511577.v1
+  - role: paper
+    citation: 'García-Ortegón M, Simm GNC, Tripp AJ, Hernández-Lobato JM, Bender A, and Bacallado
+      S (2022). DOCKSTRING: Easy Molecular Docking Yields Better Benchmarks for Ligand Design.
+      Journal of Chemical Information and Modeling 62(15), 3486–3502. https://doi.org/10.1021/acs.jcim.1c01334'
+    recommended: true
+  retrieved_at: '2026-12-10'
+license:
+  status: known
+  identifier: Apache-2.0
+  url: https://www.apache.org/licenses/LICENSE-2.0.html
+  evidence: The DataCite metadata for Figshare version 1 declares Apache 2.0 (https://api.datacite.org/dois/10.6084/m9.figshare.16511577.v1).
+    The paper explicitly includes the dataset in its Apache 2.0 release statement (https://doi.org/10.1021/acs.jcim.1c01334).
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://doi.org/10.1021/acs.jcim.1c01334
+    steps:
+    - kind: docking-score-calculation
+      description: The authors calculated docking scores for ExCAPE molecules against selected
+        protein targets using AutoDock Vina.
+  datamonger:
+    status: none
+    evidence:
+    - https://doi.org/10.6084/m9.figshare.16511577.v1
+    notes: The decoder preserves the original rows and score values, with empty score fields
+      represented as missing values.
+artifacts:
+- name: scores
+  format: tsv
+  compression: none
+  size: 99384215
+  sha256: 470da2f341a8be3ef384612a3aa8f993447a8b39d75918fb09d2189e46fa6843
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://ndownloader.figshare.com/files/35948138
+- name: cluster-split
+  format: tsv
+  compression: none
+  size: 25023533
+  sha256: c90b77dcc74b8da0e35a94bd6ec3603690e995f664ae6473dbad00102dd78432
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://ndownloader.figshare.com/files/35948123
+representation:
+  decoder: delimited-text
+  decoder_version: 1
+  inputs:
+    data: scores
+  options:
+    encoding: utf-8
+    delimiter: "\t"
+    header: true
+    quote: '"'
+    escape: double
+    missing_values:
+    - ''
+    row_order: source
+    columns:
+    - name: inchikey
+      type: string
+    - name: smiles
+      type: string
+    - name: PPARD
+      type: float64
+    - name: ABL1
+      type: float64
+    - name: ADAM17
+      type: float64
+    - name: ADRB1
+      type: float64
+    - name: ADRB2
+      type: float64
+    - name: AKT2
+      type: float64
+    - name: MAOB
+      type: float64
+    - name: CASP3
+      type: float64
+    - name: DHFR
+      type: float64
+    - name: ESR2
+      type: float64
+    - name: PTK2
+      type: float64
+    - name: FGFR1
+      type: float64
+    - name: HMGCR
+      type: float64
+    - name: HSP90AA1
+      type: float64
+    - name: KIT
+      type: float64
+    - name: MAPKAPK2
+      type: float64
+    - name: MAP2K1
+      type: float64
+    - name: NOS1
+      type: float64
+    - name: PARP1
+      type: float64
+    - name: PDE5A
+      type: float64
+    - name: PGR
+      type: float64
+    - name: PTPN1
+      type: float64
+    - name: ROCK1
+      type: float64
+    - name: AKT1
+      type: float64
+    - name: AR
+      type: float64
+    - name: CDK2
+      type: float64
+    - name: CSF1R
+      type: float64
+    - name: ESR1
+      type: float64
+    - name: NR3C1
+      type: float64
+    - name: IGF1R
+      type: float64
+    - name: JAK2
+      type: float64
+    - name: LCK
+      type: float64
+    - name: MET
+      type: float64
+    - name: MMP13
+      type: float64
+    - name: PTGS2
+      type: float64
+    - name: PPARA
+      type: float64
+    - name: PPARG
+      type: float64
+    - name: REN
+      type: float64
+    - name: ADORA2A
+      type: float64
+    - name: ACHE
+      type: float64
+    - name: BACE1
+      type: float64
+    - name: CA2
+      type: float64
+    - name: CYP2C9
+      type: float64
+    - name: CYP3A4
+      type: float64
+    - name: HSD11B1
+      type: float64
+    - name: DPP4
+      type: float64
+    - name: DRD2
+      type: float64
+    - name: DRD3
+      type: float64
+    - name: EGFR
+      type: float64
+    - name: F10
+      type: float64
+    - name: GBA
+      type: float64
+    - name: MAPK1
+      type: float64
+    - name: MAPK14
+      type: float64
+    - name: PLK1
+      type: float64
+    - name: SRC
+      type: float64
+    - name: THRB
+      type: float64
+    - name: F2
+      type: float64
+    - name: KDR
+      type: float64
+  expect:
+    components:
+    - name: inchikey
+      kind: vector
+      type: string
+      length: 260155
+    - name: smiles
+      kind: vector
+      type: string
+      length: 260155
+    - name: PPARD
+      kind: vector
+      type: float64
+      length: 260155
+    - name: ABL1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: ADAM17
+      kind: vector
+      type: float64
+      length: 260155
+    - name: ADRB1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: ADRB2
+      kind: vector
+      type: float64
+      length: 260155
+    - name: AKT2
+      kind: vector
+      type: float64
+      length: 260155
+    - name: MAOB
+      kind: vector
+      type: float64
+      length: 260155
+    - name: CASP3
+      kind: vector
+      type: float64
+      length: 260155
+    - name: DHFR
+      kind: vector
+      type: float64
+      length: 260155
+    - name: ESR2
+      kind: vector
+      type: float64
+      length: 260155
+    - name: PTK2
+      kind: vector
+      type: float64
+      length: 260155
+    - name: FGFR1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: HMGCR
+      kind: vector
+      type: float64
+      length: 260155
+    - name: HSP90AA1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: KIT
+      kind: vector
+      type: float64
+      length: 260155
+    - name: MAPKAPK2
+      kind: vector
+      type: float64
+      length: 260155
+    - name: MAP2K1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: NOS1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: PARP1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: PDE5A
+      kind: vector
+      type: float64
+      length: 260155
+    - name: PGR
+      kind: vector
+      type: float64
+      length: 260155
+    - name: PTPN1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: ROCK1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: AKT1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: AR
+      kind: vector
+      type: float64
+      length: 260155
+    - name: CDK2
+      kind: vector
+      type: float64
+      length: 260155
+    - name: CSF1R
+      kind: vector
+      type: float64
+      length: 260155
+    - name: ESR1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: NR3C1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: IGF1R
+      kind: vector
+      type: float64
+      length: 260155
+    - name: JAK2
+      kind: vector
+      type: float64
+      length: 260155
+    - name: LCK
+      kind: vector
+      type: float64
+      length: 260155
+    - name: MET
+      kind: vector
+      type: float64
+      length: 260155
+    - name: MMP13
+      kind: vector
+      type: float64
+      length: 260155
+    - name: PTGS2
+      kind: vector
+      type: float64
+      length: 260155
+    - name: PPARA
+      kind: vector
+      type: float64
+      length: 260155
+    - name: PPARG
+      kind: vector
+      type: float64
+      length: 260155
+    - name: REN
+      kind: vector
+      type: float64
+      length: 260155
+    - name: ADORA2A
+      kind: vector
+      type: float64
+      length: 260155
+    - name: ACHE
+      kind: vector
+      type: float64
+      length: 260155
+    - name: BACE1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: CA2
+      kind: vector
+      type: float64
+      length: 260155
+    - name: CYP2C9
+      kind: vector
+      type: float64
+      length: 260155
+    - name: CYP3A4
+      kind: vector
+      type: float64
+      length: 260155
+    - name: HSD11B1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: DPP4
+      kind: vector
+      type: float64
+      length: 260155
+    - name: DRD2
+      kind: vector
+      type: float64
+      length: 260155
+    - name: DRD3
+      kind: vector
+      type: float64
+      length: 260155
+    - name: EGFR
+      kind: vector
+      type: float64
+      length: 260155
+    - name: F10
+      kind: vector
+      type: float64
+      length: 260155
+    - name: GBA
+      kind: vector
+      type: float64
+      length: 260155
+    - name: MAPK1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: MAPK14
+      kind: vector
+      type: float64
+      length: 260155
+    - name: PLK1
+      kind: vector
+      type: float64
+      length: 260155
+    - name: SRC
+      kind: vector
+      type: float64
+      length: 260155
+    - name: THRB
+      kind: vector
+      type: float64
+      length: 260155
+    - name: F2
+      kind: vector
+      type: float64
+      length: 260155
+    - name: KDR
+      kind: vector
+      type: float64
+      length: 260155
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: fc5e26831f564ac8f0c34f09294548bf87dd58c58a077d8e3c5926a2c1a24cfa
+tasks:
+- name: esr2
+  type: regression
+  target: ESR2
+  features:
+  - smiles
+- name: f2
+  type: regression
+  target: F2
+  features:
+  - smiles
+- name: kit
+  type: regression
+  target: KIT
+  features:
+  - smiles
+- name: parp1
+  type: regression
+  target: PARP1
+  features:
+  - smiles
+- name: pgr
+  type: regression
+  target: PGR
+  features:
+  - smiles
