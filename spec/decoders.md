@@ -94,9 +94,9 @@ representations and for both versions of `named-splits`. Use `format: tsv`,
 `delimiter: "\t"`, `quote: null`, and `escape: none`. All other options follow
 [version 3](#delimited-text-version-3).
 
-Every tab separates fields. A double quote is an ordinary character anywhere
-in a field, including at the beginning or end. Consecutive quotes, backslashes,
-and spaces are preserved, and missing tokens match the literal field. The line
+Every tab separates fields. A double quote is an ordinary character anywhere in
+a field, including at the beginning or end. Consecutive quotes, backslashes, and
+spaces are preserved, and missing tokens match the literal field. The line
 ending, UTF-8, field count, and lexical conversion rules still apply. If
 `header` is true, the literal header fields must match the declared names.
 
@@ -193,24 +193,23 @@ omission of feature values that round to zero.
 
 ### Original Sector layout
 
-Set `layout: sector` in a version 3 recipe to decode the original Sector
-files. Omit `layout` for standard LIBSVM and SVMLight records. A
-`named-splits` version 1 assembly can set the layout for each child
-independently.
+Set `layout: sector` in a version 3 recipe to decode the original Sector files.
+Omit `layout` for standard LIBSVM and SVMLight records. A `named-splits` version
+1 assembly can set the layout for each child independently.
 
 Each record contains a signed `int64` metadata field, the label, and zero or
 more feature index and value pairs. One or more ASCII spaces or tabs separate
 all fields, including each index from its value. For example, `7 2 0 1.5 3 2`
-has metadata 7, label 2, and features at indices 0 and 3. Set `index_base` to
-0. Indices must be strictly increasing and less than `feature_count`.
-Metadata follows the integer label grammar. All other encoding, numeric, and
-sparse zero rules follow version 3.
+has metadata 7, label 2, and features at indices 0 and 3. Set `index_base` to 0.
+Indices must be strictly increasing and less than `feature_count`. Metadata
+follows the integer label grammar. All other encoding, numeric, and sparse zero
+rules follow version 3.
 
 The decoder appends a fully valid `int64` vector named `metadata` after the
-response. The `target_name` must differ from `features` and `metadata`.
-The split decoder prefixes all three components from each input with
-`train_` or `test_`. Clients expose the metadata alongside each sparse
-dataset's features and response.
+response. The `target_name` must differ from `features` and `metadata`. The
+split decoder prefixes all three components from each input with `train_` or
+`test_`. Clients expose the metadata alongside each sparse dataset's features
+and response.
 
 ## Sparse ARFF version 1
 
@@ -329,9 +328,9 @@ allows [multilabel LIBSVM version 1](#multilabel-libsvm-version-1). Manifest
 schema version 7 also allows [SVMLight ranking version
 1](#svmlight-ranking-version-1). Manifest schema version 10 also allows
 [delimited-text version 3](#delimited-text-version-3). Manifest schema version
-13 also allows [delimited-text version 4](#delimited-text-version-4),
-[LIBSVM version 3](#libsvm-and-svmlight-version-3), and the
-[original Sector layout](#original-sector-layout).
+13 also allows [delimited-text version 4](#delimited-text-version-4), [LIBSVM
+version 3](#libsvm-and-svmlight-version-3), and the [original Sector
+layout](#original-sector-layout).
 
 For example, the outline below assembles two labeled sparse inputs and a table
 containing only test features. Replace each options placeholder with the
@@ -415,8 +414,8 @@ Manifest schema 12 adds named splits from one delimited table. Set `inputs.data`
 to the table artifact. Under `options`, declare one `table` recipe with
 `decoder: delimited-text`, its `decoder_version` (1 through 3, or 4 under
 manifest schema 13), and its complete `options`. Declare a nonempty, ordered
-`splits` array. Each entry has exactly
-`name`, `start`, and `stop`. Names are nonempty and unique.
+`splits` array. Each entry has exactly `name`, `start`, and `stop`. Names are
+nonempty and unique.
 
 A split selects the rows from `start` up to but excluding `stop`. Count data
 rows from zero after processing the table's preamble and header. Bounds are
@@ -446,8 +445,8 @@ the canonical digest covers the selected splits in recipe order.
 
 Manifest and index schema 8 add `graph-tables` and `hif` decoder version 1. An
 index may mix manifest versions 1 through 8. Both decoders accept artifact
-compression `none`, `gzip`, and `bzip2`. Manifest schema 13 also accepts
-`xz` artifact compression.
+compression `none`, `gzip`, and `bzip2`. Manifest schema 13 also accepts `xz`
+artifact compression.
 
 ### Graph tables
 
@@ -497,9 +496,9 @@ still requires verified artifact bytes and valid topology.
 ## AHORN decoder version 1
 
 Manifest schema 13 supports `ahorn` version 1 for undirected hypergraphs. Use
-the `data` input role and the `ahorn` artifact format for single-network
-[AHORN text files](https://ahorn.rwth-aachen.de/about/format/) with two or
-more members per hyperedge.
+the `data` input role and the `ahorn` artifact format for single-network [AHORN
+text files](https://ahorn.rwth-aachen.de/about/format/) with two or more members
+per hyperedge.
 
 The recipe declares `node_id` as `int64` or `string` and supplies `nodes` and
 `hyperedges` column specifications in the same form as [HIF](#hif). The reader
@@ -627,47 +626,47 @@ The decoder reads every entry and checks the end of the stream. The selected
 components determine the canonical digest.
 
 Set `object_class: ExpressionSet` with `layout: arrays` to read a Biobase
-`ExpressionSet`. Paths select an assay by `[assayData, name]` or a column of
-an `AnnotatedDataFrame` by `[phenoData, data, name]` or
-`[featureData, data, name]`. Assays can be numeric matrices or data frames
-with numeric columns. The latter yield binary64 matrices. Rows are features
-and columns are samples. Set `axis: rows` or `axis: columns` on an assay
-selector to return its identifiers.
+`ExpressionSet`. Paths select an assay by `[assayData, name]` or a column of an
+`AnnotatedDataFrame` by `[phenoData, data, name]` or
+`[featureData, data, name]`. Assays can be numeric matrices or data frames with
+numeric columns. The latter yield binary64 matrices. Rows are features and
+columns are samples. Set `axis: rows` or `axis: columns` on an assay selector to
+return its identifiers.
 
-Assay data can be a named list or a serialized environment with an empty
-parent. The decoder reads S4 slots and environment bindings as serialized
-data. It requires unique, nonempty character identifiers on both axes,
-matching metadata row names in source order. Each selected assay must match
-`exprs` on both axes. Selected metadata columns must be vectors with the
-matching axis length. Missing values retain their R validity semantics.
+Assay data can be a named list or a serialized environment with an empty parent.
+The decoder reads S4 slots and environment bindings as serialized data. It
+requires unique, nonempty character identifiers on both axes, matching metadata
+row names in source order. Each selected assay must match `exprs` on both axes.
+Selected metadata columns must be vectors with the matching axis length. Missing
+values retain their R validity semantics.
 
 ## XLSX version 1
 
-Manifest schema 13 supports `xlsx` decoder version 1 for tabular datasets.
-The only input role is `data`. Its artifact has format `xlsx` and compression
+Manifest schema 13 supports `xlsx` decoder version 1 for tabular datasets. The
+only input role is `data`. Its artifact has format `xlsx` and compression
 `none`. The workbook itself is a ZIP package.
 
 The options are `sheet` and `columns`. The sheet name is exact and
 case-sensitive. The first row, starting at A1, must match the declared column
-names in order. Declare each column with a unique `name` and a logical
-`type` of `string`, `int64`, `float64`, or `bool`. The decoder emits
-one vector per column. Data rows follow worksheet order through the last
-populated row. Missing cells and interior blank rows produce nulls. A stored
-empty string is a valid string. Populated cells outside the declared width
-are errors.
+names in order. Declare each column with a unique `name` and a logical `type` of
+`string`, `int64`, `float64`, or `bool`. The decoder emits one vector per
+column. Data rows follow worksheet order through the last populated row. Missing
+cells and interior blank rows produce nulls. A stored empty string is a valid
+string. Populated cells outside the declared width are errors.
 
 String columns decode SpreadsheetML string escapes, retain whitespace, and
-render finite numeric cells as decimal text. Numeric columns require numeric cells.
-`int64` requires a whole number in range. Boolean columns use Excel boolean
-cells. Formula cells use their stored values. Excel error cells fail decoding.
+render finite numeric cells as decimal text. Numeric columns require numeric
+cells. `int64` requires a whole number in range. Boolean columns use Excel
+boolean cells. Formula cells use their stored values. Excel error cells fail
+decoding.
 
 A string column may declare `format: excel-datetime`. Numeric cells in that
-column are Excel date serials. The decoder uses the workbook's 1900 or 1904
-date system and rounds to milliseconds. The Gregorian date and time are
-formatted as timezone-free ISO 8601 strings. Day 60 in the 1900 system is
-invalid because it has no Gregorian date. A cell stored as an ISO date or date
-and time keeps its local clock value, drops any UTC offset, and rounds to
-milliseconds. A date alone starts at midnight.
+column are Excel date serials. The decoder uses the workbook's 1900 or 1904 date
+system and rounds to milliseconds. The Gregorian date and time are formatted as
+timezone-free ISO 8601 strings. Day 60 in the 1900 system is invalid because it
+has no Gregorian date. A cell stored as an ISO date or date and time keeps its
+local clock value, drops any UTC offset, and rounds to milliseconds. A date
+alone starts at midnight.
 
 ## Parquet version 1
 
@@ -725,26 +724,27 @@ options:
 ```
 
 Each decompressed artifact or selected archive member contains exactly one
-[NumPy format 1.0 array](https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html).
-The decoder accepts ranks 1 through 64, unsigned bytes (`|u1`), booleans
-(`|b1` with bytes zero and one), and signed 64-bit integers and binary64
-floating-point values with explicit little or big byte order. It reads both C
-and Fortran storage order and preserves coordinates. Empty axes and NaN are
-valid. Infinite values fail decoding. All elements have a set validity bit.
-Object, structured, and other unsupported dtypes, malformed headers, and
-incomplete or trailing payloads fail decoding.
+[NumPy format 1.0
+array](https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html).
+The decoder accepts ranks 1 through 64, unsigned bytes (`|u1`), booleans (`|b1`
+with bytes zero and one), and signed 64-bit integers and binary64 floating-point
+values with explicit little or big byte order. It reads both C and Fortran
+storage order and preserves coordinates. Empty axes and NaN are valid. Infinite
+values fail decoding. All elements have a set validity bit. Object, structured,
+and other unsupported dtypes, malformed headers, and incomplete or trailing
+payloads fail decoding.
 
 Expected components use `vector` for rank 1, `dense_matrix` for rank 2, and
 `dense_array` with an ordered `shape` list for higher ranks. Verification uses
-[canonical form 2](canonical-form-v2.md). Clients return named native arrays.
-R uses raw arrays for unsigned bytes and its exact `datamonger_int64` type for
+[canonical form 2](canonical-form-v2.md). Clients return named native arrays. R
+uses raw arrays for unsigned bytes and its exact `datamonger_int64` type for
 signed 64-bit integers.
 
-For paired images of the same size, use matching `noisy` and `reference`
-arrays with axes in pair, height, width, and channel order and a common
-`pair_ids` vector. For an ordered image sequence, store `frame_ids` in the
-same order as the first axis of `frames` and record the ID associated with
-`evaluation_mask` in a length-one `evaluation_frame_id` vector.
+For paired images of the same size, use matching `noisy` and `reference` arrays
+with axes in pair, height, width, and channel order and a common `pair_ids`
+vector. For an ordered image sequence, store `frame_ids` in the same order as
+the first axis of `frames` and record the ID associated with `evaluation_mask`
+in a length-one `evaluation_frame_id` vector.
 
 ## HDF5 version 1
 

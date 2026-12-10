@@ -53,8 +53,8 @@ On Linux and macOS, install the prebuilt CLI with:
 curl --proto '=https' --tlsv1.2 -LsSf https://datamonger.dev/install | sh
 ```
 
-On Windows x64 or ARM64, install from PowerShell and open a new terminal to
-use `datamonger`:
+On Windows x64 or ARM64, install from PowerShell and open a new terminal to use
+`datamonger`:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://datamonger.dev/install.ps1 | iex"
