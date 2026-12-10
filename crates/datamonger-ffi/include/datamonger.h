@@ -98,6 +98,8 @@ DM_API DmResult *dm_decode_geo_table_v1(DmArtifact artifact, DmBytes options);
 
 DM_API DmResult *dm_validate_parquet_v1(DmBytes options);
 DM_API DmResult *dm_decode_parquet_v1(DmArtifact, DmBytes options);
+DM_API DmResult *dm_validate_sparse_arff_v1(DmBytes options);
+DM_API DmResult *dm_decode_sparse_arff_v1(DmArtifact artifact, DmBytes options);
 DM_API DmResult *dm_validate_rds_v1(DmBytes options);
 DM_API DmResult *dm_decode_rds_v1(DmArtifact, DmBytes options);
 DM_API DmResult *dm_validate_rdata_v1(DmBytes options);

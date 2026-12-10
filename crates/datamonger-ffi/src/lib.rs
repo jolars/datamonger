@@ -1141,6 +1141,40 @@ pub unsafe extern "C" fn dm_decode_parquet_v1(
     })
 }
 
+/// Validate sparse ARFF recipe options.
+///
+/// # Safety
+/// The options buffer must satisfy the borrowing contract in the C header.
+#[no_mangle]
+pub unsafe extern "C" fn dm_validate_sparse_arff_v1(options: DmBytes) -> *mut DmResult {
+    boundary(|| {
+        let options = unsafe { text(options, ErrorKind::UnsupportedDecoder)? };
+        datamonger_core::SparseArffOptions::from_json(&options)?;
+        Ok(DmResult::new(Vec::new()))
+    })
+}
+
+/// Decode a verified numeric sparse ARFF artifact.
+///
+/// # Safety
+/// All buffers must satisfy the borrowing contract in the C header.
+#[no_mangle]
+pub unsafe extern "C" fn dm_decode_sparse_arff_v1(
+    artifact: DmArtifact,
+    options: DmBytes,
+) -> *mut DmResult {
+    boundary(|| {
+        let options = unsafe { text(options, ErrorKind::UnsupportedDecoder)? };
+        let options = datamonger_core::SparseArffOptions::from_json(&options)?;
+        let components = datamonger_core::decode_sparse_arff_v1(
+            unsafe { reader(artifact)? },
+            &options,
+            &mut || Ok(()),
+        )?;
+        Ok(DmResult::new(components))
+    })
+}
+
 /// Validate GEO table recipe options.
 ///
 /// # Safety
