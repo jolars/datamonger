@@ -50,6 +50,31 @@ test_that("cleaners skip objects held by a reader or publisher", {
   expect_true(file.exists(object$path))
 })
 
+test_that("HTTP downloads identify Datamonger", {
+  new_handle <- curl::new_handle
+  testthat::local_mocked_bindings(
+    new_handle = function(..., useragent = NULL) {
+      expect_identical(useragent, "datamonger (+https://datamonger.dev)")
+      new_handle(..., useragent = useragent)
+    },
+    curl_fetch_disk = function(url, path, handle) {
+      writeBin(charToRaw("artifact"), path)
+      list(
+        status_code = 200L,
+        url = url,
+        headers = charToRaw("HTTP/1.1 200 OK\r\nContent-Length: 8\r\n\r\n")
+      )
+    },
+    .package = "curl"
+  )
+  path <- tempfile()
+  on.exit(unlink(path))
+
+  dm_internal(".download_url_to_file")("https://example.com/data", path)
+
+  expect_identical(readBin(path, "raw", n = 8L), charToRaw("artifact"))
+})
+
 test_that(
   "publication falls back after bad bytes and caches only valid bytes",
   {

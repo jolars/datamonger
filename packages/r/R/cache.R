@@ -220,6 +220,7 @@
   }
 
   handle <- curl::new_handle(
+    useragent = "datamonger (+https://datamonger.dev)",
     followlocation = TRUE,
     timeout = 30,
     http_content_decoding = FALSE,
