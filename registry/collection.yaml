@@ -187,3 +187,7 @@ datasets:
   xgi:
     house-committees:
       versions: ["1"]
+
+  zenodo:
+    hsdos-visnir:
+      versions: ["1"]
