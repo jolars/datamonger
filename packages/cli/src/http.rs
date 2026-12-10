@@ -23,6 +23,7 @@ impl HttpClient {
             }
         });
         let client = Client::builder()
+            .user_agent("datamonger (+https://datamonger.dev)")
             .tls_backend_rustls()
             .no_gzip()
             .no_brotli()

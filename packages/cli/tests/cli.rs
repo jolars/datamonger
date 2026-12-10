@@ -73,6 +73,7 @@ fn server(
                 .unwrap();
             let mut request = BufReader::new(&stream);
             let mut line = String::new();
+            let mut identifies_datamonger = false;
             loop {
                 line.clear();
                 assert_ne!(
@@ -83,7 +84,13 @@ fn server(
                 if line == "\r\n" {
                     break;
                 }
+                if let Some((name, value)) = line.split_once(':')
+                    && name.eq_ignore_ascii_case("User-Agent")
+                {
+                    identifies_datamonger = value.trim() == "datamonger (+https://datamonger.dev)";
+                }
             }
+            assert!(identifies_datamonger, "missing Datamonger User-Agent");
             write!(
                 stream,
                 "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: {}\r\n{headers}\r\n",
