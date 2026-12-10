@@ -64,6 +64,7 @@ _SUPPORTED_DECODERS = {
     "named-splits",
     *GRAPH_DECODERS,
     "sparse-label-join",
+    "sparse-arff",
     "rds",
     "rdata",
     "xlsx",
@@ -166,12 +167,11 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         names.add(name)
         compression = _string(artifact["compression"], f"artifact {name} compression")
         _artifact_compression(artifact)
-        if compression == "zip" and manifest["schema_version"] not in (11, 12, 13):
+        if compression == "zip" and manifest["schema_version"] not in (11, 12, 13, 14):
             raise ValueError("ZIP artifacts require manifest schema 11 or later")
-        if (
-            compression in ("xz", "tar.xz", "tar.bz2")
-            and manifest["schema_version"] != 13
-        ):
+        if compression in ("xz", "tar.xz", "tar.bz2") and manifest[
+            "schema_version"
+        ] not in (13, 14):
             raise ValueError("XZ and TAR artifacts require manifest schema 13")
         if artifact["distribution"] == "metadata-only":
             raise ValueError(f"artifact {name} is metadata-only and cannot be authored")
@@ -196,7 +196,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
     supported_versions: tuple[int, ...] = (1, 2)
     if decoder == "delimited-text":
         supported_versions = (1, 2, 3, 4)
-    elif decoder in ("npy", "hdf5"):
+    elif decoder in ("npy", "hdf5", "sparse-arff"):
         supported_versions = (1,)
     elif decoder in ("libsvm", "libsvm-split"):
         supported_versions = (1, 2, 3)
@@ -225,14 +225,15 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
             "libsvm-split versions 1 through 3, named-splits versions 1 and 2, "
             "and version 1 of "
             "libsvm-multilabel, svmlight-ranking, graph-tables, hif, ahorn, "
-            "sparse-label-join, rds, rdata, xlsx, parquet, geo-table, npy, and hdf5"
+            "sparse-label-join, rds, rdata, xlsx, parquet, geo-table, npy, hdf5, "
+            "and sparse-arff"
         )
     inputs = _mapping(representation["inputs"], "representation.inputs")
     roles = {"train", "test"} if decoder == "libsvm-split" else {"data"}
     if decoder == "named-splits" and representation["decoder_version"] == 2:
         _prepare_row_splits(manifest, representation)
     elif decoder == "named-splits":
-        if manifest["schema_version"] not in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13):
+        if manifest["schema_version"] not in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14):
             raise ValueError("named-splits requires manifest schema 4")
         roles = {split["name"] for split in split_recipes(representation)}
     if decoder == "sparse-label-join":
@@ -259,7 +260,16 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
                 f"{artifact_name!r}"
             )
     _mapping(representation["options"], "representation.options")
-    if decoder in {"rds", "rdata", "xlsx", "parquet", "geo-table", "npy", "hdf5"}:
+    if decoder in {
+        "rds",
+        "rdata",
+        "xlsx",
+        "parquet",
+        "geo-table",
+        "npy",
+        "hdf5",
+        "sparse-arff",
+    }:
         _prepare_representation(manifest, representation)
     if decoder == "ahorn":
         _prepare_graph_representation(decoder, manifest, representation)
