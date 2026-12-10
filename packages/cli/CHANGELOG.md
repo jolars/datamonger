@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.14.0](https://github.com/jolars/datamonger/compare/datamonger-v0.13.0...datamonger-v0.14.0) (2026-12-10)
+
+### Features
+
+- add CLI artifact store staging and reads ([`4533010`](https://github.com/jolars/datamonger/commit/453301010c47fd7577fa8ef3fe5f88e90a576187))
+
+### Bug Fixes
+
+- **cli:** identify download requests as Datamonger ([`6e30c53`](https://github.com/jolars/datamonger/commit/6e30c534e0c4d776d0ddc7b58bb27f28ed990b39))
+- **deps:** update rust crate jsonschema to 0.65 (#120) ([`d7f5e49`](https://github.com/jolars/datamonger/commit/d7f5e4988499b8df68b47a25d1fe6ce6e4fdee93))
+- **deps:** update rust crate sha2 to v0.11.3 (#123) ([`9065057`](https://github.com/jolars/datamonger/commit/90650573f53d4c18dc9e5231524ba9bd0c32d6dd))
+
 ## [0.13.0](https://github.com/jolars/datamonger/compare/datamonger-v0.12.0...datamonger-v0.13.0) (2026-12-07)
 
 ### Features
