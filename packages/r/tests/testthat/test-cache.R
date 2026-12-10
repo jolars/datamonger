@@ -50,11 +50,16 @@ test_that("cleaners skip objects held by a reader or publisher", {
   expect_true(file.exists(object$path))
 })
 
-test_that("HTTP downloads identify Datamonger", {
+test_that("HTTP downloads identify Datamonger and tolerate slow transfers", {
   new_handle <- curl::new_handle
   testthat::local_mocked_bindings(
     new_handle = function(..., useragent = NULL) {
       expect_identical(useragent, "datamonger (+https://datamonger.dev)")
+      options <- list(...)
+      expect_identical(options$timeout, 0L)
+      expect_identical(options$connecttimeout, 30L)
+      expect_identical(options$low_speed_limit, 1L)
+      expect_identical(options$low_speed_time, 30L)
       new_handle(..., useragent = useragent)
     },
     curl_fetch_disk = function(url, path, handle) {
