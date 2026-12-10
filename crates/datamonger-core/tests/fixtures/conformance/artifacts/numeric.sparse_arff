@@ -1,0 +1,11 @@
+% Test the target between predictors and the default for omitted fields.
+@relation 'Sparse regression'
+@attribute 'first feature' numeric
+@ATTRIBUTE "target value" REAL
+@attribute second integer
+@attribute 'last % feature' NUMERIC
+
+@data
+{0 2, 1 +1.25, 2 -0.0, 3 -.5} % explicit zero and inline comment
+{}
+{1 -2, 2 3e0}

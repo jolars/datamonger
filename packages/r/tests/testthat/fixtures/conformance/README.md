@@ -115,3 +115,7 @@ boolean enums. It records independently framed canonical form 2 bytes.
 
 `geo-table.json` exercises both GEO table layouts, including quoted Series
 Matrix fields, missing values, and literal quotes in platform annotations.
+
+`sparse-arff.json` exercises schema 14 with a numeric target between two
+predictors. The artifact includes omitted values, explicit zeros, and quoted
+attribute names. Its canonical digest agrees with the equivalent LIBSVM data.

@@ -212,6 +212,41 @@ The split decoder prefixes all three components from each input with
 `train_` or `test_`. Clients expose the metadata alongside each sparse
 dataset's features and response.
 
+## Sparse ARFF version 1
+
+Manifest schema 14 supports `sparse-arff` version 1 for numeric supervised
+datasets in [Weka's sparse ARFF format][weka-arff]. The sole input role is
+`data`, with artifact format `sparse-arff`. The two required options are
+`feature_count`, a positive integer no greater than 2^53 − 1, and `target_name`,
+the exact name of the target attribute. The target name must be nonempty,
+contain no NUL, and differ from `features`.
+
+The header contains one `@relation`, one `@attribute` per column, and `@data`,
+in that order. Directive and type keywords are case-insensitive. Attribute names
+are unique and case-sensitive. Single or double quotes allow spaces and percent
+signs in names. A backslash can escape a quote or backslash inside a quoted
+name. The header must contain exactly `feature_count + 1` attributes, including
+the target. All attributes use `numeric`, `real`, or `integer` and decode as
+binary64.
+
+The file is UTF-8 without a BOM and uses LF or CRLF. The final newline is
+optional. Blank lines and percent-sign comments outside quoted header names are
+ignored. A data row contains comma-separated `index value` pairs inside braces
+on one line. Indices are zero-based, in range, and strictly increasing. Use
+ASCII spaces or tabs between index and value. Numbers follow the [LIBSVM version
+3 decimal grammar](#libsvm-and-svmlight-version-3). Dense rows, explicit missing
+values (`?`), non-finite numbers, and instance weights are unsupported.
+
+An omitted attribute has value zero, including an omitted target. The reader
+omits both explicit and implicit feature zeros from storage. It removes the
+target column from the feature matrix and keeps all other attributes in header
+order. Output consists of a float64 CSR matrix named `features` followed by a
+fully valid float64 vector named `target_name`. The decoder preserves data row
+order and uses canonical form 1. Python, R, and Julia return their native sparse
+dataset results.
+
+[weka-arff]: https://waikato.github.io/weka-wiki/formats_and_processing/arff/
+
 ## Multilabel LIBSVM version 1
 
 Manifest schema 6 allows `libsvm-multilabel` version 1 with one input named

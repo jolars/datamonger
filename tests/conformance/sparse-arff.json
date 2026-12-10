@@ -1,0 +1,82 @@
+{
+  "manifest": {
+    "schema_version": 14,
+    "source": "conformance",
+    "name": "sparse-arff-regression",
+    "version": "1",
+    "title": "Sparse ARFF regression",
+    "description": "Synthetic regression data with the target between predictors and omitted values.",
+    "modality": "tabular",
+    "provenance": {
+      "provider": "Datamonger",
+      "upstream_name": "Sparse ARFF regression",
+      "landing_page": "https://example.invalid/sparse-arff",
+      "retrieved_at": "2026-12-10"
+    },
+    "license": {
+      "status": "unknown"
+    },
+    "artifacts": [
+      {
+        "name": "data",
+        "format": "sparse-arff",
+        "compression": "none",
+        "distribution": "upstream-only",
+        "downloads": [
+          {
+            "kind": "upstream",
+            "url": "https://example.invalid/numeric.sparse_arff"
+          }
+        ],
+        "size": 320,
+        "sha256": "92ca68918e9822b6466f2bcc09ae035cb95405ee6693078288c3e6415381c14b"
+      }
+    ],
+    "representation": {
+      "decoder": "sparse-arff",
+      "decoder_version": 1,
+      "inputs": {
+        "data": "data"
+      },
+      "options": {
+        "feature_count": 3,
+        "target_name": "target value"
+      },
+      "expect": {
+        "components": [
+          {
+            "name": "features",
+            "type": "float64",
+            "kind": "sparse_matrix",
+            "rows": 3,
+            "columns": 3
+          },
+          {
+            "name": "target value",
+            "type": "float64",
+            "kind": "vector",
+            "length": 3
+          }
+        ],
+        "verification": [
+          {
+            "algorithm": "sha256",
+            "canonical_form": 1,
+            "digest": "bd4f315f99fa4ae679fb9997405d3c628e7b0542a15cf51ddd684fb731601f1b"
+          }
+        ]
+      }
+    },
+    "tasks": [
+      {
+        "name": "default",
+        "type": "regression",
+        "features": "features",
+        "target": "target value"
+      }
+    ]
+  },
+  "artifact_paths": {
+    "data": "artifacts/numeric.sparse_arff"
+  }
+}

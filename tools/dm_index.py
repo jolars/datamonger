@@ -453,7 +453,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             raise ValueError("NumPy inputs must match the declared component names")
         if any(artifact_by_name[name]["format"] != "npy" for name in inputs.values()):
             raise ValueError("NumPy inputs require NPY artifacts")
-    elif decoder in {"rds", "rdata", "hif", "ahorn"}:
+    elif decoder in {"rds", "rdata", "hif", "ahorn", "sparse-arff"}:
         if artifact_by_name[inputs["data"]]["format"] != decoder:
             raise ValueError(f"{decoder} requires an artifact of the same format")
     else:
@@ -585,7 +585,8 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
         lengths = {component.get("length") for component in component_records}
         if len(lengths) != 1:
             raise ValueError(f"{decoder} components must have equal lengths")
-    elif decoder in {"libsvm", "libsvm-multilabel", "svmlight-ranking"}:
+    elif decoder in {"libsvm", "libsvm-multilabel", "svmlight-ranking", "sparse-arff"}:
+        family = "sparse ARFF" if decoder == "sparse-arff" else "LIBSVM"
         target = cast(str, options["target_name"])
         expected_names = ["features", target]
         has_metadata = decoder == "libsvm" and options.get("layout") == "sector"
@@ -603,7 +604,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             ):
                 raise ValueError("invalid ranking query ID component")
         if list(component_by_name) != expected_names:
-            raise ValueError("LIBSVM components have the wrong names or order")
+            raise ValueError(f"{family} components have the wrong names or order")
         features = component_by_name["features"]
         response = component_by_name[target]
         if has_metadata:
@@ -612,7 +613,11 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
         expected_target = (
             ("sparse_matrix", "float64", response.get("rows"))
             if multilabel
-            else ("vector", options.get("label_type"), response.get("length"))
+            else (
+                "vector",
+                "float64" if decoder == "sparse-arff" else options.get("label_type"),
+                response.get("length"),
+            )
         )
         if (
             features.get("kind") != "sparse_matrix"
@@ -622,7 +627,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             != expected_target
             or (multilabel and response.get("columns") != options.get("label_count"))
         ):
-            raise ValueError("LIBSVM component shapes disagree with decoder options")
+            raise ValueError(f"{family} component shapes disagree with decoder options")
     elif decoder == "libsvm-split":
         target = cast(str, options["target_name"])
         has_metadata = options.get("layout") == "sector"
@@ -791,6 +796,7 @@ def _versioned_schema(record: Mapping[str, Any], name: str) -> str:
         11,
         12,
         13,
+        14,
     ):
         raise ValueError(f"unsupported {name} schema_version {version!r}")
     return f"{name}-v{version}.schema.json"
