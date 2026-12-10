@@ -27,6 +27,10 @@ datasets:
       versions: ["1"]
     ma2009:
       versions: ["1"]
+    ma2015-3a4:
+      versions: ["1"]
+    ma2015-logd:
+      versions: ["1"]
     lewis2004:
       versions: ["1"]
     liu2023-california-2017:

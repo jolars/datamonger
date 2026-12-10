@@ -1,0 +1,44 @@
+{
+  "dataset_ids": [
+    "datamonger:ma2015-logd@1",
+    "datamonger:ma2015-3a4@1"
+  ],
+  "id": "25061181",
+  "state": "published",
+  "url": "https://zenodo.org/records/25061181",
+  "doi": "10.5281/zenodo.25061181",
+  "access": {
+    "record": "public",
+    "files": "public",
+    "status": "open"
+  },
+  "rights": [
+    {
+      "id": "cc-by-nc-4.0"
+    }
+  ],
+  "files": {
+    "3A4_test_disguised.csv.gz": {
+      "size": 4885455,
+      "sha256": "7e4df2def131e04e78ba6cece66b3441879322e5bc6d03b18b87456a53124371"
+    },
+    "3A4_training_disguised.csv.gz": {
+      "size": 15428749,
+      "sha256": "087a9826df536efef4a551a5fa9a324ed7eea90cb42ba68f579f04981a3844e9"
+    },
+    "LOGD_test_disguised.csv.gz": {
+      "size": 4896521,
+      "sha256": "fb38085c3f7fdf77076464acbc23f79aad7f4d3005186b14a49ae01ae7efdada"
+    },
+    "LOGD_training_disguised.csv.gz": {
+      "size": 14507320,
+      "sha256": "672484aef4d170bda4dbd2a6ae8125b8e1ebc41ec91207af9570e2ea82c5db9f"
+    },
+    "README.md": {
+      "size": 2432,
+      "sha256": "3afd16ed3b4f6bcb60b9b01cc3026bbf60c7343a2977c9b7f53b6d6a13228644"
+    }
+  },
+  "public_downloads_verified": true,
+  "verified_at": "2026-12-10"
+}
