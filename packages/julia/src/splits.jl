@@ -45,7 +45,7 @@ function _decode_setup(setup, paths)
             append!(components, [_rename_component(c, _split_component_name(name, c.name)) for c in child.components])
         end
         return Decoded(DatasetSplits(names, data), Tuple(components))
-    elseif setup.decoder in ("xlsx", "parquet", "geo-table")
+    elseif setup.decoder in ("xlsx", "parquet", "geo-table", "sparse-arff")
         return _decode_file_table(setup, paths[1])
     elseif setup.decoder in ("rds", "rdata")
         return _decode_rds(setup, paths[1])
@@ -70,7 +70,7 @@ end
 
 function _row_split_recipe(representation, schema_version)
     fail(message) = throw(UnsupportedDecoderError(message))
-    schema_version in (12, 13) || fail("named-splits version 2 requires manifest schema 12")
+    schema_version in (12, 13, 14) || fail("named-splits version 2 requires manifest schema 12")
     options = get(representation, "options", nothing)
     options isa AbstractDict && Set(keys(options)) == Set(["table", "splits"]) ||
         fail("named-splits version 2 requires table and splits options")

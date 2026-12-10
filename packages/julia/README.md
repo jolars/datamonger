@@ -47,8 +47,8 @@ You can omit the `datamonger:` prefix for curated datasets, as in
 `fetch_data("kohavi1996")`.
 
 Delimited datasets return a `DataFrame`, with `missing` values where needed.
-LIBSVM datasets return a `SparseDataset` with a sparse `features` matrix and a
-`response` vector:
+LIBSVM and numeric sparse ARFF datasets return a `SparseDataset` with a sparse
+`features` matrix and a `response` vector:
 
 ```julia
 first(iris, 5)

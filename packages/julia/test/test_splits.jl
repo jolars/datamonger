@@ -303,6 +303,25 @@ end
     end
 end
 
+@testset "Sparse ARFF fetch verifies features and the numeric target" begin
+    case = read_json("conformance", "sparse-arff.json")
+    mktempdir() do cache_dir
+        registry = seed_split_case(case, cache_dir, "gzip")
+        reference = "conformance:sparse-arff-regression@1"
+        if get(ENV, "DM_REQUIRE_SPARSE_ARFF", "") != "true" && !Datamonger._supports_file_table("sparse-arff")
+            @test_throws UnsupportedDecoderError fetch_data(reference; registry, cache_dir, offline=true)
+            return
+        end
+        result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+        expected = only(case["manifest"]["representation"]["expect"]["verification"])["digest"]
+        @test result.info.canonical_digest == expected
+        @test result.data isa SparseDataset
+        @test nnz(result.data.features) == 3
+        @test Matrix(result.data.features) == [2 0 -0.5; 0 0 0; 0 3 0]
+        @test result.data.response == [1.25, 0, -2]
+    end
+end
+
 @testset "TAR named member public fetch" begin
     for case in read_json("conformance", "tar-members.json")["cases"]
         mktempdir() do cache_dir

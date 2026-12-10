@@ -249,7 +249,7 @@ end
 
 function _sparse_label_setup(dataset, representation)
     fail(message) = throw(UnsupportedDecoderError(message))
-    get(dataset, "schema_version", nothing) in (9, 10, 11, 12, 13) &&
+    get(dataset, "schema_version", nothing) in (9, 10, 11, 12, 13, 14) &&
         get(dataset, "modality", nothing) == "tabular" &&
         get(representation, "decoder_version", nothing) === 1 ||
         fail("sparse label joins require manifest schema 9 and decoder version 1")
@@ -304,7 +304,7 @@ end
 function _rds_setup(dataset, representation)
     decoder = representation["decoder"]
     workspace = decoder == "rdata"
-    dataset["schema_version"] === 13 && get(dataset, "modality", nothing) == "tabular" &&
+    dataset["schema_version"] in (13, 14) && get(dataset, "modality", nothing) == "tabular" &&
         get(representation, "decoder_version", nothing) === 1 ||
         throw(UnsupportedDecoderError("$decoder version 1 requires a compatible tabular manifest"))
     artifacts = _representation_artifacts(dataset, representation, ["data"])
@@ -337,14 +337,19 @@ end
 
 
 function _file_table_setup(dataset, representation, decoder)
-    label = decoder == "geo-table" ? "GEO table" : decoder == "xlsx" ? "XLSX" : "Parquet"
-    dataset["schema_version"] === 13 && get(dataset, "modality", nothing) == "tabular" &&
+    label = Dict("geo-table" => "GEO table", "xlsx" => "XLSX",
+                 "parquet" => "Parquet", "sparse-arff" => "sparse ARFF")[decoder]
+    minimum_schema = decoder == "sparse-arff" ? 14 : 13
+    dataset["schema_version"] in minimum_schema:14 && get(dataset, "modality", nothing) == "tabular" &&
         get(representation, "decoder_version", nothing) === 1 ||
-        throw(UnsupportedDecoderError("$label version 1 requires a schema 13 tabular manifest"))
+        throw(UnsupportedDecoderError("$label version 1 requires a schema $minimum_schema tabular manifest"))
     artifacts = _representation_artifacts(dataset, representation, ["data"])
     artifact = only(artifacts)
-    compression = _artifact_coding(artifact, 13)
-    if decoder == "geo-table"
+    compression = _artifact_coding(artifact, dataset["schema_version"])
+    if decoder == "sparse-arff"
+        get(artifact, "format", nothing) == decoder ||
+            throw(UnsupportedDecoderError("sparse ARFF requires a sparse ARFF artifact"))
+    elseif decoder == "geo-table"
         get(artifact, "format", nothing) == decoder && compression in ("none", "gzip") ||
             throw(UnsupportedDecoderError("GEO table requires a plain or gzip GEO table artifact"))
     else
@@ -359,13 +364,14 @@ end
 
 function _decode_file_table(setup, path)
     components = Tuple(_native_decode_file_table(setup.decoder, path, setup.encoded, setup.compression))
-    return Decoded(_decoded_dataframe(components), components)
+    data = setup.decoder == "sparse-arff" ? _sparse_dataset(components...) : _decoded_dataframe(components)
+    return Decoded(data, components)
 end
 
 
 function _array_setup(dataset, representation, decoder)
     label = decoder == "npy" ? "NumPy" : "HDF5"
-    dataset["schema_version"] === 13 && get(dataset, "modality", nothing) == "array" &&
+    dataset["schema_version"] in (13, 14) && get(dataset, "modality", nothing) == "array" &&
         get(representation, "decoder_version", nothing) === 1 ||
         throw(UnsupportedDecoderError("$label version 1 requires a schema 13 array manifest"))
     options = get(representation, "options", nothing)
@@ -374,7 +380,7 @@ function _array_setup(dataset, representation, decoder)
         _validate_hdf5_options(encoded)
         artifacts = _representation_artifacts(dataset, representation, ("data",))
         artifact = only(artifacts)
-        get(artifact, "format", nothing) == "hdf5" && _artifact_coding(artifact, 13) == "none" ||
+        get(artifact, "format", nothing) == "hdf5" && _artifact_coding(artifact, dataset["schema_version"]) == "none" ||
             throw(UnsupportedDecoderError("HDF5 requires a direct HDF5 artifact"))
         return (; representation, decoder, artifacts, encoded)
     end
@@ -383,7 +389,7 @@ function _array_setup(dataset, representation, decoder)
     artifacts = _representation_artifacts(dataset, representation, roles)
     all(artifact -> get(artifact, "format", nothing) == "npy", artifacts) ||
         throw(UnsupportedDecoderError("NumPy inputs require NPY artifacts"))
-    compressions = [_artifact_coding(artifact, 13) for artifact in artifacts]
+    compressions = [_artifact_coding(artifact, dataset["schema_version"]) for artifact in artifacts]
     return (; representation, decoder, artifacts, encoded, compressions)
 end
 

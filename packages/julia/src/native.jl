@@ -248,7 +248,7 @@ function _artifact_coding(artifact, schema)
     coding = get(artifact, "compression", nothing)
     if coding == "zip"
         member = get(artifact, "member", nothing)
-        schema in (11, 12, 13) && member isa String && !isempty(member) && !occursin('\0', member) ||
+        schema in (11, 12, 13, 14) && member isa String && !isempty(member) && !occursin('\0', member) ||
             throw(UnsupportedDecoderError("invalid ZIP artifact declaration"))
         _supports_zip_members() ||
             throw(UnsupportedDecoderError("ZIP members require an updated native library"))
@@ -256,14 +256,14 @@ function _artifact_coding(artifact, schema)
     end
     if coding in ("tar.xz", "tar.bz2")
         member = get(artifact, "member", nothing)
-        schema == 13 && member isa String && !isempty(member) && !occursin('\0', member) ||
+        schema in (13, 14) && member isa String && !isempty(member) && !occursin('\0', member) ||
             throw(UnsupportedDecoderError("invalid TAR member declaration"))
         _supports_tar_members() ||
             throw(UnsupportedDecoderError("TAR members require an updated native library"))
         return coding * ":" * member
     end
     if coding == "xz"
-        schema == 13 && !haskey(artifact, "member") ||
+        schema in (13, 14) && !haskey(artifact, "member") ||
             throw(UnsupportedDecoderError("invalid XZ artifact declaration"))
         _supports_xz_artifacts() ||
             throw(UnsupportedDecoderError("XZ artifacts require an updated native library"))
@@ -515,6 +515,8 @@ function _file_table_symbols(decoder)
         return (:dm_validate_geo_table_v1, :dm_decode_geo_table_v1)
     elseif decoder == "xlsx"
         return (:dm_validate_xlsx_v1, :dm_decode_xlsx_v1)
+    elseif decoder == "sparse-arff"
+        return (:dm_validate_sparse_arff_v1, :dm_decode_sparse_arff_v1)
     end
     return (:dm_validate_parquet_v1, :dm_decode_parquet_v1)
 end
@@ -542,6 +544,7 @@ end
 
 function _native_decode_file_table(decoder, path::String, options::String, compression)
     _, symbol = _file_table_symbols(decoder)
+    path = _archive_artifact_path(path, compression)
     result = GC.@preserve path options ccall(
         _native_symbol(symbol), Ptr{Cvoid}, (_NativeArtifact, _NativeBytes),
         _native_artifact(path, compression), _NativeBytes(options),
