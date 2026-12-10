@@ -524,6 +524,16 @@ fn dm_decode(
                 let options = core::RdsOptions::from_json_str(&string(&field(&options, "json")?)?)?;
                 core::decode_rds_v1(reader(&paths[0], &compressions[0])?, &options, &mut control)?
             }
+            #[cfg(sparse_arff)]
+            "sparse-arff" if paths.len() == 1 => {
+                let options =
+                    core::SparseArffOptions::from_json(&string(&field(&options, "json")?)?)?;
+                core::decode_sparse_arff_v1(
+                    reader(&paths[0], &compressions[0])?,
+                    &options,
+                    &mut control,
+                )?
+            }
             #[cfg(rdata)]
             "rdata" if paths.len() == 1 => {
                 let options =
@@ -841,6 +851,21 @@ fn dm_validate_parquet_v1(options: &str) -> List {
 }
 
 #[extendr]
+fn dm_validate_sparse_arff_v1(options: &str) -> List {
+    #[cfg(sparse_arff)]
+    let result = core::SparseArffOptions::from_json(options).map(|_| Robj::from(true));
+    #[cfg(not(sparse_arff))]
+    let result = {
+        let _ = options;
+        Err(core::Error::new(
+            core::ErrorKind::UnsupportedDecoder,
+            "sparse ARFF requires an updated native library",
+        ))
+    };
+    envelope(result)
+}
+
+#[extendr]
 fn dm_validate_rds_v1(options: &str) -> List {
     #[cfg(rds)]
     let result = core::RdsOptions::from_json_str(options).map(|_| Robj::from(true));
@@ -889,6 +914,7 @@ extendr_module! {
     fn dm_validate_xlsx_v1;
     fn dm_validate_geo_table_v1;
     fn dm_validate_parquet_v1;
+    fn dm_validate_sparse_arff_v1;
     fn dm_validate_rds_v1;
     fn dm_validate_rdata_v1;
     fn dm_supports_zip_members;

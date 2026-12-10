@@ -110,6 +110,7 @@
 
   switch(
     setup$decoder,
+    `sparse-arff` = ,
     `geo-table` = ,
     parquet = ,
     xlsx = .decode_file_table(setup, paths[[1]], hash),
@@ -156,7 +157,7 @@
 
 .row_split_recipe <- function(representation, schema_version) {
   fail <- function(message) .abort_category("unsupported-decoder", message)
-  if (!(schema_version %in% 12:13)) {
+  if (!(schema_version %in% 12:14)) {
     fail("named-splits version 2 requires manifest schema 12")
   }
   options <- representation$options

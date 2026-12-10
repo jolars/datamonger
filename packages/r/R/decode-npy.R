@@ -1,7 +1,7 @@
 .array_setup <- function(dataset, representation, decoder) {
   fail <- function(message) .abort_category("unsupported-decoder", message)
   label <- if (identical(decoder, "npy")) "NumPy" else "HDF5"
-  if (!identical(dataset$schema_version, 13L) ||
+  if (!(dataset$schema_version %in% 13:14) ||
       !identical(dataset$modality, "array") ||
       !identical(representation$decoder_version, 1L)) {
     fail(paste(label, "version 1 requires a schema 13 array manifest"))
@@ -16,7 +16,7 @@
     roles <- .native_result(dm_npy_input_roles(encoded))
   }
   artifacts <- .representation_artifacts(dataset, representation, roles)
-  compressions <- vapply(artifacts, .artifact_coding, character(1), schema = 13L)
+  compressions <- vapply(artifacts, .artifact_coding, character(1), schema = dataset$schema_version)
   if (identical(decoder, "hdf5")) {
     if (!identical(artifacts[[1L]]$format, "hdf5") || compressions[[1L]] != "none") {
       fail("HDF5 requires a direct HDF5 artifact")

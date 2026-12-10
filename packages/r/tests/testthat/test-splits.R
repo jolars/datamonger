@@ -450,6 +450,40 @@ test_that("Parquet fetch preserves typed columns and verifies their digest", {
   }
 })
 
+test_that("sparse ARFF fetch verifies features and the numeric target", {
+  case <- read_fixture_json("conformance", "sparse-arff.json")
+  cache_dir <- tempfile("datamonger-sparse-arff-")
+  registry <- seed_decoder_case(case, cache_dir)
+  reference <- "conformance:sparse-arff-regression@1"
+  options <- as.character(jsonlite::toJSON(
+    case$manifest$representation$options, auto_unbox = TRUE
+  ))
+  support <- dm_validate_sparse_arff_v1(options)
+  if (identical(support$category, "unsupported-decoder") &&
+    !identical(Sys.getenv("DM_REQUIRE_SPARSE_ARFF"), "true")) {
+    expect_error(
+      fetch_data(reference, registry = registry, cache_dir = cache_dir, offline = TRUE),
+      class = "datamonger_unsupported_decoder"
+    )
+  } else {
+    result <- fetch_data(
+      reference, registry = registry, cache_dir = cache_dir,
+      offline = TRUE, return_info = TRUE
+    )
+    expect_s3_class(result$data, "datamonger_sparse_dataset")
+    expect_s4_class(result$data$features, "dgRMatrix")
+    expect_equal(
+      as.matrix(result$data$features),
+      rbind(c(2, 0, -0.5), c(0, 0, 0), c(0, 3, 0))
+    )
+    expect_identical(result$data$response, c(1.25, 0, -2))
+    expect_identical(
+      result$info$canonical_digest,
+      case$manifest$representation$expect$verification[[1]]$digest
+    )
+  }
+})
+
 test_that("TAR named members decode through public fetch", {
   for (case in read_fixture_json("conformance", "tar-members.json")$cases) {
     cache_dir <- tempfile("datamonger-tar-")
