@@ -8,6 +8,7 @@ on:
     paths:
       - packages/cli/assets/selector.json
       - tools/dm_availability.py
+      - tools/dm_http.py
       - .github/workflows/dataset-availability.yml
   workflow_dispatch:
 
@@ -34,6 +35,9 @@ jobs:
           uv run --no-sync --project packages/python python tools/dm_availability.py \
             > "$RUNNER_TEMP/availability.json"
           jq -r '.datasets | to_entries | group_by(.value)[] | "- \(.[0].value): \(length)"' \
+            "$RUNNER_TEMP/availability.json" >> "$GITHUB_STEP_SUMMARY"
+          jq -r '[.location_failures[][] | .http_status // "no HTTP status"] |
+            group_by(.)[] | "- Failed attempts (\(.[0])): \(length)"' \
             "$RUNNER_TEMP/availability.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Publish the report
         run: |

@@ -63,19 +63,25 @@ def test_probe_limits_response_reads_and_retries_transient_errors(
     response.read.return_value = b"x"
     response.__enter__.return_value = response
     headers = Message()
-    headers["Retry-After"] = "2"
+    headers["Retry-After"] = "60"
     opener = MagicMock(
         side_effect=[HTTPError(url, 429, "rate limited", headers, BytesIO()), response]
     )
     sleep = MagicMock()
     monkeypatch.setattr(dm_availability, "urlopen", opener)
-    monkeypatch.setattr(dm_availability.time, "sleep", sleep)
+    monkeypatch.setattr("dm_http.time.sleep", sleep)
+    monkeypatch.setattr("dm_http.time.monotonic", lambda: 10.0)
 
-    assert dm_availability.probe(url) == "reachable"
+    result = dm_availability.probe(url, dm_availability.HostPacer())
+    assert result.status == "reachable"
+    assert result.failures == [{"http_status": 429, "reason": "rate limited"}]
     assert opener.call_args.args[0].get_header("Range") == "bytes=0-0"
+    assert opener.call_args.args[0].get_header("User-agent") == (
+        "datamonger-availability (+https://datamonger.dev)"
+    )
     response.read.assert_called_once_with(1)
     response.__exit__.assert_called_once()
-    sleep.assert_called_once_with(2)
+    sleep.assert_called_once_with(60)
 
 
 def test_probe_reports_missing_files_without_retry(
@@ -85,13 +91,17 @@ def test_probe_reports_missing_files_without_retry(
     opener = MagicMock(side_effect=HTTPError(url, 404, "missing", Message(), BytesIO()))
     monkeypatch.setattr(dm_availability, "urlopen", opener)
 
-    assert dm_availability.probe(url) == "missing"
+    assert dm_availability.probe(url, dm_availability.HostPacer()) == (
+        "missing",
+        [{"http_status": 404, "reason": "missing"}],
+    )
     opener.assert_called_once()
 
 
 def test_report_reuses_shared_locations(monkeypatch: pytest.MonkeyPatch) -> None:
     url = "https://example.org/data"
-    probe = MagicMock(return_value="reachable")
+    failures = [{"http_status": 403, "reason": "forbidden"}]
+    probe = MagicMock(return_value=dm_availability.ProbeResult("unknown", failures))
     monkeypatch.setattr(dm_availability, "probe", probe)
     datasets = [
         {
@@ -105,8 +115,34 @@ def test_report_reuses_shared_locations(monkeypatch: pytest.MonkeyPatch) -> None
         for version in ("1", "2")
     ]
 
-    assert dm_availability.check_datasets(datasets) == {
-        "fixture:repeated@1": "reachable",
-        "fixture:repeated@2": "reachable",
-    }
-    probe.assert_called_once_with(url)
+    assert dm_availability.check_datasets(datasets) == (
+        {"fixture:repeated@1": "unknown", "fixture:repeated@2": "unknown"},
+        {url: failures},
+    )
+    probe.assert_called_once()
+    assert probe.call_args.args[0] == url
+
+
+def test_long_cooldown_defers_other_urls_on_the_same_host(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    url = "https://zenodo.org/one"
+    headers = Message()
+    headers["Retry-After"] = "Thu, 10 Dec 2026 10:05:00 GMT"
+    opener = MagicMock(
+        side_effect=HTTPError(url, 429, "rate limited", headers, BytesIO())
+    )
+    monkeypatch.setattr(dm_availability, "urlopen", opener)
+    monkeypatch.setattr("dm_http.time.time", lambda: 1796896800.0)
+    monkeypatch.setattr("dm_http.time.monotonic", lambda: 10.0)
+
+    pacer = dm_availability.HostPacer()
+    first = dm_availability.probe(url, pacer)
+    second = dm_availability.probe("https://zenodo.org/two", pacer)
+
+    assert first.failures[0]["http_status"] == 429
+    assert second.failures == [
+        {"http_status": None, "reason": "host cooldown in effect"}
+    ]
+    assert pacer.wait("https://another.example/one")
+    opener.assert_called_once()

@@ -3,16 +3,16 @@
 from __future__ import annotations
 
 import json
-import time
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from http.client import HTTPException
-from typing import Any, Literal
+from typing import Any, Literal, NamedTuple, TypedDict
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from dm_catalog import DEFAULT_SELECTOR, ROOT, load_snapshot
+from dm_http import HostPacer
 
 LocationStatus = Literal["reachable", "missing", "unknown"]
 DatasetStatus = Literal[
@@ -20,47 +20,66 @@ DatasetStatus = Literal[
 ]
 
 
-def probe(url: str) -> LocationStatus:
+class ProbeFailure(TypedDict):
+    http_status: int | None
+    reason: str
+
+
+class ProbeResult(NamedTuple):
+    status: LocationStatus
+    failures: list[ProbeFailure]
+
+
+def probe(url: str, pacer: HostPacer) -> ProbeResult:
     """Request one byte and close the response even if the server ignores Range."""
+    failures: list[ProbeFailure] = []
     if urlsplit(url).scheme not in {"https", "http"}:
-        return "unknown"
+        failures.append({"http_status": None, "reason": "unsupported URL scheme"})
+        return ProbeResult("unknown", failures)
     request = Request(
-        url, headers={"Range": "bytes=0-0", "Accept-Encoding": "identity"}
+        url,
+        headers={
+            "Range": "bytes=0-0",
+            "Accept-Encoding": "identity",
+            "User-Agent": "datamonger-availability (+https://datamonger.dev)",
+        },
     )
-    for attempt in range(2):
-        delay = 1
+    for _ in range(2):
+        if not pacer.wait(url):
+            failures.append({"http_status": None, "reason": "host cooldown in effect"})
+            break
         try:
             with urlopen(request, timeout=8) as response:
+                final_url = response.geturl()
+                pacer.observe(final_url, response.status, response.headers)
                 if (
                     response.status in {200, 206}
-                    and urlsplit(response.geturl()).scheme in {"https", "http"}
+                    and urlsplit(final_url).scheme in {"https", "http"}
                     and response.headers.get_content_type() != "text/html"
                     and response.read(1)
                 ):
-                    return "reachable"
-                return "unknown"
+                    return ProbeResult("reachable", failures)
+                failures.append(
+                    {
+                        "http_status": response.status,
+                        "reason": "response did not provide an artifact byte",
+                    }
+                )
+                break
         except HTTPError as error:
             with error:
+                if error.headers is not None:
+                    pacer.observe(error.geturl(), error.code, error.headers)
+                failures.append(
+                    {"http_status": error.code, "reason": str(error.reason)}
+                )
                 if error.code in {404, 410}:
-                    return "missing"
+                    return ProbeResult("missing", failures)
                 if error.code not in {408, 429} and not 500 <= error.code < 600:
-                    return "unknown"
-                retry_after = error.headers.get("Retry-After")
-                if retry_after is not None:
-                    if (
-                        len(retry_after) > 2
-                        or not retry_after.isascii()
-                        or not retry_after.isdecimal()
-                    ):
-                        return "unknown"
-                    delay = max(delay, int(retry_after))
-                    if delay > 15:
-                        return "unknown"
-        except (OSError, HTTPException, ValueError):
-            pass
-        if attempt == 0:
-            time.sleep(delay)
-    return "unknown"
+                    break
+        except (OSError, HTTPException, ValueError) as error:
+            failures.append({"http_status": None, "reason": str(error)})
+    return ProbeResult("unknown", failures)
 
 
 def dataset_status(
@@ -86,30 +105,33 @@ def dataset_status(
 
 def check_datasets(
     datasets: Sequence[Mapping[str, Any]],
-) -> dict[str, DatasetStatus]:
-    """Probe each distinct URL once per report, with requests spaced apart."""
+) -> tuple[dict[str, DatasetStatus], dict[str, list[ProbeFailure]]]:
+    """Probe each distinct URL and keep diagnostics for failed attempts."""
     urls = dict.fromkeys(
         download["url"]
         for dataset in datasets
         for artifact in dataset["artifacts"]
         for download in artifact["downloads"]
     )
-    locations = {}
-    for index, url in enumerate(urls):
-        if index:
-            time.sleep(1)
-        locations[url] = probe(url)
-    return {
+    pacer = HostPacer()
+    locations = {url: probe(url, pacer) for url in urls}
+    statuses = {url: result.status for url, result in locations.items()}
+    datasets_by_status = {
         f"{dataset['source']}:{dataset['name']}@{dataset['version']}": dataset_status(
-            dataset["artifacts"], locations
+            dataset["artifacts"], statuses
         )
         for dataset in datasets
     }
+    failures = {
+        url: result.failures for url, result in locations.items() if result.failures
+    }
+    return datasets_by_status, failures
 
 
 def main() -> None:
     selector, index = load_snapshot(ROOT, DEFAULT_SELECTOR)
     checked_at = datetime.now(UTC).isoformat(timespec="seconds")
+    datasets, location_failures = check_datasets(index["datasets"])
     print(
         json.dumps(
             {
@@ -117,7 +139,8 @@ def main() -> None:
                 "registry_release": selector["release"],
                 "index_sha256": selector["index_sha256"],
                 "checked_at": checked_at,
-                "datasets": check_datasets(index["datasets"]),
+                "datasets": datasets,
+                "location_failures": location_failures,
             },
             sort_keys=True,
         )
