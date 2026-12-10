@@ -42,7 +42,8 @@ class ServerState:
 
 
 @pytest.fixture
-def local_server() -> tuple[str, ServerState]:
+def local_server(monkeypatch: pytest.MonkeyPatch) -> tuple[str, ServerState]:
+    monkeypatch.setattr("dm_http.time.sleep", lambda _seconds: None)
     state = ServerState()
 
     class Handler(BaseHTTPRequestHandler):
@@ -249,6 +250,8 @@ def test_check_aggregates_location_drift_and_still_decodes(
     assert len(failures) == 2
     assert "SHA-256 mismatch" in failures[0].message
     assert "cannot retrieve" in failures[1].message
+    assert [check.failure for check in failures] == ["verification", "availability"]
+    assert result.exit_code == dm_canary.VERIFICATION_FAILED
     dataset_check = next(check for check in result.checks if check.kind == "dataset")
     assert dataset_check.ok
     assert [request[0] for request in state.requests] == [
@@ -261,6 +264,75 @@ def test_check_aggregates_location_drift_and_still_decodes(
     assert "# Datamonger canary: FAILED" in report
     assert f"{base_url}/changed.csv" in report
     assert f"{base_url}/down.csv" in report
+
+
+def test_check_reuses_downloads_across_datasets(
+    tmp_path: Path, local_server: tuple[str, ServerState]
+) -> None:
+    base_url, state = local_server
+    contents = FIXTURE.read_bytes()
+    state.responses["/shared.csv"] = Response(contents)
+    first = _dataset(base_url, contents, ["/shared.csv"])
+    second = copy.deepcopy(first)
+    second["name"] = "another-dataset"
+    selector = _selector(tmp_path, base_url, state, [first, second])
+
+    result = dm_canary.check(selector, root=ROOT)
+
+    assert result.ok
+    assert [check.kind for check in result.checks].count("dataset") == 2
+    assert [path for path, _ in state.requests] == ["/index.json", "/shared.csv"]
+
+
+def test_access_failure_does_not_count_as_verification_drift(
+    tmp_path: Path, local_server: tuple[str, ServerState]
+) -> None:
+    base_url, state = local_server
+    state.responses["/blocked.csv"] = Response(b"blocked", HTTPStatus.FORBIDDEN)
+    contents = FIXTURE.read_bytes()
+    first = _dataset(base_url, contents, ["/blocked.csv"])
+    second = copy.deepcopy(first)
+    second["name"] = "another-dataset"
+    selector = _selector(tmp_path, base_url, state, [first, second])
+
+    result = dm_canary.check(selector, root=ROOT)
+
+    assert result.exit_code == dm_canary.AVAILABILITY_FAILED
+    assert [(check.kind, check.failure) for check in result.checks] == [
+        ("registry", None),
+        ("location", "availability"),
+        ("location", "availability"),
+    ]
+    assert [path for path, _ in state.requests] == ["/index.json", "/blocked.csv"]
+
+
+def test_canary_waits_before_upstream_requests_and_honors_host_cooldown(
+    tmp_path: Path,
+    local_server: tuple[str, ServerState],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    base_url, state = local_server
+    contents = FIXTURE.read_bytes()
+    state.responses["/throttled.csv"] = Response(
+        b"throttled", HTTPStatus.TOO_MANY_REQUESTS, {"Retry-After": "60"}
+    )
+    state.responses["/good.csv"] = Response(contents)
+    waits: list[float] = []
+    monkeypatch.setattr("dm_http.time.monotonic", lambda: 10.0)
+    monkeypatch.setattr("dm_http.time.sleep", waits.append)
+    selector = _selector(
+        tmp_path,
+        base_url,
+        state,
+        [_dataset(base_url, contents, ["/throttled.csv", "/good.csv"])],
+    )
+
+    result = dm_canary.check(selector, root=ROOT)
+
+    assert waits == pytest.approx([1.1, 60])
+    assert result.exit_code == dm_canary.AVAILABILITY_FAILED
+    assert result.checks[-1].kind == "dataset"
+    assert result.checks[-1].ok
 
 
 def test_check_reports_decoded_digest_drift_after_location_passes(
@@ -354,7 +426,7 @@ def test_check_decodes_a_multi_artifact_split(
     )
 
 
-def test_cli_returns_one_for_drift_and_two_for_invalid_invocation(
+def test_cli_distinguishes_drift_and_invalid_invocation(
     tmp_path: Path,
     local_server: tuple[str, ServerState],
     monkeypatch: pytest.MonkeyPatch,
@@ -371,7 +443,7 @@ def test_cli_returns_one_for_drift_and_two_for_invalid_invocation(
     )
     monkeypatch.setattr("sys.argv", ["dm-canary", str(selector)])
 
-    assert dm_canary.main() == 1
+    assert dm_canary.main() == dm_canary.VERIFICATION_FAILED
     captured = capsys.readouterr()
     assert "# Datamonger canary: FAILED" in captured.out
     assert captured.err == ""
@@ -392,6 +464,7 @@ def test_upstream_verification_workflow_is_scheduled_and_opens_issues() -> None:
     assert "workflow_dispatch:" in workflow
     assert "issues: write" in workflow
     assert "tools/dm_canary.py" in workflow
+    assert "if: steps.canary.outputs.exit_code == '10'" in workflow
     assert "gh issue create" in workflow
     assert "gh issue comment" in workflow
 

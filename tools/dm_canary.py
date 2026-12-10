@@ -10,8 +10,10 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, cast
+from urllib.error import HTTPError
 
 import dm_index
+from dm_http import HostPacer
 
 from datamonger._api import (
     _decode_leaf,
@@ -27,7 +29,6 @@ from datamonger._errors import (
     DatamongerError,
     DecodedIntegrityError,
     RegistryIntegrityError,
-    RegistryRetrievalError,
     UnsupportedDecoderError,
     UnsupportedRegistryError,
 )
@@ -51,6 +52,9 @@ from datamonger._splits import assemble_splits, decode_row_splits, split_recipes
 ROOT = Path(__file__).resolve().parents[1]
 
 CheckKind = Literal["registry", "location", "dataset"]
+FailureKind = Literal["availability", "verification"]
+VERIFICATION_FAILED = 10
+AVAILABILITY_FAILED = 11
 Decoded = (
     DecodedTable
     | DecodedMultilabelSparseDataset
@@ -69,11 +73,15 @@ class CanaryCheck:
     """The outcome of one registry, location, or decoded-data check."""
 
     kind: CheckKind
-    ok: bool
     message: str
     dataset_id: str | None = None
     artifact_name: str | None = None
     url: str | None = None
+    failure: FailureKind | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.failure is None
 
     def label(self) -> str:
         """Render the check target as a compact Markdown label."""
@@ -102,6 +110,12 @@ class CanaryResult:
 
         return all(check.ok for check in self.checks)
 
+    @property
+    def exit_code(self) -> int:
+        if any(check.failure == "verification" for check in self.checks):
+            return VERIFICATION_FAILED
+        return 0 if self.ok else AVAILABILITY_FAILED
+
     def render_markdown(self) -> str:
         """Render a report suitable for a terminal or GitHub issue."""
 
@@ -118,7 +132,10 @@ class CanaryResult:
         failures = [check for check in self.checks if not check.ok]
         if failures:
             lines.extend(("", "## Failures", ""))
-            lines.extend(f"- {check.label()}: {check.message}" for check in failures)
+            lines.extend(
+                f"- {check.failure} · {check.label()}: {check.message}"
+                for check in failures
+            )
         lines.extend(("", "## Checks", ""))
         lines.extend(
             f"- {'PASS' if check.ok else 'FAIL'} — {check.label()}: {check.message}"
@@ -397,11 +414,27 @@ def _decode_dataset(
     return actual_digest
 
 
-def _registry_failure(registry: Registry, message: str) -> CanaryResult:
+def _registry_failure(
+    registry: Registry, message: str, failure: FailureKind
+) -> CanaryResult:
     return CanaryResult(
         release=registry.release,
-        checks=(CanaryCheck(kind="registry", ok=False, message=message),),
+        checks=(CanaryCheck(kind="registry", message=message, failure=failure),),
     )
+
+
+def _download_location(
+    url: str, directory: Path, pacer: HostPacer
+) -> DownloadedFile | str:
+    if not pacer.wait(url):
+        return "request deferred because the host is in cooldown"
+    try:
+        return download_unverified(directory=directory, url=url)
+    except (DatamongerError, OSError, ValueError) as error:
+        cause = error.__cause__ if isinstance(error, DatamongerError) else error
+        if isinstance(cause, HTTPError) and cause.headers is not None:
+            pacer.observe(cause.geturl(), cause.code, cause.headers)
+        return str(error)
 
 
 def check(selector_path: Path, *, root: Path | None = None) -> CanaryResult:
@@ -410,35 +443,31 @@ def check(selector_path: Path, *, root: Path | None = None) -> CanaryResult:
     source_root = (root or ROOT).resolve()
     registry = _read_selector(selector_path)
     checks: list[CanaryCheck] = []
+    pacer = HostPacer()
     with tempfile.TemporaryDirectory(prefix="dm-canary-") as temporary:
         directory = Path(temporary)
-        try:
-            downloaded_index = download_unverified(
-                directory=directory,
-                url=registry.index_url,
-                retrieval_error=RegistryRetrievalError,
-            )
-        except DatamongerError as error:
-            return _registry_failure(registry, str(error))
+        downloaded_index = _download_location(registry.index_url, directory, pacer)
+        if isinstance(downloaded_index, str):
+            return _registry_failure(registry, downloaded_index, "availability")
         if downloaded_index.sha256 != registry.index_sha256:
             integrity_error = RegistryIntegrityError(
                 "registry index SHA-256 mismatch: "
                 f"expected {registry.index_sha256}, "
                 f"received {downloaded_index.sha256}"
             )
-            return _registry_failure(registry, str(integrity_error))
+            return _registry_failure(registry, str(integrity_error), "verification")
         try:
             index = _read_index(downloaded_index.path, registry, source_root)
         except (DatamongerError, OSError, ValueError) as error:
-            return _registry_failure(registry, str(error))
+            return _registry_failure(registry, str(error), "verification")
         checks.append(
             CanaryCheck(
                 kind="registry",
-                ok=True,
                 message=f"verified SHA-256 {registry.index_sha256}",
             )
         )
 
+        downloads_by_url: dict[str, DownloadedFile | str] = {}
         for raw_dataset in _sequence(index.get("datasets"), "registry datasets"):
             dataset = _mapping(raw_dataset, "registry dataset")
             dataset_id = _dataset_id(dataset)
@@ -451,30 +480,33 @@ def check(selector_path: Path, *, root: Path | None = None) -> CanaryResult:
                 for raw_download in downloads:
                     download = _mapping(raw_download, "artifact download")
                     url = _string(download.get("url"), "artifact download URL")
-                    try:
-                        downloaded = download_unverified(directory=directory, url=url)
-                        mismatch = _artifact_mismatch(downloaded, artifact, url)
-                    except (DatamongerError, OSError, ValueError) as error:
+                    if url not in downloads_by_url:
+                        downloads_by_url[url] = _download_location(
+                            url, directory, pacer
+                        )
+                    downloaded = downloads_by_url[url]
+                    if isinstance(downloaded, str):
                         checks.append(
                             CanaryCheck(
                                 kind="location",
-                                ok=False,
-                                message=str(error),
+                                message=downloaded,
                                 dataset_id=dataset_id,
                                 artifact_name=artifact_name,
                                 url=url,
+                                failure="availability",
                             )
                         )
                         continue
+                    mismatch = _artifact_mismatch(downloaded, artifact, url)
                     if mismatch is not None:
                         checks.append(
                             CanaryCheck(
                                 kind="location",
-                                ok=False,
                                 message=mismatch,
                                 dataset_id=dataset_id,
                                 artifact_name=artifact_name,
                                 url=url,
+                                failure="verification",
                             )
                         )
                         continue
@@ -482,7 +514,6 @@ def check(selector_path: Path, *, root: Path | None = None) -> CanaryResult:
                     checks.append(
                         CanaryCheck(
                             kind="location",
-                            ok=True,
                             message=(
                                 f"served {downloaded.size} registered bytes with "
                                 f"SHA-256 {downloaded.sha256}"
@@ -492,22 +523,27 @@ def check(selector_path: Path, *, root: Path | None = None) -> CanaryResult:
                             url=url,
                         )
                     )
+            representation = _mapping(
+                dataset.get("representation"), "dataset representation"
+            )
+            inputs = _mapping(representation.get("inputs"), "representation inputs")
+            if not set(inputs.values()).issubset(verified_paths):
+                continue
             try:
                 canonical_digest = _decode_dataset(index, dataset, verified_paths)
             except (DatamongerError, OSError, ValueError) as error:
                 checks.append(
                     CanaryCheck(
                         kind="dataset",
-                        ok=False,
                         message=str(error),
                         dataset_id=dataset_id,
+                        failure="verification",
                     )
                 )
             else:
                 checks.append(
                     CanaryCheck(
                         kind="dataset",
-                        ok=True,
                         message=f"verified canonical SHA-256 {canonical_digest}",
                         dataset_id=dataset_id,
                     )
@@ -527,7 +563,7 @@ def main() -> int:
         print(f"dm-canary: {error}", file=sys.stderr)
         return 2
     sys.stdout.write(result.render_markdown())
-    return 0 if result.ok else 1
+    return result.exit_code
 
 
 if __name__ == "__main__":

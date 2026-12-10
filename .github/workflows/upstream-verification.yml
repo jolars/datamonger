@@ -43,14 +43,17 @@ jobs:
         shell: bash
         continue-on-error: true
         run: |
-          uv run python ../../tools/dm_canary.py \
-            ../../registry/latest.json 2>&1 \
-            | tee "$RUNNER_TEMP/dm-canary.md"
+          result=0
+          uv run --no-sync python ../../tools/dm_canary.py \
+            ../../registry/latest.json > "$RUNNER_TEMP/dm-canary.md" 2>&1 || result=$?
+          cat "$RUNNER_TEMP/dm-canary.md"
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+          exit "$result"
       - name: Publish run summary
         if: always()
         run: cat "$RUNNER_TEMP/dm-canary.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Open or update drift issue
-        if: steps.canary.outcome == 'failure'
+        if: steps.canary.outputs.exit_code == '10'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: >-
@@ -87,6 +90,6 @@ jobs:
             gh issue close "$issue_number" \
               --comment "Upstream verification recovered in $RUN_URL."
           fi
-      - name: Fail on reported drift
+      - name: Fail on unsuccessful verification run
         if: steps.canary.outcome == 'failure'
         run: exit 1
