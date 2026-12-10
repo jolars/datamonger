@@ -76,7 +76,7 @@ function resolve_registry(release; catalog_url=DEFAULT_CATALOG_URL)
         HTTP.request(
             "GET",
             catalog_url,
-            ["Accept-Encoding" => "identity"];
+            ["Accept-Encoding" => "identity", "User-Agent" => _HTTP_USER_AGENT];
             decompress=false,
             status_exception=false,
             redirect=true,

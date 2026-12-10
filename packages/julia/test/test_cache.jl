@@ -62,10 +62,12 @@ end
     encoded = compressed_bytes(expected, "gzip")
     requested = String[]
     accept_encoding = String[]
+    user_agents = String[]
     server = HTTP.serve!("127.0.0.1", 0; listenany=true) do request
         target = String(request.target)
         push!(requested, target)
         push!(accept_encoding, HTTP.header(request, "Accept-Encoding", ""))
+        push!(user_agents, HTTP.header(request, "User-Agent", ""))
         if target == "/bad"
             return HTTP.Response(200; body="bad")
         elseif target == "/good"
@@ -105,6 +107,7 @@ end
             @test read(object.path) == expected
             @test requested == ["/bad", "/good"]
             @test accept_encoding == ["identity", "identity"]
+            @test user_agents == fill("datamonger (+https://datamonger.dev)", 2)
         finally
             Datamonger._release_cached(object)
         end

@@ -284,6 +284,8 @@ function _decoded_http_body(response, url)
     return take!(output)
 end
 
+const _HTTP_USER_AGENT = "datamonger (+https://datamonger.dev)"
+
 function _download_to_temp(url, directory)
     mkpath(directory)
     encoded_path, encoded_io = mktemp(directory; cleanup=false)
@@ -294,7 +296,7 @@ function _download_to_temp(url, directory)
             HTTP.request(
                 "GET",
                 url,
-                ["Accept-Encoding" => "identity"];
+                ["Accept-Encoding" => "identity", "User-Agent" => _HTTP_USER_AGENT];
                 response_stream=encoded_io,
                 decompress=false,
                 status_exception=false,
