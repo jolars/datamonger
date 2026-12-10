@@ -1,7 +1,8 @@
-"""LIBSVM and SVMLight decoding through datamonger-core."""
+"""Sparse numeric decoding through datamonger-core."""
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
@@ -55,6 +56,20 @@ def decode_libsvm(
         return DecodedSparseDataset(
             _sparse_dataset(*with_metadata), with_metadata, digest
         )
+    pair = cast(tuple[LogicalSparseMatrix, LogicalComponent], tuple(components))
+    return DecodedSparseDataset(_sparse_dataset(*pair), pair, digest)
+
+
+def decode_sparse_arff(
+    path: Path,
+    options: Mapping[str, object],
+    compression: str,
+    *,
+    compute_digest: bool,
+) -> DecodedSparseDataset:
+    components, digest = _native.decode_sparse_arff_v1(
+        path, compression, json.dumps(dict(options)), compute_digest
+    )
     pair = cast(tuple[LogicalSparseMatrix, LogicalComponent], tuple(components))
     return DecodedSparseDataset(_sparse_dataset(*pair), pair, digest)
 

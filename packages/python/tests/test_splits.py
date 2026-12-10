@@ -99,6 +99,27 @@ def test_headerless_public_fetch(tmp_path: Path) -> None:
     ]
 
 
+@pytest.mark.parametrize("compression", ["none", "gzip"])
+def test_sparse_arff_public_fetch(tmp_path: Path, compression: str) -> None:
+    case = json.loads((CORPUS / "sparse-arff.json").read_bytes())
+    dm_index.validate_manifest(case["manifest"])
+    result = fetch_data(
+        "conformance:sparse-arff-regression@1",
+        registry=seed(case, tmp_path, compression),
+        cache_dir=tmp_path,
+        offline=True,
+        return_info=True,
+    )
+    expected = case["manifest"]["representation"]["expect"]["verification"][0]
+    assert result.info.canonical_digest == expected["digest"]
+    assert isinstance(result.data, SparseDataset)
+    assert result.data.features.nnz == 3
+    np.testing.assert_array_equal(
+        result.data.features.toarray(), [[2, 0, -0.5], [0, 0, 0], [0, 3, 0]]
+    )
+    np.testing.assert_array_equal(result.data.response, [1.25, 0, -2])
+
+
 @pytest.mark.parametrize("split_version", [None, 1, 2])
 def test_literal_tabs_public_fetch(tmp_path: Path, split_version: int | None) -> None:
     case = json.loads((CORPUS / "literal-tabs.json").read_bytes())

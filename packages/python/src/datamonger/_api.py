@@ -28,6 +28,7 @@ from datamonger._decode_libsvm import (
     decode_libsvm,
     decode_libsvm_multilabel,
     decode_libsvm_split,
+    decode_sparse_arff,
     decode_svmlight_ranking,
 )
 from datamonger._decoder_options import delimited_options
@@ -175,14 +176,14 @@ def _artifacts_for_representation(
             f"representation inputs must be exactly {list(roles)!r}"
         )
     artifacts = _artifacts(dataset)
-    if dataset.get("schema_version") not in (11, 12, 13) and any(
+    if dataset.get("schema_version") not in (11, 12, 13, 14) and any(
         artifact.get("compression") == "zip" or "member" in artifact
         for artifact in artifacts
     ):
         raise UnsupportedDecoderError(
             "ZIP artifact compression requires manifest schema 11 or later"
         )
-    if dataset.get("schema_version") != 13 and any(
+    if dataset.get("schema_version") not in (13, 14) and any(
         artifact.get("compression") in ("xz", "tar.xz", "tar.bz2")
         for artifact in artifacts
     ):
@@ -658,12 +659,12 @@ def _prepare_graph_representation(
     decoder_version = representation.get("decoder_version")
     modality = "graph" if decoder == "graph-tables" else "hypergraph"
     if (
-        dataset.get("schema_version") not in (8, 9, 10, 11, 12, 13)
+        dataset.get("schema_version") not in (8, 9, 10, 11, 12, 13, 14)
         or dataset.get("modality") != modality
         or (type(decoder_version) is not int or decoder_version != 1)
     ):
         raise UnsupportedDecoderError("graph and HIF recipes require manifest schema 8")
-    if decoder == "ahorn" and dataset.get("schema_version") != 13:
+    if decoder == "ahorn" and dataset.get("schema_version") not in (13, 14):
         raise UnsupportedDecoderError("AHORN requires manifest schema 13")
     roles = ("nodes", "edges") if decoder == "graph-tables" else ("data",)
     artifacts = _artifacts_for_representation(dataset, representation, roles)
@@ -682,10 +683,30 @@ def _prepare_representation(
     decoder = representation.get("decoder")
     decoder_version = representation.get("decoder_version")
     schema_version = dataset.get("schema_version")
+    if decoder == "sparse-arff":
+        if (
+            schema_version != 14
+            or type(decoder_version) is not int
+            or decoder_version != 1
+            or dataset.get("modality") != "tabular"
+        ):
+            raise UnsupportedDecoderError(
+                "sparse ARFF version 1 requires a schema 14 tabular manifest"
+            )
+        artifacts = _artifacts_for_representation(dataset, representation, ("data",))
+        if artifacts[0].get("format") != "sparse-arff":
+            raise UnsupportedDecoderError("sparse ARFF requires a sparse ARFF artifact")
+        options = require_mapping(
+            representation.get("options"),
+            "sparse ARFF options",
+            UnsupportedDecoderError,
+        )
+        _native.validate_sparse_arff_options(json.dumps(dict(options)))
+        return decoder, artifacts, options, (_artifact_compression(artifacts[0]),)
     if decoder in ("npy", "hdf5"):
         label = "NumPy" if decoder == "npy" else "HDF5"
         if (
-            schema_version != 13
+            schema_version not in (13, 14)
             or type(decoder_version) is not int
             or decoder_version != 1
             or dataset.get("modality") != "array"
@@ -715,7 +736,7 @@ def _prepare_representation(
         return decoder, artifacts, options, tuple(map(_artifact_compression, artifacts))
     if decoder == "geo-table":
         if (
-            schema_version != 13
+            schema_version not in (13, 14)
             or type(decoder_version) is not int
             or decoder_version != 1
             or dataset.get("modality") != "tabular"
@@ -740,7 +761,7 @@ def _prepare_representation(
     if decoder in ("xlsx", "parquet"):
         label = "XLSX" if decoder == "xlsx" else "Parquet"
         if (
-            schema_version != 13
+            schema_version not in (13, 14)
             or type(decoder_version) is not int
             or decoder_version != 1
             or dataset.get("modality") != "tabular"
@@ -769,7 +790,7 @@ def _prepare_representation(
         return decoder, artifacts, options, ("none",)
     if decoder in ("rds", "rdata"):
         if (
-            schema_version != 13
+            schema_version not in (13, 14)
             or type(decoder_version) is not int
             or decoder_version != 1
             or dataset.get("modality") != "tabular"
@@ -789,7 +810,7 @@ def _prepare_representation(
         return str(decoder), artifacts, options, (_artifact_compression(artifacts[0]),)
     if decoder == "sparse-label-join":
         if (
-            schema_version not in (9, 10, 11, 12, 13)
+            schema_version not in (9, 10, 11, 12, 13, 14)
             or dataset.get("modality") != "tabular"
             or type(decoder_version) is not int
             or decoder_version != 1
@@ -826,33 +847,44 @@ def _prepare_representation(
     ):
         raise UnsupportedDecoderError("unsupported decoder or version")
 
-    if decoder_version == 2 and schema_version not in (5, 6, 7, 8, 9, 10, 11, 12, 13):
+    if decoder_version == 2 and schema_version not in (
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+    ):
         raise UnsupportedDecoderError(
             "decoder version 2 requires manifest schema 5 or later"
         )
 
     if decoder_version == 3:
-        if decoder == "delimited-text" and schema_version not in (10, 11, 12, 13):
+        if decoder == "delimited-text" and schema_version not in (10, 11, 12, 13, 14):
             raise UnsupportedDecoderError(
                 "delimited-text version 3 requires manifest schema 10"
             )
-        if decoder != "delimited-text" and schema_version != 13:
+        if decoder != "delimited-text" and schema_version not in (13, 14):
             raise UnsupportedDecoderError("LIBSVM v3 requires manifest schema 13")
 
-    if decoder_version == 4 and schema_version != 13:
+    if decoder_version == 4 and schema_version not in (13, 14):
         raise UnsupportedDecoderError(
             "delimited-text version 4 requires manifest schema 13"
         )
 
     if decoder == "libsvm-multilabel" and (
-        decoder_version != 1 or schema_version not in (6, 7, 8, 9, 10, 11, 12, 13)
+        decoder_version != 1 or schema_version not in (6, 7, 8, 9, 10, 11, 12, 13, 14)
     ):
         raise UnsupportedDecoderError(
             "multilabel LIBSVM version 1 requires manifest schema 6"
         )
 
     if decoder == "svmlight-ranking" and (
-        decoder_version != 1 or schema_version not in (7, 8, 9, 10, 11, 12, 13)
+        decoder_version != 1 or schema_version not in (7, 8, 9, 10, 11, 12, 13, 14)
     ):
         raise UnsupportedDecoderError(
             "SVMLight ranking version 1 requires manifest schema 7"
@@ -940,6 +972,10 @@ def _decode_leaf(
             options,
             compression=compressions[0],
             compute_digest=compute_digest,
+        )
+    if decoder == "sparse-arff":
+        return decode_sparse_arff(
+            paths[0], options, compressions[0], compute_digest=compute_digest
         )
     if decoder == "libsvm-multilabel":
         return decode_libsvm_multilabel(
@@ -1068,7 +1104,7 @@ def fetch_data(
         )
         setups = (("delimited-text", table_artifacts, table_options, (compression,)),)
     elif decoder == "named-splits":
-        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13):
+        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14):
             raise UnsupportedDecoderError("named-splits requires manifest schema 4")
         recipes = split_recipes(representation)
         inputs = _object(representation.get("inputs"), "representation.inputs")

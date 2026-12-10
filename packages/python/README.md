@@ -40,9 +40,9 @@ heart = fetch_data("libsvm:heart_scale")
 You can omit the `datamonger:` prefix for curated datasets, as in
 `fetch_data("kohavi1996")`.
 
-Delimited datasets return a `pandas.DataFrame`. LIBSVM datasets return a
-`SparseDataset` with a SciPy CSR `features` matrix and a NumPy `response`
-vector:
+Delimited datasets return a `pandas.DataFrame`. LIBSVM and numeric sparse ARFF
+datasets return a `SparseDataset` with a SciPy CSR `features` matrix and a NumPy
+`response` vector:
 
 ```python
 print(iris.head())

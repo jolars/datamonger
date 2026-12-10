@@ -415,6 +415,35 @@ fn decode_delimited(
     to_python(py, components)
 }
 
+#[pyfunction]
+fn validate_sparse_arff_options(options: &str) -> PyResult<()> {
+    core::SparseArffOptions::from_json(options)
+        .map(|_| ())
+        .map_err(decode_error)
+}
+
+#[pyfunction]
+fn decode_sparse_arff_v1(
+    py: Python<'_>,
+    path: PathBuf,
+    compression: &str,
+    options: &str,
+    compute_digest: bool,
+) -> PyResult<(Vec<Py<PyAny>>, Option<String>)> {
+    let options = core::SparseArffOptions::from_json(options).map_err(decode_error)?;
+    let components = run(py, |control| {
+        reader(path, compression, control)
+            .and_then(|reader| {
+                core::decode_sparse_arff_v1(reader, &options, &mut || control.checkpoint())
+            })
+            .map_err(|error| artifact_error(error, compression))
+    })?;
+    let digest = compute_digest
+        .then(|| hash_components(py, &components))
+        .transpose()?;
+    Ok((to_python(py, components)?, digest))
+}
+
 #[pyfunction(signature = (train, test, recipe, decoder_version, compute_digest))]
 fn decode_libsvm(
     py: Python<'_>,
@@ -855,6 +884,8 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(decode_ahorn_v1, module)?)?;
     module.add_function(wrap_pyfunction!(decode_delimited, module)?)?;
     module.add_function(wrap_pyfunction!(decode_libsvm, module)?)?;
+    module.add_function(wrap_pyfunction!(validate_sparse_arff_options, module)?)?;
+    module.add_function(wrap_pyfunction!(decode_sparse_arff_v1, module)?)?;
     module.add_function(wrap_pyfunction!(validate_zip_member, module)?)?;
     module.add_function(wrap_pyfunction!(validate_tar_member, module)?)?;
     module.add_function(wrap_pyfunction!(validate_xz_artifact, module)?)?;
