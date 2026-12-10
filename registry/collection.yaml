@@ -177,6 +177,8 @@ datasets:
       versions: ["1"]
     covertype:
       versions: ["1"]
+    ct-slice-localization:
+      versions: ["1"]
     iris:
       versions: ["1"]
     online-retail:
