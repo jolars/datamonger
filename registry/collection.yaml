@@ -1,4 +1,5 @@
 schema_version: 1
+# Releases for this repository serve their indexes through registry.datamonger.dev.
 repository: jolars/datamonger
 
 datasets:
