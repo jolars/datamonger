@@ -14,6 +14,14 @@ pub const BUNDLED_INDEX: &[u8] = include_bytes!("../assets/index.json");
 const BUNDLED_SELECTOR: &[u8] = include_bytes!("../assets/selector.json");
 const SCHEMAS: &[(&str, &str)] = &[
     (
+        "https://datamonger.dev/spec/schema/index-v14.schema.json",
+        include_str!("../assets/index-v14.schema.json"),
+    ),
+    (
+        "https://datamonger.dev/spec/schema/manifest-v14.schema.json",
+        include_str!("../assets/manifest-v14.schema.json"),
+    ),
+    (
         "https://datamonger.dev/spec/schema/index-v13.schema.json",
         include_str!("../assets/index-v13.schema.json"),
     ),
@@ -413,6 +421,12 @@ fn validate_index_semantics(index: &Value) -> Result<()> {
                     "the AHORN decoder requires an AHORN artifact",
                 ));
             }
+            if representation["decoder"] == "sparse-arff" && **format != "sparse-arff" {
+                return Err(Error::new(
+                    "unsupported-registry",
+                    "the sparse ARFF decoder requires a sparse ARFF artifact",
+                ));
+            }
             let recipe = match (
                 representation["decoder"].as_str(),
                 representation["decoder_version"].as_u64(),
@@ -726,6 +740,30 @@ mod tests {
 
         index["schema_version"] = json!(5);
         assert!(validate_schema(&index, "index").is_err());
+    }
+
+    #[test]
+    fn sparse_arff_requires_schema_14_and_a_sparse_arff_artifact() {
+        let case: Value =
+            serde_json::from_str(include_str!("../../../tests/conformance/sparse-arff.json"))
+                .unwrap();
+        let mut index = schema_test_index();
+        index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .push(case["manifest"].clone());
+        index["schema_version"] = json!(13);
+        assert!(validate_schema(&index, "index").is_err());
+        index["schema_version"] = json!(14);
+        validate_schema(&index, "index").unwrap();
+        validate_index_semantics(&index).unwrap();
+        let dataset = index["datasets"]
+            .as_array_mut()
+            .unwrap()
+            .last_mut()
+            .unwrap();
+        dataset["artifacts"][0]["format"] = json!("libsvm");
+        assert!(validate_index_semantics(&index).is_err());
     }
 
     #[test]
