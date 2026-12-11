@@ -213,7 +213,7 @@ Register these catalog entries under the `libsvm` source. See the
 #### Regression
 
 - [ ] `abalone`
-- [ ] `bodyfat`
+- [x] `bodyfat` (`libsvm:bodyfat@1`).
 - [ ] `cpusmall`
 - [ ] `eunite2001`
 - [ ] `housing`

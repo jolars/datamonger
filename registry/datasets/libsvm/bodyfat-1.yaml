@@ -1,0 +1,96 @@
+schema_version: 15
+source: libsvm
+name: bodyfat
+version: '1'
+title: Body Fat and Body Measurements in Men
+description: Unscaled measurements for 252 men. The regression target is body density measured
+  by underwater weighing in grams per cubic centimeter. The feature matrix contains Siri's
+  estimated body-fat percentage, age, weight, height, and ten circumference measurements.
+  The task uses columns 2 through 14 because Siri's estimate is derived from the target density.
+  LIBSVM supplies one file with no predefined split.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://lib.stat.cmu.edu/datasets/bodyfat
+    - https://jse.amstat.org/v4n1/datasets.johnson.html
+    steps:
+    - kind: feature-encoding
+      description: Siri's equation converts measured body density to an estimated body-fat
+        percentage. The source records zero for the negative estimate in case 182.
+    notes: The LIBSVM file reproduces all StatLib values in order, including the 29.5-inch
+      height flagged by Johnson for case 42.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-3
+provenance:
+  provider: LIBSVM
+  upstream_name: bodyfat
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html#bodyfat
+  authors:
+  - K. W. Penrose
+  - A. G. Nelson
+  - A. Garth Fisher
+  citations:
+  - citation: StatLib. Bodyfat [Dataset]. https://lib.stat.cmu.edu/datasets/bodyfat.
+    role: dataset
+  - citation: Penrose, K. W., Nelson, A. G., and Fisher, A. G. (1985). Generalized body composition
+      prediction equation for men using simple measurement techniques. Medicine and Science
+      in Sports and Exercise, 17(2), 189.
+    role: paper
+  - citation: Johnson, R. W. (1996). Fitting Percentage of Body Fat to Simple Body Measurements.
+      Journal of Statistics Education, 4(1). https://jse.amstat.org/v4n1/datasets.johnson.html.
+    role: paper
+  retrieved_at: '2026-12-11'
+license:
+  status: known
+  url: https://lib.stat.cmu.edu/datasets/bodyfat
+  evidence: StatLib records A. Garth Fisher's permission to freely distribute the data and
+    to use them for noncommercial purposes. The unscaled LIBSVM file reproduces every StatLib
+    record with identical numeric values.
+artifacts:
+- name: data
+  format: libsvm
+  compression: none
+  size: 28223
+  sha256: b934e5ecc16b9fd59e66ef9d481903c72ebea98c5551f0e2c1a8e81e632fb987
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/bodyfat
+representation:
+  decoder: libsvm
+  decoder_version: 3
+  inputs:
+    data: data
+  options:
+    index_base: 1
+    feature_count: 14
+    duplicate_features: error
+    label_type: float64
+    row_order: source
+    target_name: response
+  expect:
+    components:
+    - name: features
+      kind: sparse_matrix
+      type: float64
+      rows: 252
+      columns: 14
+    - name: response
+      kind: vector
+      type: float64
+      length: 252
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 2df3f8d56c27cd2c25cd3b14055b9496fc4b6827f57951da04d4ad77b6c71e68
+tasks:
+- name: default
+  type: regression
+  features:
+    component: features
+    columns: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  target: response
