@@ -23,8 +23,8 @@ workflow](../../../CONTRIBUTING.md#adding-or-revising-a-dataset).
 
 - Inspect the provider's landing page and actual download locations. Verify
   upstream identity, authorship, citation, license evidence, and any documented
-  preprocessing or train/test split. Ask for clarification only when the
-  requested dataset or variant cannot be identified from the available evidence.
+  preprocessing or train/test split. Ask which dataset or variant the user wants
+  if it cannot be identified from the available evidence.
 - Search existing manifests and published indexes before choosing
   `(source, name, version)`. Quote YAML versions as strings. Artifact bytes,
   artifact format or compression, and the complete representation recipe are
@@ -64,6 +64,12 @@ in the [decoder reference](../../../spec/decoders.md).
 
 Look in `registry/datasets/` for structural examples using the selected schema
 and decoder version.
+
+If a gap in a decoder, manifest schema, client, or other Datamonger support
+affects the intended addition, tell the user what is missing and how it affects
+the dataset. Wait for their direction before applying a workaround or adding the
+dataset. This includes gaps that affect decoded data, task roles, or split
+coverage. Follow any direction already given for that specific gap.
 
 If the available artifact cannot satisfy an existing decoder, explain the
 specific incompatibility and look for an official supported representation.
