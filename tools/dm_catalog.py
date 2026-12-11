@@ -24,7 +24,7 @@ CountField = Literal[
     "samples", "columns", "predictors", "nodes", "edges", "hyperedges", "components"
 ]
 STRUCTURE_FIELDS: dict[str, tuple[CountField, ...]] = {
-    "tabular": ("samples", "columns", "predictors"),
+    "tabular": ("samples", "columns"),
     "graph": ("nodes", "edges"),
     "hypergraph": ("nodes", "hyperedges"),
     "array": ("components",),
@@ -367,7 +367,6 @@ def browser_page(entries: Sequence[Entry], selector: Mapping[str, Any]) -> str:
                     " · ".join(
                         _structure(entry, field)
                         for field in STRUCTURE_FIELDS[entry["modality"]]
-                        if field != "predictors"
                     )
                 ]
             ),
@@ -407,7 +406,7 @@ def browser_page(entries: Sequence[Entry], selector: Mapping[str, Any]) -> str:
             rows,
         )
         + "\n\nTabular counts are shown per task and split. A range shows differences "
-        "between them. Feature column counts follow the task's input selection. "
+        "between them. "
         "Unknown values have not been established by the registry. "
         "Download sizes include all registered artifacts in their distributed form.\n"
     )
@@ -479,6 +478,8 @@ def dataset_page(
 ) -> str:
     """Render human-readable metadata without expanding wide variable lists."""
     fields = STRUCTURE_FIELDS[entry["modality"]]
+    if entry["modality"] == "tabular":
+        fields = (*fields, "predictors")
     availability_props = json.dumps(
         {"datasetId": entry["id"], "indexDigest": selector["index_sha256"]},
         separators=(",", ":"),

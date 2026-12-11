@@ -96,7 +96,7 @@ test('filters dimensions, handles split ranges, and sorts numerically', async ({
   await expect(table(page)).toContainText('1,186–2,000');
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await page.getByText('Filter by dimensions', { exact: true }).click();
-  await page.getByLabel('Shape', { exact: true }).selectOption({ label: 'More feature columns than rows (p > n)' });
+  await page.getByLabel('Shape', { exact: true }).selectOption('wide');
   await page.getByLabel('Sort by', { exact: true }).selectOption({ label: 'Rows: low to high' });
   await expect(results(page)).toHaveText([
     'Colon Cancer', 'Trim32 expression in rat eye tissue', 'BRCA1 expression in TCGA breast cancer samples',
@@ -156,12 +156,19 @@ test('filters and sorts structure within each data type', async ({ page }) => {
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page).toHaveURL(/\/datasets\/$/);
 
-  await openCatalog(page, '/datasets/?min_samples=100&sort=predictors-desc');
+  await openCatalog(page, '/datasets/?min_samples=100&min_predictors=100&sort=predictors-desc');
   await expect(type).toHaveValue('tabular');
+  await expect(sort).toHaveValue('relevance');
+  await expect(sort.locator('option[value^="predictors-"]')).toHaveCount(0);
+  await expect(table(page).getByRole('columnheader')).toHaveText([
+    'Dataset', 'Source', 'Task', 'Rows', 'Columns', 'Download', 'License',
+  ]);
+  await expect(page.getByLabel('Minimum feature columns', { exact: true })).toHaveCount(0);
   await expect(results(page)).toHaveText(['Iris']);
   await page.getByLabel('Minimum columns', { exact: true }).fill('5');
   await expect(results(page)).toHaveText(['Iris']);
-  await page.getByLabel('Minimum feature columns', { exact: true }).fill('5');
+  expect(new URL(page.url()).searchParams.has('min_predictors')).toBe(false);
+  await page.getByLabel('Minimum columns', { exact: true }).fill('6');
   await expect(results(page)).toHaveCount(0);
 
   await openCatalog(page, '/datasets/?min_columns=5&sort=columns-desc');
@@ -176,14 +183,14 @@ test('requires all numeric filters and the task filter to match the same task', 
     ...defaults[0], id: 'example:tasks@1', name: 'tasks', title: 'Different tasks',
     tasks: ['classification', 'regression'],
     dimensions: [
-      { task: 'regression', type: 'regression', split: null, samples: 100, predictors: 4 },
-      { task: 'classification', type: 'classification', split: null, samples: 10, predictors: 100 },
+      { task: 'regression', type: 'regression', split: null, samples: 100, columns: 5 },
+      { task: 'classification', type: 'classification', split: null, samples: 10, columns: 101 },
     ],
   };
   await page.route('**/datasets/catalog.json', route => route.fulfill({ json: { ...catalog, datasets: [entry] } }));
-  await openCatalog(page, '/datasets/?min_samples=50&min_predictors=50');
+  await openCatalog(page, '/datasets/?min_samples=50&min_columns=50');
   await expect(results(page)).toHaveCount(0);
-  await page.getByLabel('Minimum feature columns', { exact: true }).fill('');
+  await page.getByLabel('Minimum columns', { exact: true }).fill('');
   await expect(results(page)).toHaveText(['Different tasks']);
   await page.getByLabel('Task', { exact: true }).selectOption('classification');
   await expect(results(page)).toHaveCount(0);
@@ -238,7 +245,7 @@ test('ignores malformed URL values and reports contradictory ranges', async ({ p
     await type.selectOption('tabular');
   }
   await page.getByText('Filter by dimensions', { exact: true }).click();
-  for (const dimension of ['rows', 'feature columns']) {
+  for (const dimension of ['rows', 'columns']) {
     const min = page.getByLabel(`Minimum ${dimension}`, { exact: true });
     const max = page.getByLabel(`Maximum ${dimension}`, { exact: true });
     await min.fill('100');

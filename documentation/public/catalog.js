@@ -15,11 +15,11 @@ export const { mount, mountAvailability } = (() => {
   const maxReportAge = 48 * 60 * 60 * 1000;
   const modalityLabels = { tabular: 'Tabular', graph: 'Graph', hypergraph: 'Hypergraph', array: 'Array' };
   const dimensionLabels = {
-    samples: 'Rows', columns: 'Columns', predictors: 'Feature columns',
+    samples: 'Rows', columns: 'Columns',
     nodes: 'Nodes', edges: 'Edges', hyperedges: 'Hyperedges', components: 'Components',
   };
   const dimensionFields = {
-    tabular: ['samples', 'columns', 'predictors'],
+    tabular: ['samples', 'columns'],
     graph: ['nodes', 'edges'],
     hypergraph: ['nodes', 'hyperedges'],
     array: ['components'],
@@ -197,7 +197,7 @@ export const { mount, mountAvailability } = (() => {
       input.inputMode = 'numeric';
     }
     if (modalities.includes('tabular')) {
-      select('Shape', 'shape', [['', 'Any shape'], ['wide', 'More feature columns than rows (p > n)']], ranges);
+      select('Shape', 'shape', [['', 'Any shape'], ['wide', 'More features than rows (p > n)']], ranges);
     }
     form.append(advanced);
     const actions = element('div', undefined, 'catalog-actions');
@@ -265,6 +265,8 @@ export const { mount, mountAvailability } = (() => {
     };
     const writeUrl = () => {
       const url = new URL(location.href);
+      url.searchParams.delete('min_predictors');
+      url.searchParams.delete('max_predictors');
       for (const [name, input] of controls) {
         const saved = input.type === 'checkbox' ? (input.checked ? '1' : '') :
           input.type === 'number' && input.value !== '' ? String(input.valueAsNumber) : input.value;
@@ -350,7 +352,7 @@ export const { mount, mountAvailability } = (() => {
           entry.source,
           [...new Set(dimensions.map(dimension => dimension.type || 'No task specified'))].join(', '),
           ...(fields.length ? fields.map(field => countRange(dimensions, field)) : [
-            dimensionFields[modalityOf(entry)].filter(field => field !== 'predictors').map(field =>
+            dimensionFields[modalityOf(entry)].map(field =>
               structureCount(dimensions, field)
             ).join(' · '),
           ]),

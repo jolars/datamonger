@@ -111,6 +111,10 @@ def test_counts_follow_tasks_and_splits(catalog_root: Path) -> None:
             "predictors": None,
         }
     ]
+    browser = outputs[Path("index.md")].decode()
+    assert (
+        "| Dataset | Source | Task | Rows | Columns | Download | License |" in browser
+    )
     page = outputs[Path("libsvm/dna_scale/1.md")].decode()
     assert "| default | classification | test | 1,186 | 181 | 180 |" in page
     assert "| default | classification | train | 2,000 | 181 | 180 |" in page
