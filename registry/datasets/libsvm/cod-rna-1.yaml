@@ -1,0 +1,164 @@
+schema_version: 5
+source: libsvm
+name: cod-rna
+version: '1'
+title: COD-RNA
+description: 'Binary classification of non-coding RNA sequence pairs. The eight predictors
+  are Dynalign folding free energy in tenths of a kcal/mol, the length of the shorter sequence,
+  and the A, U, and C frequencies of each sequence. LIBSVM distributes the unscaled values
+  in three partitions: training, validation, and unused/remaining. The labels are 1 for
+  known RNA pairs and -1 for shuffled controls.'
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#cod-rna
+    - https://doi.org/10.1186/1471-2105-7-173
+    steps:
+    - kind: feature-encoding
+      description: The authors computed free energy, sequence length, and nucleotide frequencies
+        for known 5S rRNA and tRNA pairs and for shuffled negative pairs.
+    - kind: sample-selection
+      description: The training split includes all self-pairs and a subset of other pairs.
+        LIBSVM provides the validation and remaining rows separately.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#named-splits-version-1
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: cod-rna
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#cod-rna
+  authors:
+  - Andrew V. Uzilov
+  - Joshua M. Keegan
+  - David H. Mathews
+  citations:
+  - citation: Uzilov, A. V., Keegan, J. M., and Mathews, D. H. (2006). Detection of non-coding
+      RNAs on the basis of predicted secondary structure formation free energy change. BMC
+      Bioinformatics, 7, 173. https://doi.org/10.1186/1471-2105-7-173.
+    role: paper
+  retrieved_at: '2026-12-11'
+license:
+  status: known
+  identifier: CC-BY-2.0
+  url: https://creativecommons.org/licenses/by/2.0/
+  evidence: The authors publish the unscaled tables as Additional File 6 of their
+    CC BY 2.0 article (https://doi.org/10.1186/1471-2105-7-173). Together the three
+    LIBSVM files reproduce all 488,565 rows, including labels and duplicate rows,
+    with identical values. The files differ in partitioning and row order.
+artifacts:
+- name: training
+  format: libsvm
+  compression: none
+  size: 4667176
+  sha256: 65b7cc0689fc29bba5db8b50fab0b6446d985f4bf8f6f5dd474f7df8b2f1ab6c
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/cod-rna
+- name: validation
+  format: libsvm
+  compression: none
+  size: 21344555
+  sha256: 58cff16df896436b06343df78ccaef37a6979d819abbcadbec3cb16b93938df6
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/cod-rna.t
+- name: remaining
+  format: libsvm
+  compression: none
+  size: 12335489
+  sha256: 3feb6297255b0254bfed3b80bce3317f8a1e09e27ae160106b2e3b945fe6a49c
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/cod-rna.r
+representation:
+  decoder: named-splits
+  decoder_version: 1
+  inputs:
+    training: training
+    validation: validation
+    unused/remaining: remaining
+  options:
+    splits:
+    - name: training
+      decoder: libsvm
+      decoder_version: 2
+      options:
+        index_base: 1
+        feature_count: 8
+        duplicate_features: error
+        label_type: int64
+        row_order: source
+        target_name: response
+    - name: validation
+      decoder: libsvm
+      decoder_version: 2
+      options:
+        index_base: 1
+        feature_count: 8
+        duplicate_features: error
+        label_type: int64
+        row_order: source
+        target_name: response
+    - name: unused/remaining
+      decoder: libsvm
+      decoder_version: 2
+      options:
+        index_base: 1
+        feature_count: 8
+        duplicate_features: error
+        label_type: int64
+        row_order: source
+        target_name: response
+  expect:
+    components:
+    - name: training/features
+      kind: sparse_matrix
+      type: float64
+      rows: 59535
+      columns: 8
+    - name: training/response
+      kind: vector
+      type: int64
+      length: 59535
+    - name: validation/features
+      kind: sparse_matrix
+      type: float64
+      rows: 271617
+      columns: 8
+    - name: validation/response
+      kind: vector
+      type: int64
+      length: 271617
+    - name: unused~1remaining/features
+      kind: sparse_matrix
+      type: float64
+      rows: 157413
+      columns: 8
+    - name: unused~1remaining/response
+      kind: vector
+      type: int64
+      length: 157413
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 72ac6199b902fc257a14141c6334ed696dfcaba5a63b8bfa3e0aa0528423b5a8
+tasks:
+- name: default
+  type: classification
+  splits:
+    training:
+      features: training/features
+      target: training/response
+    validation:
+      features: validation/features
+      target: validation/response
+    unused/remaining:
+      features: unused~1remaining/features
+      target: unused~1remaining/response

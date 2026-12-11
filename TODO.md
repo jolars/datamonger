@@ -143,7 +143,7 @@ Register these catalog entries under the `libsvm` source. See the
 - [x] `australian`
 - [x] `avazu` (`libsvm:avazu-app@1` and `libsvm:avazu-site@1`).
 - [x] `breast-cancer` (`libsvm:breast-cancer@1`).
-- [ ] `cod-rna`
+- [x] `cod-rna` (`libsvm:cod-rna@1`).
 - [ ] `criteo`
 - [ ] `criteo_tb`
 - [ ] `diabetes`

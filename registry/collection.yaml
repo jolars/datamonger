@@ -113,6 +113,8 @@ datasets:
       versions: ["1"]
     cadata:
       versions: ["1"]
+    cod-rna:
+      versions: ["1"]
     colon-cancer:
       versions: ["1"]
     covtype:
