@@ -1,5 +1,10 @@
 project:
   name: Datamonger
+components:
+  - id: catalog
+    repository: datamonger
+    path: documentation/components/catalog
+    module: index.js
 presentation:
   assets:
     - {

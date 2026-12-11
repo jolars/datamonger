@@ -388,6 +388,9 @@ def browser_page(entries: Sequence[Entry], selector: Mapping[str, Any]) -> str:
         + _link("Download the registry selector", "selector.json", local=True)
         + ".\n\n"
         "## Browse datasets\n\n"
+        '::: {.component name="catalog" #catalog-controls '
+        'loading="Loading dataset search…" min-height="30rem"}\n\n'
+        ":::\n\n"
         + _table(
             [
                 "Dataset",

@@ -10,6 +10,39 @@ const openCatalog = async (page, path = '/datasets/') => {
   await expect(page.getByRole('search', { name: 'Dataset filters' })).toBeVisible();
 };
 
+for (const width of [390, 800, 1280]) {
+  test(`reserves space while dataset search loads at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    let releaseCatalog;
+    const pending = new Promise(resolve => { releaseCatalog = resolve; });
+    await page.route('**/datasets/catalog.json', async route => {
+      await pending;
+      await route.fulfill({ json: catalog });
+    });
+    await page.route('**/datasets/availability.json', route => route.fulfill({
+      json: {
+        schema_version: 1,
+        index_sha256: catalog.registry.index_sha256,
+        checked_at: new Date().toISOString(),
+        datasets: {},
+      },
+    }));
+    await page.goto('/datasets/');
+    const datasetTable = page.locator('main table');
+    const top = () => datasetTable.evaluate(element => element.getBoundingClientRect().top + window.scrollY);
+    try {
+      await expect(page.getByText('Loading dataset search…')).toBeVisible();
+      const loadingTop = await top();
+      releaseCatalog();
+      await expect(page.getByRole('search', { name: 'Dataset filters' })).toBeVisible();
+      await expect(page.getByText(/Download locations checked/)).toBeVisible();
+      expect(await top()).toBeCloseTo(loadingTop, 0);
+    } finally {
+      releaseCatalog();
+    }
+  });
+}
+
 test('searches descriptions, exact identifiers, and misspelled names', async ({ page }) => {
   await openCatalog(page);
   await expect(results(page)).toHaveCount(defaults.length);

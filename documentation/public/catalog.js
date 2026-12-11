@@ -1,5 +1,5 @@
-(() => {
-  const assets = new URL('.', document.currentScript.src);
+export const mount = (() => {
+  const assets = new URL('.', import.meta.url);
   const initialized = new WeakSet();
   const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
   const formatNumber = new Intl.NumberFormat('en-US');
@@ -28,7 +28,6 @@
   const modalityOf = entry => entry.modality ?? 'tabular';
   let catalogPromise;
   let availabilityPromise;
-  let current;
 
   const element = (tag, text, className) => {
     const node = document.createElement(tag);
@@ -101,40 +100,36 @@
 
   const initialize = async () => {
     const detail = document.querySelector('main [data-availability-id][data-index-sha256]');
-    if (detail) {
-      if (initialized.has(detail)) return;
-      initialized.add(detail);
-      const report = await loadAvailability(detail.dataset.indexSha256);
-      detail.textContent = report
-        ? `Download status — ${availabilityLabel(report, detail.dataset.availabilityId)}. Checked ${checkedAt(report)}.`
-        : 'Download availability is unknown for this registry.';
-      detail.hidden = false;
-      return;
-    }
-    const heading = document.querySelector('main #browse-datasets');
-    const table = heading?.nextElementSibling;
-    if (table?.tagName !== 'TABLE' || initialized.has(heading)) return;
-    initialized.add(heading);
-    const status = element('p', 'Loading dataset search…', 'catalog-status');
+    if (!detail || initialized.has(detail)) return;
+    initialized.add(detail);
+    const report = await loadAvailability(detail.dataset.indexSha256);
+    detail.textContent = report
+      ? `Download status — ${availabilityLabel(report, detail.dataset.availabilityId)}. Checked ${checkedAt(report)}.`
+      : 'Download availability is unknown for this registry.';
+    detail.hidden = false;
+  };
+
+  async function mount(content, { signal }) {
+    const table = content.parentElement.nextElementSibling;
+    if (table?.tagName !== 'TABLE') return;
+    const status = element('p', undefined, 'catalog-status');
     status.setAttribute('role', 'status');
-    heading.after(status);
     let entries, search, indexDigest;
     try {
       ({ entries, search, indexDigest } = await loadCatalog());
     } catch {
-      if (heading.isConnected) status.textContent = 'Search could not load. Browse the table below, or reload the page to try again.';
-      initialized.delete(heading);
+      status.textContent = 'Search could not load. Browse the table below, or reload the page to try again.';
+      content.append(status);
       return;
     }
-    if (!heading.isConnected) return;
+    if (signal.aborted) return;
 
     document.querySelector('main').classList.add('catalog-page');
     table.classList.add('catalog-table');
     table.setAttribute('aria-label', 'Dataset search results');
     let availability;
     const availabilityNote = element('p', undefined, 'catalog-status');
-    availabilityNote.hidden = true;
-    table.before(availabilityNote);
+    availabilityNote.textContent = 'Checking download availability…';
     const form = element('form', undefined, 'catalog-filters');
     form.setAttribute('role', 'search');
     form.setAttribute('aria-label', 'Dataset filters');
@@ -218,7 +213,7 @@
     reset.type = 'reset';
     actions.append(reset);
     form.append(actions);
-    heading.after(form);
+    content.append(form, status, availabilityNote);
 
     const value = name => controls.get(name)?.value || '';
     const number = name => value(name) === '' ? null : Number(value(name));
@@ -384,20 +379,21 @@
     form.addEventListener('input', () => render());
     form.addEventListener('submit', event => { event.preventDefault(); render(); });
     form.addEventListener('reset', () => { setTimeout(() => { advanced.open = false; render(); }, 0); });
-    current = { restore: () => { restore(); render(false); } };
-    current.restore();
-    availability = await loadAvailability(indexDigest);
-    if (!table.isConnected) return;
-    availabilityNote.textContent = availability
-      ? `Download locations checked ${checkedAt(availability)}. Datamonger verifies the files when you fetch them.`
-      : 'Download availability is unknown for this registry.';
-    availabilityNote.hidden = false;
-    for (const badge of table.querySelectorAll('[data-availability-id]')) {
-      badge.textContent = availabilityLabel(availability, badge.dataset.availabilityId);
-    }
-  };
-  document.addEventListener('diplodocus:before-page-change', () => { current = undefined; });
+    const restoreAndRender = () => { restore(); render(false); };
+    window.addEventListener('popstate', restoreAndRender, { signal });
+    restoreAndRender();
+    loadAvailability(indexDigest).then(report => {
+      if (signal.aborted) return;
+      availability = report;
+      availabilityNote.textContent = availability
+        ? `Download locations checked ${checkedAt(availability)}. Datamonger verifies the files when you fetch them.`
+        : 'Download availability is unknown for this registry.';
+      for (const badge of table.querySelectorAll('[data-availability-id]')) {
+        badge.textContent = availabilityLabel(availability, badge.dataset.availabilityId);
+      }
+    });
+  }
   document.addEventListener('diplodocus:page-change', initialize);
-  window.addEventListener('popstate', () => current?.restore());
   initialize();
+  return mount;
 })();
