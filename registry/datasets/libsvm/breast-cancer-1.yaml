@@ -1,0 +1,87 @@
+schema_version: 5
+source: libsvm
+name: breast-cancer
+version: '1'
+title: Breast Cancer Wisconsin (Original)
+description: >-
+  Unscaled LIBSVM version of the original Wisconsin breast cancer data, with nine
+  cell measurements and class labels 2 (benign) and 4 (malignant). Column 1 of the decoded
+  matrix is the sample ID. Use columns 2 through 10 as predictors. LIBSVM supplies one file
+  with no predefined split.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#breast-cancer
+    - https://archive.ics.uci.edu/dataset/15/breast%2Bcancer%2Bwisconsin
+    steps:
+    - kind: missing-value-removal
+      description: LIBSVM omits the 16 records with a missing bare nuclei score.
+      parameters:
+        rows_removed: '16'
+    notes: The remaining rows match the UCI data file in their original order, including sample
+      IDs, unscaled measurements, and class labels.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-1
+provenance:
+  provider: LIBSVM
+  upstream_name: breast-cancer
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#breast-cancer
+  authors:
+  - William Wolberg
+  citations:
+  - citation: Wolberg, W. (1990). Breast Cancer Wisconsin (Original) [Dataset]. UCI Machine
+      Learning Repository. https://doi.org/10.24432/C5HP4Z.
+    role: dataset
+  retrieved_at: '2026-12-11'
+license:
+  status: known
+  identifier: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+  evidence: UCI licenses the original dataset under CC BY 4.0 (https://archive.ics.uci.edu/dataset/15/breast%2Bcancer%2Bwisconsin).
+    Row-by-row comparison verified that the LIBSVM file reproduces every complete record with
+    unchanged values in the original order.
+artifacts:
+- name: data
+  format: libsvm
+  compression: none
+  size: 87065
+  sha256: 445505b580a88e9e19b533b4f126d3dda1883bc7551e46907041ca263aa3c5d9
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/breast-cancer
+representation:
+  decoder: libsvm
+  decoder_version: 1
+  inputs:
+    data: data
+  options:
+    index_base: 1
+    feature_count: 10
+    duplicate_features: error
+    label_type: float64
+    row_order: source
+    target_name: response
+  expect:
+    components:
+    - name: features
+      kind: sparse_matrix
+      type: float64
+      rows: 683
+      columns: 10
+    - name: response
+      kind: vector
+      type: float64
+      length: 683
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 74e19809660c50f8e739d389ceb50827040bceb170efbfe378e6aa0b3854ece7
+tasks:
+- name: default
+  type: classification
+  target: response

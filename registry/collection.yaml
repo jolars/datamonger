@@ -109,6 +109,8 @@ datasets:
       versions: ["1"]
     avazu-site:
       versions: ["1"]
+    breast-cancer:
+      versions: ["1"]
     cadata:
       versions: ["1"]
     colon-cancer:
