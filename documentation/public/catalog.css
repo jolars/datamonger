@@ -17,7 +17,7 @@
   padding: .5rem .6rem;
   border: 1px solid var(--border);
   border-radius: .25rem;
-  background: white;
+  background: var(--background);
   color: var(--ink);
   font: inherit;
   font-size: .85rem;
@@ -34,7 +34,7 @@
   padding: .4rem .7rem;
   border: 1px solid var(--border);
   border-radius: .25rem;
-  background: white;
+  background: var(--background);
   color: var(--link);
   font: inherit;
   font-size: .85rem;

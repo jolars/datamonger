@@ -10,6 +10,16 @@ const openCatalog = async (page, path = '/datasets/') => {
   await expect(page.getByRole('search', { name: 'Dataset filters' })).toBeVisible();
 };
 
+test('uses the dark theme background for catalog controls', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await openCatalog(page);
+  const background = await page.locator('body').evaluate(body => getComputedStyle(body).backgroundColor);
+  expect(background).not.toBe('rgb(255, 255, 255)');
+  await expect(page.getByLabel('Source', { exact: true })).toHaveCSS('background-color', background);
+  await expect(page.getByLabel('Search datasets', { exact: true })).toHaveCSS('background-color', background);
+  await expect(page.getByRole('button', { name: 'Clear filters' })).toHaveCSS('background-color', background);
+});
+
 for (const width of [390, 800, 1280]) {
   test(`reserves space while dataset search loads at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
