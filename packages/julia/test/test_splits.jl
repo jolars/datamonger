@@ -322,6 +322,24 @@ end
     end
 end
 
+@testset "Task column selections preserve the full decoded matrix" begin
+    case = read_json("conformance", "task-feature-columns.json")
+    mktempdir() do cache_dir
+        registry = seed_split_case(case, cache_dir)
+        reference = "conformance:small_libsvm@1"
+        info = data_info(reference; registry, cache_dir, offline=true)
+        result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+
+        @test info.tasks == case["manifest"]["tasks"]
+        expected = only(case["manifest"]["representation"]["expect"]["verification"])
+        @test result.info.canonical_digest == expected["digest"]
+        @test size(result.data.features) == (2, 4)
+        columns = Int.(only(info.tasks)["features"]["columns"])
+        predictors = reduce(vcat, permutedims.(case["expected_predictors"]))
+        @test Matrix(result.data.features[:, columns]) == predictors
+    end
+end
+
 @testset "TAR named member public fetch" begin
     for case in read_json("conformance", "tar-members.json")["cases"]
         mktempdir() do cache_dir

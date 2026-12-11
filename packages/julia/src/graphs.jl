@@ -31,10 +31,10 @@ function _graph_setup(dataset, representation, decoder)
     graph = decoder == "graph-tables"
     ahorn = decoder == "ahorn"
     modality = graph ? "graph" : "hypergraph"
-    get(dataset, "schema_version", nothing) in (8, 9, 10, 11, 12, 13, 14) && get(dataset, "modality", nothing) == modality &&
+    get(dataset, "schema_version", nothing) in (8, 9, 10, 11, 12, 13, 14, 15) && get(dataset, "modality", nothing) == modality &&
         get(representation, "decoder_version", nothing) === 1 ||
         _graph_error("graph and HIF recipes require manifest schema 8")
-    ahorn && !(dataset["schema_version"] in (13, 14)) &&
+    ahorn && !(dataset["schema_version"] in (13, 14, 15)) &&
         _graph_error("AHORN requires manifest schema 13")
     roles = graph ? ("nodes", "edges") : ("data",)
     artifacts = _representation_artifacts(dataset, representation, roles)

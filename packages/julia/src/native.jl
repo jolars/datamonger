@@ -248,7 +248,7 @@ function _artifact_coding(artifact, schema)
     coding = get(artifact, "compression", nothing)
     if coding == "zip"
         member = get(artifact, "member", nothing)
-        schema in (11, 12, 13, 14) && member isa String && !isempty(member) && !occursin('\0', member) ||
+        schema in (11, 12, 13, 14, 15) && member isa String && !isempty(member) && !occursin('\0', member) ||
             throw(UnsupportedDecoderError("invalid ZIP artifact declaration"))
         _supports_zip_members() ||
             throw(UnsupportedDecoderError("ZIP members require an updated native library"))
@@ -256,14 +256,14 @@ function _artifact_coding(artifact, schema)
     end
     if coding in ("tar.xz", "tar.bz2")
         member = get(artifact, "member", nothing)
-        schema in (13, 14) && member isa String && !isempty(member) && !occursin('\0', member) ||
+        schema in (13, 14, 15) && member isa String && !isempty(member) && !occursin('\0', member) ||
             throw(UnsupportedDecoderError("invalid TAR member declaration"))
         _supports_tar_members() ||
             throw(UnsupportedDecoderError("TAR members require an updated native library"))
         return coding * ":" * member
     end
     if coding == "xz"
-        schema in (13, 14) && !haskey(artifact, "member") ||
+        schema in (13, 14, 15) && !haskey(artifact, "member") ||
             throw(UnsupportedDecoderError("invalid XZ artifact declaration"))
         _supports_xz_artifacts() ||
             throw(UnsupportedDecoderError("XZ artifacts require an updated native library"))

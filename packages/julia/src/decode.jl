@@ -249,7 +249,7 @@ end
 
 function _sparse_label_setup(dataset, representation)
     fail(message) = throw(UnsupportedDecoderError(message))
-    get(dataset, "schema_version", nothing) in (9, 10, 11, 12, 13, 14) &&
+    get(dataset, "schema_version", nothing) in (9, 10, 11, 12, 13, 14, 15) &&
         get(dataset, "modality", nothing) == "tabular" &&
         get(representation, "decoder_version", nothing) === 1 ||
         fail("sparse label joins require manifest schema 9 and decoder version 1")
@@ -304,7 +304,7 @@ end
 function _rds_setup(dataset, representation)
     decoder = representation["decoder"]
     workspace = decoder == "rdata"
-    dataset["schema_version"] in (13, 14) && get(dataset, "modality", nothing) == "tabular" &&
+    dataset["schema_version"] in (13, 14, 15) && get(dataset, "modality", nothing) == "tabular" &&
         get(representation, "decoder_version", nothing) === 1 ||
         throw(UnsupportedDecoderError("$decoder version 1 requires a compatible tabular manifest"))
     artifacts = _representation_artifacts(dataset, representation, ["data"])
@@ -340,7 +340,7 @@ function _file_table_setup(dataset, representation, decoder)
     label = Dict("geo-table" => "GEO table", "xlsx" => "XLSX",
                  "parquet" => "Parquet", "sparse-arff" => "sparse ARFF")[decoder]
     minimum_schema = decoder == "sparse-arff" ? 14 : 13
-    dataset["schema_version"] in minimum_schema:14 && get(dataset, "modality", nothing) == "tabular" &&
+    dataset["schema_version"] in minimum_schema:15 && get(dataset, "modality", nothing) == "tabular" &&
         get(representation, "decoder_version", nothing) === 1 ||
         throw(UnsupportedDecoderError("$label version 1 requires a schema $minimum_schema tabular manifest"))
     artifacts = _representation_artifacts(dataset, representation, ["data"])
@@ -371,7 +371,7 @@ end
 
 function _array_setup(dataset, representation, decoder)
     label = decoder == "npy" ? "NumPy" : "HDF5"
-    dataset["schema_version"] in (13, 14) && get(dataset, "modality", nothing) == "array" &&
+    dataset["schema_version"] in (13, 14, 15) && get(dataset, "modality", nothing) == "array" &&
         get(representation, "decoder_version", nothing) === 1 ||
         throw(UnsupportedDecoderError("$label version 1 requires a schema 13 array manifest"))
     options = get(representation, "options", nothing)

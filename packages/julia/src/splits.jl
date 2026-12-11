@@ -70,7 +70,7 @@ end
 
 function _row_split_recipe(representation, schema_version)
     fail(message) = throw(UnsupportedDecoderError(message))
-    schema_version in (12, 13, 14) || fail("named-splits version 2 requires manifest schema 12")
+    schema_version in (12, 13, 14, 15) || fail("named-splits version 2 requires manifest schema 12")
     options = get(representation, "options", nothing)
     options isa AbstractDict && Set(keys(options)) == Set(["table", "splits"]) ||
         fail("named-splits version 2 requires table and splits options")
