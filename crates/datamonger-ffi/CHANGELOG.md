@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.0](https://github.com/jolars/datamonger/compare/datamonger-ffi-v0.7.0...datamonger-ffi-v0.8.0) (2026-12-11)
+
+### Features
+
+- expose sparse ARFF through the C ABI ([`aa64278`](https://github.com/jolars/datamonger/commit/aa642782422edeff5b7be64c74aac78926e32660))
+
+### Dependencies
+
+- updated crates/datamonger-core to v0.8.0
+
 ## [0.7.0](https://github.com/jolars/datamonger/compare/datamonger-ffi-v0.6.0...datamonger-ffi-v0.7.0) (2026-12-05)
 
 ### Features

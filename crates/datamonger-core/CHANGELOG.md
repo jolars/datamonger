@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.0](https://github.com/jolars/datamonger/compare/datamonger-core-v0.7.0...datamonger-core-v0.8.0) (2026-12-11)
+
+### Features
+
+- decode sparse ARFF in the shared core ([`900b74a`](https://github.com/jolars/datamonger/commit/900b74a1be7e33da9ea2c8f9ac87c2c2702788c1))
+
 ## [0.7.0](https://github.com/jolars/datamonger/compare/datamonger-core-v0.6.0...datamonger-core-v0.7.0) (2026-12-05)
 
 ### Features

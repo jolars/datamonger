@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.15.0](https://github.com/jolars/datamonger/compare/datamonger-v0.14.0...datamonger-v0.15.0) (2026-12-11)
+
+### Features
+
+- accept sparse ARFF manifests in the CLI ([`113d835`](https://github.com/jolars/datamonger/commit/113d8358b77d62b29807b24603d7f75c83661e7c))
+
 ## [0.14.0](https://github.com/jolars/datamonger/compare/datamonger-v0.13.0...datamonger-v0.14.0) (2026-12-10)
 
 ### Features
