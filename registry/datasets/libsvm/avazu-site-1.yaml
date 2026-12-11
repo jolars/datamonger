@@ -1,0 +1,202 @@
+schema_version: 5
+source: libsvm
+name: avazu-site
+version: '1'
+title: Avazu Click-Through Rate Prediction (Site)
+description: Hashed features from the site partition of Avazu's 2014 advertising impressions.
+  LIBSVM provides a full labeled file, a chronological training and validation benchmark,
+  and a competition test file with placeholder labels.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#avazu
+    - https://github.com/ycjuan/kaggle-avazu
+    steps:
+    - kind: partition
+      description: Separate app and site impressions using the site_id and app_id sentinel
+        values documented in the LIBSVM catalog.
+    - kind: feature-hashing
+      description: Generate hashed features using a simplified version of the winning competition
+        solution.
+      parameters:
+        feature_count: '1000000'
+    - kind: temporal-split
+      description: Hold out the last 4,218,938 labeled impressions across both partitions
+        for validation. The competition test data are from the following day.
+    notes: Use the supplied training and validation files for the benchmark. Some feature
+      indices differ between the full file and the benchmark files.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#named-splits-version-1
+    - spec/decoders.md#libsvm-and-svmlight-version-1
+provenance:
+  provider: LIBSVM
+  upstream_name: avazu-site
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#avazu
+  authors:
+  - Avazu
+  - Yu-Chin Juan
+  - Wei-Sheng Chin
+  - Yong Zhuang
+  citations:
+  - citation: Avazu and Kaggle (2014). Click-Through Rate Prediction. https://www.kaggle.com/competitions/avazu-ctr-prediction
+    role: dataset
+  - citation: Juan et al. (2016). Field-aware Factorization Machines for CTR Prediction. Proceedings
+      of RecSys 2016, 43–50. https://doi.org/10.1145/2959100.2959134
+    role: paper
+  retrieved_at: '2026-12-11'
+license:
+  status: unknown
+  evidence: The LIBSVM catalog provides no dataset-specific license for these files (https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#avazu).
+    The Apache 2.0 notice in the competition solution repository (https://github.com/ycjuan/kaggle-avazu)
+    applies to the software.
+artifacts:
+- name: full
+  format: libsvm
+  compression: bzip2
+  size: 301415784
+  sha256: 7ba4881f26607ee05f98b90263795c0baee3134c32d9aebd4b65c071e423e41d
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/avazu-site.bz2
+- name: tr
+  format: libsvm
+  compression: bzip2
+  size: 273704057
+  sha256: 1359e895f199d598976494c0c328885008fddbc35ba43a1ee7df0b90e5478f71
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/avazu-site.tr.bz2
+- name: val
+  format: libsvm
+  compression: bzip2
+  size: 26405154
+  sha256: 697dba2bd464dcfc5316cf32dd2fb39672ac2701c9bc8edfe536071c9da42126
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/avazu-site.val.bz2
+- name: t
+  format: libsvm
+  compression: bzip2
+  size: 31475028
+  sha256: ece4e2e793f6f762a66961f58eaf2f2a26fe555fa9b41b85f39528a7a6a1ca85
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/avazu-site.t.bz2
+representation:
+  decoder: named-splits
+  decoder_version: 1
+  inputs:
+    full: full
+    tr: tr
+    val: val
+    t: t
+  options:
+    splits:
+    - name: full
+      decoder: libsvm
+      decoder_version: 1
+      options:
+        index_base: 1
+        feature_count: 1000000
+        duplicate_features: error
+        label_type: int64
+        row_order: source
+        target_name: click
+    - name: tr
+      decoder: libsvm
+      decoder_version: 1
+      options:
+        index_base: 1
+        feature_count: 1000000
+        duplicate_features: error
+        label_type: int64
+        row_order: source
+        target_name: click
+    - name: val
+      decoder: libsvm
+      decoder_version: 1
+      options:
+        index_base: 1
+        feature_count: 1000000
+        duplicate_features: error
+        label_type: int64
+        row_order: source
+        target_name: click
+    - name: t
+      decoder: libsvm
+      decoder_version: 1
+      options:
+        index_base: 1
+        feature_count: 1000000
+        duplicate_features: error
+        label_type: int64
+        row_order: source
+        target_name: placeholder_label
+  expect:
+    components:
+    - name: full/features
+      kind: sparse_matrix
+      type: float64
+      rows: 25832830
+      columns: 1000000
+    - name: full/click
+      kind: vector
+      type: int64
+      length: 25832830
+    - name: tr/features
+      kind: sparse_matrix
+      type: float64
+      rows: 23567843
+      columns: 1000000
+    - name: tr/click
+      kind: vector
+      type: int64
+      length: 23567843
+    - name: val/features
+      kind: sparse_matrix
+      type: float64
+      rows: 2264987
+      columns: 1000000
+    - name: val/click
+      kind: vector
+      type: int64
+      length: 2264987
+    - name: t/features
+      kind: sparse_matrix
+      type: float64
+      rows: 2858160
+      columns: 1000000
+    - name: t/placeholder_label
+      kind: vector
+      type: int64
+      length: 2858160
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 92176ff0ae25f72c1500ed296781ea7d53b17e116b9d236b391f940bb14c7f4d
+tasks:
+- name: default
+  type: classification
+  splits:
+    full:
+      features: full/features
+      target: full/click
+    t:
+      features: t/features
+- name: benchmark
+  type: classification
+  splits:
+    tr:
+      features: tr/features
+      target: tr/click
+    val:
+      features: val/features
+      target: val/click

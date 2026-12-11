@@ -105,6 +105,10 @@ datasets:
       versions: ["1"]
     australian:
       versions: ["1"]
+    avazu-app:
+      versions: ["1"]
+    avazu-site:
+      versions: ["1"]
     cadata:
       versions: ["1"]
     colon-cancer:

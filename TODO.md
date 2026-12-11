@@ -141,7 +141,7 @@ Register these catalog entries under the `libsvm` source. See the
 #### Binary classification
 
 - [x] `australian`
-- [ ] `avazu`
+- [x] `avazu` (`libsvm:avazu-app@1` and `libsvm:avazu-site@1`).
 - [ ] `breast-cancer`
 - [ ] `cod-rna`
 - [ ] `criteo`
