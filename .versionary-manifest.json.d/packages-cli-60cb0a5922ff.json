@@ -1,11 +1,11 @@
 {
   "manifest-version": 1,
   "path": "packages/cli",
-  "baseline-sha": "9b28a6b4200634f467a113fe90abecb05e2c9ffd",
+  "baseline-sha": "304973f3f7ff3ee67e180bc7a6890e3e878db6b4",
   "release-target": {
     "path": "packages/cli",
-    "version": "0.14.0",
-    "tag": "datamonger-v0.14.0"
+    "version": "0.15.0",
+    "tag": "datamonger-v0.15.0"
   },
-  "release-branch": "versionary/release-datamonger-60cb0a5922ff"
+  "release-branch": "versionary/release-datamonger-core-9e1ace9cc7be"
 }
