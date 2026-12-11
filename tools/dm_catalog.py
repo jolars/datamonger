@@ -484,7 +484,6 @@ def dataset_page(
         separators=(",", ":"),
     ).replace("'", r"\u0027")
     lines = [
-        "---\nlayout: full\n---",
         f"# {_text(entry['title'])}",
         f"""::: {{.component name="dataset-availability" props='{availability_props}'}}
 

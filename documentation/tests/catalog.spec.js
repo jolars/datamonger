@@ -199,15 +199,18 @@ test('restores shared URLs and filters after navigating to a detail page and bac
   await page.evaluate(() => { window.catalogNavigationTest = true; });
   await page.locator('.desktop-sections').getByRole('link', { name: 'Datasets', exact: true }).click();
   await expect(page.getByRole('search', { name: 'Dataset filters' })).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-layout', 'full');
   await page.getByLabel('Search datasets', { exact: true }).fill('iris');
   await page.getByLabel('Source', { exact: true }).selectOption('uci');
   const shared = page.url();
   await table(page).getByRole('link', { name: 'Iris', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Iris', exact: true })).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-layout', 'docs');
   expect(await page.evaluate(() => window.catalogNavigationTest)).toBe(true);
   await expect(page.locator('.desktop-sections a[aria-current=true]')).toHaveText('Datasets');
   await page.goBack();
   await expect(page.getByLabel('Search datasets', { exact: true })).toHaveValue('iris');
+  await expect(page.locator('body')).toHaveAttribute('data-layout', 'full');
   await expect(page.getByLabel('Source', { exact: true })).toHaveValue('uci');
   await expect(results(page)).toHaveText(['Iris']);
   await page.goto(shared);
