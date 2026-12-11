@@ -1,0 +1,3002 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datamonger.dev/spec/schema/manifest-v15.schema.json",
+  "title": "Datamonger dataset manifest version 15",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "name",
+    "version",
+    "title",
+    "description",
+    "modality",
+    "provenance",
+    "license",
+    "artifacts",
+    "representation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 15
+    },
+    "source": {
+      "$ref": "#/$defs/identifier"
+    },
+    "name": {
+      "$ref": "#/$defs/identifier"
+    },
+    "version": {
+      "$ref": "#/$defs/version"
+    },
+    "title": {
+      "$ref": "#/$defs/nonemptyString"
+    },
+    "description": {
+      "$ref": "#/$defs/nonemptyString"
+    },
+    "modality": {
+      "enum": [
+        "tabular",
+        "graph",
+        "hypergraph",
+        "array"
+      ]
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "license": {
+      "$ref": "#/$defs/license"
+    },
+    "preprocessing": {
+      "$ref": "#/$defs/preprocessing"
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relation"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    },
+    "representation": {
+      "$ref": "#/$defs/representation"
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/task"
+      }
+    }
+  },
+  "$defs": {
+    "preprocessing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upstream",
+        "datamonger"
+      ],
+      "properties": {
+        "upstream": {
+          "$ref": "#/$defs/preprocessingStage"
+        },
+        "datamonger": {
+          "$ref": "#/$defs/preprocessingStage"
+        }
+      }
+    },
+    "preprocessingStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "unknown",
+            "none",
+            "documented"
+          ]
+        },
+        "notes": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonemptyString"
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/preprocessingStep"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "documented"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "steps",
+              "evidence"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "steps"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ]
+          }
+        }
+      ]
+    },
+    "preprocessingStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "description"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/identifier"
+        },
+        "description": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "parameters": {
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/nonemptyString"
+          }
+        }
+      }
+    },
+    "nonemptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "datasetId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9._+-]*$"
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "citation"
+      ],
+      "properties": {
+        "citation": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "role": {
+          "enum": [
+            "dataset",
+            "paper",
+            "collection"
+          ]
+        },
+        "note": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "recommended": {
+          "type": "boolean"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "upstream_name",
+        "landing_page",
+        "retrieved_at"
+      ],
+      "not": {
+        "required": [
+          "citation",
+          "citations"
+        ]
+      },
+      "properties": {
+        "provider": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "upstream_name": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "upstream_id": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "landing_page": {
+          "type": "string",
+          "format": "uri"
+        },
+        "retrieved_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "upstream_version": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "authors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonemptyString"
+          }
+        },
+        "citation": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/citation"
+          }
+        },
+        "citation_instructions": {
+          "$ref": "#/$defs/nonemptyString"
+        }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "known",
+            "unknown"
+          ]
+        },
+        "identifier": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "evidence": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "reviewed_by": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "known"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "identifier"
+                ]
+              },
+              {
+                "required": [
+                  "url"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "relation"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/datasetId"
+        },
+        "relation": {
+          "enum": [
+            "same_upstream",
+            "derived_from",
+            "supersedes"
+          ]
+        }
+      }
+    },
+    "download": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "url"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "upstream",
+            "mirror"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^/\\s?#]+"
+        }
+      }
+    },
+    "preservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "none",
+            "durable"
+          ]
+        },
+        "deposit": {
+          "type": "string",
+          "format": "uri"
+        },
+        "evidence": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "reviewed_by": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "format",
+        "compression",
+        "size",
+        "sha256",
+        "distribution",
+        "downloads"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "format": {
+          "enum": [
+            "csv",
+            "tsv",
+            "libsvm",
+            "svmlight",
+            "hif",
+            "id-sparse",
+            "label-assignments",
+            "rds",
+            "rdata",
+            "xlsx",
+            "parquet",
+            "geo-table",
+            "npy",
+            "ahorn",
+            "hdf5",
+            "sparse-arff"
+          ]
+        },
+        "compression": {
+          "enum": [
+            "none",
+            "gzip",
+            "bzip2",
+            "xz",
+            "tar.xz",
+            "tar.bz2",
+            "zip"
+          ]
+        },
+        "size": {
+          "$ref": "#/$defs/uint64"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "distribution": {
+          "enum": [
+            "mirror",
+            "upstream-only",
+            "metadata-only"
+          ]
+        },
+        "downloads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/download"
+          }
+        },
+        "license": {
+          "$ref": "#/$defs/license"
+        },
+        "preservation": {
+          "$ref": "#/$defs/preservation"
+        },
+        "member": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\u0000]+$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "distribution": {
+                "const": "metadata-only"
+              }
+            },
+            "required": [
+              "distribution"
+            ]
+          },
+          "then": {
+            "properties": {
+              "downloads": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "downloads": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "compression": {
+                "enum": [
+                  "zip",
+                  "tar.xz",
+                  "tar.bz2"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "member"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "member"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "geo-table"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compression": {
+                "enum": [
+                  "none",
+                  "gzip"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "xlsx",
+                  "parquet",
+                  "hdf5"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compression": {
+                "const": "none"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "type": {
+          "enum": [
+            "float64",
+            "int64",
+            "string",
+            "bool"
+          ]
+        }
+      }
+    },
+    "delimitedOptions": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/delimitedOptionsV3"
+        },
+        {
+          "properties": {
+            "header": {
+              "const": true
+            },
+            "skip_lines": false
+          }
+        }
+      ]
+    },
+    "libsvmOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index_base",
+        "feature_count",
+        "duplicate_features",
+        "label_type",
+        "row_order",
+        "target_name"
+      ],
+      "properties": {
+        "index_base": {
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "feature_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "duplicate_features": {
+          "const": "error"
+        },
+        "label_type": {
+          "enum": [
+            "float64",
+            "int64"
+          ]
+        },
+        "row_order": {
+          "const": "source"
+        },
+        "target_name": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "layout": {
+          "const": "sector"
+        }
+      }
+    },
+    "libsvmRecipe": {
+      "properties": {
+        "decoder_version": {
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "options": {
+          "$ref": "#/$defs/libsvmOptions"
+        }
+      },
+      "if": {
+        "properties": {
+          "options": {
+            "required": [
+              "layout"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "decoder_version": {
+            "const": 3
+          },
+          "options": {
+            "properties": {
+              "index_base": {
+                "const": 0
+              },
+              "target_name": {
+                "not": {
+                  "enum": [
+                    "features",
+                    "metadata"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "options": {
+            "properties": {
+              "index_base": {
+                "const": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "inputsData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "inputsSplit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "train",
+        "test"
+      ],
+      "properties": {
+        "train": {
+          "$ref": "#/$defs/identifier"
+        },
+        "test": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "vectorComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "type",
+        "length"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "kind": {
+          "const": "vector"
+        },
+        "type": {
+          "enum": [
+            "float64",
+            "int64",
+            "string",
+            "bool"
+          ]
+        },
+        "length": {
+          "$ref": "#/$defs/uint64"
+        }
+      }
+    },
+    "matrixComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "type",
+        "rows",
+        "columns"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "kind": {
+          "enum": [
+            "dense_matrix",
+            "sparse_matrix"
+          ]
+        },
+        "type": {
+          "enum": [
+            "float64",
+            "int64",
+            "string",
+            "bool"
+          ]
+        },
+        "rows": {
+          "$ref": "#/$defs/uint64"
+        },
+        "columns": {
+          "$ref": "#/$defs/uint64"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "sparse_matrix"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "float64"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "component": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/vectorComponent"
+        },
+        {
+          "$ref": "#/$defs/matrixComponent"
+        }
+      ]
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_form",
+        "algorithm",
+        "digest"
+      ],
+      "properties": {
+        "canonical_form": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "algorithm": {
+          "const": "sha256"
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "components",
+        "verification"
+      ],
+      "properties": {
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/component"
+          }
+        },
+        "verification": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/verification"
+          }
+        }
+      }
+    },
+    "representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decoder",
+        "decoder_version",
+        "inputs",
+        "options",
+        "expect"
+      ],
+      "properties": {
+        "decoder": {
+          "enum": [
+            "delimited-text",
+            "libsvm",
+            "libsvm-split",
+            "named-splits",
+            "libsvm-multilabel",
+            "svmlight-ranking",
+            "graph-tables",
+            "hif",
+            "sparse-label-join",
+            "rds",
+            "rdata",
+            "xlsx",
+            "parquet",
+            "geo-table",
+            "npy",
+            "ahorn",
+            "hdf5",
+            "sparse-arff"
+          ]
+        },
+        "decoder_version": {
+          "enum": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "inputs": {
+          "type": "object"
+        },
+        "options": {
+          "type": "object"
+        },
+        "expect": {}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "delimited-text"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/delimitedRecipe",
+            "properties": {
+              "inputs": {
+                "$ref": "#/$defs/inputsData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "libsvm"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/libsvmRecipe",
+            "properties": {
+              "inputs": {
+                "$ref": "#/$defs/inputsData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "libsvm-split"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/libsvmRecipe",
+            "properties": {
+              "inputs": {
+                "$ref": "#/$defs/inputsSplit"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "named-splits"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "enum": [
+                  1,
+                  2
+                ]
+              }
+            },
+            "if": {
+              "properties": {
+                "decoder_version": {
+                  "const": 1
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "inputs": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "propertyNames": {
+                    "$ref": "#/$defs/nonemptyString"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/identifier"
+                  }
+                },
+                "options": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "splits"
+                  ],
+                  "properties": {
+                    "splits": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/splitRecipe"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "inputs": {
+                  "$ref": "#/$defs/inputsData"
+                },
+                "options": {
+                  "$ref": "#/$defs/rowSplitOptions"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "enum": [
+                  "delimited-text",
+                  "libsvm",
+                  "libsvm-split",
+                  "named-splits"
+                ]
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "else": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "libsvm-multilabel"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "options": {
+                "$ref": "#/$defs/libsvmMultilabelOptions"
+              },
+              "inputs": {
+                "$ref": "#/$defs/inputsData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "svmlight-ranking"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "options": {
+                "$ref": "#/$defs/rankingOptions"
+              },
+              "inputs": {
+                "$ref": "#/$defs/inputsData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "graph-tables"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "nodes",
+                  "edges"
+                ],
+                "properties": {
+                  "nodes": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "edges": {
+                    "$ref": "#/$defs/identifier"
+                  }
+                }
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "directed",
+                  "nodes",
+                  "edges"
+                ],
+                "properties": {
+                  "directed": {
+                    "type": "boolean"
+                  },
+                  "nodes": {
+                    "allOf": [
+                      {
+                        "$ref": "#/$defs/delimitedOptions"
+                      },
+                      {
+                        "properties": {
+                          "delimiter": {
+                            "enum": [
+                              ",",
+                              "\t"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "edges": {
+                    "allOf": [
+                      {
+                        "$ref": "#/$defs/delimitedOptions"
+                      },
+                      {
+                        "properties": {
+                          "delimiter": {
+                            "enum": [
+                              ",",
+                              "\t"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "hif"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "$ref": "#/$defs/inputsData"
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "directed",
+                  "node_id",
+                  "edge_id",
+                  "nodes",
+                  "hyperedges",
+                  "incidences"
+                ],
+                "properties": {
+                  "directed": {
+                    "type": "boolean"
+                  },
+                  "node_id": {
+                    "enum": [
+                      "int64",
+                      "string"
+                    ]
+                  },
+                  "edge_id": {
+                    "enum": [
+                      "int64",
+                      "string"
+                    ]
+                  },
+                  "nodes": {
+                    "$ref": "#/$defs/hifColumns"
+                  },
+                  "hyperedges": {
+                    "$ref": "#/$defs/hifColumns"
+                  },
+                  "incidences": {
+                    "$ref": "#/$defs/hifColumns"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "ahorn"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "$ref": "#/$defs/inputsData"
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "node_id",
+                  "nodes",
+                  "hyperedges"
+                ],
+                "properties": {
+                  "node_id": {
+                    "enum": [
+                      "int64",
+                      "string"
+                    ]
+                  },
+                  "nodes": {
+                    "$ref": "#/$defs/hifColumns"
+                  },
+                  "hyperedges": {
+                    "$ref": "#/$defs/hifColumns"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "sparse-label-join"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "required": [
+                  "labels"
+                ],
+                "propertyNames": {
+                  "$ref": "#/$defs/identifier"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/identifier"
+                }
+              },
+              "options": {
+                "additionalProperties": false,
+                "required": [
+                  "feature_count",
+                  "label_count",
+                  "train",
+                  "test"
+                ],
+                "properties": {
+                  "feature_count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "label_count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "train": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/identifier"
+                    }
+                  },
+                  "test": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/identifier"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "rds"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "type": "object",
+                "required": [
+                  "data"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "$ref": "#/$defs/nonemptyString"
+                  }
+                }
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "layout",
+                  "components"
+                ],
+                "properties": {
+                  "layout": {
+                    "enum": [
+                      "table",
+                      "arrays"
+                    ]
+                  },
+                  "components": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "path"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000]+$"
+                        },
+                        "path": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[^\\u0000]+$"
+                          }
+                        },
+                        "axis": {
+                          "enum": [
+                            "rows",
+                            "columns"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "layout": {
+                          "const": "table"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "components": {
+                          "items": {
+                            "properties": {
+                              "path": {
+                                "minItems": 1,
+                                "maxItems": 1
+                              }
+                            },
+                            "not": {
+                              "required": [
+                                "axis"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "rdata"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "type": "object",
+                "required": [
+                  "data"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "$ref": "#/$defs/nonemptyString"
+                  }
+                }
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "layout",
+                  "components",
+                  "object"
+                ],
+                "properties": {
+                  "layout": {
+                    "enum": [
+                      "table",
+                      "arrays"
+                    ]
+                  },
+                  "components": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "path"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000]+$"
+                        },
+                        "path": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[^\\u0000]+$"
+                          }
+                        },
+                        "axis": {
+                          "enum": [
+                            "rows",
+                            "columns"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "object": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000]+$"
+                  },
+                  "object_class": {
+                    "const": "ExpressionSet"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "required": [
+                        "object_class"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "layout": {
+                          "const": "arrays"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "layout": {
+                          "const": "table"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "components": {
+                          "items": {
+                            "properties": {
+                              "path": {
+                                "minItems": 1,
+                                "maxItems": 1
+                              }
+                            },
+                            "not": {
+                              "required": [
+                                "axis"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "xlsx"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "type": "object",
+                "required": [
+                  "data"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000]+$"
+                  }
+                }
+              },
+              "options": {
+                "type": "object",
+                "required": [
+                  "sheet",
+                  "columns"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "sheet": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[^\\u0000]+$"
+                  },
+                  "columns": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 16384,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "type"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^[^\\u0000]+$"
+                        },
+                        "type": {
+                          "enum": [
+                            "string",
+                            "int64",
+                            "float64",
+                            "bool"
+                          ]
+                        },
+                        "format": {
+                          "const": "excel-datetime"
+                        }
+                      },
+                      "if": {
+                        "required": [
+                          "format"
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "type": {
+                            "const": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "geo-table"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "$ref": "#/$defs/inputsData"
+              },
+              "options": {
+                "type": "object",
+                "required": [
+                  "table",
+                  "columns"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "table": {
+                    "enum": [
+                      "series-matrix",
+                      "platform"
+                    ]
+                  },
+                  "columns": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/column",
+                      "properties": {
+                        "name": {
+                          "pattern": "^[^\\u0000]+$"
+                        }
+                      }
+                    }
+                  },
+                  "missing_values": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "parquet"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "type": "object",
+                "required": [
+                  "data"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "$ref": "#/$defs/identifier"
+                  }
+                }
+              },
+              "options": {
+                "type": "object",
+                "required": [
+                  "columns"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "columns": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/column",
+                      "properties": {
+                        "name": {
+                          "pattern": "^[^\\u0000]+$"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "npy"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {
+                  "$ref": "#/$defs/identifier"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/identifier"
+                }
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "components"
+                ],
+                "properties": {
+                  "components": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/identifier"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "hdf5"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "$ref": "#/$defs/inputsData"
+              },
+              "options": {
+                "type": "object",
+                "required": [
+                  "components"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "components": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "name",
+                        "path"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "$ref": "#/$defs/identifier"
+                        },
+                        "path": {
+                          "type": "string",
+                          "pattern": "^/[^/\\u0000]+(?:/[^/\\u0000]+)*$"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "enum": [
+                  "npy",
+                  "hdf5"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "expect": {
+                "$ref": "#/$defs/arrayExpect"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "expect": {
+                "$ref": "#/$defs/expect"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "sparse-arff"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "inputs": {
+                "$ref": "#/$defs/inputsData"
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "feature_count",
+                  "target_name"
+                ],
+                "properties": {
+                  "feature_count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "target_name": {
+                    "$ref": "#/$defs/nonemptyString",
+                    "pattern": "^[^\\u0000]+$",
+                    "not": {
+                      "const": "features"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "uint64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "taskFeatures": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonemptyString"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "component",
+            "columns"
+          ],
+          "properties": {
+            "component": {
+              "$ref": "#/$defs/nonemptyString"
+            },
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/uint64",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "taskRoles": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "features": {
+          "$ref": "#/$defs/taskFeatures"
+        },
+        "target": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "query_id": {
+          "$ref": "#/$defs/nonemptyString"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "features"
+          ]
+        },
+        {
+          "required": [
+            "target"
+          ]
+        }
+      ]
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "type": {
+          "enum": [
+            "classification",
+            "regression",
+            "unsupervised",
+            "ranking"
+          ]
+        },
+        "features": {
+          "$ref": "#/$defs/taskFeatures"
+        },
+        "target": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "splits": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/nonemptyString"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/taskRoles"
+          }
+        },
+        "query_id": {
+          "$ref": "#/$defs/nonemptyString"
+        }
+      },
+      "allOf": [
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "splits",
+                  "features"
+                ]
+              },
+              {
+                "required": [
+                  "splits",
+                  "target"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "unsupervised"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "features"
+                ]
+              },
+              {
+                "required": [
+                  "splits"
+                ]
+              }
+            ],
+            "not": {
+              "required": [
+                "target"
+              ]
+            },
+            "properties": {
+              "splits": {
+                "additionalProperties": {
+                  "required": [
+                    "features"
+                  ],
+                  "not": {
+                    "required": [
+                      "target"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "anyOf": [
+              {
+                "required": [
+                  "target"
+                ]
+              },
+              {
+                "required": [
+                  "splits"
+                ]
+              }
+            ],
+            "properties": {
+              "splits": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "target"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "features"
+                      ]
+                    }
+                  ]
+                },
+                "not": {
+                  "additionalProperties": {
+                    "not": {
+                      "required": [
+                        "target"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ranking"
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "features",
+                  "target",
+                  "query_id"
+                ],
+                "not": {
+                  "required": [
+                    "splits"
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "splits"
+                ],
+                "not": {
+                  "required": [
+                    "query_id"
+                  ]
+                },
+                "properties": {
+                  "splits": {
+                    "additionalProperties": {
+                      "required": [
+                        "features",
+                        "target",
+                        "query_id"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "query_id"
+              ]
+            },
+            "properties": {
+              "splits": {
+                "additionalProperties": {
+                  "not": {
+                    "required": [
+                      "query_id"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "splitRecipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "decoder",
+        "decoder_version",
+        "options"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "decoder": {
+          "enum": [
+            "delimited-text",
+            "libsvm",
+            "libsvm-multilabel",
+            "svmlight-ranking"
+          ]
+        },
+        "decoder_version": {
+          "enum": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "options": {
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "delimited-text"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/delimitedRecipe"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "libsvm"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/libsvmRecipe"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "enum": [
+                  "delimited-text",
+                  "libsvm",
+                  "libsvm-split"
+                ]
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "else": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "libsvm-multilabel"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "options": {
+                "$ref": "#/$defs/libsvmMultilabelOptions"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decoder": {
+                "const": "svmlight-ranking"
+              }
+            },
+            "required": [
+              "decoder"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              },
+              "options": {
+                "$ref": "#/$defs/rankingOptions"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "libsvmMultilabelOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index_base",
+        "feature_count",
+        "duplicate_features",
+        "row_order",
+        "target_name",
+        "label_count",
+        "label_index_base"
+      ],
+      "properties": {
+        "index_base": {
+          "const": 1
+        },
+        "feature_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "duplicate_features": {
+          "const": "error"
+        },
+        "row_order": {
+          "const": "source"
+        },
+        "target_name": {
+          "$ref": "#/$defs/nonemptyString"
+        },
+        "label_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "label_index_base": {
+          "enum": [
+            0,
+            1
+          ]
+        }
+      }
+    },
+    "rankingOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index_base",
+        "feature_count",
+        "duplicate_features",
+        "label_type",
+        "row_order",
+        "target_name"
+      ],
+      "properties": {
+        "index_base": {
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "feature_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "duplicate_features": {
+          "const": "error"
+        },
+        "label_type": {
+          "enum": [
+            "float64",
+            "int64"
+          ]
+        },
+        "row_order": {
+          "const": "source"
+        },
+        "target_name": {
+          "$ref": "#/$defs/nonemptyString"
+        }
+      }
+    },
+    "hifColumns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weight",
+        "attributes"
+      ],
+      "properties": {
+        "weight": {
+          "type": "boolean"
+        },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        }
+      }
+    },
+    "delimitedLayoutOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "encoding",
+        "delimiter",
+        "header",
+        "quote",
+        "escape",
+        "row_order",
+        "columns"
+      ],
+      "properties": {
+        "encoding": {
+          "const": "utf-8"
+        },
+        "delimiter": {
+          "enum": [
+            ",",
+            ";",
+            "\t"
+          ]
+        },
+        "header": {
+          "type": "boolean"
+        },
+        "quote": {
+          "enum": [
+            "\"",
+            null
+          ]
+        },
+        "escape": {
+          "enum": [
+            "double",
+            "none"
+          ]
+        },
+        "missing_values": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "row_order": {
+          "const": "source"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        },
+        "skip_lines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "default": 0
+        }
+      }
+    },
+    "delimitedOptionsV3": {
+      "$ref": "#/$defs/delimitedLayoutOptions",
+      "properties": {
+        "quote": {
+          "const": "\""
+        },
+        "escape": {
+          "const": "double"
+        }
+      }
+    },
+    "delimitedOptionsV4": {
+      "$ref": "#/$defs/delimitedLayoutOptions",
+      "properties": {
+        "delimiter": {
+          "const": "\t"
+        },
+        "quote": {
+          "const": null
+        },
+        "escape": {
+          "const": "none"
+        }
+      }
+    },
+    "delimitedRecipe": {
+      "if": {
+        "properties": {
+          "decoder_version": {
+            "const": 4
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "options": {
+            "$ref": "#/$defs/delimitedOptionsV4"
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "decoder_version": {
+              "const": 3
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "options": {
+              "$ref": "#/$defs/delimitedOptionsV3"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "options": {
+              "$ref": "#/$defs/delimitedOptions"
+            }
+          },
+          "if": {
+            "properties": {
+              "decoder_version": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "properties": {
+                  "delimiter": {
+                    "enum": [
+                      ",",
+                      "\t"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rowSplitOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table",
+        "splits"
+      ],
+      "properties": {
+        "table": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decoder",
+            "decoder_version",
+            "options"
+          ],
+          "properties": {
+            "decoder": {
+              "const": "delimited-text"
+            },
+            "decoder_version": {
+              "enum": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "options": {
+              "type": "object"
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/delimitedRecipe"
+            }
+          ]
+        },
+        "splits": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "start",
+              "stop"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/nonemptyString"
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "stop": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      }
+    },
+    "arrayExpect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "components",
+        "verification"
+      ],
+      "properties": {
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "kind",
+                  "type",
+                  "length"
+                ],
+                "properties": {
+                  "name": {
+                    "$ref": "#/$defs/nonemptyString"
+                  },
+                  "kind": {
+                    "const": "vector"
+                  },
+                  "type": {
+                    "enum": [
+                      "uint8",
+                      "bool",
+                      "int64",
+                      "float64"
+                    ]
+                  },
+                  "length": {
+                    "$ref": "#/$defs/uint64"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "kind",
+                  "type",
+                  "rows",
+                  "columns"
+                ],
+                "properties": {
+                  "name": {
+                    "$ref": "#/$defs/nonemptyString"
+                  },
+                  "kind": {
+                    "const": "dense_matrix"
+                  },
+                  "type": {
+                    "enum": [
+                      "uint8",
+                      "bool",
+                      "int64",
+                      "float64"
+                    ]
+                  },
+                  "rows": {
+                    "$ref": "#/$defs/uint64"
+                  },
+                  "columns": {
+                    "$ref": "#/$defs/uint64"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "kind",
+                  "type",
+                  "shape"
+                ],
+                "properties": {
+                  "name": {
+                    "$ref": "#/$defs/nonemptyString"
+                  },
+                  "kind": {
+                    "const": "dense_array"
+                  },
+                  "type": {
+                    "enum": [
+                      "uint8",
+                      "bool",
+                      "int64",
+                      "float64"
+                    ]
+                  },
+                  "shape": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 64,
+                    "items": {
+                      "$ref": "#/$defs/uint64"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "verification": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/verification"
+          },
+          "contains": {
+            "properties": {
+              "canonical_form": {
+                "const": 2
+              }
+            },
+            "required": [
+              "canonical_form"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "modality": {
+            "const": "graph"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "representation": {
+            "properties": {
+              "decoder": {
+                "const": "graph-tables"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "representation": {
+            "properties": {
+              "decoder": {
+                "not": {
+                  "const": "graph-tables"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "modality": {
+            "const": "hypergraph"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "representation": {
+            "properties": {
+              "decoder": {
+                "enum": [
+                  "hif",
+                  "ahorn"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "representation": {
+            "properties": {
+              "decoder": {
+                "not": {
+                  "enum": [
+                    "hif",
+                    "ahorn"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "representation": {
+            "properties": {
+              "decoder": {
+                "enum": [
+                  "rds",
+                  "rdata",
+                  "xlsx",
+                  "parquet",
+                  "geo-table",
+                  "sparse-arff"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "modality": {
+            "const": "tabular"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "modality": {
+            "const": "array"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "representation": {
+            "properties": {
+              "decoder": {
+                "enum": [
+                  "npy",
+                  "hdf5"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "representation": {
+            "properties": {
+              "decoder": {
+                "not": {
+                  "enum": [
+                    "npy",
+                    "hdf5"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

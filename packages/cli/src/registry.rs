@@ -14,6 +14,14 @@ pub const BUNDLED_INDEX: &[u8] = include_bytes!("../assets/index.json");
 const BUNDLED_SELECTOR: &[u8] = include_bytes!("../assets/selector.json");
 const SCHEMAS: &[(&str, &str)] = &[
     (
+        "https://datamonger.dev/spec/schema/index-v15.schema.json",
+        include_str!("../assets/index-v15.schema.json"),
+    ),
+    (
+        "https://datamonger.dev/spec/schema/manifest-v15.schema.json",
+        include_str!("../assets/manifest-v15.schema.json"),
+    ),
+    (
         "https://datamonger.dev/spec/schema/index-v14.schema.json",
         include_str!("../assets/index-v14.schema.json"),
     ),
@@ -764,6 +772,29 @@ mod tests {
             .unwrap();
         dataset["artifacts"][0]["format"] = json!("libsvm");
         assert!(validate_index_semantics(&index).is_err());
+    }
+
+    #[test]
+    fn task_feature_columns_require_schema_15() {
+        let case: Value = serde_json::from_str(include_str!(
+            "../../../tests/conformance/task-feature-columns.json"
+        ))
+        .unwrap();
+        let mut index = json!({
+            "schema_version": 15,
+            "release": "task-columns-test",
+            "defaults": [],
+            "datasets": [case["manifest"]],
+        });
+        let bytes = serde_json::to_vec(&index).unwrap();
+        let mut selector = bundled_selector().unwrap();
+        selector.release = "task-columns-test".into();
+        selector.index_sha256 = sha256(&bytes);
+        assert_eq!(parse_index(&bytes, selector).unwrap().document, index);
+
+        index["schema_version"] = json!(14);
+        index["datasets"][0]["schema_version"] = json!(14);
+        assert!(validate_schema(&index, "index").is_err());
     }
 
     #[test]
