@@ -6,7 +6,7 @@
     "test:catalog": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "minisearch": "7.2.0",
     "wrangler": "4.173.1"
   },
