@@ -14,7 +14,14 @@ import pytest
 from conftest import CORPUS, EXPECTED_DIGEST
 from test_dm_index import dm_index, make_release, prepare_root
 
-from datamonger import DatasetSplits, FetchResult, Registry, SparseDataset, fetch_data
+from datamonger import (
+    DatasetSplits,
+    FetchResult,
+    Registry,
+    SparseDataset,
+    data_info,
+    fetch_data,
+)
 from datamonger._canonical import canonical_bytes
 from datamonger._decode import decode_delimited_text
 from datamonger._decode_libsvm import decode_libsvm, decode_libsvm_split
@@ -118,6 +125,28 @@ def test_sparse_arff_public_fetch(tmp_path: Path, compression: str) -> None:
         result.data.features.toarray(), [[2, 0, -0.5], [0, 0, 0], [0, 3, 0]]
     )
     np.testing.assert_array_equal(result.data.response, [1.25, 0, -2])
+
+
+def test_task_feature_columns_are_preserved_without_projecting_data(
+    tmp_path: Path,
+) -> None:
+    case = json.loads((CORPUS / "task-feature-columns.json").read_bytes())
+    registry = seed(case, tmp_path)
+    reference = "conformance:small_libsvm@1"
+    info = data_info(reference, registry=registry, cache_dir=tmp_path, offline=True)
+    result = fetch_data(
+        reference, registry=registry, cache_dir=tmp_path, offline=True, return_info=True
+    )
+
+    assert info.tasks == tuple(case["manifest"]["tasks"])
+    expected = case["manifest"]["representation"]["expect"]["verification"][0]
+    assert result.info.canonical_digest == expected["digest"]
+    assert isinstance(result.data, SparseDataset)
+    assert result.data.features.shape == (2, 4)
+    columns = [column - 1 for column in info.tasks[0]["features"]["columns"]]
+    np.testing.assert_array_equal(
+        result.data.features[:, columns].toarray(), case["expected_predictors"]
+    )
 
 
 @pytest.mark.parametrize("split_version", [None, 1, 2])
