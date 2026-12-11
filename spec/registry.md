@@ -94,6 +94,21 @@ both a feature and the target.
 
 Manifest version 4 adds [feature-only split roles](decoders.md#split-tasks).
 
+Manifest version 15 allows `features` to select columns from one dense or sparse
+matrix component. Use the same form at the top level or in a named split.
+
+```yaml
+features:
+  component: features
+  columns: [2, 3, 4]
+```
+
+`columns` lists unique one-based positions in the decoded matrix, in the order
+the task uses them. The list must be nonempty and every position must be within
+the component's expected column count. The component follows the same reference
+rules as a whole-component feature role. Fetching and verifying the dataset
+still uses the complete decoded matrix.
+
 ## Registry indexes
 
 ### Document shape

@@ -120,6 +120,29 @@ def test_counts_follow_tasks_and_splits(catalog_root: Path) -> None:
     assert "| default | classification | train | 2,000 | 181 | 180 |" in page
 
 
+def test_catalog_counts_selected_matrix_columns(catalog_root: Path) -> None:
+    path = ROOT / "tests/conformance/task-feature-columns.json"
+    dataset = json.loads(path.read_bytes())["manifest"]
+    index = read_index(catalog_root)
+    index["schema_version"] = dataset["schema_version"]
+    index["datasets"].append(dataset)
+    write_snapshot(catalog_root, index)
+
+    outputs = dm_catalog.generate(catalog_root)
+    catalog = json.loads(outputs[Path("metadata/catalog.json")])
+    entry = next(d for d in catalog["datasets"] if d["name"] == "small_libsvm")
+    assert entry["dimensions"] == [
+        {
+            "task": "selected-columns",
+            "type": "classification",
+            "split": None,
+            "samples": 2,
+            "columns": 5,
+            "predictors": 2,
+        }
+    ]
+
+
 def test_catalog_reports_graph_and_hypergraph_structure(catalog_root: Path) -> None:
     index = read_index(catalog_root)
     index["schema_version"] = 13

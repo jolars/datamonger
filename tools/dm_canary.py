@@ -211,12 +211,9 @@ def _read_index(path: Path, registry: Registry, root: Path) -> Mapping[str, Any]
         raise UnsupportedRegistryError(
             "registry index has missing or unsupported top-level fields"
         )
-    if type(index.get("schema_version")) is not int or index.get(
-        "schema_version"
-    ) not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14):
-        raise UnsupportedRegistryError(
-            f"unsupported registry schema {index.get('schema_version')!r}"
-        )
+    index_schema = index.get("schema_version")
+    if type(index_schema) is not int or not 1 <= index_schema <= 15:
+        raise UnsupportedRegistryError(f"unsupported registry schema {index_schema!r}")
     if index.get("release") != registry.release:
         raise UnsupportedRegistryError(
             f"selected release {registry.release!r} does not match embedded release "
@@ -228,11 +225,7 @@ def _read_index(path: Path, registry: Registry, root: Path) -> Mapping[str, Any]
     for raw_dataset in _sequence(index.get("datasets"), "registry datasets"):
         dataset = _mapping(raw_dataset, "registry dataset")
         schema = dataset.get("schema_version")
-        if (
-            type(schema) is not int
-            or schema not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)
-            or schema > index["schema_version"]
-        ):
+        if type(schema) is not int or not 1 <= schema <= index_schema:
             raise UnsupportedRegistryError(
                 "manifest schema is incompatible with the index"
             )
@@ -327,7 +320,7 @@ def _decode_dataset(
             ) from error
         decoded = decode_row_splits(path, options, compression, version, ranges)
     elif decoder == "named-splits":
-        if dataset.get("schema_version") not in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14):
+        if dataset.get("schema_version") not in range(4, 16):
             raise UnsupportedDecoderError("named-splits requires manifest schema 4")
         recipes = split_recipes(representation)
         children = []

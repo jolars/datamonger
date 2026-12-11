@@ -101,7 +101,7 @@ def load_snapshot(
         raise ValueError("registry index digest does not match the selector")
     index = json.loads(index_bytes)
     schema_version = index.get("schema_version")
-    if type(schema_version) is not int or not 1 <= schema_version <= 14:
+    if type(schema_version) is not int or not 1 <= schema_version <= 15:
         raise ValueError("unsupported registry index schema")
     validate(index, f"index-v{schema_version}.schema.json")
     if index["release"] != selector["release"]:
@@ -189,15 +189,18 @@ def dimensions(dataset: Mapping[str, Any]) -> list[Dimension]:
     for task in dataset.get("tasks", []):
         for split, binding in sorted(task.get("splits", {"": task}).items()):
             features = binding.get("features")
-            if isinstance(features, list):
+            first_feature = features
+            if isinstance(features, Mapping):
+                predictors = len(features["columns"])
+                first_feature = features["component"]
+            elif isinstance(features, list):
                 predictors = len(features)
+                first_feature = features[0]
             elif features is not None:
                 predictors = components[features].get("columns")
             else:
                 predictors = None
-            sample_name = binding.get("target")
-            if sample_name is None:
-                sample_name = features[0] if isinstance(features, list) else features
+            sample_name = binding.get("target", first_feature)
             sample_component = components[sample_name]
             rows = sample_component.get("length", sample_component.get("rows"))
             table_rows, columns = shapes.get(split, shapes.get("", (None, None)))

@@ -167,11 +167,11 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         names.add(name)
         compression = _string(artifact["compression"], f"artifact {name} compression")
         _artifact_compression(artifact)
-        if compression == "zip" and manifest["schema_version"] not in (11, 12, 13, 14):
+        if compression == "zip" and manifest["schema_version"] not in range(11, 16):
             raise ValueError("ZIP artifacts require manifest schema 11 or later")
         if compression in ("xz", "tar.xz", "tar.bz2") and manifest[
             "schema_version"
-        ] not in (13, 14):
+        ] not in (13, 14, 15):
             raise ValueError("XZ and TAR artifacts require manifest schema 13")
         if artifact["distribution"] == "metadata-only":
             raise ValueError(f"artifact {name} is metadata-only and cannot be authored")
@@ -233,7 +233,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
     if decoder == "named-splits" and representation["decoder_version"] == 2:
         _prepare_row_splits(manifest, representation)
     elif decoder == "named-splits":
-        if manifest["schema_version"] not in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14):
+        if manifest["schema_version"] not in range(4, 16):
             raise ValueError("named-splits requires manifest schema 4")
         roles = {split["name"] for split in split_recipes(representation)}
     if decoder == "sparse-label-join":

@@ -328,6 +328,17 @@ def _validate_graph_components(
             raise ValueError(f"{role} components must have equal lengths")
 
 
+def _task_feature_names(roles: Mapping[str, Any]) -> list[str]:
+    features = roles.get("features")
+    if features is None:
+        return []
+    if isinstance(features, str):
+        return [features]
+    if isinstance(features, Mapping):
+        return [features["component"]]
+    return list(features)
+
+
 def _validate_dataset(dataset: Mapping[str, Any]) -> None:
     identity = ":".join(_identity(dataset, "dataset"))
     artifacts = _sequence(dataset.get("artifacts"), f"{identity}.artifacts")
@@ -668,13 +679,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             for raw_roles in raw_splits.values():
                 role_records.append(_mapping(raw_roles, "task split"))
         for roles in role_records:
-            role_features = roles.get("features")
-            feature_names = (
-                role_features
-                if isinstance(role_features, Sequence)
-                and not isinstance(role_features, str)
-                else [role_features]
-            )
+            feature_names = _task_feature_names(roles)
             role_target = roles.get("target")
             if role_target is not None and role_target in feature_names:
                 raise ValueError("task feature and target roles must be distinct")
@@ -684,6 +689,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
                 related = [
                     component_by_name.get(name, {})
                     for name in [*feature_names, role_target]
+                    if name is not None
                 ]
                 if (
                     query_name in feature_names
@@ -700,6 +706,13 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
             for name in [*feature_names, role_target, query_name]:
                 if name is not None and name not in component_by_name:
                     raise ValueError(f"task refers to unknown component {name!r}")
+            selection = roles.get("features")
+            if isinstance(selection, Mapping):
+                component = component_by_name[selection["component"]]
+                if component["kind"] not in ("dense_matrix", "sparse_matrix"):
+                    raise ValueError("task feature column selection requires a matrix")
+                if max(selection["columns"]) > component["columns"]:
+                    raise ValueError("task feature column exceeds the matrix width")
 
 
 def _split_component_name(split: str, component: str) -> str:
@@ -770,8 +783,7 @@ def _validate_named_splits(dataset: Mapping[str, Any]) -> None:
         for name, roles in task["splits"].items():
             if name not in split_components:
                 raise ValueError("task refers to an unknown split")
-            features = roles.get("features", [])
-            refs = [features] if isinstance(features, str) else list(features)
+            refs = _task_feature_names(roles)
             if "target" in roles:
                 refs.append(roles["target"])
             if "query_id" in roles:
@@ -782,22 +794,7 @@ def _validate_named_splits(dataset: Mapping[str, Any]) -> None:
 
 def _versioned_schema(record: Mapping[str, Any], name: str) -> str:
     version = record.get("schema_version")
-    if type(version) is not int or version not in (
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-    ):
+    if type(version) is not int or not 1 <= version <= 15:
         raise ValueError(f"unsupported {name} schema_version {version!r}")
     return f"{name}-v{version}.schema.json"
 

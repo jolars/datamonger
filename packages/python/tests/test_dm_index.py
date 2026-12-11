@@ -547,6 +547,70 @@ def test_task_roles_are_unambiguous(tmp_path: Path, task: dict[str, Any]) -> Non
         dm_index.build(release_path, root=tmp_path)
 
 
+@pytest.fixture
+def task_column_manifest() -> dict[str, Any]:
+    path = ROOT / "tests/conformance/task-feature-columns.json"
+    return json.loads(path.read_bytes())["manifest"]
+
+
+def test_task_feature_columns_require_schema_15(
+    tmp_path: Path, task_column_manifest: dict[str, Any]
+) -> None:
+    prepare_root(tmp_path)
+    release = make_release(tmp_path, [make_manifest(), task_column_manifest], [])
+    index = json.loads(dm_index.build(release, root=tmp_path)[0])
+    assert index["schema_version"] == 15
+    assert index["datasets"][0] == task_column_manifest
+
+    task_column_manifest["schema_version"] = 14
+    with pytest.raises(ValueError, match="features"):
+        dm_index.validate_manifest(task_column_manifest)
+
+
+@pytest.mark.parametrize("columns", [[], [0], [1, 1], [True], [5]])
+def test_task_feature_columns_must_be_unique_and_within_the_matrix(
+    task_column_manifest: dict[str, Any], columns: list[int]
+) -> None:
+    task_column_manifest["tasks"][0]["features"]["columns"] = columns
+    with pytest.raises(ValueError, match=r"features|matrix width"):
+        dm_index.validate_manifest(task_column_manifest)
+
+
+@pytest.mark.parametrize(
+    ("features", "target", "error"),
+    [
+        ("unknown", "response", "unknown component"),
+        ("features", "features", "feature and target roles must be distinct"),
+        ("response", None, "column selection requires a matrix"),
+    ],
+)
+def test_task_feature_columns_require_a_distinct_matrix_component(
+    task_column_manifest: dict[str, Any], features: str, target: str | None, error: str
+) -> None:
+    task = task_column_manifest["tasks"][0]
+    task["features"]["component"] = features
+    if target is None:
+        task["type"] = "unsupervised"
+        del task["target"]
+    else:
+        task["target"] = target
+    with pytest.raises(ValueError, match=error):
+        dm_index.validate_manifest(task_column_manifest)
+
+
+def test_task_feature_columns_refer_to_their_own_split() -> None:
+    path = ROOT / "tests/conformance/named-splits.json"
+    manifest = json.loads(path.read_bytes())["cases"][0]["manifest"]
+    manifest["schema_version"] = 15
+    selection = {"component": "train/features", "columns": [4, 2]}
+    manifest["tasks"][0]["splits"]["train"]["features"] = selection
+    dm_index.validate_manifest(manifest)
+
+    selection["component"] = "validation/features"
+    with pytest.raises(ValueError, match="another split"):
+        dm_index.validate_manifest(manifest)
+
+
 def test_conflicting_verification_records_require_an_erratum(tmp_path: Path) -> None:
     prepare_root(tmp_path)
     manifest = make_manifest()

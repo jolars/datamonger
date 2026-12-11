@@ -119,3 +119,7 @@ Matrix fields, missing values, and literal quotes in platform annotations.
 `sparse-arff.json` exercises schema 14 with a numeric target between two
 predictors. The artifact includes omitted values, explicit zeros, and quoted
 attribute names. Its canonical digest agrees with the equivalent LIBSVM data.
+
+`task-feature-columns.json` exercises schema 15 with a task that selects
+columns 4 and 2, in that order, from the small LIBSVM matrix. The dataset still
+returns and verifies all four columns.
