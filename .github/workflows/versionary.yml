@@ -35,8 +35,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          CI_EVENT: ${{ github.event.workflow_run.event }}
+          CI_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)"
+          # The job already requires a successful workflow_run. The event can
+          # arrive before GitHub lists the completed run in the Actions API.
+          if [[ "$CI_EVENT" == push && "$CI_HEAD_SHA" == "$sha" ]]; then
+            echo "sha=$sha" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           passed="$(gh run list --workflow ci.yml --branch main --commit "$sha" \
             --event push --status success --limit 1 --json databaseId --jq 'length')"
           if [[ "$passed" != 1 ]]; then
