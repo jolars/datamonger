@@ -157,7 +157,7 @@
 
 .row_split_recipe <- function(representation, schema_version) {
   fail <- function(message) .abort_category("unsupported-decoder", message)
-  if (!(schema_version %in% 12:14)) {
+  if (!(schema_version %in% 12:15)) {
     fail("named-splits version 2 requires manifest schema 12")
   }
   options <- representation$options

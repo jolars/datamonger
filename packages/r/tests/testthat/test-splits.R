@@ -450,6 +450,28 @@ test_that("Parquet fetch preserves typed columns and verifies their digest", {
   }
 })
 
+test_that("task column selections preserve the full decoded matrix", {
+  case <- read_fixture_json("conformance", "task-feature-columns.json")
+  cache_dir <- tempfile("datamonger-task-columns-")
+  registry <- seed_decoder_case(case, cache_dir)
+  reference <- "conformance:small_libsvm@1"
+  info <- data_info(reference, registry = registry, cache_dir = cache_dir, offline = TRUE)
+  result <- fetch_data(
+    reference, registry = registry, cache_dir = cache_dir,
+    offline = TRUE, return_info = TRUE
+  )
+
+  expect_identical(info$tasks, case$manifest$tasks)
+  expected <- case$manifest$representation$expect$verification[[1]]
+  expect_identical(result$info$canonical_digest, expected$digest)
+  expect_identical(dim(result$data$features), c(2L, 4L))
+  columns <- unlist(info$tasks[[1]]$features$columns)
+  expect_equal(
+    as.matrix(result$data$features[, columns]),
+    do.call(rbind, lapply(case$expected_predictors, unlist))
+  )
+})
+
 test_that("sparse ARFF fetch verifies features and the numeric target", {
   case <- read_fixture_json("conformance", "sparse-arff.json")
   cache_dir <- tempfile("datamonger-sparse-arff-")

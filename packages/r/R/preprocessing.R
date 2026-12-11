@@ -13,7 +13,7 @@
     text
   }
 
-  if (!(dataset$schema_version %in% 3:14)) {
+  if (!(dataset$schema_version %in% 3:15)) {
     fail("preprocessing requires manifest schema 3 or 4")
   }
 

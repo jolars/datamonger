@@ -1,7 +1,7 @@
 .array_setup <- function(dataset, representation, decoder) {
   fail <- function(message) .abort_category("unsupported-decoder", message)
   label <- if (identical(decoder, "npy")) "NumPy" else "HDF5"
-  if (!(dataset$schema_version %in% 13:14) ||
+  if (!(dataset$schema_version %in% 13:15) ||
       !identical(dataset$modality, "array") ||
       !identical(representation$decoder_version, 1L)) {
     fail(paste(label, "version 1 requires a schema 13 array manifest"))

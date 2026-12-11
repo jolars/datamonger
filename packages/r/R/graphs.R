@@ -10,12 +10,12 @@
   ahorn <- identical(decoder, "ahorn")
   modality <- if (graph) "graph" else "hypergraph"
   fail <- function(message) .abort_category("unsupported-decoder", message)
-  if (!(dataset$schema_version %in% 8:14) ||
+  if (!(dataset$schema_version %in% 8:15) ||
       !identical(dataset$modality, modality) ||
       !identical(representation$decoder_version, 1L)) {
     fail("graph and HIF recipes require manifest schema 8")
   }
-  if (ahorn && !(dataset$schema_version %in% 13:14)) {
+  if (ahorn && !(dataset$schema_version %in% 13:15)) {
     fail("AHORN requires manifest schema 13")
   }
   roles <- if (graph) c("nodes", "edges") else "data"

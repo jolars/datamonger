@@ -1,7 +1,7 @@
 .rds_setup <- function(dataset, representation) {
   fail <- function(message) .abort_category("unsupported-decoder", message)
   decoder <- representation$decoder
-  if (!(dataset$schema_version %in% 13:14) ||
+  if (!(dataset$schema_version %in% 13:15) ||
       !identical(dataset$modality, "tabular") ||
       !identical(representation$decoder_version, 1L)) {
     fail(paste(decoder, "version 1 requires a compatible tabular manifest"))

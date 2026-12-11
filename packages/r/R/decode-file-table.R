@@ -6,7 +6,7 @@
     `sparse-arff` = "sparse ARFF"
   )
   minimum_schema <- if (identical(decoder, "sparse-arff")) 14L else 13L
-  if (!(dataset$schema_version %in% minimum_schema:14L) ||
+  if (!(dataset$schema_version %in% minimum_schema:15L) ||
       !identical(dataset$modality, "tabular") ||
       !identical(representation$decoder_version, 1L)) {
     fail(paste(label, "version 1 requires a schema", minimum_schema, "tabular manifest"))
