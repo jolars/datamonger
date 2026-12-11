@@ -5,7 +5,17 @@ components:
     repository: datamonger
     path: documentation/components/catalog
     module: index.js
+  - id: dataset-availability
+    repository: datamonger
+    path: documentation/components/dataset-availability
+    module: index.js
 presentation:
+  apple-mobile-web-app-title: Datamonger
+  stylesheets: [catalog.css]
+  asset-directories:
+    - repository: datamonger
+      path: documentation/generated/datasets/metadata
+      publish: datasets
   assets:
     - {
         repository: datamonger,
@@ -21,6 +31,16 @@ presentation:
         repository: datamonger,
         path: documentation/public/catalog.js,
         publish: catalog.js,
+      }
+    - {
+        repository: datamonger,
+        path: documentation/node_modules/minisearch/dist/es/index.js,
+        publish: minisearch.js,
+      }
+    - {
+        repository: datamonger,
+        path: documentation/node_modules/minisearch/LICENSE.txt,
+        publish: minisearch.LICENSE.txt,
       }
     - {
         repository: datamonger,

@@ -65,7 +65,7 @@ def catalog_root(tmp_path: Path) -> Path:
 
 def test_counts_follow_tasks_and_splits(catalog_root: Path) -> None:
     outputs = dm_catalog.generate(catalog_root)
-    catalog = json.loads(outputs[Path("catalog.json")])
+    catalog = json.loads(outputs[Path("metadata/catalog.json")])
     entries = {entry["name"]: entry for entry in catalog["datasets"]}
     assert entries["iris"]["dimensions"] == [
         {
@@ -129,7 +129,7 @@ def test_catalog_reports_graph_and_hypergraph_structure(catalog_root: Path) -> N
     write_snapshot(catalog_root, index)
     outputs = dm_catalog.generate(catalog_root)
 
-    catalog = json.loads(outputs[Path("catalog.json")])
+    catalog = json.loads(outputs[Path("metadata/catalog.json")])
     entries = {entry["name"]: entry for entry in catalog["datasets"]}
     assert entries["graph"]["modality"] == "graph"
     assert entries["graph"]["dimensions"][0]["edges"] == 2
@@ -152,10 +152,10 @@ def test_uses_bundled_snapshot_and_keeps_search_projection_small(
     authored.parent.mkdir(parents=True)
     authored.write_text("This must not be read by the website.")
     outputs = dm_catalog.generate(catalog_root)
-    catalog = json.loads(outputs[Path("catalog.json")])
+    catalog = json.loads(outputs[Path("metadata/catalog.json")])
     assert catalog["registry"]["release"] == "1.2.0"
     assert len(catalog["datasets"]) == 4
-    assert len(outputs[Path("catalog.json")]) < 10_000
+    assert len(outputs[Path("metadata/catalog.json")]) < 10_000
     assert "representation" not in catalog["datasets"][0]
     assert outputs == dm_catalog.generate(catalog_root)
 
@@ -179,7 +179,7 @@ def test_feature_only_split_counts(
     outputs = dm_catalog.generate(catalog_root)
     entry = next(
         e
-        for e in json.loads(outputs[Path("catalog.json")])["datasets"]
+        for e in json.loads(outputs[Path("metadata/catalog.json")])["datasets"]
         if e["name"] == name
     )
     samples, predictors = (150, 4) if name == "iris" else (1186, 180)
@@ -212,7 +212,7 @@ def test_target_only_task_counts(catalog_root: Path, split: bool) -> None:
     outputs = dm_catalog.generate(catalog_root)
     entry = next(
         e
-        for e in json.loads(outputs[Path("catalog.json")])["datasets"]
+        for e in json.loads(outputs[Path("metadata/catalog.json")])["datasets"]
         if e["name"] == "iris"
     )
     assert entry["dimensions"] == [
@@ -242,7 +242,7 @@ def test_unsupervised_task_counts(catalog_root: Path, name: str) -> None:
     outputs = dm_catalog.generate(catalog_root)
     entry = next(
         e
-        for e in json.loads(outputs[Path("catalog.json")])["datasets"]
+        for e in json.loads(outputs[Path("metadata/catalog.json")])["datasets"]
         if e["name"] == name
     )
     assert entry["tasks"] == ["unsupervised"]
@@ -260,7 +260,7 @@ def test_array_catalog_renders_component_shapes(catalog_root: Path) -> None:
     write_snapshot(catalog_root, index)
 
     outputs = dm_catalog.generate(catalog_root)
-    entry = json.loads(outputs[Path("catalog.json")])["datasets"][0]
+    entry = json.loads(outputs[Path("metadata/catalog.json")])["datasets"][0]
     assert entry["modality"] == "array"
     assert entry["dimensions"][0]["components"] == 4
     assert "4 components" in outputs[Path("index.md")].decode()
@@ -287,7 +287,7 @@ def test_declared_defaults_take_precedence_over_version_sorting(
     outputs = dm_catalog.generate(catalog_root)
     versions = [
         entry
-        for entry in json.loads(outputs[Path("catalog.json")])["datasets"]
+        for entry in json.loads(outputs[Path("metadata/catalog.json")])["datasets"]
         if entry["name"] == "iris"
     ]
     assert [(entry["version"], entry["default"]) for entry in versions] == [
@@ -327,13 +327,13 @@ def test_supported_schemas_and_pinned_retrieval(
         }
     write_snapshot(catalog_root, index)
     outputs = dm_catalog.generate(catalog_root)
-    selector = json.loads(outputs[Path("selector.json")])
+    selector = json.loads(outputs[Path("metadata/selector.json")])
     page = outputs[Path("uci/iris/1.md")].decode()
-    assert page.count(selector["index_sha256"]) == 5
+    assert page.count(selector["index_sha256"]) == 6
     for language in ("python", "r", "julia", "sh"):
         assert f"```{language}\n" in page
-    assert page.count("uci:iris@1") == 5
-    assert json.loads(outputs[Path("uci/iris/1.json")]) == iris
+    assert page.count("uci:iris@1") == 6
+    assert json.loads(outputs[Path("metadata/uci/iris/1.json")]) == iris
     if schema_version == 1:
         assert "Preprocessing history is not recorded" in page
     else:
@@ -399,15 +399,15 @@ def test_wide_records_remain_complete_and_metadata_is_escaped(
     assert "extra_39" not in page
     assert (
         len(
-            json.loads(outputs[Path("uci/iris/1.json")])["representation"]["expect"][
-                "components"
-            ]
+            json.loads(outputs[Path("metadata/uci/iris/1.json")])["representation"][
+                "expect"
+            ]["components"]
         )
         == 45
     )
     entry = next(
         e
-        for e in json.loads(outputs[Path("catalog.json")])["datasets"]
+        for e in json.loads(outputs[Path("metadata/catalog.json")])["datasets"]
         if e["name"] == "iris"
     )
     assert entry["license"] == "Unknown"
@@ -444,7 +444,7 @@ def test_prose_links_preserve_url_fragments_and_escape_markdown(
     assert page.count("A \\| &lt;script&gt;reference&lt;/script&gt;:") == 7
     entry = next(
         e
-        for e in json.loads(outputs[Path("catalog.json")])["datasets"]
+        for e in json.loads(outputs[Path("metadata/catalog.json")])["datasets"]
         if e["name"] == "iris"
     )
     assert entry["description"] == prose
@@ -461,7 +461,7 @@ def test_removes_only_previously_generated_files(catalog_root: Path) -> None:
     write_snapshot(catalog_root, index)
     dm_catalog.generate(catalog_root)
     assert not (output / "uci/iris/1.md").exists()
-    assert not (output / "uci/iris/1.json").exists()
+    assert not (output / "metadata/uci/iris/1.json").exists()
     assert authored.read_text() == "Retain this file."
 
 
@@ -479,5 +479,5 @@ def test_catalog_renders_graphs(catalog_root: Path) -> None:
     outputs = dm_catalog.generate(catalog_root)
     for case in cases:
         manifest = case["manifest"]
-        path = Path("conformance") / manifest["name"] / "1.json"
+        path = Path("metadata/conformance") / manifest["name"] / "1.json"
         assert json.loads(outputs[path]) == manifest

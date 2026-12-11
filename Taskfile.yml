@@ -160,10 +160,10 @@ tasks:
       - python tools/dm_rust_sources.py --record-vendor
 
   docs:serve:
-    desc: Serve the built documentation at http://127.0.0.1:8001
+    desc: Preview the documentation at http://127.0.0.1:8001
     vars:
       PORT: '{{default "8001" .PORT}}'
     env:
       DM_DOCS_PORT: "{{.PORT}}"
     cmds:
-      - python tools/dm_docs.py --serve --port "$DM_DOCS_PORT"
+      - diplodocus serve --port "$DM_DOCS_PORT"

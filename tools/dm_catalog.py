@@ -385,7 +385,7 @@ def browser_page(entries: Sequence[Entry], selector: Mapping[str, Any]) -> str:
         "and retrieval examples.\n\n"
         f"Registry **{_text(selector['release'])}**, matching the clients' bundled "
         f"snapshot. {len(rows)} default dataset versions. "
-        + _link("Download the registry selector", "selector.json", local=True)
+        + _link("Download the registry selector", "metadata/selector.json", local=True)
         + ".\n\n"
         "## Browse datasets\n\n"
         '::: {.component name="catalog" #catalog-controls '
@@ -479,9 +479,16 @@ def dataset_page(
 ) -> str:
     """Render human-readable metadata without expanding wide variable lists."""
     fields = STRUCTURE_FIELDS[entry["modality"]]
+    availability_props = json.dumps(
+        {"datasetId": entry["id"], "indexDigest": selector["index_sha256"]},
+        separators=(",", ":"),
+    ).replace("'", r"\u0027")
     lines = [
         "---\nlayout: full\n---",
         f"# {_text(entry['title'])}",
+        f"""::: {{.component name="dataset-availability" props='{availability_props}'}}
+
+:::""",
         _link("Browse datasets", "../../index.md", local=True),
         f"`{entry['id']}` · Registry `{selector['release']}`. "
         + (
@@ -532,7 +539,9 @@ def dataset_page(
         ]
     )
     record_link = _link(
-        "complete registry record", entry["version"] + ".json", local=True
+        "complete registry record",
+        "../../metadata/" + entry["url"].removeprefix("/datasets/") + ".json",
+        local=True,
     )
     if len(components) > COMPONENT_LIMIT:
         lines.append(
@@ -672,7 +681,7 @@ def dataset_page(
         [
             "## Registry record",
             f"Download the {record_link}, "
-            + _link("registry selector", "../../selector.json", local=True)
+            + _link("registry selector", "../../metadata/selector.json", local=True)
             + ", or "
             + _link("full registry index", selector["index_url"])
             + ".",
@@ -709,8 +718,8 @@ def generate(
     by_id = {entry["id"]: entry for entry in entries}
     outputs = {
         Path("index.md"): browser_page(entries, selector).encode("utf-8"),
-        Path("selector.json"): _json_bytes(selector),
-        Path("catalog.json"): _json_bytes(
+        Path("metadata/selector.json"): _json_bytes(selector),
+        Path("metadata/catalog.json"): _json_bytes(
             {"schema_version": 1, "registry": selector, "datasets": entries}
         ),
     }
@@ -721,7 +730,7 @@ def generate(
         outputs[path / (version + ".md")] = dataset_page(
             dataset, entry, entries, selector, index.get("errata", [])
         ).encode("utf-8")
-        outputs[path / (version + ".json")] = _json_bytes(dataset)
+        outputs[Path("metadata") / path / (version + ".json")] = _json_bytes(dataset)
 
     # Remove only files recorded by an earlier generation, never authored content.
     inventory = output / ".catalog-files.json"

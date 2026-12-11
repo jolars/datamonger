@@ -70,10 +70,6 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/datamonger-r"
           R CMD INSTALL --library="$RUNNER_TEMP/datamonger-r" packages/r
-      - name: Generate dataset catalog
-        run: uv run --no-sync --project packages/python python tools/dm_catalog.py
-      - name: Build documentation site
-        run: uv run --no-sync --project packages/python diplodocus build --output documentation/site
       - uses: actions/setup-node@v7
         with:
           node-version: "26"
@@ -82,14 +78,16 @@ jobs:
       - name: Install website dependencies
         working-directory: documentation
         run: npm ci --ignore-scripts
-      - name: Install catalog files and shared head markup
-        run: python tools/dm_docs.py
+      - name: Generate dataset catalog
+        run: uv run --no-sync --project packages/python python tools/dm_catalog.py
+      - name: Build documentation site
+        run: uv run --no-sync --project packages/python diplodocus build --output documentation/site
       - name: Install test browser
         working-directory: documentation
         run: npx --no-install playwright install --with-deps chromium
       - name: Test dataset browser
         working-directory: documentation
-        run: npm run test:catalog
+        run: uv run --no-sync --project ../packages/python npm run test:catalog
       - name: Test Worker routes
         working-directory: documentation
         run: node --test tests/*-node.mjs

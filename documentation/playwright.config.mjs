@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
 
 const baseURL = process.env.DM_DOCS_TEST_URL || 'http://127.0.0.1:8787';
@@ -13,10 +14,10 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.DM_CHROMIUM_PATH },
   },
   webServer: process.env.DM_DOCS_TEST_URL ? undefined : {
-    command: 'python ../tools/dm_docs.py --serve --port 8787',
+    command: 'diplodocus serve --no-watch --port 8787',
+    cwd: fileURLToPath(new URL('../', import.meta.url)),
     url: baseURL,
     reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-    stderr: 'ignore',
+    timeout: 300_000,
   },
 });

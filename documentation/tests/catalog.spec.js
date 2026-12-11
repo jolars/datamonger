@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
-const catalog = JSON.parse(readFileSync(new URL('../site/datasets/catalog.json', import.meta.url), 'utf8'));
+const catalog = JSON.parse(readFileSync(new URL('../generated/datasets/metadata/catalog.json', import.meta.url), 'utf8'));
 const defaults = catalog.datasets.filter(entry => entry.default);
 const table = page => page.locator('.catalog-table');
 const results = page => table(page).getByRole('link');
@@ -258,8 +258,7 @@ test('shows recently checked download status in the catalog and detail', async (
   await expect(page.locator('.catalog-availability[data-availability-id="uci:iris@1"]')).toHaveText('Reachable with link issues');
   await expect(page.getByText(/Download locations checked .+ UTC/)).toBeVisible();
   await table(page).getByRole('link', { name: 'Iris', exact: true }).click();
-  await expect(page.locator('main [data-index-sha256]'))
-    .toContainText(/Reachable with link issues\. Checked .+ UTC/);
+  await expect(page.getByText(/Download status.*Reachable with link issues\. Checked .+ UTC/)).toBeVisible();
 });
 
 for (const reason of ['stale report', 'different snapshot']) {
@@ -282,6 +281,10 @@ test('provides catalog navigation, details, and examples without JavaScript', as
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
   await page.goto('/datasets/');
+  const selector = await page.getByRole('link', { name: 'Download the registry selector' }).getAttribute('href');
+  const selectorResponse = await page.request.get(new URL(selector, page.url()).href);
+  expect(selectorResponse.ok()).toBe(true);
+  expect(await selectorResponse.json()).toEqual(catalog.registry);
   await expect(page.locator('main table').getByRole('link')).toHaveCount(defaults.length);
   await page.locator('main table').getByRole('link', { name: 'Iris', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Iris', exact: true })).toBeVisible();
@@ -291,6 +294,9 @@ test('provides catalog navigation, details, and examples without JavaScript', as
   const response = await page.request.get(new URL(metadata, page.url()).href);
   expect(response.ok()).toBe(true);
   expect((await response.json()).name).toBe('iris');
+  const publicRecord = await page.request.get('/datasets/uci/iris/1.json');
+  expect(publicRecord.ok()).toBe(true);
+  expect(await publicRecord.json()).toEqual(await response.json());
   await context.close();
 });
 
@@ -298,6 +304,7 @@ test('loads search assets only on the catalog', async ({ page }) => {
   const requests = [];
   page.on('request', request => { requests.push(new URL(request.url()).pathname); });
   await page.goto('/');
+  expect(requests).not.toContain('/catalog.js');
   expect(requests).not.toContain('/minisearch.js');
   expect(requests).not.toContain('/datasets/catalog.json');
   expect(requests).not.toContain('/datasets/availability.json');

@@ -1,6 +1,5 @@
-export const mount = (() => {
+export const { mount, mountAvailability } = (() => {
   const assets = new URL('.', import.meta.url);
-  const initialized = new WeakSet();
   const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
   const formatNumber = new Intl.NumberFormat('en-US');
   const checkDate = new Intl.DateTimeFormat('en-US', {
@@ -98,16 +97,14 @@ export const mount = (() => {
     return `${formatNumber.format(bytes)} B`;
   };
 
-  const initialize = async () => {
-    const detail = document.querySelector('main [data-availability-id][data-index-sha256]');
-    if (!detail || initialized.has(detail)) return;
-    initialized.add(detail);
-    const report = await loadAvailability(detail.dataset.indexSha256);
-    detail.textContent = report
-      ? `Download status — ${availabilityLabel(report, detail.dataset.availabilityId)}. Checked ${checkedAt(report)}.`
+  async function mountAvailability(content, { signal, props: { datasetId, indexDigest } }) {
+    const report = await loadAvailability(indexDigest);
+    if (signal.aborted) return;
+    const status = report
+      ? `Download status — ${availabilityLabel(report, datasetId)}. Checked ${checkedAt(report)}.`
       : 'Download availability is unknown for this registry.';
-    detail.hidden = false;
-  };
+    content.append(element('p', status, 'catalog-status'));
+  }
 
   async function mount(content, { signal }) {
     const table = content.parentElement.nextElementSibling;
@@ -393,7 +390,5 @@ export const mount = (() => {
       }
     });
   }
-  document.addEventListener('diplodocus:page-change', initialize);
-  initialize();
-  return mount;
+  return { mount, mountAvailability };
 })();

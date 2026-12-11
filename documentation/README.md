@@ -28,27 +28,21 @@ mkdir -p /tmp/datamonger-docs-library
 julia tools/dm_julia_core.jl
 julia --project=packages/julia -e 'using Pkg; Pkg.instantiate()'
 R CMD INSTALL --library=/tmp/datamonger-docs-library packages/r
-python tools/dm_catalog.py
-diplodocus build --output documentation/site
 npm ci --ignore-scripts --prefix documentation
-task docs:serve
+python tools/dm_catalog.py
+diplodocus serve
 ```
 
-Open <http://127.0.0.1:8001/>. Use `task docs:serve PORT=8002` to choose another
-port. The preview serves the completed files with the same clean page URLs as
-the deployed site. Diplodocus's built-in `serve` uses an in-memory site and
-cannot include assets installed after rendering. Generated snapshots, site
-files, and npm dependencies are ignored by Git. `build` and `serve` validate
-sources, complete Julia's generated error types through the prepared runtime,
-execute Python and Julia API doctests, and use native R for package documents
-and examples. Use `build` to validate rendered output and execute the examples.
+Open <http://127.0.0.1:8000/>. Pass `--port 8002` to choose another port.
+`task docs:serve` starts the same preview on port 8001. Diplodocus rebuilds when
+declared inputs change. Rerun the catalog generator after changing the bundled
+registry snapshot. The live download availability report is served by the
+deployed Cloudflare Worker.
 
-Run `npm ci --ignore-scripts --prefix documentation` once to install the pinned
-website dependencies. After building, run `python tools/dm_docs.py` from the
-repository root to install catalog metadata, MiniSearch, and the catalog’s HTML
-head markup. CI runs these steps before deployment. For local previews, rerun
-the script after Diplodocus rebuilds the site. The site config declares the
-Datasets tab, icons, and fixed public assets.
+`build` and `serve` validate sources, complete Julia's generated error types
+through the prepared runtime, execute Python and Julia API doctests, and use
+native R for package documents and examples. Run
+`diplodocus build --output documentation/site` to write the deployment files.
 
 The R [getting started vignette](../packages/r/vignettes/introduction.Rmd)
 introduces dataset discovery, retrieval, citations, reproducibility, and
@@ -78,13 +72,13 @@ illustrative.
 
 ## Dataset catalog
 
-`python tools/dm_catalog.py` generates the browser, dataset version pages, and
-JSON metadata in the ignored `documentation/generated/datasets/` directory.
-Generate it before building the site. The generator reads the clients' bundled
-selector in `packages/cli/assets/selector.json`, verifies the checked-in index
-against its digest and schemas, and makes no network requests. The catalog
-follows client registry updates rather than pending registry release PRs. Use
-`--selector PATH` to preview another checked-in snapshot.
+`python tools/dm_catalog.py` writes Markdown pages and publishable JSON under
+`documentation/generated/datasets/`. Generate it before building the site. The
+generator reads the clients' bundled selector in
+`packages/cli/assets/selector.json`, verifies the checked-in index against its
+digest and schemas, and makes no network requests. The catalog follows client
+registry updates rather than pending registry release PRs. Use `--selector PATH`
+to preview another checked-in snapshot.
 
 Diplodocus renders the generated Markdown under `/datasets/`, including a
 complete table of default dataset versions that works without JavaScript. The
@@ -109,8 +103,8 @@ the matching snapshot for up to 48 hours after the check. Reachability indicates
 that the registered locations responded. Clients verify full files when they
 download them.
 
-Generator regression tests run as part of `devenv test`. After building the
-site, run the browser tests with:
+Generator regression tests run as part of `devenv test`. After generating the
+catalog, run the browser tests with:
 
 ```sh
 cd documentation
@@ -118,10 +112,10 @@ npx --no-install playwright install chromium
 npm run test:catalog
 ```
 
-The tests start a preview automatically. To use a system Chromium on NixOS, set
-`DM_CHROMIUM_PATH` to its executable. Set `DM_DOCS_TEST_URL` to test an already
-running local preview. CI runs the browser tests before checking the Worker
-package and deploying the site.
+The tests start `diplodocus serve` automatically. To use a system Chromium on
+NixOS, set `DM_CHROMIUM_PATH` to its executable. Set `DM_DOCS_TEST_URL` to test
+an already running local preview. CI runs the browser tests before checking the
+Worker package and deploying the site.
 
 ## Publishing
 
