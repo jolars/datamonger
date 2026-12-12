@@ -123,45 +123,39 @@ Under `datasets` in `registry/collection.yaml`, find or create the entry for the
 dataset's source and name. Append the quoted version to its `versions` list,
 preserving existing versions. The last version becomes the default.
 
-The normal index check validates existing release snapshots; it does not
-validate newly selected collection entries. Check the updated collection in a
-temporary copy, with a sequence after every historical release, so `dm-index`
-also enforces identity and append-only evolution rules:
+For a new `(source, name)` pair, use `dm-add` to validate the manifest and
+`dm_index.load_collection` to validate the collection schema and confirm that
+the new entry selects the intended manifest and version. Review the diff for
+changes to existing entries. The Versionary release PR checks the complete
+generated index against history.
+
+Replace the example manifest path before running this check:
 
 ```bash
-uv run --project packages/python python - <<'PY'
+uv run --project packages/python python - registry/datasets/libsvm/example-1.yaml <<'PYTHON'
 from pathlib import Path
-import shutil
 import sys
-import tempfile
-
-import yaml
 
 root = Path.cwd()
+path = Path(sys.argv[1])
 sys.path.insert(0, str(root / "tools"))
 import dm_index
 
-with tempfile.TemporaryDirectory(prefix="dm-collection-check-") as directory:
-    staging = Path(directory)
-    for relative in ("registry", "spec/schema"):
-        shutil.copytree(root / relative, staging / relative)
-    releases = staging / "registry/releases"
-    sequence = max(
-        dm_index.load_yaml(path)["sequence"]
-        for path in releases.glob("*/release.yaml")
-    ) + 1
-    source, manifest_identities = dm_index.load_collection(staging)
-    source.update(release="local-check", sequence=sequence, tag="local-check")
-    path = releases / "local-check/release.yaml"
-    path.parent.mkdir()
-    path.write_text(yaml.safe_dump(source, sort_keys=False), encoding="utf-8")
-    dm_index.build(path, root=staging, manifest_identities=manifest_identities)
-print("Collection validation passed.")
-PY
+manifest = dm_index.load_yaml(root / path)
+source, name, version = (manifest[key] for key in ("source", "name", "version"))
+collection, identities = dm_index.load_collection(root)
+if identities.get(path.as_posix()) != (source, name, version):
+    raise SystemExit(f"Collection does not select {path} with its declared identity.")
+if {"source": source, "name": name, "version": version} not in collection["defaults"]:
+    raise SystemExit(f"Collection default does not select {path}.")
+print(f"Collection selects {source}:{name}@{version}.")
+PYTHON
 ```
 
-For additions limited to dataset manifests, collection entries, and dataset
-documentation, the `dm-add` review and staged collection check are sufficient.
+Run the [full collection history check](references/collection-history.md) when
+revising a published dataset, changing an existing dataset's default version,
+or editing an erratum.
+
 If the change also touches code or specifications, run the checks for those
 changes. Run the full suite when requested or required for pull request review.
 Published-registry audits do not exercise an unpublished addition.
