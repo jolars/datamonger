@@ -16,6 +16,7 @@ from test_dm_index import dm_index, make_release, prepare_root
 
 from datamonger import (
     DatasetSplits,
+    DenseDataset,
     FetchResult,
     Registry,
     SparseDataset,
@@ -965,3 +966,37 @@ def test_hdf5_manifest_checks_recipe(fault: str) -> None:
         manifest["artifacts"][0]["compression"] = "gzip"
     with pytest.raises(ValueError):
         dm_index.validate_manifest(manifest)
+
+
+@pytest.mark.parametrize("compression", ["none", "gzip"])
+def test_dense_text_splits_public_fetch(tmp_path: Path, compression: str) -> None:
+    case = json.loads((CORPUS / "dense-text-splits.json").read_bytes())
+    dataset = case["manifest"]
+    dm_index.validate_manifest(dataset)
+    result = fetch_data(
+        "conformance:dense-text-splits@1",
+        registry=seed(case, tmp_path, compression),
+        cache_dir=tmp_path,
+        offline=True,
+        return_info=True,
+    )
+    expected = dataset["representation"]["expect"]["verification"][0]
+    assert result.info.canonical_digest == expected["digest"]
+    assert isinstance(result.data, DatasetSplits)
+    assert list(result.data) == ["train/~", "test"]
+    train = result.data["train/~"]
+    test = result.data["test"]
+    assert isinstance(train, DenseDataset)
+    assert isinstance(test, DenseDataset)
+    np.testing.assert_array_equal(train.features, [[0, 7], [-2, 3]])
+    np.testing.assert_array_equal(train.response, [1, -1])
+    np.testing.assert_array_equal(test.features, [[5, 6]])
+    assert test.response is None
+
+
+def test_dense_split_validation_rejects_misaligned_labels() -> None:
+    case = json.loads((CORPUS / "dense-text-splits.json").read_bytes())
+    dataset = case["manifest"]
+    dataset["representation"]["expect"]["components"][1]["length"] += 1
+    with pytest.raises(ValueError, match="components disagree"):
+        dm_index.validate_manifest(dataset)

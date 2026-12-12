@@ -29,6 +29,8 @@ from datamonger._api import (
 )
 from datamonger._cache import DownloadedFile, download_unverified
 from datamonger._canonical import canonical_sha256
+from datamonger._dense_text import decode_dense_text_splits
+from datamonger._dense_text import input_roles as dense_text_input_roles
 from datamonger._errors import DatamongerError
 from datamonger._graphs import GRAPH_DECODERS, decode_graph
 from datamonger._models import (
@@ -64,6 +66,7 @@ _SUPPORTED_DECODERS = {
     "named-splits",
     *GRAPH_DECODERS,
     "sparse-label-join",
+    "dense-text-splits",
     "sparse-arff",
     "rds",
     "rdata",
@@ -196,7 +199,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
     supported_versions: tuple[int, ...] = (1, 2)
     if decoder == "delimited-text":
         supported_versions = (1, 2, 3, 4)
-    elif decoder in ("npy", "hdf5", "sparse-arff"):
+    elif decoder in ("npy", "hdf5", "sparse-arff", "dense-text-splits"):
         supported_versions = (1,)
     elif decoder in ("libsvm", "libsvm-split"):
         supported_versions = (1, 2, 3)
@@ -226,7 +229,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
             "and version 1 of "
             "libsvm-multilabel, svmlight-ranking, graph-tables, hif, ahorn, "
             "sparse-label-join, rds, rdata, xlsx, parquet, geo-table, npy, hdf5, "
-            "and sparse-arff"
+            "sparse-arff, and dense-text-splits"
         )
     inputs = _mapping(representation["inputs"], "representation.inputs")
     roles = {"train", "test"} if decoder == "libsvm-split" else {"data"}
@@ -242,6 +245,8 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
                 _mapping(representation["options"], "representation.options")
             )
         )
+    if decoder == "dense-text-splits":
+        roles = set(dense_text_input_roles(representation["options"]))
     if decoder == "npy":
         roles = set(
             npy_input_roles(
@@ -269,6 +274,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         "npy",
         "hdf5",
         "sparse-arff",
+        "dense-text-splits",
     }:
         _prepare_representation(manifest, representation)
     if decoder == "ahorn":
@@ -418,11 +424,13 @@ def _decode(
     representation = _mapping(manifest["representation"], "representation")
     decoder = _string(representation["decoder"], "representation.decoder")
 
-    if decoder == "sparse-label-join":
+    if decoder in ("sparse-label-join", "dense-text-splits"):
         _, selected, options, compressions = _prepare_representation(
             manifest, representation
         )
         paths = [artifacts[artifact["name"]].path for artifact in selected]
+        if decoder == "dense-text-splits":
+            return decode_dense_text_splits(paths, options, compressions)
         return decode_sparse_labels(paths, options, compressions)
     if decoder in GRAPH_DECODERS:
         decoder, selected, options, compressions = _prepare_graph_representation(

@@ -467,7 +467,7 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
     elif decoder in {"rds", "rdata", "hif", "ahorn", "sparse-arff"}:
         if artifact_by_name[inputs["data"]]["format"] != decoder:
             raise ValueError(f"{decoder} requires an artifact of the same format")
-    else:
+    elif decoder in {"libsvm", "libsvm-split", "libsvm-multilabel", "svmlight-ranking"}:
         for artifact_name in inputs.values():
             if artifact_by_name[cast(str, artifact_name)].get("format") not in {
                 "libsvm",
@@ -519,6 +519,8 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
 
     if decoder in {"graph-tables", "hif", "ahorn"}:
         _validate_graph_components(decoder, options, component_records)
+    elif decoder == "dense-text-splits":
+        _validate_dense_text_splits(dataset, artifact_by_name, component_records)
     elif decoder == "sparse-label-join":
         join_components: list[dict[str, Any]] = []
         for split in ("train", "test"):
@@ -715,6 +717,49 @@ def _validate_dataset(dataset: Mapping[str, Any]) -> None:
                     raise ValueError("task feature column exceeds the matrix width")
 
 
+def _validate_dense_text_splits(
+    dataset: Mapping[str, Any],
+    artifact_by_name: Mapping[str, Mapping[str, Any]],
+    components: Sequence[Mapping[str, Any]],
+) -> None:
+    representation = dataset["representation"]
+    options = representation["options"]
+    inputs = representation["inputs"]
+    by_name = {component["name"]: component for component in components}
+    expected = []
+    split_components: dict[str, set[str]] = {}
+    for split in options["splits"]:
+        name = split["name"]
+        if name in split_components:
+            raise ValueError("dense text split names must be unique")
+        features = _split_component_name(name, "features")
+        rows = by_name.get(features, {}).get("rows")
+        expected.append(
+            {
+                "name": features,
+                "kind": "dense_matrix",
+                "type": "int64",
+                "rows": rows,
+                "columns": options["feature_count"],
+            }
+        )
+        split_components[name] = {features}
+        if split["labeled"]:
+            response = _split_component_name(name, "response")
+            expected.append(
+                {"name": response, "kind": "vector", "type": "int64", "length": rows}
+            )
+            split_components[name].add(response)
+    if set(inputs) != {component["name"] for component in expected} or any(
+        artifact_by_name[artifact]["format"] != "whitespace-integers"
+        for artifact in inputs.values()
+    ):
+        raise ValueError("dense text split inputs disagree with the decoder recipe")
+    if list(components) != expected:
+        raise ValueError("dense text split components disagree with the decoder recipe")
+    _validate_split_tasks(dataset, split_components)
+
+
 def _split_component_name(split: str, component: str) -> str:
     return "/".join(s.replace("~", "~0").replace("/", "~1") for s in (split, component))
 
@@ -777,9 +822,15 @@ def _validate_named_splits(dataset: Mapping[str, Any]) -> None:
         split_components[split["name"]] = set(qualified)
     if [c["name"] for c in components] != expected_order:
         raise ValueError("named-splits components have the wrong names or order")
+    _validate_split_tasks(dataset, split_components)
+
+
+def _validate_split_tasks(
+    dataset: Mapping[str, Any], split_components: Mapping[str, set[str]]
+) -> None:
     for task in dataset.get("tasks", []):
         if "splits" not in task:
-            raise ValueError("named-splits tasks must declare split roles")
+            raise ValueError("tasks for named dataset splits must declare split roles")
         for name, roles in task["splits"].items():
             if name not in split_components:
                 raise ValueError("task refers to an unknown split")

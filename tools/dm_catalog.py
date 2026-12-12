@@ -165,7 +165,7 @@ def dimensions(dataset: Mapping[str, Any]) -> list[Dimension]:
         split_prefixes = {"train": "train_", "test": "test_"}
     elif decoder == "sparse-label-join":
         split_prefixes = {"train": "train/", "test": "test/"}
-    elif decoder == "named-splits":
+    elif decoder in ("named-splits", "dense-text-splits"):
         split_prefixes = {
             name: name.replace("~", "~0").replace("/", "~1") + "/"
             for name in (split["name"] for split in representation["options"]["splits"])

@@ -25,6 +25,7 @@ from datamonger._api import (
 )
 from datamonger._cache import DownloadedFile, download_unverified
 from datamonger._canonical import canonical_sha256
+from datamonger._dense_text import decode_dense_text_splits
 from datamonger._errors import (
     DatamongerError,
     DecodedIntegrityError,
@@ -376,6 +377,8 @@ def _decode_dataset(
             ) from error
         if decoder == "sparse-label-join":
             decoded = decode_sparse_labels(paths, options, compressions)
+        elif decoder == "dense-text-splits":
+            decoded = decode_dense_text_splits(paths, options, compressions)
         elif is_graph:
             decoded = decode_graph(decoder, paths, options, compressions)
         else:
