@@ -1,0 +1,197 @@
+schema_version: 5
+source: libsvm
+name: ijcnn1
+version: '1'
+title: IJCNN 2001 Challenge Problem 1
+description: 'Binary classification benchmark from the first problem of the IJCNN 2001 neural
+  network competition. LIBSVM distributes a 22-feature representation with full training and
+  test files and a separate training and validation partition of the full training data.
+
+  '
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#ijcnn1
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/ref.html
+    steps:
+    - kind: feature-encoding
+      description: LIBSVM uses Chang and Lin's winning transformation to produce 22 features.
+    - kind: split-selection
+      description: The tr and val files contain the first 35,000 and final 14,990 rows of
+        the full training file, respectively.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#named-splits-version-1
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: ijcnn1
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#ijcnn1
+  authors:
+  - Danil Prokhorov
+  citations:
+  - citation: Prokhorov, D. (2001). IJCNN 2001 neural network competition. Slide presentation
+      at IJCNN 2001, Ford Research Laboratory.
+    role: dataset
+  - citation: 'Chang, C.-C., and Lin, C.-J. (2001). IJCNN 2001 challenge: Generalization ability
+      and text decoding. Proceedings of IJCNN. IEEE.'
+    role: paper
+  retrieved_at: '2026-12-12'
+license:
+  status: unknown
+  evidence: The LIBSVM entry cites the competition and the winning transformation and gives
+    no license terms for the four dataset files.
+artifacts:
+- name: train
+  format: libsvm
+  compression: bzip2
+  size: 1398220
+  sha256: 450dee8470b168e47b9fae1fc160396b8a809c675737837fce3acd51dcdc0481
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/ijcnn1.bz2
+- name: test
+  format: libsvm
+  compression: bzip2
+  size: 2597597
+  sha256: acd1db430684fdd3f0c768ecc49aa8e749d0004fc117611220c2aa576a7b6a24
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/ijcnn1.t.bz2
+- name: tr
+  format: libsvm
+  compression: bzip2
+  size: 964465
+  sha256: 77a67b8333bb92fd9d93b67122c0bfbeefc8f80c6c818009d9aeabc3b7d3ccbd
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/ijcnn1.tr.bz2
+- name: val
+  format: libsvm
+  compression: bzip2
+  size: 429604
+  sha256: 3b87f23e1d220cd812c6d03f9fa9758d44011ed13ae14fb19607390d9f6f4299
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/ijcnn1.val.bz2
+representation:
+  decoder: named-splits
+  decoder_version: 1
+  inputs:
+    train: train
+    test: test
+    tr: tr
+    val: val
+  options:
+    splits:
+    - name: train
+      decoder: libsvm
+      decoder_version: 2
+      options:
+        index_base: 1
+        feature_count: 22
+        duplicate_features: error
+        label_type: float64
+        row_order: source
+        target_name: response
+    - name: test
+      decoder: libsvm
+      decoder_version: 2
+      options:
+        index_base: 1
+        feature_count: 22
+        duplicate_features: error
+        label_type: float64
+        row_order: source
+        target_name: response
+    - name: tr
+      decoder: libsvm
+      decoder_version: 2
+      options:
+        index_base: 1
+        feature_count: 22
+        duplicate_features: error
+        label_type: float64
+        row_order: source
+        target_name: response
+    - name: val
+      decoder: libsvm
+      decoder_version: 2
+      options:
+        index_base: 1
+        feature_count: 22
+        duplicate_features: error
+        label_type: float64
+        row_order: source
+        target_name: response
+  expect:
+    components:
+    - name: train/features
+      kind: sparse_matrix
+      type: float64
+      rows: 49990
+      columns: 22
+    - name: train/response
+      kind: vector
+      type: float64
+      length: 49990
+    - name: test/features
+      kind: sparse_matrix
+      type: float64
+      rows: 91701
+      columns: 22
+    - name: test/response
+      kind: vector
+      type: float64
+      length: 91701
+    - name: tr/features
+      kind: sparse_matrix
+      type: float64
+      rows: 35000
+      columns: 22
+    - name: tr/response
+      kind: vector
+      type: float64
+      length: 35000
+    - name: val/features
+      kind: sparse_matrix
+      type: float64
+      rows: 14990
+      columns: 22
+    - name: val/response
+      kind: vector
+      type: float64
+      length: 14990
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 72c2bdd007f99b78895029924fbd9b6217935446d97ebee10f2dc629e4c530b7
+tasks:
+- name: default
+  type: classification
+  splits:
+    train:
+      features: train/features
+      target: train/response
+    test:
+      features: test/features
+      target: test/response
+- name: with-validation
+  type: classification
+  splits:
+    tr:
+      features: tr/features
+      target: tr/response
+    val:
+      features: val/features
+      target: val/response
+    test:
+      features: test/features
+      target: test/response

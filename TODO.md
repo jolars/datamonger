@@ -154,7 +154,7 @@ Register these catalog entries under the `libsvm` source. See the
 - [x] `gisette` (`libsvm:gisette@1`).
 - [ ] `HIGGS`
 - [ ] `Hyperpartisan News Detection`
-- [ ] `ijcnn1`
+- [x] `ijcnn1` (`libsvm:ijcnn1@1`).
 - [ ] `imdb-sentiment`
 - [ ] `ionosphere`
 - [ ] `kdd2010 (algebra)`
