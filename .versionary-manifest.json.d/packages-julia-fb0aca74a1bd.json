@@ -1,11 +1,11 @@
 {
   "manifest-version": 1,
   "path": "packages/julia",
-  "baseline-sha": "48cd0d997027961ecb3830efef3ea0cba43ffe68",
+  "baseline-sha": "077e8b72678489894b34f9ab66e3c6fb08c30294",
   "release-target": {
     "path": "packages/julia",
-    "version": "0.2.0",
-    "tag": "datamonger-julia-v0.2.0"
+    "version": "0.3.0",
+    "tag": "datamonger-julia-v0.3.0"
   },
   "release-branch": "versionary/release-datamonger-julia-fb0aca74a1bd"
 }
