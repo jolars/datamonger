@@ -161,6 +161,10 @@ That workflow verifies the tag and crate versions, runs tests on stable Rust,
 checks and packages the library with Rust 1.82, and publishes to crates.io
 through trusted publishing.
 
+Release the core before publishing CLI changes that use a new decoder API.
+Update the CLI's minimum `datamonger-core` dependency to the published version
+that provides the API, then verify the CLI with `cargo package --locked`.
+
 After the crate is published, update the R lockfile and vendor archive:
 
 ```sh

@@ -7,7 +7,8 @@
 Datamonger retrieves public research datasets in Python, R, and Julia. It
 downloads and caches dataset files, returns native data frames and sparse
 matrices, and verifies that each client decodes the same values. A standalone
-CLI exports verified tables and sparse datasets for use with other tools.
+CLI exports verified tables, sparse matrices, and dense arrays for use with
+other tools.
 
 Each dataset has a versioned record describing its source, format, provenance,
 license, and citations. You can pin the registry and dataset version to keep an

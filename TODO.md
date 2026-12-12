@@ -7,7 +7,7 @@ logical values against the registered canonical digest for each increment.
 
 - [x] Export ordinary tables, sparse matrices, and their named splits. Move raw
   retrieval to `fetch-artifacts`.
-- [ ] Export dense matrices and multidimensional arrays from dense-text, NumPy,
+- [x] Export dense matrices and multidimensional arrays from dense-text, NumPy,
   and HDF5 recipes. Preserve dimensions, axis order, types, and validity.
 - [ ] Export graphs and hypergraphs with directedness, node and edge IDs,
   attributes, and incidence relationships.
