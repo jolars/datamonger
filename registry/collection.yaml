@@ -149,6 +149,8 @@ datasets:
       versions: ["1"]
     heart_scale:
       versions: ["1"]
+    housing:
+      versions: ["1"]
     ijcnn1:
       versions: ["1"]
     leukemia:

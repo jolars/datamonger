@@ -216,7 +216,7 @@ Register these catalog entries under the `libsvm` source. See the
 - [x] `bodyfat` (`libsvm:bodyfat@1`).
 - [x] `cpusmall` (`libsvm:cpusmall@1`).
 - [x] `eunite2001` (`libsvm:eunite2001@1`).
-- [ ] `housing`
+- [x] `housing` (`libsvm:housing@1`).
 - [ ] `mg`
 - [ ] `mpg`
 - [ ] `pyrim`

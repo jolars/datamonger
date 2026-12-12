@@ -1,0 +1,82 @@
+schema_version: 5
+source: libsvm
+name: housing
+version: '1'
+title: Boston Housing
+description: Unscaled data for 506 census tracts in the Boston metropolitan area from Harrison
+  and Rubinfeld's study of housing prices and air quality. The regression target is the median
+  value of owner-occupied homes in thousands of dollars, capped at 50. The 13 predictors follow
+  UCI's documented column order, including the race-derived variable B at index 12. LIBSVM
+  provides a single file with no predefined split.
+modality: tabular
+preprocessing:
+  upstream:
+    status: unknown
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html#housing
+    - https://archive.ics.uci.edu/ml/machine-learning-databases/housing/housing.names
+    - https://archive.ics.uci.edu/ml/machine-learning-databases/housing/housing.data
+    notes: LIBSVM changes the file layout while preserving the UCI values and row order.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: housing
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html#housing
+  authors:
+  - David Harrison Jr.
+  - Daniel L. Rubinfeld
+  citations:
+  - citation: Harrison, D., Jr., and Rubinfeld, D. L. (1978). Hedonic housing prices and the
+      demand for clean air. Journal of Environmental Economics and Management, 5(1), 81–102.
+      https://doi.org/10.1016/0095-0696(78)90006-2.
+    role: paper
+  retrieved_at: '2026-12-12'
+license:
+  status: unknown
+  evidence: The LIBSVM catalog identifies UCI as its source. The catalog and the UCI housing
+    documentation give no dataset license.
+artifacts:
+- name: data
+  format: libsvm
+  compression: none
+  size: 55970
+  sha256: 3145c620eb049e93ab1186048b0852605dd87146d2718cb2718b968bcfcad75d
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/housing
+representation:
+  decoder: libsvm
+  decoder_version: 2
+  inputs:
+    data: data
+  options:
+    index_base: 1
+    feature_count: 13
+    duplicate_features: error
+    label_type: float64
+    row_order: source
+    target_name: medv
+  expect:
+    components:
+    - name: features
+      kind: sparse_matrix
+      type: float64
+      rows: 506
+      columns: 13
+    - name: medv
+      kind: vector
+      type: float64
+      length: 506
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 7eda55af702f5cfde1f5bc04137c3aba56909115b5a59d5c80a1c6533f13648b
+tasks:
+- name: default
+  type: regression
+  features: features
+  target: medv
