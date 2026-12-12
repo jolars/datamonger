@@ -1,11 +1,11 @@
 {
   "manifest-version": 1,
   "path": "packages/r",
-  "baseline-sha": "a06f5aff52d81f710c4342e50aa12d26767ba68f",
+  "baseline-sha": "077e8b72678489894b34f9ab66e3c6fb08c30294",
   "release-target": {
     "path": "packages/r",
-    "version": "0.2.0",
-    "tag": "datamonger-r-v0.2.0"
+    "version": "0.3.0",
+    "tag": "datamonger-r-v0.3.0"
   },
   "release-branch": "versionary/release-datamonger-r-739827d114f5"
 }
