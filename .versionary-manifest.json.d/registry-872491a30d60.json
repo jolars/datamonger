@@ -1,11 +1,11 @@
 {
   "manifest-version": 1,
   "path": "registry",
-  "baseline-sha": "b08841b03f68eb2331a6b0167583bb45f548ca9c",
+  "baseline-sha": "077e8b72678489894b34f9ab66e3c6fb08c30294",
   "release-target": {
     "path": "registry",
-    "version": "1.13.0",
-    "tag": "registry-v1.13.0"
+    "version": "1.14.0",
+    "tag": "registry-v1.14.0"
   },
   "release-branch": "versionary/release-registry-872491a30d60"
 }
