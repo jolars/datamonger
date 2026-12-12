@@ -137,6 +137,8 @@ datasets:
       versions: ["1"]
     fourclass:
       versions: ["1"]
+    german-numer:
+      versions: ["1"]
     glass_scale:
       versions: ["1"]
     heart_scale:

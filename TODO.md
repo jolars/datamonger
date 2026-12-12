@@ -150,7 +150,7 @@ Register these catalog entries under the `libsvm` source. See the
 - [x] `duke breast-cancer`
 - [x] `epsilon` (`libsvm:epsilon@1`).
 - [x] `fourclass` (`libsvm:fourclass@1`).
-- [ ] `german.numer`
+- [x] `german.numer` (`libsvm:german-numer@1`).
 - [ ] `gisette`
 - [ ] `HIGGS`
 - [ ] `Hyperpartisan News Detection`

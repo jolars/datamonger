@@ -1,0 +1,88 @@
+schema_version: 5
+source: libsvm
+name: german-numer
+version: '1'
+title: Statlog German Credit Data (Numeric)
+description: Unscaled numeric benchmark for classifying German credit risks. The 24 features
+  include numeric attributes, categorical codes, and indicators. The response is -1 for good
+  credit risk and +1 for bad credit risk. LIBSVM supplies one file with no predefined train/test
+  split.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://archive.ics.uci.edu/ml/machine-learning-databases/statlog/german/german.doc
+    - https://archive.ics.uci.edu/ml/machine-learning-databases/statlog/german/german.data-numeric
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#german.numer
+    steps:
+    - kind: feature-encoding
+      description: The University of Strathclyde prepared the numeric Statlog file by adding
+        indicators and encoding ordered categories as integers.
+    - kind: label-mapping
+      description: LIBSVM maps the UCI class 1 (good credit risk) to -1 and class 2 (bad credit
+        risk) to +1.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: german.numer
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#german.numer
+  authors:
+  - Hans Hofmann
+  citations:
+  - citation: Hofmann, H. (1994). Statlog (German Credit Data) [Dataset]. UCI Machine Learning
+      Repository. https://doi.org/10.24432/C5NC77.
+    role: dataset
+  retrieved_at: '2026-12-12'
+license:
+  status: known
+  identifier: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+  evidence: UCI licenses the Statlog German Credit Data under CC BY 4.0 (https://archive.ics.uci.edu/dataset/144/statlog%2Bgerman%2Bcredit%2Bdata).
+    A row-by-row comparison verified that the LIBSVM file preserves the values and row order
+    of the UCI numeric file and recodes the class labels.
+artifacts:
+- name: data
+  format: libsvm
+  compression: none
+  size: 285793
+  sha256: 49cd2d01c2b2908a84db1f1c94e3ec04f772db3a91560af1225edf739f003194
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/german.numer
+representation:
+  decoder: libsvm
+  decoder_version: 2
+  inputs:
+    data: data
+  options:
+    index_base: 1
+    feature_count: 24
+    duplicate_features: error
+    label_type: int64
+    row_order: source
+    target_name: response
+  expect:
+    components:
+    - name: features
+      kind: sparse_matrix
+      type: float64
+      rows: 1000
+      columns: 24
+    - name: response
+      kind: vector
+      type: int64
+      length: 1000
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 757212493a5a461243f699bf47cdc6199a465a3492b0c7cd9679d28e1d01814e
+tasks:
+- name: default
+  type: classification
+  features: features
+  target: response
