@@ -149,7 +149,7 @@ Register these catalog entries under the `libsvm` source. See the
 - [x] `diabetes` (`libsvm:diabetes@1`).
 - [x] `duke breast-cancer`
 - [x] `epsilon` (`libsvm:epsilon@1`).
-- [ ] `fourclass`
+- [x] `fourclass` (`libsvm:fourclass@1`).
 - [ ] `german.numer`
 - [ ] `gisette`
 - [ ] `HIGGS`

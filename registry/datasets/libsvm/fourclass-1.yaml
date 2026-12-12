@@ -1,0 +1,83 @@
+schema_version: 5
+source: libsvm
+name: fourclass
+version: '1'
+title: Fourclass
+description: Unscaled binary classification benchmark derived from Ho and Kleinberg's Fourclass
+  data. Each row has two numeric predictors and a class label of -1 or +1. LIBSVM provides
+  one file with no predefined train/test split.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#fourclass
+    - https://www.jmlr.org/papers/volume6/fan05a/fan05a.pdf#page=12
+    steps:
+    - kind: response-dichotomization
+      description: LIBSVM converts the original four classes to two classes labeled -1 and
+        +1.
+    notes: The cited sources do not specify how the original classes map to the binary labels.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-1
+provenance:
+  provider: LIBSVM
+  upstream_name: fourclass
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#fourclass
+  authors:
+  - Tin Kam Ho
+  - Eugene M. Kleinberg
+  citations:
+  - citation: Ho, T. K., and Kleinberg, E. M. (1996). Building projectable classifiers of
+      arbitrary complexity. Proceedings of the 13th International Conference on Pattern Recognition,
+      880–885. https://doi.org/10.1109/ICPR.1996.547202
+    role: paper
+  retrieved_at: '2026-12-12'
+license:
+  status: unknown
+  evidence: The LIBSVM catalog gives no dataset license. The archived mldata record also lists
+    the license as unknown (https://mldata-static.ml.tu-berlin.de/repository/data/viewslug/fourclass/index.html).
+artifacts:
+- name: data
+  format: libsvm
+  compression: none
+  size: 25006
+  sha256: 7b36a3beaa482bd982b8a601a26b7e74ffc39e00a825b5b501bd17b34a56e48f
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/fourclass
+representation:
+  decoder: libsvm
+  decoder_version: 1
+  inputs:
+    data: data
+  options:
+    index_base: 1
+    feature_count: 2
+    duplicate_features: error
+    label_type: int64
+    row_order: source
+    target_name: response
+  expect:
+    components:
+    - name: features
+      kind: sparse_matrix
+      type: float64
+      rows: 862
+      columns: 2
+    - name: response
+      kind: vector
+      type: int64
+      length: 862
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 60d101910cfc06327132cfc593f0a414c6083aae0dd4ea8de4a92fd95fd4f765
+tasks:
+- name: default
+  type: classification
+  features: features
+  target: response
