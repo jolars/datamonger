@@ -20,6 +20,7 @@
 mod canonical;
 mod compression;
 mod decode;
+mod dense_text;
 mod error;
 mod graph;
 mod hdf5;
@@ -51,6 +52,7 @@ pub use decode::{
     decode_svmlight_ranking_with_control, parse_binary64, Column, DecodeOptions, DelimitedLayout,
     DelimitedOptions, GeoTableOptions, LabelType, LibsvmMultilabelOptions, LibsvmOptions,
 };
+pub use dense_text::{decode_dense_text_splits, DenseTextOptions};
 pub use error::{Error, ErrorKind, Result};
 pub use graph::{
     assemble_graph, assemble_hypergraph, decode_ahorn_v1, decode_hif, HifColumns, HifOptions,

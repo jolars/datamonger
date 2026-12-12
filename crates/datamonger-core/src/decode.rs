@@ -110,7 +110,7 @@ pub(crate) fn feature_index(text: &str) -> Result<u64> {
     Ok(index)
 }
 
-fn integer(value: &str, allow_plus: bool) -> Result<i64> {
+pub(crate) fn integer(value: &str, allow_plus: bool) -> Result<i64> {
     let bytes = value.as_bytes();
     let digits = match bytes.first() {
         Some(b'-') => &bytes[1..],
