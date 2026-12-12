@@ -1,0 +1,114 @@
+schema_version: 5
+source: libsvm
+name: eunite2001
+version: '1'
+title: EUNITE 2001 Electricity Load Forecasting
+description: Daily maximum electricity load regression data prepared for the EUNITE 2001 forecasting
+  competition. LIBSVM provides 336 training days from winter months in 1997–1998 and 31 test
+  days in January 1999. The original feature indices span 16 columns, with column 9 unused.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html#eunite2001
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/eunite2001.m
+    - https://doi.org/10.1109/TPWRS.2004.835679
+    steps:
+    - kind: sample-selection
+      description: Training uses days from January through March and October through December
+        of 1997 and 1998.
+    - kind: scaling
+      description: Columns 10 through 16 hold the previous seven daily maximum loads, scaled
+        by subtracting 464 and dividing by 412 using the 1997–1998 load range.
+    notes: The stored test rows include lagged observed January loads. For the competition's
+      31-day forecast, LIBSVM's companion script initializes the lags from the first test
+      row and then rolls them forward with the model's own predictions.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: eunite2001
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html#eunite2001
+  authors:
+  - Bo-Juen Chen
+  - Ming-Wei Chang
+  - Chih-Jen Lin
+  citations:
+  - citation: 'Chen, B.-J., Chang, M.-W., and Lin, C.-J. (2004). Load forecasting using support
+      vector machines: A study on EUNITE competition 2001. IEEE Transactions on Power Systems,
+      19(4), 1821–1830. https://doi.org/10.1109/TPWRS.2004.835679.'
+    role: paper
+  retrieved_at: '2026-12-12'
+license:
+  status: unknown
+  evidence: The LIBSVM catalog and the competition paper describe the data and its preparation
+    without stating a license for the distributed files.
+artifacts:
+- name: train
+  format: libsvm
+  compression: none
+  size: 31064
+  sha256: 505975658e8c4a9ec119352eac674929c7f8bec1d40728b36dfa0250cca909d0
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/eunite2001
+- name: test
+  format: libsvm
+  compression: none
+  size: 4194
+  sha256: b122d7ff507dd3ecb4ac973329c82f41d767a4363b37ce9d4802b15b0870e353
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/eunite2001.t
+representation:
+  decoder: libsvm-split
+  decoder_version: 2
+  inputs:
+    train: train
+    test: test
+  options:
+    index_base: 1
+    feature_count: 16
+    duplicate_features: error
+    label_type: float64
+    row_order: source
+    target_name: daily_max_load
+  expect:
+    components:
+    - name: train_features
+      kind: sparse_matrix
+      type: float64
+      rows: 336
+      columns: 16
+    - name: train_daily_max_load
+      kind: vector
+      type: float64
+      length: 336
+    - name: test_features
+      kind: sparse_matrix
+      type: float64
+      rows: 31
+      columns: 16
+    - name: test_daily_max_load
+      kind: vector
+      type: float64
+      length: 31
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 174661d7eeabdbe9dd8f9248bbadd61ec819fa736bd0057c7752f6a90f7ebf38
+tasks:
+- name: default
+  type: regression
+  splits:
+    train:
+      features: train_features
+      target: train_daily_max_load
+    test:
+      features: test_features
+      target: test_daily_max_load
