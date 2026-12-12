@@ -31,6 +31,8 @@ dm_supports_xz_artifacts <- function() .Call(wrap__dm_supports_xz_artifacts)
 
 dm_supports_sparse_label_join <- function() .Call(wrap__dm_supports_sparse_label_join)
 
+dm_supports_dense_text_splits <- function() .Call(wrap__dm_supports_dense_text_splits)
+
 dm_supports_libsvm_v2 <- function() .Call(wrap__dm_supports_libsvm_v2)
 
 dm_supports_libsvm_v3 <- function() .Call(wrap__dm_supports_libsvm_v3)

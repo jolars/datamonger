@@ -540,6 +540,17 @@ fn dm_decode(
                     core::RDataOptions::from_json_str(&string(&field(&options, "json")?)?)?;
                 core::decode_rdata_v1(reader(&paths[0], &compressions[0])?, &options, &mut control)?
             }
+            #[cfg(dense_text_splits)]
+            "dense-text-splits" => {
+                let options =
+                    core::DenseTextOptions::from_json(&string(&field(&options, "json")?)?)?;
+                let readers = paths
+                    .iter()
+                    .zip(&compressions)
+                    .map(|(path, coding)| reader(path, coding))
+                    .collect::<core::Result<_>>()?;
+                core::decode_dense_text_splits(readers, &options, &mut control)?
+            }
             #[cfg(sparse_label_join)]
             "sparse-label-join" => {
                 let readers = paths
@@ -769,6 +780,12 @@ fn dm_supports_svmlight_ranking() -> bool {
     cfg!(local_core_v2)
 }
 
+// Report whether the linked core exposes the dense text splits decoder.
+#[extendr]
+fn dm_supports_dense_text_splits() -> bool {
+    cfg!(dense_text_splits)
+}
+
 // Report whether the linked core exposes the sparse label join decoder.
 #[extendr]
 fn dm_supports_sparse_label_join() -> bool {
@@ -921,6 +938,7 @@ extendr_module! {
     fn dm_supports_tar_members;
     fn dm_supports_xz_artifacts;
     fn dm_supports_sparse_label_join;
+    fn dm_supports_dense_text_splits;
     fn dm_supports_libsvm_v2;
     fn dm_supports_libsvm_v3;
     fn dm_supports_delimited_v4;

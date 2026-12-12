@@ -424,6 +424,10 @@ list_data <- function(
     return(.graph_setup(dataset, representation))
   }
 
+  if (identical(decoder, "dense-text-splits")) {
+    return(.dense_text_setup(dataset, representation))
+  }
+
   if (identical(decoder, "sparse-label-join")) {
     return(.sparse_label_setup(dataset, representation))
   }

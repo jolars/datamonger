@@ -100,6 +100,10 @@
     ))
   }
 
+  if (identical(setup$decoder, "dense-text-splits")) {
+    return(.decode_dense_text_splits(setup, paths, hash))
+  }
+
   if (identical(setup$decoder, "sparse-label-join")) {
     return(.decode_sparse_labels(setup, paths, hash))
   }

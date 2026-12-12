@@ -648,3 +648,35 @@ test_that("GEO tables fetch from gzip and match their canonical digest", {
     )
   }
 })
+
+test_that("dense integer splits fetch row-aligned labels", {
+  case <- read_fixture_json("conformance", "dense-text-splits.json")
+  cache_dir <- tempfile("datamonger-dense-text-")
+  registry <- seed_decoder_case(case, cache_dir, "gzip")
+  fetch <- function() {
+    fetch_data(
+      "conformance:dense-text-splits@1",
+      registry = registry,
+      cache_dir = cache_dir,
+      offline = TRUE,
+      return_info = TRUE
+    )
+  }
+  if (!dm_internal("dm_supports_dense_text_splits")() &&
+      !identical(Sys.getenv("DM_REQUIRE_DENSE_TEXT_SPLITS"), "true")) {
+    expect_error(fetch(), class = "datamonger_unsupported_decoder")
+    return()
+  }
+  result <- fetch()
+  expect_identical(names(result$data), c("train/~", "test"))
+  train <- result$data[["train/~"]]
+  expect_identical(dim(train$features), c(2L, 2L))
+  expect_identical(as.numeric(train$features), c(0, -2, 7, 3))
+  expect_identical(as.numeric(train$response), c(1, -1))
+  expect_identical(dim(result$data$test$features), c(1L, 2L))
+  expect_null(result$data$test$response)
+  expect_identical(
+    result$info$canonical_digest,
+    case$manifest$representation$expect$verification[[1]]$digest
+  )
+})

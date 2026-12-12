@@ -13,6 +13,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(geo_table)");
     println!("cargo:rustc-check-cfg=cfg(delimited_v4)");
     println!("cargo:rustc-check-cfg=cfg(sparse_arff)");
+    println!("cargo:rustc-check-cfg=cfg(dense_text_splits)");
     println!("cargo:rerun-if-changed=Cargo.lock");
     println!("cargo:rerun-if-env-changed=DM_R_CORE_PATH");
     // The published vendor archive predates v2; local core tests exercise the new API.
@@ -72,6 +73,9 @@ fn main() {
         println!("cargo:rustc-cfg=geo_table");
         println!("cargo:rustc-cfg=xlsx");
         println!("cargo:rustc-cfg=rds");
+    }
+    if local_core || published_support(9) {
+        println!("cargo:rustc-cfg=dense_text_splits");
     }
     if local_core || published_support(8) {
         println!("cargo:rustc-cfg=rdata");
