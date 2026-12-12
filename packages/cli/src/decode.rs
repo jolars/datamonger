@@ -4,12 +4,13 @@ use std::io::BufRead;
 use std::ops::Range;
 
 use datamonger_core::{
-    Column, Component, Compression, DataType, DelimitedLayout, DelimitedOptions, ErrorKind,
-    GeoTableOptions, LabelType, LibsvmMultilabelOptions, LibsvmOptions, ParquetOptions, Shape,
-    SparseArffOptions, Values, XlsxOptions, artifact_reader, canonical_sha256,
-    decode_delimited_with_layout, decode_geo_table_v1, decode_libsvm_multilabel_with_control,
-    decode_libsvm_version_with_control, decode_literal_tsv_with_control, decode_parquet_v1,
-    decode_sector, decode_sparse_arff_v1, decode_sparse_label_join,
+    Column, Component, Compression, DataType, DelimitedLayout, DelimitedOptions, DenseTextOptions,
+    ErrorKind, GeoTableOptions, Hdf5Options, LabelType, LibsvmMultilabelOptions, LibsvmOptions,
+    NpyOptions, ParquetOptions, Shape, SparseArffOptions, Values, XlsxOptions, artifact_reader,
+    canonical_sha256_version, decode_delimited_with_layout, decode_dense_text_splits,
+    decode_geo_table_v1, decode_hdf5_v1, decode_libsvm_multilabel_with_control,
+    decode_libsvm_version_with_control, decode_literal_tsv_with_control, decode_npy_v1,
+    decode_parquet_v1, decode_sector, decode_sparse_arff_v1, decode_sparse_label_join,
     decode_svmlight_ranking_with_control, decode_xlsx_v1, tar_member_reader, zip_member_reader,
 };
 use serde_json::Value;
@@ -80,10 +81,15 @@ impl Input<'_> {
         }
     }
 
-    fn standalone(&self, format: &str) -> Result<File> {
+    fn check_standalone(&self, format: &str) -> Result<()> {
         if self.artifact["format"] != format || self.artifact["compression"] != "none" {
             return Err(unsupported(format!("expected a standalone {format} input")));
         }
+        Ok(())
+    }
+
+    fn standalone(&self, format: &str) -> Result<File> {
+        self.check_standalone(format)?;
         self.file()
     }
 }
@@ -162,6 +168,7 @@ pub(crate) struct Decoded {
     pub(crate) components: Vec<Component>,
     pub(crate) parts: Vec<Part>,
     pub(crate) digest: String,
+    pub(crate) canonical_form: u16,
 }
 
 fn escape(name: &str) -> String {
@@ -224,7 +231,8 @@ pub(crate) fn check_recipe(representation: &Value) -> Result<()> {
     let (decoder, version) = identity(representation);
     let options = &representation["options"];
     match (decoder, version) {
-        ("libsvm-split", 1..=3) | ("sparse-label-join", 1) => Ok(()),
+        ("libsvm-split", 1..=3)
+        | ("sparse-label-join" | "dense-text-splits" | "npy" | "hdf5", 1) => Ok(()),
         ("named-splits", 1) => {
             for split in options["splits"].as_array().expect("validated splits") {
                 let (decoder, version) = identity(split);
@@ -437,6 +445,45 @@ fn label_join(options: &Value, inputs: &Inputs<'_>, decoded: &mut Decoded) -> Re
     Ok(())
 }
 
+fn dense_text_splits(options: &Value, inputs: &Inputs<'_>, decoded: &mut Decoded) -> Result<()> {
+    let recipe = DenseTextOptions::from_json(&options.to_string()).map_err(core_error)?;
+    let mut readers = Vec::new();
+    let mut start = 0;
+    for split in options["splits"]
+        .as_array()
+        .expect("validated dense splits")
+    {
+        let name = string(split, "name")?;
+        let prefix = escape(name);
+        readers
+            .push(input(inputs, &format!("{prefix}/features"))?.reader(&["whitespace-integers"])?);
+        if split["labeled"] == true {
+            readers.push(
+                input(inputs, &format!("{prefix}/response"))?.reader(&["whitespace-integers"])?,
+            );
+        }
+        let end = readers.len();
+        decoded.parts.push(Part {
+            split: Some(name.to_owned()),
+            components: start..end,
+            label_index_base: None,
+            label_codes: false,
+            names: Names::Split,
+        });
+        start = end;
+    }
+    decoded.components =
+        decode_dense_text_splits(readers, &recipe, &mut || Ok(())).map_err(core_error)?;
+    Ok(())
+}
+
+pub(crate) fn uses_numpy(representation: &Value) -> bool {
+    matches!(
+        representation["decoder"].as_str(),
+        Some("npy" | "hdf5" | "dense-text-splits")
+    )
+}
+
 pub(crate) fn data_type(data_type: DataType) -> &'static str {
     match data_type {
         DataType::Float64 => "float64",
@@ -447,7 +494,8 @@ pub(crate) fn data_type(data_type: DataType) -> &'static str {
     }
 }
 
-fn verify(components: &[Component], expected: &[Value], digest: &str) -> Result<()> {
+fn verify(decoded: &Decoded, expected: &[Value]) -> Result<()> {
+    let components = &decoded.components;
     if components.len() != expected.len() {
         return Err(Error::new(
             "decoded-integrity",
@@ -460,7 +508,7 @@ fn verify(components: &[Component], expected: &[Value], digest: &str) -> Result<
     }
     for (component, expected) in components.iter().zip(expected) {
         let data_type = data_type(component.values.data_type());
-        let matches = match component.shape {
+        let matches = match &component.shape {
             Shape::Vector => {
                 expected["kind"] == "vector"
                     && expected["length"] == component.values.len()
@@ -468,11 +516,27 @@ fn verify(components: &[Component], expected: &[Value], digest: &str) -> Result<
             }
             Shape::Sparse { rows, columns, .. } => {
                 expected["kind"] == "sparse_matrix"
-                    && expected["rows"] == rows
-                    && expected["columns"] == columns
+                    && expected["rows"] == *rows
+                    && expected["columns"] == *columns
                     && expected.get("type").is_none_or(|value| value == data_type)
             }
-            _ => false,
+            Shape::Dense { rows, columns } => {
+                expected["kind"] == "dense_matrix"
+                    && expected["rows"] == *rows
+                    && expected["columns"] == *columns
+                    && expected["type"] == data_type
+            }
+            Shape::Array(shape) => {
+                expected["kind"] == "dense_array"
+                    && expected["shape"].as_array().is_some_and(|axes| {
+                        axes.len() == shape.len()
+                            && axes
+                                .iter()
+                                .zip(shape)
+                                .all(|(axis, size)| axis.as_u64() == Some(*size))
+                    })
+                    && expected["type"] == data_type
+            }
         };
         if !matches || expected["name"] != component.name {
             return Err(Error::new(
@@ -484,8 +548,12 @@ fn verify(components: &[Component], expected: &[Value], digest: &str) -> Result<
             ));
         }
     }
-    let actual = hex::encode(canonical_sha256(components).map_err(core_error)?);
-    if actual != digest {
+    let actual = hex::encode(
+        canonical_sha256_version(components, decoded.canonical_form, &mut || Ok(()))
+            .map_err(core_error)?,
+    );
+    let digest = &decoded.digest;
+    if actual != *digest {
         return Err(Error::new(
             "decoded-integrity",
             format!("decoded SHA-256 mismatch: expected {digest}, received {actual}"),
@@ -498,6 +566,7 @@ fn verification_record<'a>(
     index: &Index,
     dataset: &'a Value,
     expect: &'a Value,
+    canonical_form: u16,
 ) -> Result<&'a str> {
     expect["verification"]
         .as_array()
@@ -505,7 +574,7 @@ fn verification_record<'a>(
         .iter()
         .rev()
         .find(|record| {
-            record["canonical_form"] == 1
+            record["canonical_form"] == canonical_form
                 && record["algorithm"] == "sha256"
                 && !index.document["errata"]
                     .as_array()
@@ -531,14 +600,20 @@ pub(crate) fn dataset(
 ) -> Result<Decoded> {
     let representation = &dataset["representation"];
     let expect = &representation["expect"];
-    let digest = verification_record(index, dataset, expect)?;
-    let inputs = retrieve(dataset, retrieval)?;
     let (decoder, version) = identity(representation);
+    let canonical_form = if matches!(decoder, "npy" | "hdf5") {
+        2
+    } else {
+        1
+    };
+    let digest = verification_record(index, dataset, expect, canonical_form)?;
+    let inputs = retrieve(dataset, retrieval)?;
     let options = &representation["options"];
     let mut decoded = Decoded {
         parts: Vec::new(),
         components: Vec::new(),
         digest: digest.to_owned(),
+        canonical_form,
     };
     match (decoder, version) {
         ("libsvm-split", _) => {
@@ -587,6 +662,27 @@ pub(crate) fn dataset(
             }
         }
         ("sparse-label-join", _) => label_join(options, &inputs, &mut decoded)?,
+        ("dense-text-splits", _) => dense_text_splits(options, &inputs, &mut decoded)?,
+        ("npy", _) => {
+            let recipe = NpyOptions::from_json_str(&options.to_string()).map_err(core_error)?;
+            let components = recipe
+                .names()
+                .iter()
+                .map(|name| {
+                    let reader = input(&inputs, name)?.reader(&["npy"])?;
+                    decode_npy_v1(reader, name.clone(), &mut || Ok(())).map_err(core_error)
+                })
+                .collect::<Result<Vec<_>>>()?;
+            decoded.add(None, Names::Plain, components, None, false);
+        }
+        ("hdf5", _) => {
+            let recipe = Hdf5Options::from_json_str(&options.to_string()).map_err(core_error)?;
+            let input = input(&inputs, "data")?;
+            input.check_standalone("hdf5")?;
+            let components =
+                decode_hdf5_v1(&input.object.path, &recipe, &mut || Ok(())).map_err(core_error)?;
+            decoded.add(None, Names::Plain, components, None, false);
+        }
         _ => {
             let components = leaf(decoder, version, options, input(&inputs, "data")?)?;
             decoded.add(
@@ -599,11 +695,10 @@ pub(crate) fn dataset(
         }
     }
     verify(
-        &decoded.components,
+        &decoded,
         expect["components"]
             .as_array()
             .expect("validated components"),
-        digest,
     )?;
     Ok(decoded)
 }

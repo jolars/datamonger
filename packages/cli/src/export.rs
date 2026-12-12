@@ -1,3 +1,4 @@
+mod numpy;
 mod table;
 
 use std::fs::{self, File};
@@ -27,7 +28,7 @@ pub(crate) struct DatasetReport<'a> {
     pub(crate) dataset_id: String,
     registry: &'a Selector,
     verification: &'static str,
-    canonical_form: u32,
+    canonical_form: u16,
     canonical_digest: String,
     tasks: &'a Value,
     parts: Vec<PartReport>,
@@ -52,6 +53,8 @@ struct ComponentReport {
     file: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     column: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    validity_file: Option<String>,
 }
 
 fn output_error(path: &Path, error: impl std::fmt::Display) -> Error {
@@ -76,12 +79,14 @@ pub(crate) fn fetch<'a>(
     let entry = index.resolve(id)?;
     let representation = &entry["representation"];
     decode::check_recipe(representation)?;
+    let numpy = decode::uses_numpy(representation);
     if format != ExportFormat::Auto
-        && representation["expect"]["components"]
-            .as_array()
-            .expect("validated components")
-            .iter()
-            .any(|component| component["kind"] != "vector")
+        && (numpy
+            || representation["expect"]["components"]
+                .as_array()
+                .expect("validated components")
+                .iter()
+                .any(|component| component["kind"] != "vector"))
     {
         return Err(Error::new(
             "output",
@@ -110,7 +115,11 @@ pub(crate) fn fetch<'a>(
                 "train" | "test" | "validation" => split.to_owned(),
                 _ => format!("split-{}", position + 1),
             });
-            let components = write_part(staging.path(), path.as_deref(), part, components, format)?;
+            let components = if numpy {
+                write_arrays(staging.path(), path.as_deref(), part, components)?
+            } else {
+                write_part(staging.path(), path.as_deref(), part, components, format)?
+            };
             Ok(PartReport {
                 split: part.split.clone(),
                 label_index_base: part.label_index_base,
@@ -124,7 +133,7 @@ pub(crate) fn fetch<'a>(
         dataset_id: dataset_id(entry),
         registry: &index.selector,
         verification: "decoded",
-        canonical_form: 1,
+        canonical_form: decoded.canonical_form,
         canonical_digest: decoded.digest,
         tasks: &entry["tasks"],
         parts,
@@ -238,6 +247,7 @@ fn write_part(
             shape,
             file,
             column,
+            validity_file: None,
         });
     }
     if let Some((_, first)) = vectors.first() {
@@ -257,6 +267,69 @@ fn write_part(
         }
     }
     Ok(files)
+}
+
+fn write_arrays(
+    root: &Path,
+    directory: Option<&str>,
+    part: &Part,
+    components: &[Component],
+) -> Result<Vec<ComponentReport>> {
+    if let Some(directory) = directory {
+        let path = root.join(directory);
+        fs::create_dir(&path).map_err(|error| output_error(&path, error))?;
+    }
+    components
+        .iter()
+        .enumerate()
+        .map(|(position, component)| {
+            let basename = match part.local_name(&component.name).as_ref() {
+                "features" => "features".to_owned(),
+                "response" => "response".to_owned(),
+                _ => format!("array-{}", position + 1),
+            };
+            write_array_component(root, directory, &basename, component)
+        })
+        .collect()
+}
+
+fn write_array_component(
+    root: &Path,
+    directory: Option<&str>,
+    basename: &str,
+    component: &Component,
+) -> Result<ComponentReport> {
+    let shape = match &component.shape {
+        Shape::Vector => vec![component.values.len() as u64],
+        Shape::Dense { rows, columns } => vec![*rows, *columns],
+        Shape::Array(shape) => shape.clone(),
+        Shape::Sparse { .. } => return Err(decode::unsupported("expected a dense array")),
+    };
+    let prefix = match directory {
+        Some(directory) => format!("{directory}/{basename}"),
+        None => basename.to_owned(),
+    };
+    let file = format!("{prefix}.npy");
+    let path = root.join(&file);
+    numpy::write_array(&path, &shape, &component.values)
+        .map_err(|error| output_error(&path, error))?;
+    let validity_file = if component.valid.iter().all(|&valid| valid) {
+        None
+    } else {
+        let file = format!("{prefix}.valid.npy");
+        let path = root.join(&file);
+        numpy::write_validity(&path, &shape, &component.valid)
+            .map_err(|error| output_error(&path, error))?;
+        Some(file)
+    };
+    Ok(ComponentReport {
+        name: component.name.clone(),
+        data_type: decode::data_type(component.values.data_type()),
+        shape,
+        file,
+        column: None,
+        validity_file,
+    })
 }
 
 fn write_matrix_market(path: &Path, component: &Component) -> io::Result<()> {
@@ -287,6 +360,41 @@ fn write_matrix_market(path: &Path, component: &Component) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn numpy_array_writes_validity_in_the_same_axis_order() {
+        use datamonger_core::decode_npy_v1;
+        use serde_json::json;
+
+        let root = tempfile::tempdir().unwrap();
+        let component = Component {
+            name: "matrix".into(),
+            shape: Shape::Dense {
+                rows: 2,
+                columns: 3,
+            },
+            values: Values::Int64(vec![1, 0, 3, 10, 20, 0]),
+            valid: vec![true, false, true, true, true, false],
+        };
+        let report = write_array_component(root.path(), None, "array-1", &component).unwrap();
+        assert_eq!(serde_json::to_value(&report.shape).unwrap(), json!([2, 3]));
+        let read = |path: &str| {
+            decode_npy_v1(
+                File::open(root.path().join(path)).unwrap(),
+                component.name.clone(),
+                &mut || Ok(()),
+            )
+            .unwrap()
+        };
+        let mut values = read(&report.file);
+        let validity = read(report.validity_file.as_deref().unwrap());
+        assert_eq!(validity.shape, component.shape);
+        let Values::Bool(valid) = validity.values else {
+            panic!("expected boolean validity array")
+        };
+        values.valid = valid;
+        assert_eq!(values, component);
+    }
 
     #[test]
     fn publish_claims_destination_and_rolls_back_on_missing_manifest() {

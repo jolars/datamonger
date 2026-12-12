@@ -1046,7 +1046,9 @@ fn exported_matrix(path: &Path, name: String) -> datamonger_core::Component {
 fn exported_digest(root: &Path, metadata: &Value) -> String {
     use std::collections::BTreeMap;
 
-    use datamonger_core::{ParquetOptions, canonical_sha256, decode_parquet_v1};
+    use datamonger_core::{
+        ParquetOptions, Values, canonical_sha256_version, decode_npy_v1, decode_parquet_v1,
+    };
 
     let mut components = Vec::new();
     for part in metadata["parts"].as_array().unwrap() {
@@ -1077,13 +1079,35 @@ fn exported_digest(root: &Path, metadata: &Value) -> String {
                 let mut component = tables.remove(&(file, column.to_owned())).unwrap();
                 component.name = name;
                 component
+            } else if file.ends_with(".npy") {
+                let read = |file, name| {
+                    decode_npy_v1(fs::File::open(root.join(file)).unwrap(), name, &mut || {
+                        Ok(())
+                    })
+                    .unwrap()
+                };
+                let mut component = read(file, name);
+                if let Some(validity) = entry["validity_file"].as_str() {
+                    let validity = read(validity, String::new());
+                    assert_eq!(component.shape, validity.shape);
+                    let Values::Bool(valid) = validity.values else {
+                        panic!("expected boolean validity array")
+                    };
+                    component.valid = valid;
+                }
+                component
             } else {
                 exported_matrix(&root.join(file), name)
             };
             components.push(component);
         }
     }
-    hex::encode(canonical_sha256(&components).unwrap())
+    let canonical_form = metadata["canonical_form"]
+        .as_u64()
+        .unwrap()
+        .try_into()
+        .unwrap();
+    hex::encode(canonical_sha256_version(&components, canonical_form, &mut || Ok(())).unwrap())
 }
 
 #[test]
@@ -1105,6 +1129,10 @@ fn decoded_exports_round_trip_registered_values() {
         ("svmlight-ranking", 0),
         ("sparse-label-join", 0),
         ("sparse-arff", 0),
+        ("npy", 0),
+        ("npy", 1),
+        ("hdf5", 0),
+        ("dense-text-splits", 0),
     ] {
         let dir = TempDir::new().unwrap();
         let case = conformance_case(fixture, position);
@@ -1122,7 +1150,10 @@ fn decoded_exports_round_trip_registered_values() {
         assert_eq!(metadata, json!(reported));
         assert_eq!(metadata["dataset_id"], id);
         assert_eq!(metadata["verification"], "decoded");
-        assert_eq!(metadata["canonical_form"], 1);
+        assert_eq!(
+            metadata["canonical_form"],
+            case["manifest"]["representation"]["expect"]["verification"][0]["canonical_form"]
+        );
         assert_eq!(
             metadata["canonical_digest"],
             case["manifest"]["representation"]["expect"]["verification"][0]["digest"]

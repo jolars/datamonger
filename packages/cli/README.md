@@ -1,8 +1,9 @@
 # Datamonger CLI
 
 The standalone Rust CLI downloads research datasets and exports decoded tables
-and sparse matrices. It checks the registry index and source files by SHA-256,
-then checks the decoded dataset against its registered canonical digest.
+and sparse matrices, as well as dense arrays. It checks the registry index and
+source files by SHA-256, then checks the decoded dataset against its registered
+canonical digest.
 
 Install the CLI from crates.io:
 
@@ -32,10 +33,17 @@ directories. Use `--format csv` for table datasets when you need text files. CSV
 readers infer column types and interpret empty fields according to their own
 settings.
 
+Dense-text, NumPy, and HDF5 datasets use one `.npy` file per component,
+including vectors. The files retain the decoded type and shape in row-major
+order. Use the component names in `dataset.json` to find their files. When a
+component has missing values, `validity_file` points to a boolean `.npy` file of
+the same shape. A value of `true` means the corresponding element is valid. When
+the field is absent, every element is valid.
+
 Each export includes `dataset.json` with the dataset version, registry and
 canonical digests, task roles, and the paths and columns for decoded components.
 Use `fetch-artifacts` to retrieve files for datasets outside the CLI's decoded
-coverage, including arrays, graphs, and R workspaces.
+coverage, including graphs and R workspaces.
 
 `fetch-artifacts` retrieves every registered file by default. Select one with
 `--artifact`. Use `--output-dir` to copy verified bytes under

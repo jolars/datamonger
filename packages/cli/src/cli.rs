@@ -49,7 +49,7 @@ pub(crate) enum Command {
         /// New directory for the data files and dataset.json.
         #[arg(long)]
         output_dir: PathBuf,
-        /// Output format. Auto writes Parquet tables and Matrix Market sparse matrices.
+        /// Output format. Auto uses Parquet, Matrix Market, or NumPy according to the dataset.
         #[arg(long, value_enum, default_value_t = ExportFormat::Auto)]
         format: ExportFormat,
     },
