@@ -815,28 +815,28 @@ annotations.
 ## Dense text splits version 1
 
 Manifest schema 15 supports `dense-text-splits` for headerless integer feature
-matrices with optional separate label files. Set `options.feature_count` to
-the positive feature width. The ordered `options.splits` array contains a
-unique, nonempty `name` and a boolean `labeled` for each split.
+matrices with optional separate label files. Set `options.feature_count` to the
+positive feature width. The ordered `options.splits` array contains a unique,
+nonempty `name` and a boolean `labeled` for each split.
 
-Each split requires an input role named `<split>/features`. When `labeled`
-is true, the split also requires `<split>/response`. Escape the split
-name as for [named splits](#logical-output-and-verification). The input
-keys must match these roles exactly. Use `format: whitespace-integers`
-for both feature and response artifacts.
+Each split requires an input role named `<split>/features`. When `labeled` is
+true, the split also requires `<split>/response`. Escape the split name as for
+[named splits](#logical-output-and-verification). The input keys must match
+these roles exactly. Use `format: whitespace-integers` for both feature and
+response artifacts.
 
 Each physical record has exactly `feature_count` fields for features or one
 field for a response. Runs of ASCII spaces and tabs separate fields and may
 appear at either end of the record. Records use LF or CRLF and may omit the
-final terminator. Blank records are invalid. An empty artifact gives zero
-rows. Fields are signed decimal integers in the int64 range and may use a
-leading plus. Only zero itself may start with a zero digit.
+final terminator. Blank records are invalid. An empty artifact gives zero rows.
+Fields are signed decimal integers in the int64 range and may use a leading
+plus. Only zero itself may start with a zero digit.
 
 Rows and feature columns retain their source order. A response file must have
-the same number of rows as its feature matrix. There is no missing-value
-syntax. In split order, canonical form 1 encodes the int64 dense matrix
-`<split>/features` followed by the int64 vector `<split>/response` when
-present. Tasks refer to those components using split roles.
+the same number of rows as its feature matrix. There is no missing-value syntax.
+In split order, canonical form 1 encodes the int64 dense matrix
+`<split>/features` followed by the int64 vector `<split>/response` when present.
+Tasks refer to those components using split roles.
 
 Clients return the usual named split container, with a native matrix in
 `features` and an optional vector in `response` for each split. An unlabeled
