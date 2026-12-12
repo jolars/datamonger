@@ -35,7 +35,7 @@ function _decode_setup(setup, paths)
     if setup.decoder == "named-splits"
         hasproperty(setup, :ranges) && return _decode_row_splits(setup, paths[1])
         names = String[]
-        data = Dict{String,Union{DataFrame,SparseDataset,MultilabelSparseDataset,RankingSparseDataset}}()
+        data = Dict{String,SplitData}()
         components = LogicalComponent[]
         for (i, child_setup) in enumerate(setup.children)
             child = _decode_setup(child_setup, paths[i:i])
@@ -49,6 +49,8 @@ function _decode_setup(setup, paths)
         return _decode_file_table(setup, paths[1])
     elseif setup.decoder in ("rds", "rdata")
         return _decode_rds(setup, paths[1])
+    elseif setup.decoder == "dense-text-splits"
+        return _decode_dense_text_splits(setup, paths)
     elseif setup.decoder == "sparse-label-join"
         return _decode_sparse_labels(setup, paths)
     elseif setup.decoder in ("graph-tables", "hif", "ahorn")
@@ -105,7 +107,7 @@ function _decode_row_splits(setup, path)
             throw(DecodeError("row range exceeds table for split '$(split["name"])'"))
     end
     names = String[]
-    data = Dict{String,Union{DataFrame,SparseDataset,MultilabelSparseDataset,RankingSparseDataset}}()
+    data = Dict{String,SplitData}()
     components = LogicalComponent[]
     for split in setup.ranges
         name = split["name"]
@@ -119,4 +121,61 @@ function _decode_row_splits(setup, path)
         append!(components, [_rename_component(c, _split_component_name(name, c.name)) for c in selected])
     end
     return Decoded(DatasetSplits(names, data), Tuple(components))
+end
+
+function _dense_text_setup(dataset, representation)
+    fail(message) = throw(UnsupportedDecoderError(message))
+    get(dataset, "schema_version", nothing) === 15 &&
+        get(dataset, "modality", nothing) == "tabular" &&
+        get(representation, "decoder_version", nothing) === 1 ||
+        fail("dense text splits require manifest schema 15 and decoder version 1")
+    _supports_dense_text_splits() ||
+        fail("dense text splits require an updated native artifact")
+    options = get(representation, "options", nothing)
+    options isa AbstractDict && Set(keys(options)) == Set(["feature_count", "splits"]) &&
+        typeof(options["feature_count"]) === Int && 1 <= options["feature_count"] < 2^53 ||
+        fail("invalid dense text splits options")
+    splits = options["splits"]
+    splits isa AbstractVector && !isempty(splits) ||
+        fail("dense text splits require ordered splits")
+    names = Set{String}()
+    roles = String[]
+    for split in splits
+        split isa AbstractDict && Set(keys(split)) == Set(["name", "labeled"]) ||
+            fail("invalid dense text split")
+        name, labeled = split["name"], split["labeled"]
+        name isa String && !isempty(name) && !occursin('\0', name) && !(name in names) && labeled isa Bool ||
+            fail("invalid dense text split")
+        push!(names, name)
+        push!(roles, _split_component_name(name, "features"))
+        labeled && push!(roles, _split_component_name(name, "response"))
+    end
+    artifacts = _representation_artifacts(dataset, representation, roles)
+    all(artifact -> get(artifact, "format", nothing) == "whitespace-integers", artifacts) ||
+        fail("dense text inputs require whitespace-integers artifacts")
+    compressions = [_artifact_coding(artifact, dataset["schema_version"]) for artifact in artifacts]
+    return (; representation, decoder="dense-text-splits", artifacts, compressions, options)
+end
+
+function _decode_dense_text_splits(setup, paths)
+    paths = _archive_artifact_path.(String.(paths), setup.compressions)
+    artifacts = _native_artifact.(paths, setup.compressions)
+    encoded = JSON3.write(setup.options)
+    components = GC.@preserve paths artifacts encoded begin
+        result = ccall(_native_symbol(:dm_decode_dense_text_splits), Ptr{Cvoid},
+            (Ptr{_NativeArtifact}, Csize_t, _NativeBytes),
+            pointer(artifacts), length(artifacts), _NativeBytes(encoded))
+        _with_native_result(_native_components, result)
+    end
+    names = String[]
+    data = Dict{String,SplitData}()
+    index = 1
+    for split in setup.options["splits"]
+        name, labeled = split["name"], split["labeled"]
+        response = labeled ? components[index + 1].values : nothing
+        push!(names, name)
+        data[name] = DenseDataset(_native_array(components[index]), response)
+        index += 1 + labeled
+    end
+    return Decoded(DatasetSplits(names, data), components)
 end

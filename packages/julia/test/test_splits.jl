@@ -437,3 +437,24 @@ end
         end
     end
 end
+
+@testset "dense integer splits public fetch" begin
+    case = read_json("conformance", "dense-text-splits.json")
+    mktempdir() do cache_dir
+        registry = seed_split_case(case, cache_dir, "gzip")
+        fetch() = fetch_data("conformance:dense-text-splits@1";
+                             registry, cache_dir, offline=true, return_info=true)
+        if get(ENV, "DM_REQUIRE_DENSE_TEXT_SPLITS", "") != "true" &&
+           !Datamonger._supports_dense_text_splits()
+            @test_throws UnsupportedDecoderError fetch()
+            return
+        end
+        result = fetch()
+        @test collect(keys(result.data)) == ["train/~", "test"]
+        @test result.data["train/~"].features == [0 7; -2 3]
+        @test result.data["train/~"].response == [1, -1]
+        @test result.data["test"].features == [5 6]
+        @test isnothing(result.data["test"].response)
+        @test result.info.canonical_digest == case["manifest"]["representation"]["expect"]["verification"][1]["digest"]
+    end
+end

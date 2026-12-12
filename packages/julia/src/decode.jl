@@ -291,7 +291,7 @@ function _decode_sparse_labels(setup, paths)
             pointer(artifacts), length(artifacts), length(options["train"]),
             options["feature_count"], options["label_count"])
         components = _with_native_result(_native_components, result)
-        data = Dict{String,Union{DataFrame,SparseDataset,MultilabelSparseDataset,RankingSparseDataset}}()
+        data = Dict{String,SplitData}()
         for (split, start) in (("train", 1), ("test", 4))
             data[split] = MultilabelSparseDataset(
                 _sparse_matrix(components[start]), _sparse_matrix(components[start + 1]),

@@ -65,6 +65,11 @@ function _supports_delimited_v4()
     return Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_decode_delimited_v4) != C_NULL
 end
 
+function _supports_dense_text_splits()
+    _native_symbol(:dm_abi_version)
+    return Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_decode_dense_text_splits) != C_NULL
+end
+
 function _supports_sparse_label_join()
     _native_symbol(:dm_abi_version)
     return Libdl.dlsym_e(_NATIVE_LIBRARY[], :dm_decode_sparse_label_join) != C_NULL

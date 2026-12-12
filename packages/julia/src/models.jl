@@ -138,10 +138,18 @@ struct HypergraphDataset
     incidences::DataFrame
 end
 
-"""Provider-named table or sparse splits in recipe order, accessed with `data["validation"]`."""
-struct DatasetSplits <: AbstractDict{String,Union{DataFrame,SparseDataset,MultilabelSparseDataset,RankingSparseDataset}}
+"""A dense integer feature matrix and optional row-aligned labels."""
+struct DenseDataset
+    features::Matrix{Int64}
+    response::Union{Nothing,Vector{Int64}}
+end
+
+const SplitData = Union{DataFrame,DenseDataset,SparseDataset,MultilabelSparseDataset,RankingSparseDataset}
+
+"""Provider-named splits in recipe order, accessed with `data["validation"]`."""
+struct DatasetSplits <: AbstractDict{String,SplitData}
     names::Vector{String}
-    splits::Dict{String,Union{DataFrame,SparseDataset,MultilabelSparseDataset,RankingSparseDataset}}
+    splits::Dict{String,SplitData}
 end
 
 Base.length(data::DatasetSplits) = length(data.names)
