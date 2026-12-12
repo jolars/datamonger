@@ -123,6 +123,8 @@ datasets:
       versions: ["1"]
     covtype-binary:
       versions: ["1"]
+    cpusmall:
+      versions: ["1"]
     diabetes:
       versions: ["1"]
     dna_scale:

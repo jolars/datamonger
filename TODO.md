@@ -214,7 +214,7 @@ Register these catalog entries under the `libsvm` source. See the
 
 - [ ] `abalone`
 - [x] `bodyfat` (`libsvm:bodyfat@1`).
-- [ ] `cpusmall`
+- [x] `cpusmall` (`libsvm:cpusmall@1`).
 - [ ] `eunite2001`
 - [ ] `housing`
 - [ ] `mg`

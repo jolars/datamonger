@@ -1,0 +1,87 @@
+schema_version: 15
+source: libsvm
+name: cpusmall
+version: '1'
+title: Computer System Activity (cpuSmall)
+description: Unscaled measurements of system activity on a multi-user Sun SPARCstation. The
+  regression target is the percentage of CPU time spent in user mode. The 12 predictors describe
+  memory transfers, system calls, character I/O, the run queue, available memory, and swap
+  space. LIBSVM provides one file with no predefined split.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.cs.toronto.edu/~delve/data/comp-activ/compActivDetail.html
+    - https://ftp.cs.toronto.edu/pub/neuron/delve/data/tarfiles/comp-activ.tar.gz
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html#cpusmall
+    steps:
+    - kind: sample-selection
+      description: Delve assembled equal numbers of observations from two collection periods
+        and placed them in random order.
+    - kind: feature-selection
+      description: The cpuSmall task selects lread, lwrite, scall, sread, swrite, fork, exec,
+        rchar, wchar, runqsz, freemem, and freeswap, in that order.
+    notes: The unscaled LIBSVM file reproduces the Delve cpuSmall prototask values in their
+      original order.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: cpusmall
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression.html#cpusmall
+  authors:
+  - Michael Revow
+  citations:
+  - citation: Delve (1996). comp-activ [Dataset], contributed by Michael Revow. https://www.cs.toronto.edu/~delve/data/comp-activ/desc.html.
+    role: dataset
+  retrieved_at: '2026-12-12'
+license:
+  status: unknown
+  url: https://www.cs.toronto.edu/~delve/copyright.html
+  evidence: Delve's copyright notice covers its software and documentation. The Delve dataset
+    page and the LIBSVM catalog do not state a data license.
+artifacts:
+- name: data
+  format: libsvm
+  compression: none
+  size: 700335
+  sha256: 2b58ea931ae37dfede75e45e15b8f797eee01f229f2c8c66b70f820a55a65eab
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/cpusmall
+representation:
+  decoder: libsvm
+  decoder_version: 2
+  inputs:
+    data: data
+  options:
+    index_base: 1
+    feature_count: 12
+    duplicate_features: error
+    label_type: float64
+    row_order: source
+    target_name: usr
+  expect:
+    components:
+    - name: features
+      kind: sparse_matrix
+      type: float64
+      rows: 8192
+      columns: 12
+    - name: usr
+      kind: vector
+      type: float64
+      length: 8192
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: e2778064663f1e31786990843fac5401e3ed4752cbdf78992c496cad0c6b86c9
+tasks:
+- name: default
+  type: regression
+  features: features
+  target: usr
