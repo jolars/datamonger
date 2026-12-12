@@ -17,25 +17,7 @@
     .parse_json_raw(contents, "cached registry"),
     error = function(error) NULL
   )
-  if (
-    is.null(parsed) ||
-      !.is_object(parsed) ||
-      !(identical(parsed$schema_version, 1L) ||
-        identical(parsed$schema_version, 2L) ||
-        identical(parsed$schema_version, 3L) ||
-        identical(parsed$schema_version, 4L) ||
-        identical(parsed$schema_version, 5L) ||
-        identical(parsed$schema_version, 6L) ||
-        identical(parsed$schema_version, 7L) ||
-        identical(parsed$schema_version, 8L) ||
-        identical(parsed$schema_version, 9L) ||
-        identical(parsed$schema_version, 10L) ||
-        identical(parsed$schema_version, 11L) ||
-        identical(parsed$schema_version, 12L) ||
-        identical(parsed$schema_version, 13L) ||
-        identical(parsed$schema_version, 14L) ||
-        identical(parsed$schema_version, 15L))
-  ) {
+  if (!.is_object(parsed) || !.is_schema_version(parsed[["schema_version"]])) {
     return(list(release = NULL, references = list()))
   }
   references <- list()

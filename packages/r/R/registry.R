@@ -335,30 +335,22 @@ active_registry <- function(project_dir = getwd()) {
   )
 }
 
+.max_index_schema_version <- 15L
+
+.is_schema_version <- function(version, maximum = .max_index_schema_version) {
+  is.integer(version) && length(version) == 1L && !is.na(version) &&
+    version >= 1L && version <= maximum
+}
+
 .parse_registry_index <- function(contents, registry) {
   index <- .parse_json_raw(contents, "verified registry index")
   .require_object(index, "registry index")
 
-  if (
-    !identical(index$schema_version, 1L) &&
-      !identical(index$schema_version, 2L) &&
-      !identical(index$schema_version, 3L) &&
-      !identical(index$schema_version, 4L) &&
-      !identical(index$schema_version, 5L) &&
-      !identical(index$schema_version, 6L) &&
-      !identical(index$schema_version, 7L) &&
-      !identical(index$schema_version, 8L) &&
-      !identical(index$schema_version, 9L) &&
-      !identical(index$schema_version, 10L) &&
-      !identical(index$schema_version, 11L) &&
-      !identical(index$schema_version, 12L) &&
-      !identical(index$schema_version, 13L) &&
-      !identical(index$schema_version, 14L) &&
-      !identical(index$schema_version, 15L)
-  ) {
+  schema <- index[["schema_version"]]
+  if (!.is_schema_version(schema)) {
     .abort_category(
       "unsupported-registry",
-      paste0("unsupported registry schema ", index$schema_version)
+      paste0("unsupported registry schema ", schema)
     )
   }
 
@@ -485,15 +477,11 @@ active_registry <- function(project_dir = getwd()) {
 
   dataset <- matches[[1]]
 
-  if (
-    !is.integer(dataset$schema_version) ||
-      length(dataset$schema_version) != 1L ||
-      !(dataset$schema_version %in% 1:15) ||
-      dataset$schema_version > index$schema_version
-  ) {
+  schema <- dataset[["schema_version"]]
+  if (!.is_schema_version(schema, maximum = index$schema_version)) {
     .abort_category(
       "unsupported-registry",
-      paste0("unsupported dataset schema ", dataset$schema_version)
+      paste0("unsupported dataset schema ", schema)
     )
   }
 

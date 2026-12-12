@@ -89,6 +89,60 @@ test_that("the bundled registry is a verified offline trust root", {
   ))
 })
 
+test_that("registry loading and cache inspection agree on supported index schemas", {
+  parse_index <- dm_internal(".parse_registry_index")
+  references <- dm_internal(".registry_references")
+  maximum <- dm_internal(".max_index_schema_version")
+  release <- "schema-test"
+  index_bytes <- function(schema_field) {
+    charToRaw(paste0(
+      '{"release":"', release, '","datasets":[],"defaults":[]', schema_field, "}"
+    ))
+  }
+
+  for (version in c(1L, maximum)) {
+    contents <- index_bytes(paste0(',"schema_version":', version))
+    expect_identical(parse_index(contents, list(release = release))$schema_version, version)
+    expect_identical(references(contents)$release, release)
+  }
+
+  for (value in c("0", maximum + 1L, "1.0", '"1"', "true", "[1]", "null")) {
+    contents <- index_bytes(paste0(',"schema_version":', value))
+    expect_error(
+      parse_index(contents, list(release = release)),
+      class = "datamonger_unsupported_registry",
+      info = value
+    )
+    expect_null(references(contents)$release)
+  }
+
+  contents <- index_bytes(',"schema_version_other":1')
+  expect_error(
+    parse_index(contents, list(release = release)),
+    class = "datamonger_unsupported_registry"
+  )
+  expect_null(references(contents)$release)
+})
+
+test_that("resolving a dataset requires a schema supported by its index", {
+  cache_dir <- tempfile("datamonger-cache-")
+  index <- read_fixture_json("registry", "index.json")
+  index$schema_version <- 1L
+  for (version in list(2L, "1", TRUE, NULL)) {
+    index$datasets[[1]]$schema_version <- version
+    expect_error(
+      data_info(
+        "conformance:mixed_csv@1",
+        registry = reseal_index(index, cache_dir),
+        cache_dir = cache_dir,
+        offline = TRUE
+      ),
+      "unsupported dataset schema",
+      class = "datamonger_unsupported_registry"
+    )
+  }
+})
+
 test_that("bundled registry verification checks the decompressed bytes", {
   registry <- dm_internal(".bundled_registry")
   altered <- charToRaw("{}")

@@ -1,6 +1,6 @@
 .dense_text_setup <- function(dataset, representation) {
   fail <- function(message) .abort_category("unsupported-decoder", message)
-  if (!identical(dataset$schema_version, 15L) ||
+  if (dataset$schema_version < 15L ||
       !identical(dataset$modality, "tabular") ||
       !identical(representation$decoder_version, 1L)) {
     fail("dense text splits require manifest schema 15 and decoder version 1")
@@ -48,7 +48,9 @@
     representation = representation,
     decoder = "dense-text-splits",
     artifacts = artifacts,
-    compressions = vapply(artifacts, .artifact_coding, character(1), schema = 15L),
+    compressions = vapply(
+      artifacts, .artifact_coding, character(1), schema = dataset$schema_version
+    ),
     encoded = encoded,
     splits = splits
   )
