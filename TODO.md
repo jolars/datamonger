@@ -151,7 +151,7 @@ Register these catalog entries under the `libsvm` source. See the
 - [x] `epsilon` (`libsvm:epsilon@1`).
 - [x] `fourclass` (`libsvm:fourclass@1`).
 - [x] `german.numer` (`libsvm:german-numer@1`).
-- [ ] `gisette`
+- [x] `gisette` (`libsvm:gisette@1`).
 - [ ] `HIGGS`
 - [ ] `Hyperpartisan News Detection`
 - [ ] `ijcnn1`

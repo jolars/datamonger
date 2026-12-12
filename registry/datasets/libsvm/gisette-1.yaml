@@ -1,0 +1,137 @@
+schema_version: 5
+source: libsvm
+name: gisette
+version: '1'
+title: 'Gisette: LIBSVM scaled edition'
+description: Binary classification of handwritten digits 4 and 9 from the NIPS 2003 feature
+  selection challenge. LIBSVM distributes 5,000 scaled features, including 2,500 distractor
+  features. Its test file contains the labeled challenge validation set.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://archive.ics.uci.edu/dataset/170/gisette
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#gisette
+    steps:
+    - kind: feature-encoding
+      description: The challenge authors normalized digit sizes, centered the images, built
+        pixel-based features, added distractors, and randomized row and feature order.
+    - kind: split-selection
+      description: LIBSVM uses the labeled challenge validation set as its test set. The original
+        6,500-row challenge test set has withheld labels.
+    - kind: scaling
+      description: LIBSVM scaled nonconstant training features to the interval [-1, 1]
+        and used the training ranges to scale those features in its test file. Test values
+        can exceed the training range after scaling.
+    notes: A comparison with UCI verified that the 16 features that were constant in
+      training and varied in the test file were scaled using their test ranges.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#named-splits-version-1
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: gisette
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#gisette
+  authors:
+  - Isabelle Guyon
+  - Steve Gunn
+  - Asa Ben-Hur
+  - Gideon Dror
+  citations:
+  - citation: Guyon, I., Gunn, S., Ben-Hur, A., and Dror, G. (2004). Gisette [Dataset]. UCI
+      Machine Learning Repository. https://doi.org/10.24432/C5HP5B.
+    role: dataset
+  - citation: Guyon, I., Gunn, S., Ben-Hur, A., and Dror, G. (2004). Result analysis of the
+      NIPS 2003 feature selection challenge. Advances in Neural Information Processing Systems,
+      17. https://proceedings.neurips.cc/paper_files/paper/2004/hash/5e751896e527c862bf67251a474b3819-Abstract.html.
+    role: paper
+  retrieved_at: '2026-12-12'
+license:
+  status: unknown
+  evidence: UCI states CC BY 4.0 for the original challenge dataset (https://archive.ics.uci.edu/dataset/170/gisette).
+    The LIBSVM catalog documents the scaling and split selection and gives no license terms
+    for its scaled files.
+artifacts:
+- name: train
+  format: libsvm
+  compression: bzip2
+  size: 21902461
+  sha256: 26d95cd35c9c51d1b25f5741dc95c0482278aab85a90f1920aa6152616b23d41
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/gisette_scale.bz2
+- name: test
+  format: libsvm
+  compression: bzip2
+  size: 3697179
+  sha256: fbff4bba2dde57f3abd6e550276d2dac0dbd1b4d8d0e10e3306dfdb4184bfda4
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/gisette_scale.t.bz2
+representation:
+  decoder: named-splits
+  decoder_version: 1
+  inputs:
+    train: train
+    test: test
+  options:
+    splits:
+    - name: train
+      decoder: libsvm
+      decoder_version: 2
+      options:
+        index_base: 1
+        feature_count: 5000
+        duplicate_features: error
+        label_type: int64
+        row_order: source
+        target_name: response
+    - name: test
+      decoder: libsvm
+      decoder_version: 2
+      options:
+        index_base: 1
+        feature_count: 5000
+        duplicate_features: error
+        label_type: int64
+        row_order: source
+        target_name: response
+  expect:
+    components:
+    - name: train/features
+      kind: sparse_matrix
+      type: float64
+      rows: 6000
+      columns: 5000
+    - name: train/response
+      kind: vector
+      type: int64
+      length: 6000
+    - name: test/features
+      kind: sparse_matrix
+      type: float64
+      rows: 1000
+      columns: 5000
+    - name: test/response
+      kind: vector
+      type: int64
+      length: 1000
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 62055c80b9b6eacaf740dd12f81b958569aa5301050e5c31372cf85a8050d3b9
+tasks:
+- name: default
+  type: classification
+  splits:
+    train:
+      features: train/features
+      target: train/response
+    test:
+      features: test/features
+      target: test/response
