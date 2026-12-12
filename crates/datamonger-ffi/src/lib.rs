@@ -558,6 +558,28 @@ pub unsafe extern "C" fn dm_decode_libsvm_multilabel(
     })
 }
 #[no_mangle]
+pub unsafe extern "C" fn dm_decode_dense_text_splits(
+    inputs: *const DmArtifact,
+    input_count: usize,
+    options: DmBytes,
+) -> *mut DmResult {
+    boundary(|| {
+        let options = datamonger_core::DenseTextOptions::from_json(&unsafe {
+            text(options, ErrorKind::UnsupportedDecoder)?
+        })?;
+        let inputs = unsafe { borrow(inputs, input_count, ErrorKind::UnsupportedDecoder)? };
+        let readers = inputs
+            .iter()
+            .map(|&input| unsafe { reader(input) })
+            .collect::<Result<_>>()?;
+        Ok(DmResult::new(datamonger_core::decode_dense_text_splits(
+            readers,
+            &options,
+            &mut || Ok(()),
+        )?))
+    })
+}
+#[no_mangle]
 pub unsafe extern "C" fn dm_decode_sparse_label_join(
     inputs: *const DmArtifact,
     input_count: usize,

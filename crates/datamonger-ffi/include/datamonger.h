@@ -127,6 +127,8 @@ DM_API DmResult *dm_decode_sector_split(DmArtifact train, DmArtifact test, DmLib
 DM_API DmResult *dm_decode_svmlight_ranking(DmArtifact, DmLibsvmOptions, uint64_t index_base);
 DM_API DmResult *dm_decode_libsvm_multilabel(DmArtifact, DmLibsvmMultilabelOptions);
 /* Inputs are label assignments, then training vector shards, then test shards. */
+DM_API DmResult *dm_decode_dense_text_splits(const DmArtifact *inputs, size_t input_count,
+                                             DmBytes options);
 DM_API DmResult *dm_decode_sparse_label_join(const DmArtifact *inputs, size_t input_count,
                                            size_t train_shards, uint64_t feature_count,
                                            uint64_t label_count);
