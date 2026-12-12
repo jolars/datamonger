@@ -1,0 +1,90 @@
+schema_version: 5
+source: libsvm
+name: diabetes
+version: '1'
+title: Pima Indians Diabetes Database
+description: Unscaled LIBSVM data for women of Pima Indian heritage aged 21 and older near
+  Phoenix, Arizona. The eight predictors in order are number of pregnancies, two-hour plasma
+  glucose, diastolic blood pressure, triceps skinfold thickness, two-hour serum insulin, body
+  mass index, diabetes pedigree function, and age. The target is -1 for a positive diabetes
+  outcome and +1 for a negative outcome. LIBSVM supplies one unscaled file with no predefined
+  split.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#diabetes
+    - https://www.openml.org/d/37
+    steps:
+    - kind: label-mapping
+      description: LIBSVM encodes the UCI class 1 (tested positive) as -1 and class 0 (tested
+        negative) as +1.
+    notes: The LIBSVM file matches the row order and feature values of the UCI copy on OpenML
+      after single-precision conversion and formatting to six decimal places. It retains recorded
+      zeros for glucose, blood pressure, skinfold thickness, insulin, and body mass index.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: diabetes
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#diabetes
+  authors:
+  - Vincent Sigillito
+  citations:
+  - citation: Smith, J. W., Everhart, J. E., Dickson, W. C., Knowler, W. C., and Johannes,
+      R. S. (1988). Using the ADAP learning algorithm to forecast the onset of diabetes mellitus.
+      Proceedings of the Symposium on Computer Applications and Medical Care, 261–265. https://pmc.ncbi.nlm.nih.gov/articles/PMC2245318/.
+    role: paper
+  retrieved_at: '2026-12-12'
+license:
+  status: unknown
+  evidence: The LIBSVM catalog identifies UCI as the source and gives no dataset license.
+    The original UCI download returns HTTP 404. OpenML labels its copy Public and identifies
+    the National Institute of Diabetes and Digestive and Kidney Diseases as the original owner
+    and Vincent Sigillito as the donor to UCI. The listing does not specify license terms
+    from the original owner.
+artifacts:
+- name: data
+  format: libsvm
+  compression: none
+  size: 75503
+  sha256: 419ba20be4862fc53a6fe92e55a84a53ae0075df06632c07592a17d619b5cb23
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/diabetes
+representation:
+  decoder: libsvm
+  decoder_version: 2
+  inputs:
+    data: data
+  options:
+    index_base: 1
+    feature_count: 8
+    duplicate_features: error
+    label_type: int64
+    row_order: source
+    target_name: response
+  expect:
+    components:
+    - name: features
+      kind: sparse_matrix
+      type: float64
+      rows: 768
+      columns: 8
+    - name: response
+      kind: vector
+      type: int64
+      length: 768
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 631ea5d4cf22a6c21c16f11bc2f5092f80716bcf4af7e0284ca5c0ad530baf0f
+tasks:
+- name: default
+  type: classification
+  features: features
+  target: response

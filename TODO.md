@@ -146,7 +146,7 @@ Register these catalog entries under the `libsvm` source. See the
 - [x] `cod-rna` (`libsvm:cod-rna@1`).
 - [ ] `criteo`
 - [ ] `criteo_tb`
-- [ ] `diabetes`
+- [x] `diabetes` (`libsvm:diabetes@1`).
 - [x] `duke breast-cancer`
 - [ ] `epsilon`
 - [ ] `fourclass`
