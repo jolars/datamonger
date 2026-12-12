@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.0](https://github.com/jolars/datamonger/compare/datamonger-ffi-v0.8.0...datamonger-ffi-v0.9.0) (2026-12-12)
+
+### Features
+
+- expose dense text splits through the C ABI ([`5614473`](https://github.com/jolars/datamonger/commit/5614473f6584bfebc31c60ec1263bdf310a1c2c2))
+
+### Dependencies
+
+- updated crates/datamonger-core to v0.9.0
+
 ## [0.8.0](https://github.com/jolars/datamonger/compare/datamonger-ffi-v0.7.0...datamonger-ffi-v0.8.0) (2026-12-11)
 
 ### Features

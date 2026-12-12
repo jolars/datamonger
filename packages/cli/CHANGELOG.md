@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/jolars/datamonger/compare/datamonger-v0.15.0...datamonger-v0.16.0) (2026-12-12)
+
+### Features
+
+- accept dense text splits in registry schema 15 ([`ac1f650`](https://github.com/jolars/datamonger/commit/ac1f6507caa56652047cc49232760711d3ec782b))
+- accept registry schema 15 in the CLI ([`ac492c9`](https://github.com/jolars/datamonger/commit/ac492c937e95c538279f6e529237a71d88527d42))
+
 ## [0.15.0](https://github.com/jolars/datamonger/compare/datamonger-v0.14.0...datamonger-v0.15.0) (2026-12-11)
 
 ### Features
