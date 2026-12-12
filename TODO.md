@@ -127,7 +127,7 @@ Register these catalog entries under the `libsvm` source. See the
   - Binary: both `svmguide1` and `svmguide3` splits and the `splice-site`
     training file. Check the physical width of `svmguide3`. A sampled training
     record contains `22:0` and the catalog reports 21 features.
-  - Multiclass: `cifar10`, `imdb-rating`, LEDGAR, `mnist8m`,
+  - Multiclass: `imdb-rating`, LEDGAR, `mnist8m`,
     `news20 (18,846)`, `rcv1.multiclass`, SCOTUS, `Sensorless`,
     `smallNORB`, `SVHN`, and `svmguide2`.
   - Multilabel: `Amazon-3M`, `Wiki-500K`, `Amazon-670K`, `AmazonCat-13K`,
@@ -178,7 +178,7 @@ Register these catalog entries under the `libsvm` source. See the
 #### Multiclass classification
 
 - [ ] `aloi`
-- [ ] `cifar10`
+- [x] `cifar10` (`libsvm:cifar10@1`).
 - [ ] `connect-4`
 - [ ] `imdb-rating`
 - [ ] `iris`

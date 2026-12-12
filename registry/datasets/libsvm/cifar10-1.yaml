@@ -1,0 +1,109 @@
+schema_version: 5
+source: libsvm
+name: cifar10
+version: '1'
+title: CIFAR-10
+description: Image classification data for 10 categories. LIBSVM represents each 32 by 32
+  RGB image as a row of 3,072 pixel features. The predefined splits contain 50,000 training
+  images and 10,000 test images.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#cifar10
+    - https://cave.cs.toronto.edu/kriz/cifar.html
+    steps:
+    - kind: split-selection
+      description: LIBSVM combines the five CIFAR-10 MATLAB training batches into a single
+        training file and keeps the original test batch separate.
+    - kind: feature-encoding
+      description: LIBSVM stores each image as consecutive red, green, and blue channels,
+        with pixels in row order within each channel.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: cifar10
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#cifar10
+  authors:
+  - Alex Krizhevsky
+  - Vinod Nair
+  - Geoffrey Hinton
+  citations:
+  - citation: Krizhevsky, A. (2009). Learning multiple layers of features from tiny images.
+      https://cave.cs.toronto.edu/kriz/learning-features-2009-TR.pdf.
+    role: paper
+  retrieved_at: '2026-12-12'
+license:
+  status: unknown
+  evidence: The CIFAR-10 authors' download page and the LIBSVM catalog describe the dataset
+    without stating license terms for the distributed files.
+artifacts:
+- name: train
+  format: libsvm
+  compression: bzip2
+  size: 398913279
+  sha256: d219329bafdf9f0c125ca609576e0ebf696c50d9dc1dfc8c659b5491e3043d58
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/cifar10.bz2
+- name: test
+  format: libsvm
+  compression: bzip2
+  size: 79761895
+  sha256: 7c804d50f41963d75b16983506b35fd92302229b699e0e7efb315f1cdfd8da42
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/cifar10.t.bz2
+representation:
+  decoder: libsvm-split
+  decoder_version: 2
+  inputs:
+    train: train
+    test: test
+  options:
+    index_base: 1
+    feature_count: 3072
+    duplicate_features: error
+    label_type: int64
+    row_order: source
+    target_name: class_id
+  expect:
+    components:
+    - name: train_features
+      kind: sparse_matrix
+      type: float64
+      rows: 50000
+      columns: 3072
+    - name: train_class_id
+      kind: vector
+      type: int64
+      length: 50000
+    - name: test_features
+      kind: sparse_matrix
+      type: float64
+      rows: 10000
+      columns: 3072
+    - name: test_class_id
+      kind: vector
+      type: int64
+      length: 10000
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 30a759eaadf0d7ddbaa2c0bce60ea7bfa38d5aaef0a84a0ec96bee0f2182d93e
+tasks:
+- name: default
+  type: classification
+  splits:
+    train:
+      features: train_features
+      target: train_class_id
+    test:
+      features: test_features
+      target: test_class_id
