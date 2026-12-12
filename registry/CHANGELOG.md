@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.14.0](https://github.com/jolars/datamonger/compare/registry-v1.13.0...registry-v1.14.0) (2026-12-12)
+
+### Features
+
+- **registry:** add LIBSVM cpusmall dataset ([`077e8b7`](https://github.com/jolars/datamonger/commit/077e8b72678489894b34f9ab66e3c6fb08c30294))
+- **registry:** add LIBSVM Gisette dataset ([`bc69a66`](https://github.com/jolars/datamonger/commit/bc69a6669affe1f84b201fe5f52c0cd56d86eb90))
+- **registry:** add UCI Arcene ([`d39763f`](https://github.com/jolars/datamonger/commit/d39763f595222473eee6178b80707243e2726de9))
+- **registry:** add LIBSVM german-numer dataset ([`1d6fc22`](https://github.com/jolars/datamonger/commit/1d6fc2271a32a9d723483590d4edd5a69c0b2582))
+- **registry:** add LIBSVM fourclass dataset ([`e1c1457`](https://github.com/jolars/datamonger/commit/e1c14574742a88ecacee281c6c781972ba1bd2a8))
+- **registry:** add LIBSVM epsilon dataset ([`e8d0270`](https://github.com/jolars/datamonger/commit/e8d02707c83ae7b2f87c51c97787cbb683b2ccf4))
+- **registry:** add LIBSVM diabetes dataset ([`0c837cf`](https://github.com/jolars/datamonger/commit/0c837cf373b7a07c10529e408a7e5f23896bbd5a))
+- **registry:** add LIBSVM Body Fat dataset ([`bca56eb`](https://github.com/jolars/datamonger/commit/bca56ebc40a5ec7f98112e5028619d82b7bf8c66))
+- **registry:** add LIBSVM COD-RNA dataset ([`a982b12`](https://github.com/jolars/datamonger/commit/a982b12686d36a04904501a21c2276843dfb9569))
+- **registry:** add LIBSVM breast-cancer dataset ([`6795efa`](https://github.com/jolars/datamonger/commit/6795efa5d9cada5f08ace55226c578434bc4919f))
+- **registry:** add LIBSVM Avazu datasets ([`6744e34`](https://github.com/jolars/datamonger/commit/6744e348b08c9911cacece2dc78e644049a4001e))
+- **registry:** add Flora from OpenML ([`96fbcbf`](https://github.com/jolars/datamonger/commit/96fbcbf51667e7785ba1ba18672063eaba9d8696))
+- **registry:** add UCI CT slice localization ([`ba33a9a`](https://github.com/jolars/datamonger/commit/ba33a9a5da6ed0752b21422f41381e2c64cfbbd1))
+- **registry:** add DOCKSTRING docking scores ([`dcf7522`](https://github.com/jolars/datamonger/commit/dcf7522e352764d62c459b4d74e0be0c0b18d874))
+- **registry:** add Merck LOGD and 3A4 benchmarks ([`b0788b8`](https://github.com/jolars/datamonger/commit/b0788b816fc459f8bf02b750d8a7f06b24638293))
+- **registry:** add HSDOS soil spectra ([`931eb3d`](https://github.com/jolars/datamonger/commit/931eb3d84bced399625b5dcea67d4e196b05eb41))
+
+### Bug Fixes
+
+- **registry:** exclude the breast cancer sample ID from predictors ([`41ba581`](https://github.com/jolars/datamonger/commit/41ba581ad4c570c57e61b665fb7aa94ceb5970c3))
+
 ## [1.13.0](https://github.com/jolars/datamonger/compare/registry-v1.12.0...registry-v1.13.0) (2026-12-10)
 
 ### Features
