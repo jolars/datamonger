@@ -429,6 +429,13 @@ fn validate_index_semantics(index: &Value) -> Result<()> {
                     "the AHORN decoder requires an AHORN artifact",
                 ));
             }
+            if representation["decoder"] == "dense-text-splits" && **format != "whitespace-integers"
+            {
+                return Err(Error::new(
+                    "unsupported-registry",
+                    "dense text inputs require whitespace-integers artifacts",
+                ));
+            }
             if representation["decoder"] == "sparse-arff" && **format != "sparse-arff" {
                 return Err(Error::new(
                     "unsupported-registry",
@@ -771,6 +778,25 @@ mod tests {
             .last_mut()
             .unwrap();
         dataset["artifacts"][0]["format"] = json!("libsvm");
+        assert!(validate_index_semantics(&index).is_err());
+    }
+
+    #[test]
+    fn dense_text_splits_require_whitespace_integer_artifacts() {
+        let case: Value = serde_json::from_str(include_str!(
+            "../../../tests/conformance/dense-text-splits.json"
+        ))
+        .unwrap();
+        let mut index = json!({
+            "schema_version": 15,
+            "release": "dense-splits-test",
+            "defaults": [],
+            "datasets": [case["manifest"]],
+        });
+        validate_schema(&index, "index").unwrap();
+        validate_index_semantics(&index).unwrap();
+
+        index["datasets"][0]["artifacts"][0]["format"] = json!("csv");
         assert!(validate_index_semantics(&index).is_err());
     }
 
