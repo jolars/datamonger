@@ -10,6 +10,7 @@ from datamonger import (
     DataInfo,
     DatasetData,
     DatasetSplits,
+    DenseDataset,
     FetchResult,
     MultilabelSparseDataset,
     RankingSparseDataset,
@@ -72,7 +73,11 @@ def check_metadata_return_types(registry: Registry) -> None:
 def check_named_split_structure(data: DatasetSplits) -> None:
     assert_type(
         data["validation"],
-        pd.DataFrame | SparseDataset | MultilabelSparseDataset | RankingSparseDataset,
+        pd.DataFrame
+        | DenseDataset
+        | SparseDataset
+        | MultilabelSparseDataset
+        | RankingSparseDataset,
     )
 
 

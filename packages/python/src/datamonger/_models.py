@@ -152,26 +152,32 @@ class SparseDatasetSplit:
 
 
 @dataclass(frozen=True)
-class DatasetSplits(
-    Mapping[
-        str,
-        pd.DataFrame | SparseDataset | MultilabelSparseDataset | RankingSparseDataset,
-    ]
-):
+class DenseDataset:
+    """A dense integer feature matrix and optional row-aligned labels."""
+
+    features: npt.NDArray[np.int64]
+    response: npt.NDArray[np.int64] | None
+
+
+SplitData: TypeAlias = (
+    pd.DataFrame
+    | DenseDataset
+    | SparseDataset
+    | MultilabelSparseDataset
+    | RankingSparseDataset
+)
+
+
+@dataclass(frozen=True)
+class DatasetSplits(Mapping[str, SplitData]):
     """Provider-named splits in recipe order, accessed as ``data["validation"]``.
 
-    Each value is a table or sparse dataset. A table may contain only features
-    when the provider does not supply labels for that split.
+    A split may contain only features when the provider withholds its labels.
     """
 
-    splits: Mapping[
-        str,
-        pd.DataFrame | SparseDataset | MultilabelSparseDataset | RankingSparseDataset,
-    ]
+    splits: Mapping[str, SplitData]
 
-    def __getitem__(
-        self, name: str
-    ) -> pd.DataFrame | SparseDataset | MultilabelSparseDataset | RankingSparseDataset:
+    def __getitem__(self, name: str) -> SplitData:
         return self.splits[name]
 
     def __iter__(self) -> Iterator[str]:

@@ -63,6 +63,9 @@ def decode_ahorn_v1(
     nodes: tuple[list[tuple[str, str]], bool],
     hyperedges: tuple[list[tuple[str, str]], bool],
 ) -> list[LogicalComponent]: ...
+def decode_dense_text_splits(
+    inputs: list[tuple[Path, str]], options: str
+) -> list[LogicalValueComponent]: ...
 def decode_sparse_label_join(
     inputs: Sequence[tuple[Path, str]],
     train_shards: int,

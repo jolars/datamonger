@@ -32,6 +32,8 @@ from datamonger._decode_libsvm import (
     decode_svmlight_ranking,
 )
 from datamonger._decoder_options import delimited_options
+from datamonger._dense_text import decode_dense_text_splits
+from datamonger._dense_text import input_roles as dense_text_input_roles
 from datamonger._errors import (
     ArtifactIntegrityError,
     ArtifactSelectionError,
@@ -808,6 +810,29 @@ def _prepare_representation(
         )
         validate_rds_options(options, workspace=decoder == "rdata")
         return str(decoder), artifacts, options, (_artifact_compression(artifacts[0]),)
+    if decoder == "dense-text-splits":
+        if (
+            schema_version != 15
+            or dataset.get("modality") != "tabular"
+            or type(decoder_version) is not int
+            or decoder_version != 1
+        ):
+            raise UnsupportedDecoderError(
+                "dense text splits require manifest schema 15 and decoder version 1"
+            )
+        options = require_mapping(
+            representation.get("options"), "dense text options", UnsupportedDecoderError
+        )
+        artifacts = _artifacts_for_representation(
+            dataset, representation, dense_text_input_roles(options)
+        )
+        if any(
+            artifact.get("format") != "whitespace-integers" for artifact in artifacts
+        ):
+            raise UnsupportedDecoderError(
+                "dense text inputs require whitespace-integers artifacts"
+            )
+        return decoder, artifacts, options, tuple(map(_artifact_compression, artifacts))
     if decoder == "sparse-label-join":
         if (
             schema_version not in (9, 10, 11, 12, 13, 14, 15)
@@ -1144,6 +1169,9 @@ def fetch_data(
                         paths[0], options, compressions[0], table_version, ranges
                     )
                 )
+                continue
+            if decoder == "dense-text-splits":
+                children.append(decode_dense_text_splits(paths, options, compressions))
                 continue
             if decoder == "sparse-label-join":
                 children.append(decode_sparse_labels(paths, options, compressions))

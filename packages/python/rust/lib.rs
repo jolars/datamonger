@@ -540,6 +540,23 @@ fn decode_libsvm_multilabel(
 }
 
 #[pyfunction]
+fn decode_dense_text_splits(
+    py: Python<'_>,
+    inputs: Vec<(PathBuf, String)>,
+    options: &str,
+) -> PyResult<Vec<Py<PyAny>>> {
+    let components = run(py, |control| {
+        let options = core::DenseTextOptions::from_json(options)?;
+        let readers = inputs
+            .into_iter()
+            .map(|(path, coding)| reader(path, &coding, control))
+            .collect::<core::Result<_>>()?;
+        core::decode_dense_text_splits(readers, &options, &mut || control.checkpoint())
+    })?;
+    to_python(py, components)
+}
+
+#[pyfunction]
 fn decode_sparse_label_join(
     py: Python<'_>,
     inputs: Vec<(PathBuf, String)>,
@@ -891,6 +908,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(validate_xz_artifact, module)?)?;
     module.add_function(wrap_pyfunction!(decode_svmlight_ranking, module)?)?;
     module.add_function(wrap_pyfunction!(decode_sparse_label_join, module)?)?;
+    module.add_function(wrap_pyfunction!(decode_dense_text_splits, module)?)?;
     module.add_function(wrap_pyfunction!(decode_libsvm_multilabel, module)?)?;
     module.add_function(wrap_pyfunction!(canonical_bytes, module)?)?;
     module.add_function(wrap_pyfunction!(canonical_sha256, module)?)?;
