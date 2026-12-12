@@ -148,7 +148,7 @@ Register these catalog entries under the `libsvm` source. See the
 - [ ] `criteo_tb`
 - [x] `diabetes` (`libsvm:diabetes@1`).
 - [x] `duke breast-cancer`
-- [ ] `epsilon`
+- [x] `epsilon` (`libsvm:epsilon@1`).
 - [ ] `fourclass`
 - [ ] `german.numer`
 - [ ] `gisette`

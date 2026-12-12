@@ -1,0 +1,123 @@
+schema_version: 5
+source: libsvm
+name: epsilon
+version: '1'
+title: Epsilon
+description: Synthetic binary classification benchmark from the 2008 PASCAL Large Scale Learning
+  Challenge. LIBSVM distributes 400,000 training rows and 100,000 test rows, each with 2,000
+  numeric features and a label of -1 or 1.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#epsilon
+    steps:
+    - kind: scaling
+      description: LIBSVM scaled each row of the challenge training data to unit length and
+        split the rows into training (80%) and testing (20%).
+    - kind: scaling
+      description: LIBSVM centered and standardized each feature using training statistics,
+        then scaled each row to unit length again in both splits.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#named-splits-version-1
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: epsilon
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#epsilon
+  citations:
+  - citation: PASCAL Large Scale Learning Challenge (2008). https://k4all.org/project/large-scale-learning-challenge/
+    role: dataset
+  - citation: Yuan, G.-X., Ho, C.-H., and Lin, C.-J. (2012). An improved GLMNET for L1-regularized
+      logistic regression. Journal of Machine Learning Research, 13, 1999–2030.
+      https://www.jmlr.org/papers/v13/yuan12a.html
+    role: paper
+  retrieved_at: '2026-12-12'
+license:
+  status: unknown
+  evidence: The LIBSVM catalog and the PASCAL challenge page identify the dataset but do not
+    state a data license for the normalized files.
+artifacts:
+- name: train
+  format: libsvm
+  compression: bzip2
+  size: 3871424303
+  sha256: aff916d4f97f18d286558ca088d2a9f7e1fcee9376539a5aa6ef5b7ef9dfa978
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/epsilon_normalized.bz2
+- name: test
+  format: libsvm
+  compression: bzip2
+  size: 967869384
+  sha256: cb299295ad11e200696eaa3050f5d8cf700eaa9c65e6aa859bda959f8669458b
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/epsilon_normalized.t.bz2
+representation:
+  decoder: named-splits
+  decoder_version: 1
+  inputs:
+    train: train
+    test: test
+  options:
+    splits:
+    - name: train
+      decoder: libsvm
+      decoder_version: 2
+      options:
+        index_base: 1
+        feature_count: 2000
+        duplicate_features: error
+        label_type: int64
+        row_order: source
+        target_name: response
+    - name: test
+      decoder: libsvm
+      decoder_version: 2
+      options:
+        index_base: 1
+        feature_count: 2000
+        duplicate_features: error
+        label_type: int64
+        row_order: source
+        target_name: response
+  expect:
+    components:
+    - name: train/features
+      kind: sparse_matrix
+      type: float64
+      rows: 400000
+      columns: 2000
+    - name: train/response
+      kind: vector
+      type: int64
+      length: 400000
+    - name: test/features
+      kind: sparse_matrix
+      type: float64
+      rows: 100000
+      columns: 2000
+    - name: test/response
+      kind: vector
+      type: int64
+      length: 100000
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 19717ef053fc0f505ff6211fbe25cdb55df9bb8930ec273c24043734c684a82e
+tasks:
+- name: default
+  type: classification
+  splits:
+    train:
+      features: train/features
+      target: train/response
+    test:
+      features: test/features
+      target: test/response

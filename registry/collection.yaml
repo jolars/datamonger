@@ -133,6 +133,8 @@ datasets:
       versions: ["1"]
     e2006-tfidf:
       versions: ["1"]
+    epsilon:
+      versions: ["1"]
     glass_scale:
       versions: ["1"]
     heart_scale:
