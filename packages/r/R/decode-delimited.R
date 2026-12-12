@@ -1,3 +1,53 @@
+.delimited_setup <- function(dataset, representation) {
+  fail <- function(message) .abort_category("unsupported-decoder", message)
+  version <- representation$decoder_version
+  if (!is.integer(version) || length(version) != 1L || !(version %in% 1:4)) {
+    fail("unsupported decoder or version")
+  }
+
+  minimum_schema <- c(1L, 5L, 10L, 13L)[[version]]
+  if (dataset$schema_version < minimum_schema) {
+    if (version == 2L) {
+      fail("decoder version 2 requires manifest schema 5 or later")
+    }
+    fail(sprintf(
+      "delimited-text version %d requires manifest schema %d", version, minimum_schema
+    ))
+  }
+  if (version == 4L && !dm_supports_delimited_v4()) {
+    fail("delimited-text version 4 requires an updated native decoder")
+  }
+
+  artifacts <- .representation_artifacts(dataset, representation, "data")
+  artifact <- artifacts[[1]]
+  options <- .require_object(representation$options, "representation options")
+  compression <- .artifact_coding(artifact, dataset$schema_version)
+  format <- .require_string(artifact$format, "artifact format")
+  if (version == 4L && !identical(format, "tsv")) {
+    fail("delimited-text version 4 requires a TSV artifact")
+  }
+  delimiters <- switch(format, csv = if (version >= 2L) c(",", ";") else ",", tsv = "\t")
+  if (is.null(delimiters)) {
+    fail("delimited-text requires CSV or TSV")
+  }
+  if (!.is_scalar_character(options$delimiter) || !(options$delimiter %in% delimiters)) {
+    fail("artifact format and delimiter disagree")
+  }
+
+  list(
+    representation = representation,
+    artifacts = artifacts,
+    options = options,
+    compression = compression,
+    decode = function(setup, paths, hash) {
+      .decode_delimited(
+        paths[[1]], setup$options, setup$compression, hash,
+        setup$representation$decoder_version
+      )
+    }
+  )
+}
+
 .validate_delimited_options <- function(options, decoder_version = 1L) {
   if (
     !is.integer(decoder_version) ||

@@ -68,8 +68,14 @@
       }
     }
   }
-  list(representation = representation, decoder = decoder, artifacts = artifacts,
-       options = options, compressions = compressions)
+  list(
+    representation = representation,
+    decoder = decoder,
+    artifacts = artifacts,
+    options = options,
+    compressions = compressions,
+    decode = .decode_graph
+  )
 }
 
 .decode_graph <- function(setup, paths, hash) {

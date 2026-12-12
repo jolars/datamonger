@@ -1,5 +1,6 @@
-.array_setup <- function(dataset, representation, decoder) {
+.array_setup <- function(dataset, representation) {
   fail <- function(message) .abort_category("unsupported-decoder", message)
+  decoder <- representation$decoder
   label <- if (identical(decoder, "npy")) "NumPy" else "HDF5"
   if (dataset$schema_version < 13L ||
       !identical(dataset$modality, "array") ||
@@ -29,7 +30,8 @@
     decoder = decoder,
     artifacts = artifacts,
     encoded = encoded,
-    compressions = compressions
+    compressions = compressions,
+    decode = .decode_arrays
   )
 }
 

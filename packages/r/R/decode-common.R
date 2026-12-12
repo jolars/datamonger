@@ -1,3 +1,36 @@
+.prepare_representation <- function(dataset) {
+  representation <- .require_object(dataset$representation, "dataset representation")
+  decoder <- representation[["decoder"]]
+  prepare <- if (.is_scalar_character(decoder)) {
+    switch(
+      decoder,
+      npy = ,
+      hdf5 = .array_setup,
+      xlsx = ,
+      parquet = ,
+      `geo-table` = ,
+      `sparse-arff` = .file_table_setup,
+      rds = ,
+      rdata = .rds_setup,
+      `graph-tables` = ,
+      hif = ,
+      ahorn = .graph_setup,
+      `dense-text-splits` = .dense_text_setup,
+      `sparse-label-join` = .sparse_label_setup,
+      `named-splits` = .named_splits_setup,
+      `delimited-text` = .delimited_setup,
+      libsvm = ,
+      `libsvm-split` = ,
+      `libsvm-multilabel` = ,
+      `svmlight-ranking` = .libsvm_setup
+    )
+  }
+  if (is.null(prepare)) {
+    .abort_category("unsupported-decoder", "unsupported decoder or version")
+  }
+  prepare(dataset, representation)
+}
+
 .new_int64 <- function(values, valid = !is.na(values)) {
   values[!valid] <- NA_character_
   structure(values, class = c("datamonger_int64", "character"))

@@ -252,6 +252,24 @@ test_that("public failures use the shared semantic taxonomy", {
   )
 })
 
+test_that("fetching data rejects unknown or malformed decoders before retrieval", {
+  cache_dir <- tempfile("datamonger-cache-")
+  index <- read_fixture_json("registry", "index.json")
+  for (decoder in list(NULL, "unknown", 1L, list("delimited-text", "libsvm"))) {
+    index$datasets[[1]]$representation$decoder <- decoder
+    expect_error(
+      fetch_data(
+        "conformance:mixed_csv@1",
+        registry = reseal_index(index, cache_dir),
+        cache_dir = cache_dir,
+        offline = TRUE
+      ),
+      "unsupported decoder or version",
+      class = "datamonger_unsupported_decoder"
+    )
+  }
+})
+
 test_that("verification errata revoke records independent of JSON key order", {
   cache_dir <- tempfile("datamonger-cache-")
   seeded <- seed_conformance_cache(cache_dir)

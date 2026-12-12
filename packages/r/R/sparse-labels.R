@@ -52,7 +52,8 @@
       train_shards = length(options$train)
     ),
     artifacts = artifacts,
-    compressions = compressions
+    compressions = compressions,
+    decode = .decode_sparse_labels
   )
 }
 

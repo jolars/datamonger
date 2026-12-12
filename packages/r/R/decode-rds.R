@@ -22,13 +22,14 @@
     artifacts = artifacts,
     options = options,
     encoded = encoded,
-    compression = .artifact_coding(artifact, dataset$schema_version)
+    compression = .artifact_coding(artifact, dataset$schema_version),
+    decode = .decode_rds
   )
 }
 
-.decode_rds <- function(setup, path, hash) {
+.decode_rds <- function(setup, paths, hash) {
   decoded <- .native_result(dm_decode(
-    setup$decoder, path, setup$compression, list(json = setup$encoded), hash
+    setup$decoder, paths[[1]], setup$compression, list(json = setup$encoded), hash
   ))
   data <- lapply(decoded$components, function(component) {
     if (identical(component$logical_type, "int64")) {

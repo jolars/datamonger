@@ -1,3 +1,90 @@
+.libsvm_setup <- function(dataset, representation) {
+  fail <- function(message) .abort_category("unsupported-decoder", message)
+  decoder <- representation$decoder
+  version <- representation$decoder_version
+  schema <- dataset$schema_version
+  supported_versions <- if (decoder %in% c("libsvm", "libsvm-split")) 1:3 else 1L
+  if (!is.integer(version) || length(version) != 1L || !(version %in% supported_versions)) {
+    fail("unsupported decoder or version")
+  }
+
+  if (version == 2L) {
+    if (schema < 5L) {
+      fail("decoder version 2 requires manifest schema 5 or later")
+    }
+    if (!dm_supports_libsvm_v2()) {
+      fail("LIBSVM v2 requires the updated native core")
+    }
+  }
+  if (version == 3L) {
+    if (schema < 13L) {
+      fail("LIBSVM v3 requires manifest schema 13")
+    }
+    if (!dm_supports_libsvm_v3()) {
+      fail("LIBSVM v3 requires the updated native core")
+    }
+  }
+  if (decoder == "svmlight-ranking") {
+    if (schema < 7L) {
+      fail("SVMLight ranking requires manifest schema 7 and decoder version 1")
+    }
+    if (!dm_supports_svmlight_ranking()) {
+      fail("SVMLight ranking requires an updated native core")
+    }
+  }
+  if (decoder == "libsvm-multilabel") {
+    if (schema < 6L) {
+      fail("multilabel LIBSVM version 1 requires manifest schema 6")
+    }
+    if (!dm_supports_libsvm_multilabel()) {
+      fail("multilabel LIBSVM requires an updated native core")
+    }
+  }
+
+  roles <- if (decoder == "libsvm-split") c("train", "test") else "data"
+  artifacts <- .representation_artifacts(dataset, representation, roles)
+  options <- .require_object(representation$options, "representation options")
+  compressions <- vapply(artifacts, .artifact_coding, character(1), schema = schema)
+  formats <- vapply(
+    artifacts,
+    function(artifact) .require_string(artifact$format, "artifact format"),
+    character(1)
+  )
+  if (!all(formats %in% c("libsvm", "svmlight"))) {
+    fail("LIBSVM decoder requires LIBSVM or SVMLight")
+  }
+
+  decode <- switch(
+    decoder,
+    libsvm = function(setup, paths, hash) {
+      .decode_libsvm(
+        paths[[1]], setup$options, setup$compressions[[1]], hash,
+        setup$representation$decoder_version
+      )
+    },
+    `libsvm-split` = function(setup, paths, hash) {
+      .decode_libsvm_split(
+        paths[[1]], paths[[2]], setup$options,
+        setup$compressions[[1]], setup$compressions[[2]], hash,
+        setup$representation$decoder_version
+      )
+    },
+    `libsvm-multilabel` = function(setup, paths, hash) {
+      .decode_libsvm_multilabel(paths[[1]], setup$options, setup$compressions[[1]], hash)
+    },
+    `svmlight-ranking` = function(setup, paths, hash) {
+      .decode_svmlight_ranking(paths[[1]], setup$options, setup$compressions[[1]], hash)
+    }
+  )
+  list(
+    representation = representation,
+    artifacts = artifacts,
+    options = options,
+    compressions = compressions,
+    decode = decode
+  )
+}
+
 .validate_libsvm_options <- function(options, decoder_version = 1L) {
   fields <- c(
     "index_base",

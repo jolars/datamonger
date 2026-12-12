@@ -215,7 +215,7 @@ test_that("LIBSVM v2 capability is checked before artifact retrieval", {
   ]]$manifest
   dataset$schema_version <- 5L
   dataset$representation$options$splits[[1]]$decoder_version <- 2L
-  validate <- dm_internal(".validate_representation")
+  validate <- dm_internal(".prepare_representation")
   if (dm_internal("dm_supports_libsvm_v2")()) {
     expect_identical(
       validate(dataset)$children[[1]]$representation$decoder_version,
@@ -235,7 +235,7 @@ test_that("LIBSVM v3 follows the shared grammar and requires native support", {
     1
   ]]$manifest
   dataset$representation$options$splits[[1]]$decoder_version <- 3L
-  validate <- dm_internal(".validate_representation")
+  validate <- dm_internal(".prepare_representation")
   dataset$schema_version <- 12L
   expect_error(validate(dataset), "schema 13", class = "datamonger_unsupported_decoder")
   dataset$schema_version <- 13L

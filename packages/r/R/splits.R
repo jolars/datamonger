@@ -5,6 +5,47 @@
   paste0(escape(split), "/", escape(component))
 }
 
+.named_splits_setup <- function(dataset, representation) {
+  if (identical(representation$decoder_version, 2L)) {
+    recipe <- .row_split_recipe(representation, dataset$schema_version)
+    child <- dataset
+    child$representation <- recipe$table
+    table <- .prepare_representation(child)
+    .validate_delimited_options(table$options, recipe$table$decoder_version)
+    return(list(
+      representation = representation,
+      ranges = recipe$ranges,
+      table = table,
+      artifacts = table$artifacts,
+      decode = .decode_row_splits
+    ))
+  }
+
+  if (dataset$schema_version < 4L) {
+    .abort_category("unsupported-decoder", "named-splits requires manifest schema 4")
+  }
+  recipes <- .split_recipes(representation)
+  children <- lapply(recipes, function(recipe) {
+    child <- dataset
+    child$representation <- list(
+      decoder = recipe$decoder,
+      decoder_version = recipe$decoder_version,
+      inputs = list(data = representation$inputs[[recipe$name]]),
+      options = recipe$options
+    )
+    .prepare_representation(child)
+  })
+  names(children) <- vapply(recipes, `[[`, character(1), "name")
+  list(
+    representation = representation,
+    children = children,
+    artifacts = unlist(
+      lapply(children, `[[`, "artifacts"), recursive = FALSE, use.names = FALSE
+    ),
+    decode = .decode_named_splits
+  )
+}
+
 .split_recipes <- function(representation) {
   fail <- function(message) {
     .abort_category("unsupported-decoder", message)
@@ -74,90 +115,25 @@
   splits
 }
 
-.decode_setup <- function(setup, paths, hash) {
-  if (setup$decoder %in% c("npy", "hdf5")) {
-    return(.decode_arrays(setup, paths, hash))
-  }
-  if (identical(setup$decoder, "named-splits")) {
-    if (!is.null(setup$ranges)) {
-      return(.decode_row_splits(setup, paths[[1]], hash))
+.decode_named_splits <- function(setup, paths, hash) {
+  data <- list()
+  components <- list()
+  for (i in seq_along(setup$children)) {
+    child <- setup$children[[i]]
+    decoded <- child$decode(child, paths[i], FALSE)
+    name <- names(setup$children)[[i]]
+    data[[name]] <- decoded$data
+    for (component in decoded$components) {
+      component$name <- .split_component_name(name, component$name)
+      components[[length(components) + 1L]] <- component
     }
-    data <- list()
-    components <- list()
-    for (i in seq_along(setup$children)) {
-      child <- .decode_setup(setup$children[[i]], paths[i], FALSE)
-      name <- setup$options$splits[[i]]$name
-      data[[name]] <- child$data
-      for (component in child$components) {
-        component$name <- .split_component_name(name, component$name)
-        components[[length(components) + 1L]] <- component
-      }
-    }
-    return(list(
-      data = structure(data, class = c("datamonger_dataset_splits", "list")),
-      components = components,
-      canonical_digest = if (hash) .canonical_sha256(components) else NULL
-    ))
   }
-
-  if (identical(setup$decoder, "dense-text-splits")) {
-    return(.decode_dense_text_splits(setup, paths, hash))
-  }
-
-  if (identical(setup$decoder, "sparse-label-join")) {
-    return(.decode_sparse_labels(setup, paths, hash))
-  }
-
-  if (setup$decoder %in% c("graph-tables", "hif", "ahorn")) {
-    return(.decode_graph(setup, paths, hash))
-  }
-
-  switch(
-    setup$decoder,
-    `sparse-arff` = ,
-    `geo-table` = ,
-    parquet = ,
-    xlsx = .decode_file_table(setup, paths[[1]], hash),
-    rdata = ,
-    rds = .decode_rds(setup, paths[[1]], hash),
-    `delimited-text` = .decode_delimited(
-      paths[[1]],
-      setup$options,
-      setup$compressions[[1]],
-      hash = hash,
-      decoder_version = setup$representation$decoder_version
-    ),
-    `svmlight-ranking` = .decode_svmlight_ranking(
-      paths[[1]],
-      setup$options,
-      setup$compressions[[1]],
-      hash
-    ),
-    `libsvm-multilabel` = .decode_libsvm_multilabel(
-      paths[[1]],
-      setup$options,
-      setup$compressions[[1]],
-      hash
-    ),
-    libsvm = .decode_libsvm(
-      paths[[1]],
-      setup$options,
-      setup$compressions[[1]],
-      hash = hash,
-      decoder_version = setup$representation$decoder_version
-    ),
-    `libsvm-split` = .decode_libsvm_split(
-      paths[[1]],
-      paths[[2]],
-      setup$options,
-      setup$compressions[[1]],
-      setup$compressions[[2]],
-      hash = hash,
-      decoder_version = setup$representation$decoder_version
-    )
+  list(
+    data = structure(data, class = c("datamonger_dataset_splits", "list")),
+    components = components,
+    canonical_digest = if (hash) .canonical_sha256(components) else NULL
   )
 }
-
 
 .row_split_recipe <- function(representation, schema_version) {
   fail <- function(message) .abort_category("unsupported-decoder", message)
@@ -205,12 +181,12 @@
   list(table = table, ranges = ranges)
 }
 
-.decode_row_splits <- function(setup, path, hash) {
+.decode_row_splits <- function(setup, paths, hash) {
   table <- setup$table
   columns <- .decode_delimited_components(
-    path,
+    paths[[1]],
     table$options,
-    table$compressions[[1]],
+    table$compression,
     FALSE,
     table$representation$decoder_version
   )$components

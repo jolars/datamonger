@@ -42,13 +42,14 @@
     decoder = decoder,
     artifacts = artifacts,
     compression = compression,
-    encoded = encoded
+    encoded = encoded,
+    decode = .decode_file_table
   )
 }
 
-.decode_file_table <- function(setup, path, hash) {
+.decode_file_table <- function(setup, paths, hash) {
   decoded <- .native_result(dm_decode(
-    setup$decoder, path, setup$compression, list(json = setup$encoded), hash
+    setup$decoder, paths[[1]], setup$compression, list(json = setup$encoded), hash
   ))
   decoded$data <- if (identical(setup$decoder, "sparse-arff")) {
     .sparse_data(decoded$components)

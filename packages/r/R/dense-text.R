@@ -52,7 +52,8 @@
       artifacts, .artifact_coding, character(1), schema = dataset$schema_version
     ),
     encoded = encoded,
-    splits = splits
+    splits = splits,
+    decode = .decode_dense_text_splits
   )
 }
 
