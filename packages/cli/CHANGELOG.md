@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.16.0](https://github.com/jolars/datamonger/compare/datamonger-v0.15.0...datamonger-v0.16.0) (2026-12-12)
+
+### Features
+
+- accept registry schema 15 in the CLI ([`ac492c9`](https://github.com/jolars/datamonger/commit/ac492c937e95c538279f6e529237a71d88527d42))
+
 ## [0.15.0](https://github.com/jolars/datamonger/compare/datamonger-v0.14.0...datamonger-v0.15.0) (2026-12-11)
 
 ### Features
