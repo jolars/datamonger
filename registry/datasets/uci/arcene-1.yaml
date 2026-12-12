@@ -1,0 +1,148 @@
+schema_version: 15
+source: uci
+name: arcene
+version: '1'
+title: Arcene
+description: Mass spectrometry benchmark for distinguishing cancer from normal samples. The
+  10,000 features include 3,000 distractors added for the NIPS 2003 feature selection challenge.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://archive.ics.uci.edu/dataset/167/arcene
+    steps:
+    - kind: other
+      description: Merge three mass spectrometry datasets, add 3,000 distractor features,
+        and randomize feature and sample order.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#dense-text-splits-version-1
+    notes: Read the original feature and label files in row order, preserving all values and
+      splits.
+provenance:
+  provider: UCI Machine Learning Repository
+  upstream_name: Arcene
+  upstream_id: '167'
+  landing_page: https://archive.ics.uci.edu/dataset/167/arcene
+  authors:
+  - Isabelle Guyon
+  - Steve Gunn
+  - Asa Ben-Hur
+  - Gideon Dror
+  citations:
+  - citation: Guyon, I., Gunn, S., Ben-Hur, A., and Dror, G. (2004). Arcene [Dataset]. UCI
+      Machine Learning Repository. https://doi.org/10.24432/C58P55.
+    role: dataset
+  retrieved_at: '2026-12-12'
+license:
+  status: known
+  identifier: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+  evidence: The UCI Arcene landing page explicitly lists CC BY 4.0 for this dataset.
+artifacts:
+- name: train-features
+  format: whitespace-integers
+  compression: none
+  size: 2715582
+  sha256: 0427dc237d8103810e3861e77ba7b16c3d10c8c526ae83bafdc2a660c5c608f0
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://archive.ics.uci.edu/ml/machine-learning-databases/arcene/ARCENE/arcene_train.data
+- name: train-labels
+  format: whitespace-integers
+  compression: none
+  size: 256
+  sha256: 434bb813ff7e69d182eeed347f77bd4981917d6233efedd01b5f6d916c282fbe
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://archive.ics.uci.edu/ml/machine-learning-databases/arcene/ARCENE/arcene_train.labels
+- name: valid-features
+  format: whitespace-integers
+  compression: none
+  size: 2723110
+  sha256: 7f8792b3cfb083c3b722e31b37a0c40604506bdece1d2db621e00d862da1c549
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://archive.ics.uci.edu/ml/machine-learning-databases/arcene/ARCENE/arcene_valid.data
+- name: valid-labels
+  format: whitespace-integers
+  compression: none
+  size: 256
+  sha256: b591228155de082dd39b2e85b12b75a55bd8ca057b7e1c0d7f54683d0a594fc3
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://archive.ics.uci.edu/ml/machine-learning-databases/arcene/arcene_valid.labels
+- name: test-features
+  format: whitespace-integers
+  compression: none
+  size: 18996134
+  sha256: da10ad5d580042f71b3d66087c2bd1ba7d5d47e1f51649f00440d2aa5b14caa3
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://archive.ics.uci.edu/ml/machine-learning-databases/arcene/ARCENE/arcene_test.data
+representation:
+  decoder: dense-text-splits
+  decoder_version: 1
+  inputs:
+    train/features: train-features
+    train/response: train-labels
+    valid/features: valid-features
+    valid/response: valid-labels
+    test/features: test-features
+  options:
+    feature_count: 10000
+    splits:
+    - name: train
+      labeled: true
+    - name: valid
+      labeled: true
+    - name: test
+      labeled: false
+  expect:
+    components:
+    - name: train/features
+      kind: dense_matrix
+      type: int64
+      rows: 100
+      columns: 10000
+    - name: train/response
+      kind: vector
+      type: int64
+      length: 100
+    - name: valid/features
+      kind: dense_matrix
+      type: int64
+      rows: 100
+      columns: 10000
+    - name: valid/response
+      kind: vector
+      type: int64
+      length: 100
+    - name: test/features
+      kind: dense_matrix
+      type: int64
+      rows: 700
+      columns: 10000
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 0dfa7fa029fc4e05e3cd594dde2c5fe7290521f7aa8473927585de01ff64c2af
+tasks:
+- name: cancer-classification
+  type: classification
+  splits:
+    train:
+      features: train/features
+      target: train/response
+    valid:
+      features: valid/features
+      target: valid/response
+    test:
+      features: test/features
