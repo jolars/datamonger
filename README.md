@@ -7,7 +7,7 @@
 Datamonger retrieves public research datasets in Python, R, and Julia. It
 downloads and caches dataset files, returns native data frames and sparse
 matrices, and verifies that each client decodes the same values. A standalone
-CLI provides verified downloads for use with other tools.
+CLI exports verified tables and sparse datasets for use with other tools.
 
 Each dataset has a versioned record describing its source, format, provenance,
 license, and citations. You can pin the registry and dataset version to keep an
@@ -123,7 +123,7 @@ info = data_info("uci:iris")
 print(cite_data("uci:iris"))
 ```
 
-For raw files, use the CLI:
+Use the CLI to browse the registry and fetch a verified Parquet table:
 
 ```sh
 datamonger list --source uci
@@ -132,8 +132,9 @@ datamonger info kohavi1996
 datamonger fetch uci:iris --output-dir ./data
 ```
 
-The CLI verifies file sizes and SHA-256 hashes. It keeps the registered file
-format and compression without decoding the data.
+The CLI writes the decoded table and its verification metadata to a new
+directory. Use `datamonger fetch-artifacts uci:iris` to retrieve the source file
+in its registered format.
 
 ## Reproducibility
 

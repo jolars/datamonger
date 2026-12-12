@@ -90,7 +90,7 @@ The platform archives include man pages and shell completions. See the [CLI
 guide](https://github.com/jolars/datamonger/tree/main/packages/cli#man-pages-and-shell-completions)
 for setup.
 
-List datasets, inspect the Iris record, and download the verified file.
+List datasets, inspect the Iris record, and export the verified dataset.
 
 ```sh
 datamonger list --source uci
@@ -98,9 +98,10 @@ datamonger info uci:iris@1
 datamonger fetch uci:iris@1 --output-dir ./data
 ```
 
-The CLI preserves the registered file format and compression. It refuses to
-overwrite an existing export. See the [command-line reference](cli-reference.md)
-for all commands and options.
+This writes `./data/data.parquet` and `./data/dataset.json`. Choose a new
+directory for each export. Use `datamonger fetch-artifacts uci:iris@1` to
+retrieve the source file in its registered format and compression. See the
+[command-line reference](cli-reference.md) for all commands and options.
 
 ## Dataset versions and reproducibility
 

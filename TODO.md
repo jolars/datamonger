@@ -1,5 +1,24 @@
 # Datamonger TODO
 
+## CLI decoded fetch
+
+Read exported files back in hermetic tests and compare their reconstructed
+logical values against the registered canonical digest for each increment.
+
+- [x] Export ordinary tables, sparse matrices, and their named splits. Move raw
+  retrieval to `fetch-artifacts`.
+- [ ] Export dense matrices and multidimensional arrays from dense-text, NumPy,
+  and HDF5 recipes. Preserve dimensions, axis order, types, and validity.
+- [ ] Export graphs and hypergraphs with directedness, node and edge IDs,
+  attributes, and incidence relationships.
+- [ ] Export RDS and R workspaces with matrices, labels, and annotation tables.
+  Preserve the alignment between each matrix axis and its annotations.
+- [ ] Cover the remaining registered decoder versions and test that each
+  supported dataset shape has a documented export layout.
+- [ ] Measure peak memory and output size on representative large sparse and
+  named-split datasets. Add bounded-memory decode and export while
+  preserving source order and canonical verification.
+
 ## Decoders
 
 - [x] Support comma-separated multilabel targets in LIBSVM files.
