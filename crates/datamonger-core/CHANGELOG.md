@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.9.0](https://github.com/jolars/datamonger/compare/datamonger-core-v0.8.0...datamonger-core-v0.9.0) (2026-12-12)
+
+### Features
+
+- decode dense integer matrices with separate labels ([`160f636`](https://github.com/jolars/datamonger/commit/160f636b0b16c83f2a649da78bf2a276f6a95ae0))
+
 ## [0.8.0](https://github.com/jolars/datamonger/compare/datamonger-core-v0.7.0...datamonger-core-v0.8.0) (2026-12-11)
 
 ### Features
