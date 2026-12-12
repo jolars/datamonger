@@ -194,7 +194,7 @@ Register these catalog entries under the `libsvm` source. See the
 - [ ] `rcv1.multiclass`
 - [ ] `SCOTUS (LexGLUE)`
 - [ ] `satimage`
-- [ ] `sector`
+- [x] `sector` (`libsvm:sector@1`).
 - [ ] `segment`
 - [ ] `Sensorless`
 - [ ] `shuttle`

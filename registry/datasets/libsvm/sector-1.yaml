@@ -1,0 +1,124 @@
+schema_version: 13
+source: libsvm
+name: sector
+version: '1'
+title: Industry Sector
+description: Sparse term counts from company websites classified into 105 industry sectors.
+  The original LIBSVM files contain 6,412 training documents and 3,207 test documents in a
+  shared 55,197-term feature space. The leading integer field in each record is retained as
+  metadata.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#sector
+    - https://people.csail.mit.edu/jrennie/ecoc-svm/
+    - https://dspace.mit.edu/entities/publication/973e0190-5827-4d25-9121-0f85bb8d39ac
+    steps:
+    - kind: feature-encoding
+      description: Represent each document by sparse term counts in a shared vocabulary.
+    - kind: split-selection
+      description: LIBSVM selected train-0.tc and test-0.tc from the Rennie and Rifkin experiment
+        archive for its training and test files.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#original-sector-layout
+provenance:
+  provider: LIBSVM
+  upstream_name: sector
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass.html#sector
+  authors:
+  - Andrew McCallum
+  - Kamal Nigam
+  citations:
+  - citation: McCallum, A., and Nigam, K. (1998). A comparison of event models for naive Bayes
+      text classification. AAAI Workshop on Learning for Text Categorization. https://cdn.aaai.org/Workshops/1998/WS-98-05/WS98-05-007.pdf.
+    role: paper
+    note: The paper credits Market Guide for the hierarchy and Mark Craven for collecting
+      the web data.
+  - citation: Rennie, J. D., and Rifkin, R. (2001). Improving multiclass text classification
+      with the support vector machine. MIT AI Memo AIM-2001-026. https://dspace.mit.edu/entities/publication/973e0190-5827-4d25-9121-0f85bb8d39ac.
+    role: paper
+    note: Describes the experiments that supplied the prepared files.
+  retrieved_at: '2026-12-12'
+license:
+  status: unknown
+  evidence: The LIBSVM catalog and the MIT experiment download page give no dataset license.
+    McCallum and Nigam acknowledge permission to use the Market Guide hierarchy in their study.
+artifacts:
+- name: train
+  format: libsvm
+  compression: bzip2
+  size: 1762353
+  sha256: 49255f113ec6ec51d1e93a3d031673f01a2a2236b85f7e6f224be94f384cc594
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/sector/sector.bz2
+- name: test
+  format: libsvm
+  compression: bzip2
+  size: 896836
+  sha256: 2457ca87ebfca32c911a42957626e5b471c52558b5d2dece9579f36cf56d45bd
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/sector/sector.t.bz2
+representation:
+  decoder: libsvm-split
+  decoder_version: 3
+  inputs:
+    train: train
+    test: test
+  options:
+    layout: sector
+    index_base: 0
+    feature_count: 55197
+    duplicate_features: error
+    label_type: int64
+    row_order: source
+    target_name: sector_id
+  expect:
+    components:
+    - name: train_features
+      kind: sparse_matrix
+      type: float64
+      rows: 6412
+      columns: 55197
+    - name: train_sector_id
+      kind: vector
+      type: int64
+      length: 6412
+    - name: train_metadata
+      kind: vector
+      type: int64
+      length: 6412
+    - name: test_features
+      kind: sparse_matrix
+      type: float64
+      rows: 3207
+      columns: 55197
+    - name: test_sector_id
+      kind: vector
+      type: int64
+      length: 3207
+    - name: test_metadata
+      kind: vector
+      type: int64
+      length: 3207
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: d009cf4444c773aa673d0163f63954afe659a8d43f4badae90463c7c15e2aadb
+tasks:
+- name: default
+  type: classification
+  splits:
+    train:
+      features: train_features
+      target: train_sector_id
+    test:
+      features: test_features
+      target: test_sector_id

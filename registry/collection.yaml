@@ -169,6 +169,8 @@ datasets:
       versions: ["1"]
     scene-classification:
       versions: ["1"]
+    sector:
+      versions: ["1"]
     triazines_scale:
       versions: ["1"]
     w1a:
