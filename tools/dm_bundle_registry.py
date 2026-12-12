@@ -117,8 +117,8 @@ def bundle(
             f'        "{url_suffix}"\n    ),\n)',
         ),
         Path("packages/r/R/registry.R"): (
-            r"\.bundled_registry <- \.new_registry\(.*?\n\)",
-            f'.bundled_registry <- .new_registry(\n  release = "{release}",\n'
+            r"\.bundled_registry <- new_registry\(.*?\n\)",
+            f'.bundled_registry <- new_registry(\n  release = "{release}",\n'
             f'  index_sha256 = "{digest}",\n'
             "  index_url = paste0(\n"
             f'    "{url_prefix}",\n'
