@@ -1,0 +1,138 @@
+{
+  "artifact_paths": {
+    "test-features": "artifacts/dense-test-features.txt",
+    "train-features": "artifacts/dense-train-features.txt",
+    "train-labels": "artifacts/dense-train-labels.txt"
+  },
+  "manifest": {
+    "artifacts": [
+      {
+        "compression": "none",
+        "distribution": "upstream-only",
+        "downloads": [
+          {
+            "kind": "upstream",
+            "url": "https://example.invalid/artifacts/dense-train-features.txt"
+          }
+        ],
+        "format": "whitespace-integers",
+        "name": "train-features",
+        "sha256": "c5c30900d8758e9aeef1cd37a5b8f715fc0986c7ebb06decca47777435832e46",
+        "size": 10
+      },
+      {
+        "compression": "none",
+        "distribution": "upstream-only",
+        "downloads": [
+          {
+            "kind": "upstream",
+            "url": "https://example.invalid/artifacts/dense-train-labels.txt"
+          }
+        ],
+        "format": "whitespace-integers",
+        "name": "train-labels",
+        "sha256": "17017cf010bff03eb70d033bd11b9b529dee54c97fbf8a49d41df6822309095c",
+        "size": 6
+      },
+      {
+        "compression": "none",
+        "distribution": "upstream-only",
+        "downloads": [
+          {
+            "kind": "upstream",
+            "url": "https://example.invalid/artifacts/dense-test-features.txt"
+          }
+        ],
+        "format": "whitespace-integers",
+        "name": "test-features",
+        "sha256": "aeca024a80c14a8452b129cd6899d76a656f7d0459c8b7ff0f70bbb9be79e697",
+        "size": 4
+      }
+    ],
+    "description": "Headerless dense feature matrices with separate labels for one split.",
+    "license": {
+      "identifier": "CC0-1.0",
+      "status": "known"
+    },
+    "modality": "tabular",
+    "name": "dense-text-splits",
+    "provenance": {
+      "landing_page": "https://example.invalid/datamonger/conformance",
+      "provider": "Datamonger",
+      "retrieved_at": "2026-08-29",
+      "upstream_name": "Dense text splits"
+    },
+    "representation": {
+      "decoder": "dense-text-splits",
+      "decoder_version": 1,
+      "expect": {
+        "components": [
+          {
+            "columns": 2,
+            "kind": "dense_matrix",
+            "name": "train~1~0/features",
+            "rows": 2,
+            "type": "int64"
+          },
+          {
+            "kind": "vector",
+            "length": 2,
+            "name": "train~1~0/response",
+            "type": "int64"
+          },
+          {
+            "columns": 2,
+            "kind": "dense_matrix",
+            "name": "test/features",
+            "rows": 1,
+            "type": "int64"
+          }
+        ],
+        "verification": [
+          {
+            "algorithm": "sha256",
+            "canonical_form": 1,
+            "digest": "7b4afa55f49863deba9e3edb2a82590203591b27e5e93ab266d8893c8a03d191"
+          }
+        ]
+      },
+      "inputs": {
+        "test/features": "test-features",
+        "train~1~0/features": "train-features",
+        "train~1~0/response": "train-labels"
+      },
+      "options": {
+        "feature_count": 2,
+        "splits": [
+          {
+            "labeled": true,
+            "name": "train/~"
+          },
+          {
+            "labeled": false,
+            "name": "test"
+          }
+        ]
+      }
+    },
+    "schema_version": 15,
+    "source": "conformance",
+    "tasks": [
+      {
+        "name": "classification",
+        "splits": {
+          "test": {
+            "features": "test/features"
+          },
+          "train/~": {
+            "features": "train~1~0/features",
+            "target": "train~1~0/response"
+          }
+        },
+        "type": "classification"
+      }
+    ],
+    "title": "Dense text splits",
+    "version": "1"
+  }
+}
