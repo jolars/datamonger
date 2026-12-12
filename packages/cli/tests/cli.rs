@@ -300,7 +300,7 @@ fn stage_publishes_shared_objects_and_fetch_prefers_the_store() {
         &selector,
         "--cache-dir",
         "unused-cache",
-        "fetch",
+        "fetch-artifacts",
         "--artifact",
         "edges",
         graph,
@@ -419,7 +419,7 @@ fn bundled_registry_works_offline() {
     let detail = String::from_utf8(info.stdout).unwrap();
     assert!(detail.starts_with("uci:iris@1 - Iris\n"));
     assert!(detail.contains("Distribution: upstream-only"));
-    assert!(detail.contains("Verification on fetch: artifact bytes only"));
+    assert!(detail.contains("Verification on fetch-artifacts: artifact bytes only"));
 
     let bad = command(
         dir.path(),
@@ -469,7 +469,7 @@ fn omitted_source_selects_only_datamonger() {
 
     for (action, reference, expected_id) in [
         ("info", "mixed_csv", "datamonger:mixed_csv@1"),
-        ("fetch", "mixed_csv@1", "datamonger:mixed_csv@1"),
+        ("fetch-artifacts", "mixed_csv@1", "datamonger:mixed_csv@1"),
         ("info", "conformance:mixed_csv", "conformance:mixed_csv@1"),
     ] {
         let output = lookup(action, reference);
@@ -515,7 +515,7 @@ fn fetch_tries_next_location_verifies_and_exports_raw_bytes() {
             "--cache-dir",
             cache.to_str().unwrap(),
             "--json",
-            "fetch",
+            "fetch-artifacts",
             "conformance:mixed_csv",
             "--output-dir",
             export.to_str().unwrap(),
@@ -542,7 +542,7 @@ fn fetch_tries_next_location_verifies_and_exports_raw_bytes() {
             cache.to_str().unwrap(),
             "--offline",
             "--json",
-            "fetch",
+            "fetch-artifacts",
             "conformance:mixed_csv@1",
         ],
     );
@@ -559,7 +559,7 @@ fn fetch_tries_next_location_verifies_and_exports_raw_bytes() {
             "--cache-dir",
             cache.to_str().unwrap(),
             "--offline",
-            "fetch",
+            "fetch-artifacts",
             "conformance:mixed_csv@1",
         ],
     );
@@ -581,7 +581,7 @@ fn fetch_tries_next_location_verifies_and_exports_raw_bytes() {
             cache.to_str().unwrap(),
             "--offline",
             "--json",
-            "fetch",
+            "fetch-artifacts",
             "conformance:mixed_csv@1",
             "--output-dir",
             export.to_str().unwrap(),
@@ -601,7 +601,7 @@ fn fetch_tries_next_location_verifies_and_exports_raw_bytes() {
             cache.to_str().unwrap(),
             "--offline",
             "--json",
-            "fetch",
+            "fetch-artifacts",
             "conformance:mixed_csv@1",
         ],
     );
@@ -669,7 +669,7 @@ fn schema_8_graph_fetch_gets_all_artifacts_unless_one_is_selected() {
             "--cache-dir",
             cache.to_str().unwrap(),
             "--json",
-            "fetch",
+            "fetch-artifacts",
             "conformance:graph@1",
         ],
     );
@@ -714,7 +714,7 @@ fn schema_8_graph_fetch_gets_all_artifacts_unless_one_is_selected() {
             cache.to_str().unwrap(),
             "--offline",
             "--json",
-            "fetch",
+            "fetch-artifacts",
             "conformance:graph@1",
             "--artifact",
             "edges",
@@ -759,7 +759,7 @@ fn zip_artifact_exports_the_verified_archive() {
             "--cache-dir",
             "cache",
             "--json",
-            "fetch",
+            "fetch-artifacts",
             "conformance:three-provider-splits@1",
             "--artifact",
             "artifact-0",
@@ -827,7 +827,7 @@ fn check_compressed_export(fixture: &Value, archive: &[u8]) {
             "--cache-dir",
             "cache",
             "--json",
-            "fetch",
+            "fetch-artifacts",
             &format!("conformance:{}@1", fixture["id"].as_str().unwrap()),
             "--output-dir",
             "output",
@@ -877,7 +877,7 @@ fn schema_13_workspace_fetch_verifies_the_artifact() {
             "--cache-dir",
             dir.path().join("cache").to_str().unwrap(),
             "--json",
-            "fetch",
+            "fetch-artifacts",
             "conformance:workspace-arrays@1",
         ],
     );
@@ -918,7 +918,7 @@ fn parquet_fetch_exports_verified_file_bytes() {
             "--cache-dir",
             dir.path().join("cache").to_str().unwrap(),
             "--json",
-            "fetch",
+            "fetch-artifacts",
             "conformance:parquet-table@1",
             "--output-dir",
             "data",
@@ -935,4 +935,395 @@ fn parquet_fetch_exports_verified_file_bytes() {
     assert!(exported.ends_with(".parquet"));
     assert_eq!(fs::read(dir.path().join(exported)).unwrap(), artifact);
     assert_eq!(report["artifacts"][0]["sha256"], sha256(artifact));
+}
+
+fn conformance_path() -> std::path::PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/conformance")
+}
+
+fn conformance_case(file: &str, position: usize) -> Value {
+    let path = conformance_path().join(format!("{file}.json"));
+    let fixture: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    match fixture.get("cases") {
+        Some(cases) => cases[position].clone(),
+        None => fixture,
+    }
+}
+
+fn seed(dir: &Path, namespace: &str, bytes: &[u8]) {
+    let parent = dir.join("cache").join(namespace).join("sha256");
+    fs::create_dir_all(&parent).unwrap();
+    fs::write(parent.join(sha256(bytes)), bytes).unwrap();
+}
+
+fn fixture_with_manifest(manifest: Value) -> Value {
+    json!({
+        "schema_version": manifest["schema_version"],
+        "release": "test-0001",
+        "defaults": [],
+        "datasets": [manifest],
+    })
+}
+
+fn local_fixture(dir: &TempDir, case: &Value) -> (String, String) {
+    for path in case["artifact_paths"].as_object().unwrap().values() {
+        let bytes = fs::read(conformance_path().join(path.as_str().unwrap())).unwrap();
+        seed(dir.path(), "objects", &bytes);
+    }
+    let manifest = &case["manifest"];
+    let bytes = serde_json::to_vec(&fixture_with_manifest(manifest.clone())).unwrap();
+    let selector = fixture_selector(dir, &bytes, "https://example.invalid");
+    seed(dir.path(), "registries", &bytes);
+    let id = format!(
+        "{}:{}@{}",
+        manifest["source"].as_str().unwrap(),
+        manifest["name"].as_str().unwrap(),
+        manifest["version"].as_str().unwrap(),
+    );
+    (selector, id)
+}
+
+fn offline_command(dir: &TempDir, selector: &str, args: &[&str]) -> Output {
+    let mut command_args = vec![
+        "--offline",
+        "--json",
+        "--selector",
+        selector,
+        "--cache-dir",
+        "cache",
+    ];
+    command_args.extend_from_slice(args);
+    command(dir.path(), &command_args)
+}
+
+fn exported_matrix(path: &Path, name: String) -> datamonger_core::Component {
+    use datamonger_core::{Component, Shape, Values};
+    let text = fs::read_to_string(path).unwrap();
+    let mut lines = text.lines();
+    assert_eq!(
+        lines.next(),
+        Some("%%MatrixMarket matrix coordinate real general")
+    );
+    let dimensions: Vec<usize> = lines
+        .next()
+        .unwrap()
+        .split_whitespace()
+        .map(|number| number.parse().unwrap())
+        .collect();
+    let [rows, columns, entries] = dimensions[..] else {
+        panic!("expected matrix dimensions")
+    };
+    let mut row_offsets = vec![0; rows + 1];
+    let mut column_indices = Vec::new();
+    let mut values = Vec::new();
+    let mut previous_row = 0;
+    for line in lines {
+        let tokens: Vec<_> = line.split_whitespace().collect();
+        let row: usize = tokens[0].parse().unwrap();
+        assert!(row >= previous_row && row > 0);
+        previous_row = row;
+        row_offsets[row] += 1;
+        column_indices.push(tokens[1].parse::<u64>().unwrap() - 1);
+        values.push(tokens[2].parse().unwrap());
+    }
+    assert_eq!(values.len(), entries);
+    for row in 1..=rows {
+        row_offsets[row] += row_offsets[row - 1];
+    }
+    Component {
+        name,
+        shape: Shape::Sparse {
+            rows: rows as u64,
+            columns: columns as u64,
+            row_offsets,
+            column_indices,
+        },
+        values: Values::Float64(values),
+        valid: Vec::new(),
+    }
+}
+
+fn exported_digest(root: &Path, metadata: &Value) -> String {
+    use std::collections::BTreeMap;
+
+    use datamonger_core::{ParquetOptions, canonical_sha256, decode_parquet_v1};
+
+    let mut components = Vec::new();
+    for part in metadata["parts"].as_array().unwrap() {
+        let entries = part["components"].as_array().unwrap();
+        let mut files = BTreeMap::new();
+        for entry in entries {
+            if let Some(column) = entry["column"].as_str() {
+                files
+                    .entry(entry["file"].as_str().unwrap())
+                    .or_insert_with(Vec::new)
+                    .push(json!({"name": column, "type": entry["type"]}));
+            }
+        }
+        let mut tables = BTreeMap::new();
+        for (path, columns) in files {
+            let options =
+                ParquetOptions::from_json_str(&json!({"columns": columns}).to_string()).unwrap();
+            let file = fs::File::open(root.join(path)).unwrap();
+            let decoded = decode_parquet_v1(file, &options, &mut || Ok(())).unwrap();
+            for component in decoded {
+                tables.insert((path, component.name.clone()), component);
+            }
+        }
+        for entry in entries {
+            let file = entry["file"].as_str().unwrap();
+            let name = entry["name"].as_str().unwrap().to_owned();
+            let component = if let Some(column) = entry["column"].as_str() {
+                let mut component = tables.remove(&(file, column.to_owned())).unwrap();
+                component.name = name;
+                component
+            } else {
+                exported_matrix(&root.join(file), name)
+            };
+            components.push(component);
+        }
+    }
+    hex::encode(canonical_sha256(&components).unwrap())
+}
+
+#[test]
+fn decoded_exports_round_trip_registered_values() {
+    for (fixture, position) in [
+        ("xlsx", 0),
+        ("parquet", 0),
+        ("geo-table", 0),
+        ("geo-table", 1),
+        ("literal-tabs", 0),
+        ("named-splits", 0),
+        ("named-splits", 1),
+        ("row-range-splits", 0),
+        ("zip-members", 0),
+        ("tar-members", 0),
+        ("tar-members", 2),
+        ("xz-artifact", 0),
+        ("libsvm-multilabel", 0),
+        ("svmlight-ranking", 0),
+        ("sparse-label-join", 0),
+        ("sparse-arff", 0),
+    ] {
+        let dir = TempDir::new().unwrap();
+        let case = conformance_case(fixture, position);
+        let (selector, id) = local_fixture(&dir, &case);
+        let result = report(offline_command(
+            &dir,
+            &selector,
+            &["fetch", &id, "--output-dir", "out"],
+        ));
+        let root = dir.path().join("out");
+        let metadata: Value =
+            serde_json::from_slice(&fs::read(root.join("dataset.json")).unwrap()).unwrap();
+        let mut reported = result.as_object().unwrap().clone();
+        assert_eq!(reported.remove("destination"), Some(json!("out")));
+        assert_eq!(metadata, json!(reported));
+        assert_eq!(metadata["dataset_id"], id);
+        assert_eq!(metadata["verification"], "decoded");
+        assert_eq!(metadata["canonical_form"], 1);
+        assert_eq!(
+            metadata["canonical_digest"],
+            case["manifest"]["representation"]["expect"]["verification"][0]["digest"]
+        );
+        assert_eq!(
+            exported_digest(&root, &metadata),
+            metadata["canonical_digest"],
+            "{fixture}[{position}]"
+        );
+    }
+}
+
+#[test]
+fn decoded_libsvm_split_preserves_legacy_component_names() {
+    let dir = TempDir::new().unwrap();
+    let index: Value = serde_json::from_slice(include_bytes!(
+        "../../../tests/registry/releases/test-0002/index.json"
+    ))
+    .unwrap();
+    let manifest = index["datasets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|dataset| dataset["name"] == "small_libsvm_split")
+        .unwrap();
+    let (selector, id) = local_fixture(
+        &dir,
+        &json!({
+            "manifest": manifest,
+            "artifact_paths": {
+                "training-data": "artifacts/small.libsvm",
+                "testing-data": "artifacts/small-test.svmlight"
+            }
+        }),
+    );
+    let args = ["fetch", &id, "--output-dir", "out"];
+    assert_eq!(
+        error_category(offline_command(
+            &dir,
+            &selector,
+            &[&args[..], &["--format", "csv"]].concat()
+        )),
+        "output"
+    );
+    assert!(!dir.path().join("out").exists());
+
+    let result = report(offline_command(&dir, &selector, &args));
+    assert_eq!(
+        result["parts"][0]["components"][0]["name"],
+        "train_features"
+    );
+    assert_eq!(
+        result["parts"][0]["components"][0]["file"],
+        "train/features.mtx"
+    );
+    assert_eq!(
+        result["parts"][1]["components"][1]["file"],
+        "test/response.parquet"
+    );
+    assert_eq!(
+        exported_digest(&dir.path().join("out"), &result),
+        result["canonical_digest"]
+    );
+}
+
+#[test]
+fn decoded_table_fetch_from_staged_store_and_csv_projection() {
+    let dir = TempDir::new().unwrap();
+    let index = serde_json::from_slice::<Value>(FIXTURE_INDEX).unwrap();
+    let selector = fixture_selector(&dir, FIXTURE_INDEX, "https://example.invalid");
+    seed(dir.path(), "registries", FIXTURE_INDEX);
+    seed(dir.path(), "objects", ARTIFACT);
+    let id = "conformance:mixed_csv@1";
+    report(offline_command(
+        &dir,
+        &selector,
+        &["stage", "--into", "store", id],
+    ));
+    fs::remove_dir_all(dir.path().join("cache")).unwrap();
+    let args = ["--store-dir", "store", "fetch", id, "--output-dir"];
+    let run = |destination, format| {
+        let mut args = args.to_vec();
+        args.extend([destination, "--format", format]);
+        report(offline_command(&dir, &selector, &args))
+    };
+    let result = run("tables/parquet", "parquet");
+    let digest = &index["datasets"][0]["representation"]["expect"]["verification"][0]["digest"];
+    assert_eq!(
+        exported_digest(&dir.path().join("tables/parquet"), &result),
+        *digest
+    );
+
+    let result = run("tables/csv", "csv");
+    assert_eq!(result["canonical_digest"], *digest);
+    let csv = fs::read_to_string(dir.path().join("tables/csv/data.csv")).unwrap();
+    assert!(csv.contains("1.5,1,alpha,true\n"));
+    assert!(csv.contains("-0,,\"quoted, value\",false\n"));
+    assert!(csv.contains(",3,\"says \"\"hello\"\"\",\n"));
+}
+
+fn error_category(output: Output) -> Value {
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+    let json: Value = serde_json::from_slice(&output.stderr).unwrap();
+    json["error"]["category"].clone()
+}
+
+#[test]
+fn decoded_fetch_checks_shapes_digests_and_revoked_records_before_export() {
+    let dir = TempDir::new().unwrap();
+    let mut index: Value = serde_json::from_slice(FIXTURE_INDEX).unwrap();
+    let dataset = &index["datasets"][0];
+    let identity = json!({"source": dataset["source"], "name": dataset["name"], "version": dataset["version"]});
+    let good = dataset["representation"]["expect"]["verification"][0].clone();
+    let mut bad = good.clone();
+    bad["digest"] = json!("0".repeat(64));
+    let attempt = |index: &Value| {
+        let bytes = serde_json::to_vec(index).unwrap();
+        let selector = fixture_selector(&dir, &bytes, "https://example.invalid");
+        seed(dir.path(), "registries", &bytes);
+        offline_command(
+            &dir,
+            &selector,
+            &["fetch", "conformance:mixed_csv@1", "--output-dir", "out"],
+        )
+    };
+
+    index["datasets"][0]["representation"]["expect"]["verification"] = json!([bad]);
+    seed(dir.path(), "objects", ARTIFACT);
+    assert_eq!(error_category(attempt(&index)), "decoded-integrity");
+    assert!(!dir.path().join("out").exists());
+
+    index["datasets"][0]["representation"]["expect"]["verification"] = json!([good, bad]);
+    index["errata"] = json!([{
+        "schema_version": 1,
+        "id": "test-canonical-digest",
+        "release": "test-0001",
+        "dataset": identity,
+        "target": {"kind": "verification", "canonical_form": 1, "algorithm": "sha256"},
+        "original": bad,
+        "replacement": good,
+        "reason": "Correct the expected digest.",
+        "approval": {"maintainer": "test", "approved_at": "2026-09-01"}
+    }]);
+
+    index["datasets"][0]["representation"]["expect"]["components"][0]["length"] = json!(4);
+    assert_eq!(error_category(attempt(&index)), "decoded-integrity");
+    assert!(!dir.path().join("out").exists());
+    index["datasets"][0]["representation"]["expect"]["components"][0]["length"] = json!(5);
+    assert_eq!(report(attempt(&index))["canonical_digest"], good["digest"]);
+    assert_eq!(error_category(attempt(&index)), "output");
+}
+
+#[test]
+fn decoded_fetch_checks_artifact_integrity_and_rejects_unsupported_exports() {
+    let dir = TempDir::new().unwrap();
+    let (base, task) = server(|base| {
+        let mut index: Value = serde_json::from_slice(&fixture_index(base)).unwrap();
+        index["datasets"][0]["artifacts"][0]["downloads"]
+            .as_array_mut()
+            .unwrap()
+            .truncate(1);
+        vec![
+            ("", serde_json::to_vec(&index).unwrap()),
+            ("", b"invalid".to_vec()),
+        ]
+    });
+    let mut index: Value = serde_json::from_slice(&fixture_index(&base)).unwrap();
+    index["datasets"][0]["artifacts"][0]["downloads"]
+        .as_array_mut()
+        .unwrap()
+        .truncate(1);
+    let selector = fixture_selector(&dir, &serde_json::to_vec(&index).unwrap(), &base);
+    let output = command(
+        dir.path(),
+        &[
+            "--selector",
+            &selector,
+            "--cache-dir",
+            "cache",
+            "--json",
+            "fetch",
+            "conformance:mixed_csv@1",
+            "--output-dir",
+            "out",
+        ],
+    );
+    assert_eq!(error_category(output), "artifact-integrity");
+    task.join().unwrap();
+    assert!(!dir.path().join("out").exists());
+
+    let index = graph_index("https://example.invalid");
+    let selector = fixture_selector(&dir, &index, "https://example.invalid");
+    seed(dir.path(), "registries", &index);
+    assert_eq!(
+        error_category(offline_command(
+            &dir,
+            &selector,
+            &["fetch", "conformance:graph@1", "--output-dir", "out"]
+        )),
+        "unsupported-decoder"
+    );
+    assert!(!dir.path().join("out").exists());
 }

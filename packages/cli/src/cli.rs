@@ -1,16 +1,12 @@
 use std::path::PathBuf;
 
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 
 const CATALOG_URL: &str =
     "https://raw.githubusercontent.com/jolars/datamonger/main/registry/catalog.json";
 
 #[derive(Parser)]
-#[command(
-    name = "datamonger",
-    version,
-    about = "Verified research dataset artifacts"
-)]
+#[command(name = "datamonger", version, about = "Verified research datasets")]
 pub(crate) struct Cli {
     /// Read a registry selector from this file instead of discovering a project selector.
     #[arg(long, global = true)]
@@ -45,12 +41,24 @@ pub(crate) enum Command {
         /// The datamonger: prefix is optional.
         dataset: String,
     },
+    /// Fetch, verify, and write a decoded dataset.
+    Fetch {
+        /// Dataset reference in SOURCE:NAME or SOURCE:NAME@VERSION form.
+        /// The datamonger: prefix is optional.
+        dataset: String,
+        /// New directory for the data files and dataset.json.
+        #[arg(long)]
+        output_dir: PathBuf,
+        /// Output format. Auto writes Parquet tables and Matrix Market sparse matrices.
+        #[arg(long, value_enum, default_value_t = ExportFormat::Auto)]
+        format: ExportFormat,
+    },
     /// Download artifacts and verify their registered sizes and SHA-256 hashes.
     ///
     /// Fetches every artifact unless --artifact selects one. Files are read from
     /// the store or private cache. Use --output-dir to also export them. Registered compression
     /// is preserved; datasets are not decoded or checked for canonical logical values.
-    Fetch {
+    FetchArtifacts {
         /// Dataset reference in SOURCE:NAME or SOURCE:NAME@VERSION form.
         /// The datamonger: prefix is optional.
         dataset: String,
@@ -86,6 +94,13 @@ pub(crate) enum Command {
         #[command(subcommand)]
         action: CacheCommand,
     },
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub(crate) enum ExportFormat {
+    Auto,
+    Parquet,
+    Csv,
 }
 
 #[derive(Subcommand)]

@@ -3,7 +3,7 @@ name = "datamonger"
 version = "0.15.0"
 edition = "2024"
 rust-version = "1.89"
-description = "Standalone Datamonger registry and artifact client"
+description = "Standalone Datamonger dataset client"
 license = "MIT"
 repository = "https://github.com/jolars/datamonger"
 readme = "README.md"
@@ -20,10 +20,13 @@ anstream = "1"
 indicatif = "0.18"
 clap = { version = "4", features = ["derive"] }
 comfy-table = { version = "8", default-features = false, features = ["custom_styling"] }
+csv = "1"
+datamonger-core = { version = "0.8.0", path = "../../crates/datamonger-core" }
 dirs = "7"
 flate2 = "1"
 hex = "0.4"
 jsonschema = { version = "0.66", default-features = false }
+parquet = { version = "55.2", default-features = false, features = ["zstd"] }
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

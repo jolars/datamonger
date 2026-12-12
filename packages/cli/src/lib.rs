@@ -1,6 +1,8 @@
 mod cache;
 mod cli;
+mod decode;
 mod error;
+mod export;
 mod http;
 mod registry;
 mod retrieval;
@@ -267,12 +269,32 @@ fn execute(cli: &Cli, terminal: &Terminal) -> Result<()> {
                     }
                 }
                 terminal.out(format_args!(
-                    "\x1b[36mVerification on fetch:\x1b[0m artifact bytes only"
+                    "\x1b[36mVerification on fetch-artifacts:\x1b[0m artifact bytes only"
                 ));
             }
             Ok(())
         }
         Command::Fetch {
+            dataset,
+            output_dir,
+            format,
+        } => {
+            export::check_destination(output_dir)?;
+            let retrieval = retrieval();
+            let index = retrieval.index(selected_selector(cli)?)?;
+            let report = export::fetch(&index, dataset, output_dir, *format, &retrieval)?;
+            if cli.json {
+                print_json(&report)
+            } else {
+                terminal.out(format_args!(
+                    "{} - decoded data verified and written to {}",
+                    dataset_label(&report.dataset.dataset_id),
+                    output_dir.display(),
+                ));
+                Ok(())
+            }
+        }
+        Command::FetchArtifacts {
             dataset,
             artifact,
             output_dir,
@@ -280,7 +302,7 @@ fn execute(cli: &Cli, terminal: &Terminal) -> Result<()> {
             let selector = selected_selector(cli)?;
             let retrieval = retrieval();
             let index = retrieval.index(selector)?;
-            fetch(
+            fetch_artifacts(
                 cli,
                 &index,
                 dataset,
@@ -338,7 +360,7 @@ struct FetchedArtifact {
     output_path: Option<PathBuf>,
 }
 
-fn fetch(
+fn fetch_artifacts(
     cli: &Cli,
     index: &Index,
     id: &str,

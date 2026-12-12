@@ -1,8 +1,8 @@
 # Datamonger CLI
 
-The standalone Rust CLI retrieves registered artifact bytes without requiring
-Python. It verifies the selected registry index and each artifact's registered
-size and SHA-256. It does not decode data or verify canonical logical values.
+The standalone Rust CLI downloads research datasets and exports decoded tables
+and sparse matrices. It checks the registry index and source files by SHA-256,
+then checks the decoded dataset against its registered canonical digest.
 
 Install the CLI from crates.io:
 
@@ -25,11 +25,23 @@ datamonger info uci:iris
 datamonger registry show
 ```
 
-`fetch` retrieves every artifact in a dataset by default. Select one with
-`--artifact`. Files come from the artifact store or private cache.
-`--output-dir` also exports verified raw bytes under
-`SOURCE/NAME/VERSION/ARTIFACT.FORMAT`. The CLI preserves an artifact's
-registered compression. It refuses to overwrite an existing export.
+`fetch` writes the decoded dataset to a new directory. Tables use Parquet by
+default. Sparse matrices use Matrix Market (`.mtx`) and their response vectors
+and other row-aligned fields use Parquet. Named splits have separate
+directories. Use `--format csv` for table datasets when you need text files. CSV
+readers infer column types and interpret empty fields according to their own
+settings.
+
+Each export includes `dataset.json` with the dataset version, registry and
+canonical digests, task roles, and the paths and columns for decoded components.
+Use `fetch-artifacts` to retrieve files for datasets outside the CLI's decoded
+coverage, including arrays, graphs, and R workspaces.
+
+`fetch-artifacts` retrieves every registered file by default. Select one with
+`--artifact`. Use `--output-dir` to copy verified bytes under
+`SOURCE/NAME/VERSION/ARTIFACT.FORMAT` with their registered compression. Scripts
+using the previous CLI's raw `fetch` can change the command to `fetch-artifacts`
+and keep their flags and JSON report parsing.
 
 On an interactive terminal, progress on stderr shows downloads, cache checks,
 verification, and exports. Human-readable output uses color on terminal streams.
@@ -38,8 +50,8 @@ Set `NO_COLOR` for monochrome progress and output. Redirected stderr,
 
 ```sh
 datamonger fetch libsvm:dna_scale --output-dir ./data
-datamonger fetch libsvm:dna_scale --artifact train --json
-datamonger --offline fetch uci:iris
+datamonger fetch-artifacts libsvm:dna_scale --artifact train --json
+datamonger --offline fetch uci:iris --output-dir ./iris
 datamonger cache list
 datamonger cache clean --dataset uci:iris@1
 ```
@@ -86,8 +98,8 @@ datamonger --offline --store-dir /project/benchmark-data stage \
 Use `--store-dir` or set `DATAMONGER_STORE` to read from a store. The explicit
 flag takes precedence. Store reads work from read-only storage. Missing files
 can come from the private cache or from the registered URLs if networking is
-allowed. In JSON fetch results, `cache_path` gives the path to the verified
-file, including when it lives in the store.
+allowed. In JSON `fetch-artifacts` results, `cache_path` gives the path to the
+verified file, including when it lives in the store.
 
 ### Apptainer
 
