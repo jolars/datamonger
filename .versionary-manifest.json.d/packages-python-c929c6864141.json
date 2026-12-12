@@ -1,11 +1,11 @@
 {
   "manifest-version": 1,
   "path": "packages/python",
-  "baseline-sha": "c660753ffd7dfca2e22abadd26b09721ebb86433",
+  "baseline-sha": "077e8b72678489894b34f9ab66e3c6fb08c30294",
   "release-target": {
     "path": "packages/python",
-    "version": "0.8.0",
-    "tag": "datamonger-python-v0.8.0"
+    "version": "0.9.0",
+    "tag": "datamonger-python-v0.9.0"
   },
   "release-branch": "versionary/release-datamonger-python-c929c6864141"
 }

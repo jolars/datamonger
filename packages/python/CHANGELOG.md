@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0](https://github.com/jolars/datamonger/compare/datamonger-python-v0.8.0...datamonger-python-v0.9.0) (2026-12-12)
+
+### Features
+
+- fetch dense text splits in Python ([`37e9988`](https://github.com/jolars/datamonger/commit/37e9988b93020dc8af8f4490b2d54d75617f26df))
+- accept registry schema 15 in Python ([`1d72a11`](https://github.com/jolars/datamonger/commit/1d72a11972e9caf30f260a2eba8d4f3feb9d82c9))
+- fetch sparse ARFF datasets in Python ([`472fda6`](https://github.com/jolars/datamonger/commit/472fda611154dd99d8210c919c304b63b66ad9ef))
+
 ## [0.8.0](https://github.com/jolars/datamonger/compare/datamonger-python-v0.7.0...datamonger-python-v0.8.0) (2026-12-10)
 
 ### Features
