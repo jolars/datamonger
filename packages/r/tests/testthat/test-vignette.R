@@ -23,7 +23,7 @@ test_that("the introduction renders metadata without downloads", {
   env <- new.env(parent = globalenv())
   testthat::with_mocked_bindings(
     knitr::knit("introduction.Rmd", "article.md", envir = env, quiet = TRUE),
-    .download_url_to_file = function(...) {
+    download_url_to_file = function(...) {
       stop("Vignettes must not use the network")
     },
     .package = "datamonger"

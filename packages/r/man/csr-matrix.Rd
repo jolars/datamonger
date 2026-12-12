@@ -4,32 +4,30 @@
 \alias{datamonger_csr_matrix}
 \alias{dim.datamonger_csr_matrix}
 \alias{print.datamonger_csr_matrix}
-\title{Inspect a Sparse Matrix with Large Dimensions}
+\title{Inspect a Large Sparse Matrix}
 \usage{
 \method{dim}{datamonger_csr_matrix}(x)
 
 \method{print}{datamonger_csr_matrix}(x, ...)
 }
 \arguments{
-\item{x}{A \code{datamonger_csr_matrix} returned as sparse dataset features.}
+\item{x}{a \code{datamonger_csr_matrix} returned as sparse dataset features.}
 
-\item{...}{Additional arguments, ignored by the print method.}
+\item{...}{ignored by the print method.}
 }
 \value{
-\code{dim()} returns a numeric vector containing the row and column counts, in
-that order. \code{print()} returns \code{x} invisibly.
+\code{dim()} returns the number of rows and columns as a numeric vector. \code{print()}
+reports the dimensions and number of stored values and returns \code{x} invisibly.
 }
 \description{
-Datamonger normally returns sparse features as a row-compressed \code{Matrix}.
-When a declared dimension exceeds the \code{Matrix} integer limit, it returns a
-\code{datamonger_csr_matrix} that retains the exact dimensions and CSR arrays.
-These methods report its dimensions and a compact summary without allocating
-a dense matrix.
+Datamonger usually returns sparse features as a row-compressed \code{Matrix}. If a
+dimension exceeds the integer limit of \code{Matrix}, it returns a
+\code{datamonger_csr_matrix}. Use \code{dim()} to get its dimensions or \code{print()} for a
+short summary. Neither operation constructs a dense matrix.
 }
 \details{
-The object contains \code{rows} and \code{columns}, zero-based \code{row_offsets} and
-\code{column_indices}, and float64 \code{values}. The print method reports the
-dimensions and the number of stored values.
+The object contains \code{rows}, \code{columns}, zero-based \code{row_offsets} and
+\code{column_indices}, and double-precision \code{values}.
 }
 \seealso{
 \code{\link[=fetch_data]{fetch_data()}}

@@ -1,9 +1,8 @@
 # Datamonger
 
-Datamonger brings public research datasets into R. It downloads and verifies the
-data, returns data frames or sparse matrices, and keeps track of dataset
-versions, sources, and citations. Downloaded files are cached for reuse,
-including when you work offline.
+Datamonger is an R interface for public research datasets. You can look up a
+dataset, fetch a particular version, and get the references to cite. Datamonger
+checks the files it downloads and keeps a local copy for later use.
 
 ## Installation
 
@@ -21,7 +20,8 @@ or `rustup target add aarch64-pc-windows-gnullvm` for ARM64 R.
 
 ## Getting started
 
-Fetch the Iris dataset from the UCI Machine Learning Repository:
+Here is an example of reading the Iris dataset from the UCI Machine Learning
+Repository into R.
 
 ```r
 library(datamonger)
@@ -30,15 +30,13 @@ flowers <- fetch_data("uci:iris")
 head(flowers)
 ```
 
-The reference `"uci:iris"` combines the source and dataset name. You can also
-write `fetch_data("iris", source = "uci")`. The first call downloads the data;
-later calls verify and reuse the cached files.
+In `"uci:iris"`, `uci` is the source and `iris` is the dataset name. Another
+way to write the same call is `fetch_data("iris", source = "uci")`.
+For datasets curated by Datamonger, the source is optional. For example,
+`fetch_data("kohavi1996")` uses the `datamonger` source.
 
-You can omit the `datamonger:` prefix for curated datasets, as in
-`fetch_data("kohavi1996")`.
-
-Iris is returned as a data frame. Sparse datasets, such as those from LIBSVM,
-return a sparse feature matrix and a response vector:
+Iris is a data frame. For a sparse dataset such as `libsvm:heart_scale`,
+`fetch_data()` returns a sparse feature matrix and a response vector.
 
 ```r
 heart <- fetch_data("libsvm:heart_scale")
@@ -46,12 +44,13 @@ dim(heart$features)
 head(heart$response)
 ```
 
-Datasets with predefined splits keep them separate. Access each split by name,
-such as `data[["train"]]` or `data[["test"]]`.
+If the source provides separate train and test splits, you can get them
+with `data[["train"]]` and `data[["test"]]`.
 
 ## Find datasets
 
-Browse the available datasets and inspect their metadata before downloading:
+Use `list_data()` to see which datasets are available. For example, we can
+use `data_info()` to check the license and source for Iris.
 
 ```r
 list_data()
@@ -62,11 +61,12 @@ info$license
 info$provenance
 ```
 
-The package includes a dataset catalog, so these calls do not need to download
-the data. Metadata includes the source, license, and known preprocessing steps.
-Fetching a dataset does not apply the recorded preprocessing again.
+These calls only read the registry, which is Datamonger's catalog of dataset
+versions. The package comes with a registry, so you can browse it offline.
+When the registry describes preprocessing, the description refers to the
+work already done to prepare the files.
 
-To get citation text for your analysis:
+Use `cite_data()` to get the references recorded for Iris.
 
 ```r
 cat(cite_data("uci:iris"))
@@ -78,8 +78,9 @@ reference.
 
 ## Reproducible analyses
 
-Add a version to a dataset reference to select it explicitly. Request metadata
-alongside the data to record what you used:
+Here we select version 1 of Iris and save the retrieval metadata with the
+registry selector. This gives us both the dataset version and the exact
+registry we used to find it.
 
 ```r
 registry <- active_registry()
@@ -90,9 +91,8 @@ result$info
 saveRDS(list(registry = registry, info = result$info), "iris-provenance.rds")
 ```
 
-The metadata records the dataset version, catalog release, and checksums used to
-verify the data. Save the registry selector with your analysis to reuse the same
-catalog in a later session:
+The retrieval metadata also contains the checksums used to verify the data.
+To use the same registry in another session, read back the saved selector.
 
 ```r
 provenance <- readRDS("iris-provenance.rds")
@@ -101,15 +101,15 @@ flowers <- fetch_data("uci:iris@1", registry = provenance$registry)
 
 ## Caching and offline use
 
-After downloading a dataset, use it without network access:
+Once you have downloaded Iris, you can read the cached copy offline.
 
 ```r
 flowers <- fetch_data("uci:iris@1", offline = TRUE)
 ```
 
-An offline fetch raises an error if a required file is missing from the cache.
-Use `cache_info()` to inspect cached files and `cache_clean()` to remove them.
-To use a separate cache for a project, pass `cache_dir`:
+An offline fetch raises an error if it cannot find a required file locally.
+Use `cache_info()` to see what is in the cache and `cache_clean()` to remove
+files. For a project with its own cache, pass the same `cache_dir` to each call.
 
 ```r
 flowers <- fetch_data("uci:iris@1", cache_dir = "data-cache")
@@ -118,8 +118,9 @@ cache_info(cache_dir = "data-cache")
 
 ## Portable artifact stores
 
-Pin your registry in `.datamonger/selector.json`. On a connected machine, stage
-the dataset versions your experiment uses into a directory you control.
+If you need to run an experiment on another machine, put the registry
+selector in `.datamonger/selector.json` and gather the inputs with
+`stage_data()`. Here we stage two dataset versions on a connected machine.
 
 ```r
 stage_data(
@@ -128,10 +129,12 @@ stage_data(
 )
 ```
 
-`stage_data()` saves the exact registry index and the raw inputs used by
-`fetch_data()`. It reuses existing verified files, including those in the
-private R cache. To stage raw artifacts by name, supply one dataset version and
-use the `artifacts` argument.
+`stage_data()` saves the registry index and the source files used by
+`fetch_data()`. It reuses verified files from the store or R cache when
+available. You can also stage particular source files by giving one dataset
+version and supplying their names in `artifacts`.
+
+On the other machine, point `fetch_data()` at the directory you staged.
 
 ```r
 iris <- fetch_data(
@@ -170,5 +173,5 @@ covers local development.
 
 ## License
 
-Datamonger is licensed under the [MIT license](LICENSE). Datasets retain their
-own licenses and terms; check each dataset's metadata before using it.
+Datamonger is licensed under the [MIT license](LICENSE). You can find the
+license and terms for a dataset in its metadata.

@@ -1,15 +1,17 @@
-.preprocessing_metadata <- function(dataset) {
+preprocessing_metadata <- function(dataset) {
   if (!("preprocessing" %in% names(dataset))) {
     return(NULL)
   }
 
   fail <- function(message) {
-    .abort_category("unsupported-registry", message)
+    abort_category("unsupported-registry", message)
   }
 
   nonempty <- function(value, field) {
-    text <- .require_string(value, field)
+    text <- require_string(value, field)
+
     if (!nzchar(text)) fail(paste0(field, " must not be empty"))
+
     text
   }
 
@@ -17,9 +19,9 @@
     fail("preprocessing requires manifest schema 3 or later")
   }
 
-  metadata <- .require_object(dataset$preprocessing, "preprocessing")
+  metadata <- require_object(dataset$preprocessing, "preprocessing")
 
-  .require_exact_fields(
+  require_exact_fields(
     metadata,
     c("upstream", "datamonger"),
     "preprocessing",
@@ -27,7 +29,7 @@
   )
 
   for (stage in metadata) {
-    .require_object(stage, "preprocessing stage")
+    require_object(stage, "preprocessing stage")
 
     if (
       length(setdiff(names(stage), c("status", "steps", "evidence", "notes")))
@@ -50,7 +52,7 @@
     }
 
     if ("evidence" %in% names(stage)) {
-      evidence <- .require_array(stage$evidence, "preprocessing evidence")
+      evidence <- require_array(stage$evidence, "preprocessing evidence")
 
       if (!length(evidence)) {
         fail("preprocessing evidence must not be empty")
@@ -69,14 +71,14 @@
       next
     }
 
-    steps <- .require_array(stage$steps, "preprocessing steps")
+    steps <- require_array(stage$steps, "preprocessing steps")
 
     if (!length(steps)) {
       fail("documented preprocessing requires steps")
     }
 
     for (step in steps) {
-      .require_object(step, "preprocessing step")
+      require_object(step, "preprocessing step")
 
       if (
         length(setdiff(names(step), c("kind", "description", "parameters")))
@@ -93,7 +95,7 @@
       nonempty(step$description, "preprocessing description")
 
       if ("parameters" %in% names(step)) {
-        parameters <- .require_object(
+        parameters <- require_object(
           step$parameters,
           "preprocessing parameters"
         )

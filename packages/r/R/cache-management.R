@@ -1,67 +1,78 @@
-.cache_files <- function(cache_dir, namespace) {
+cache_files <- function(cache_dir, namespace) {
   directory <- file.path(cache_dir, namespace, "sha256")
+
   if (!dir.exists(directory)) {
     return(character())
   }
+
   paths <- list.files(directory, full.names = TRUE, all.files = FALSE)
   paths <- paths[
     grepl(.sha256_pattern, basename(paths), perl = TRUE) &
       !is.na(file.info(paths)$isdir) &
       !file.info(paths)$isdir
   ]
+
   sort(paths)
 }
 
-.registry_references <- function(contents) {
+registry_references <- function(contents) {
   parsed <- tryCatch(
-    .parse_json_raw(contents, "cached registry"),
+    parse_json_raw(contents, "cached registry"),
     error = function(error) NULL
   )
-  if (!.is_object(parsed) || !.is_schema_version(parsed[["schema_version"]])) {
+
+  if (!is_object(parsed) || !is_schema_version(parsed[["schema_version"]])) {
     return(list(release = NULL, references = list()))
   }
+
   references <- list()
   datasets <- parsed$datasets
+
   if (is.list(datasets) && is.null(names(datasets))) {
     for (dataset in datasets) {
-      if (!.is_object(dataset) || !is.list(dataset$artifacts)) {
+      if (!is_object(dataset) || !is.list(dataset$artifacts)) {
         next
       }
+
       id <- paste0(dataset$source, ":", dataset$name, "@", dataset$version)
+
       for (artifact in dataset$artifacts) {
         digest <- artifact$sha256
-        if (.is_scalar_character(digest) && grepl(.sha256_pattern, digest)) {
+
+        if (is_scalar_character(digest) && grepl(.sha256_pattern, digest)) {
           references[[digest]] <- unique(c(references[[digest]], id))
         }
       }
     }
   }
+
   list(release = parsed$release, references = references)
 }
 
-.merge_references <- function(target, source) {
+merge_references <- function(target, source) {
   for (digest in names(source)) {
     target[[digest]] <- sort(unique(c(target[[digest]], source[[digest]])))
   }
+
   target
 }
 
-.inspect_cache_entry <- function(cache_dir, namespace, path) {
+inspect_cache_entry <- function(cache_dir, namespace, path) {
   digest <- basename(path)
-  lease <- .acquire_lock(
-    .lease_path(cache_dir, namespace, digest),
+  lease <- acquire_lock(
+    lease_path(cache_dir, namespace, digest),
     exclusive = FALSE
   )
 
-  on.exit(.release_lock(lease), add = TRUE)
+  on.exit(release_lock(lease), add = TRUE)
 
   if (!file.exists(path)) {
     return(NULL)
   }
 
   information <- file.info(path)
-  contents <- if (identical(namespace, "registries")) .read_raw(path) else NULL
-  actual <- .sha256_file(path)
+  contents <- if (identical(namespace, "registries")) read_raw(path) else NULL
+  actual <- sha256_file(path)
 
   structure(
     list(
@@ -82,21 +93,24 @@
 #' @rdname cache
 #' @export
 cache_info <- function(cache_dir = NULL) {
-  cache_dir <- .selected_cache_dir(cache_dir)
-  references <- .registry_references(.bundled_registry_bytes())$references
+  cache_dir <- selected_cache_dir(cache_dir)
+  references <- registry_references(bundled_registry_bytes())$references
   entries <- list()
 
   for (namespace in .cache_namespaces) {
-    for (path in .cache_files(cache_dir, namespace)) {
-      entry <- .inspect_cache_entry(cache_dir, namespace, path)
+    for (path in cache_files(cache_dir, namespace)) {
+      entry <- inspect_cache_entry(cache_dir, namespace, path)
+
       if (is.null(entry)) {
         next
       }
+
       if (identical(entry$kind, "registry") && entry$valid) {
-        metadata <- .registry_references(entry$contents)
+        metadata <- registry_references(entry$contents)
         entry$registry_release <- metadata$release
-        references <- .merge_references(references, metadata$references)
+        references <- merge_references(references, metadata$references)
       }
+
       entry$contents <- NULL
       entries[[length(entries) + 1L]] <- entry
     }
@@ -114,6 +128,7 @@ cache_info <- function(cache_dir = NULL) {
       vapply(entries, `[[`, character(1), "kind"),
       vapply(entries, `[[`, character(1), "sha256")
     )
+
     entries <- entries[order]
   }
 
@@ -127,7 +142,7 @@ cache_info <- function(cache_dir = NULL) {
   )
 }
 
-.cache_entry_selected <- function(entry, dataset, cutoff) {
+cache_entry_selected <- function(entry, dataset, cutoff) {
   dataset_match <- is.null(dataset) ||
     (identical(entry$kind, "artifact") && dataset %in% entry$datasets)
   age_match <- is.null(cutoff) || entry$modified_at <= cutoff
@@ -139,7 +154,7 @@ cache_info <- function(cache_dir = NULL) {
 cache_clean <- function(dataset = NULL, older_than = NULL, cache_dir = NULL) {
   if (
     !is.null(dataset) &&
-      (!.is_scalar_character(dataset) ||
+      (!is_scalar_character(dataset) ||
         !grepl(paste0("^", .dataset_id_pattern, "$"), dataset, perl = TRUE))
   ) {
     stop(
@@ -147,8 +162,10 @@ cache_clean <- function(dataset = NULL, older_than = NULL, cache_dir = NULL) {
       call. = FALSE
     )
   }
+
   if (!is.null(older_than)) {
     seconds <- as.numeric(older_than, units = "secs")
+
     if (
       length(seconds) != 1L ||
         is.na(seconds) ||
@@ -167,7 +184,7 @@ cache_clean <- function(dataset = NULL, older_than = NULL, cache_dir = NULL) {
   skipped <- list()
 
   for (entry in info$entries) {
-    if (!.cache_entry_selected(entry, dataset, cutoff)) {
+    if (!cache_entry_selected(entry, dataset, cutoff)) {
       next
     }
 
@@ -177,8 +194,8 @@ cache_clean <- function(dataset = NULL, older_than = NULL, cache_dir = NULL) {
       "objects"
     }
 
-    lease <- .acquire_lock(
-      .lease_path(info$location, namespace, entry$sha256),
+    lease <- acquire_lock(
+      lease_path(info$location, namespace, entry$sha256),
       exclusive = TRUE,
       timeout = 0
     )
@@ -194,19 +211,20 @@ cache_clean <- function(dataset = NULL, older_than = NULL, cache_dir = NULL) {
       current_entry$size <- as.numeric(current$size)
       current_entry$modified_at <- current$mtime
 
-      if (.cache_entry_selected(current_entry, dataset, cutoff)) {
+      if (cache_entry_selected(current_entry, dataset, cutoff)) {
         if (unlink(entry$path) != 0L) {
-          .release_lock(lease)
-          .abort_category(
+          release_lock(lease)
+          abort_category(
             "cache",
             paste0("cannot remove cache object ", entry$path)
           )
         }
+
         removed[[length(removed) + 1L]] <- current_entry
       }
     }
 
-    .release_lock(lease)
+    release_lock(lease)
   }
 
   structure(

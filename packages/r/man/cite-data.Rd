@@ -2,7 +2,7 @@
 % Please edit documentation in R/citations.R
 \name{cite_data}
 \alias{cite_data}
-\title{Get Curated Dataset Citations}
+\title{Get References for a Dataset}
 \usage{
 cite_data(
   name,
@@ -17,51 +17,48 @@ cite_data(
 )
 }
 \arguments{
-\item{name}{A dataset reference in \code{source:name} or \code{source:name@version}
-form. You can drop the \verb{datamonger:} prefix for curated datasets.}
+\item{name}{a dataset reference such as \code{"uci:iris"} or \code{"uci:iris@1"}. For
+Datamonger-curated datasets, you can leave out the \verb{datamonger:} prefix.}
 
-\item{source}{An explicit dataset source. Supply it with a bare dataset name.}
+\item{source}{dataset source, supplied with a bare dataset name.}
 
-\item{version}{Exact dataset version. Omit when embedded in \code{name}. An
-omitted version selects the registry default.}
+\item{version}{dataset version. Supply it here or in \code{name}. If you omit it,
+Datamonger uses the registry's default version of the dataset.}
 
-\item{registry}{A strong selector, or \code{NULL} for the active selector.}
+\item{registry}{registry selector. \code{NULL} uses \code{\link[=active_registry]{active_registry()}}.}
 
-\item{cache_dir}{An explicit cache directory, or \code{NULL} for the platform
-default.}
+\item{cache_dir}{path to the cache. \code{NULL} uses \code{\link[=datamonger_cache_dir]{datamonger_cache_dir()}}.}
 
-\item{offline}{Whether to use only local registry bytes.}
+\item{offline}{if \code{TRUE}, use local files only.}
 
-\item{include_all}{Whether to include every reference regardless of
-recommendation.}
+\item{include_all}{if \code{TRUE}, include every recorded reference.}
 
-\item{format}{Either \code{"text"} or \code{"records"}.}
+\item{format}{\code{"text"} for text you can print with \code{\link[=cat]{cat()}}, or \code{"records"}
+for a list you can work with in R.}
 
-\item{store_dir}{A portable artifact store. Defaults to \code{DATAMONGER_STORE}.}
+\item{store_dir}{path to an artifact store. \code{NULL} uses \code{DATAMONGER_STORE} if
+set.}
 }
 \value{
-A character string with role labels, notes, and upstream instructions, or a
-list of citation records with optional \code{role}, \code{note}, and \code{recommended}
-fields preserved.
+A character string with the selected references and any upstream citation
+instructions, or a list of reference records. With no citation metadata, the
+text output says so and the records output is an empty list.
 }
 \description{
-Retrieve curated citations from the selected registry without downloading
-artifacts or looking up bibliographic identifiers. Multiple references can be
-recommended together. Optional roles describe a dataset, paper, or
-collection; roles do not imply recommendations.
+Use \code{cite_data()} to get the references recorded for a dataset in the
+registry. This only reads the registry, so you can cite a dataset before
+downloading it.
 }
 \details{
-By default, return references explicitly marked as recommended by upstream.
-If no reference carries a recommendation flag, return all references and
-explain the unknown recommendation in text output. If flags exist but none is
-true, return an empty selection. Missing citation metadata produces an
-explicit text message or an empty list. The legacy single citation remains
-supported.
+By default, \code{cite_data()} returns the references the source recommends. If
+the source does not say which references to use, it returns all of them. If
+the source explicitly marks references and recommends none, the selection is
+empty. A reference can describe a dataset, paper, or collection. That label
+does not determine whether the reference is recommended.
 
-All references and upstream instructions are also available as \code{citations}
-and \code{citation_instructions} in \code{data_info()} and fetch metadata from
-\code{fetch_data(return_info = TRUE)}. An absent recommendation flag means
-unknown, whereas \code{FALSE} records that the reference is not recommended.
+You can also find all the references and instructions in the \code{citations} and
+\code{citation_instructions} fields of \code{\link[=data_info]{data_info()}} and in the \code{info} element
+from \code{fetch_data(return_info = TRUE)}.
 }
 \examples{
 cat(cite_data(

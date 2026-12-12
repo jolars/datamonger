@@ -1,21 +1,21 @@
-.selected_registry <- function(registry) {
+selected_registry <- function(registry) {
   registry %||% active_registry()
 }
 
-.selected_cache_dir <- function(cache_dir) {
+selected_cache_dir <- function(cache_dir) {
   datamonger_cache_dir(cache_dir)
 }
 
-.dataset_artifacts <- function(dataset) {
-  artifacts <- .require_array(dataset$artifacts, "dataset artifacts")
-  lapply(artifacts, .require_object, field = "artifact")
+dataset_artifacts <- function(dataset) {
+  artifacts <- require_array(dataset$artifacts, "dataset artifacts")
+  lapply(artifacts, require_object, field = "artifact")
 }
 
-.select_artifact <- function(dataset, artifact = NULL) {
-  artifacts <- .dataset_artifacts(dataset)
+select_artifact <- function(dataset, artifact = NULL) {
+  artifacts <- dataset_artifacts(dataset)
   names <- vapply(
     artifacts,
-    function(value) .require_string(value$name, "artifact name"),
+    function(value) require_string(value$name, "artifact name"),
     character(1)
   )
 
@@ -23,7 +23,8 @@
     if (length(artifacts) == 1L) {
       return(artifacts[[1]])
     }
-    .dm_abort(
+
+    dm_abort(
       "datamonger_artifact_selection",
       paste0(
         "artifact name is required; available artifacts: ",
@@ -35,7 +36,7 @@
   match <- which(names == artifact)
 
   if (length(match) != 1L) {
-    .dm_abort(
+    dm_abort(
       "datamonger_artifact_selection",
       paste0(
         "unknown artifact '",
@@ -45,13 +46,15 @@
       )
     )
   }
+
   artifacts[[match]]
 }
 
-.representation_artifacts <- function(dataset, representation, roles) {
-  inputs <- .require_object(representation$inputs, "representation inputs")
+representation_artifacts <- function(dataset, representation, roles) {
+  inputs <- require_object(representation$inputs, "representation inputs")
+
   if (!identical(sort(names(inputs)), sort(roles))) {
-    .abort_category(
+    abort_category(
       "unsupported-registry",
       paste0(
         "representation inputs must be exactly: ",
@@ -60,18 +63,18 @@
     )
   }
 
-  artifacts <- .dataset_artifacts(dataset)
+  artifacts <- dataset_artifacts(dataset)
   artifact_names <- vapply(artifacts, `[[`, character(1), "name")
 
   lapply(roles, function(role) {
-    name <- .require_string(
+    name <- require_string(
       inputs[[role]],
       paste0("representation input ", role)
     )
     match <- which(artifact_names == name)
 
     if (length(match) != 1L) {
-      .abort_category(
+      abort_category(
         "unsupported-registry",
         paste0("representation input refers to unknown artifact '", name, "'")
       )
@@ -81,31 +84,28 @@
   })
 }
 
-.artifact_locations <- function(artifact) {
-  name <- .require_string(artifact$name, "artifact name")
-  distribution <- .require_string(
-    artifact$distribution,
-    "artifact distribution"
-  )
+artifact_locations <- function(artifact) {
+  name <- require_string(artifact$name, "artifact name")
+  distribution <- require_string(artifact$distribution, "artifact distribution")
 
   if (identical(distribution, "metadata-only")) {
-    .abort_category(
+    abort_category(
       "artifact-unavailable",
       paste0("artifact '", name, "' is metadata-only")
     )
   }
 
   if (!(distribution %in% c("mirror", "upstream-only"))) {
-    .abort_category(
+    abort_category(
       "unsupported-registry",
       paste0("artifact '", name, "' has unsupported distribution")
     )
   }
 
-  downloads <- .require_array(artifact$downloads, "artifact downloads")
+  downloads <- require_array(artifact$downloads, "artifact downloads")
 
   if (!length(downloads)) {
-    .abort_category(
+    abort_category(
       "unsupported-registry",
       "artifact has no retrieval locations"
     )
@@ -114,20 +114,20 @@
   vapply(
     downloads,
     function(download) {
-      .require_object(download, "artifact download")
-      kind <- .require_string(download$kind, "artifact download kind")
+      require_object(download, "artifact download")
+      kind <- require_string(download$kind, "artifact download kind")
 
       if (!(kind %in% c("mirror", "upstream"))) {
-        .abort_category(
+        abort_category(
           "unsupported-registry",
           "unsupported artifact download kind"
         )
       }
 
-      url <- .require_string(download$url, "artifact download URL")
+      url <- require_string(download$url, "artifact download URL")
 
-      if (!.is_http_url(url)) {
-        .abort_category(
+      if (!is_http_url(url)) {
+        abort_category(
           "unsupported-registry",
           "artifact download URL is invalid"
         )
@@ -139,33 +139,40 @@
   )
 }
 
-.artifact_request <- function(artifact) {
-  urls <- .artifact_locations(artifact)
-  digest <- .require_string(artifact$sha256, "artifact SHA-256")
+artifact_request <- function(artifact) {
+  urls <- artifact_locations(artifact)
+  digest <- require_string(artifact$sha256, "artifact SHA-256")
 
   if (!grepl(.sha256_pattern, digest, perl = TRUE)) {
-    .abort_category("unsupported-registry", "artifact SHA-256 is invalid")
+    abort_category("unsupported-registry", "artifact SHA-256 is invalid")
   }
 
   list(
     digest = digest,
-    size = .require_integer(artifact$size, "artifact size"),
+    size = require_integer(artifact$size, "artifact size"),
     urls = urls
   )
 }
 
-.retrieve_artifact <- function(artifact, cache_dir, offline, store_root = NULL) {
-  .retrieve_artifact_object(.artifact_request(artifact), cache_dir, offline, store_root)
+retrieve_artifact <- function(artifact, cache_dir, offline, store_root = NULL) {
+  retrieve_artifact_object(
+    artifact_request(artifact),
+    cache_dir,
+    offline,
+    store_root
+  )
 }
 
-.retrieve_artifact_object <- function(request, cache_dir, offline, store_root) {
-  stored <- .store_artifact(store_root, request$digest, request$size)
+retrieve_artifact_object <- function(request, cache_dir, offline, store_root) {
+  stored <- store_artifact(store_root, request$digest, request$size)
+
   if (!is.null(stored$value)) {
     return(list(path = stored$value, lease = NULL))
   }
-  .store_fallback(
+
+  store_fallback(
     stored$reason,
-    .retrieve_cached_object(
+    retrieve_cached_object(
       cache_dir = cache_dir,
       namespace = "objects",
       digest = request$digest,
@@ -191,34 +198,34 @@ fetch_artifact <- function(
   offline = FALSE,
   store_dir = NULL
 ) {
-  reference <- .parse_dataset_reference(name, source, version)
+  reference <- parse_dataset_reference(name, source, version)
   source <- reference$source
   name <- reference$name
   version <- reference$version
-  registry <- .selected_registry(registry)
-  store_root <- .selected_store(store_dir)
-  index <- .load_registry(registry, cache_dir, offline, store_root)
-  dataset <- .resolve_dataset(index, source, name, version)
-  leased <- .retrieve_artifact(
-    .select_artifact(dataset, artifact),
+  registry <- selected_registry(registry)
+  store_root <- selected_store(store_dir)
+  index <- load_registry(registry, cache_dir, offline, store_root)
+  dataset <- resolve_dataset(index, source, name, version)
+  leased <- retrieve_artifact(
+    select_artifact(dataset, artifact),
     cache_dir,
     offline,
     store_root
   )
 
-  .release_lock(leased$lease)
+  release_lock(leased$lease)
 
   leased$path
 }
 
-.data_info <- function(dataset, registry) {
-  representation <- .require_object(
+new_data_info <- function(dataset, registry) {
+  representation <- require_object(
     dataset$representation,
     "dataset representation"
   )
 
-  expect <- .require_object(representation$expect, "representation expectation")
-  citation_metadata <- .citation_metadata(dataset)
+  expect <- require_object(representation$expect, "representation expectation")
+  citation_info <- citation_metadata(dataset)
 
   structure(
     list(
@@ -229,31 +236,31 @@ fetch_artifact <- function(
         "@",
         dataset$version
       ),
-      source = .require_string(dataset$source, "dataset source"),
-      name = .require_string(dataset$name, "dataset name"),
-      version = .require_string(dataset$version, "dataset version"),
+      source = require_string(dataset$source, "dataset source"),
+      name = require_string(dataset$name, "dataset name"),
+      version = require_string(dataset$version, "dataset version"),
       registry_release = registry$release,
       registry_index_sha256 = registry$index_sha256,
-      title = .require_string(dataset$title, "dataset title"),
-      description = .require_string(dataset$description, "dataset description"),
-      modality = .require_string(dataset$modality, "dataset modality"),
-      provenance = .require_object(dataset$provenance, "dataset provenance"),
-      license = .require_object(dataset$license, "dataset license"),
-      artifacts = .dataset_artifacts(dataset),
+      title = require_string(dataset$title, "dataset title"),
+      description = require_string(dataset$description, "dataset description"),
+      modality = require_string(dataset$modality, "dataset modality"),
+      provenance = require_object(dataset$provenance, "dataset provenance"),
+      license = require_object(dataset$license, "dataset license"),
+      artifacts = dataset_artifacts(dataset),
       representation = representation,
-      expected_components = .require_array(
+      expected_components = require_array(
         expect$components,
         "expected components"
       ),
-      verification_records = .require_array(
+      verification_records = require_array(
         expect$verification,
         "verification records"
       ),
       related = dataset$related %||% list(),
       tasks = dataset$tasks %||% list(),
-      citations = citation_metadata$citations,
-      citation_instructions = citation_metadata$citation_instructions,
-      preprocessing = .preprocessing_metadata(dataset)
+      citations = citation_info$citations,
+      citation_instructions = citation_info$citation_instructions,
+      preprocessing = preprocessing_metadata(dataset)
     ),
     class = "datamonger_data_info"
   )
@@ -270,15 +277,15 @@ data_info <- function(
   offline = FALSE,
   store_dir = NULL
 ) {
-  reference <- .parse_dataset_reference(name, source, version)
+  reference <- parse_dataset_reference(name, source, version)
   source <- reference$source
   name <- reference$name
   version <- reference$version
-  registry <- .selected_registry(registry)
-  store_root <- .selected_store(store_dir)
-  index <- .load_registry(registry, cache_dir, offline, store_root)
+  registry <- selected_registry(registry)
+  store_root <- selected_store(store_dir)
+  index <- load_registry(registry, cache_dir, offline, store_root)
 
-  .data_info(.resolve_dataset(index, source, name, version), registry)
+  new_data_info(resolve_dataset(index, source, name, version), registry)
 }
 
 #' @rdname data
@@ -289,19 +296,19 @@ list_data <- function(
   offline = FALSE,
   store_dir = NULL
 ) {
-  registry <- .selected_registry(registry)
-  store_root <- .selected_store(store_dir)
-  index <- .load_registry(registry, cache_dir, offline, store_root)
+  registry <- selected_registry(registry)
+  store_root <- selected_store(store_dir)
+  index <- load_registry(registry, cache_dir, offline, store_root)
 
   lapply(index$datasets, function(dataset) {
-    source <- .require_string(dataset$source, "dataset source")
-    name <- .require_string(dataset$name, "dataset name")
-    version <- .require_string(dataset$version, "dataset version")
-    .data_info(.resolve_dataset(index, source, name, version), registry)
+    source <- require_string(dataset$source, "dataset source")
+    name <- require_string(dataset$name, "dataset name")
+    version <- require_string(dataset$version, "dataset version")
+    new_data_info(resolve_dataset(index, source, name, version), registry)
   })
 }
 
-.component_matches <- function(component, expectation) {
+component_matches <- function(component, expectation) {
   if (
     !identical(component$kind, expectation$kind) ||
       !identical(component$name, expectation$name) ||
@@ -328,11 +335,11 @@ list_data <- function(
     identical(as.numeric(component$columns), as.numeric(expectation$columns))
 }
 
-.validate_components <- function(components, expected) {
-  expected <- .require_array(expected, "expected components")
+validate_components <- function(components, expected) {
+  expected <- require_array(expected, "expected components")
 
   if (length(components) != length(expected)) {
-    .abort_category(
+    abort_category(
       "decoded-integrity",
       paste0(
         "expected ",
@@ -344,10 +351,10 @@ list_data <- function(
   }
 
   for (index in seq_along(components)) {
-    expectation <- .require_object(expected[[index]], "component expectation")
+    expectation <- require_object(expected[[index]], "component expectation")
 
-    if (!.component_matches(components[[index]], expectation)) {
-      .abort_category(
+    if (!component_matches(components[[index]], expectation)) {
+      abort_category(
         "decoded-integrity",
         paste0(
           "decoded component '",
@@ -361,7 +368,7 @@ list_data <- function(
   invisible(NULL)
 }
 
-.verification_record <- function(index, dataset, expect) {
+verification_record <- function(index, dataset, expect) {
   identity <- list(
     source = dataset$source,
     name = dataset$name,
@@ -369,25 +376,30 @@ list_data <- function(
   )
 
   errata <- index$errata %||% list()
-  .require_array(errata, "registry errata")
+  require_array(errata, "registry errata")
   revoked <- list()
 
   for (erratum in errata) {
-    .require_object(erratum, "registry erratum")
+    require_object(erratum, "registry erratum")
+
     if (
-      .json_equal(erratum$dataset, identity) &&
+      json_equal(erratum$dataset, identity) &&
         identical(erratum$target$kind, "verification")
     ) {
       revoked[[length(revoked) + 1L]] <- erratum$original
     }
   }
 
-  version <- if (dataset$representation$decoder %in% c("npy", "hdf5")) 2L else 1L
-  records <- .require_array(expect$verification, "verification records")
+  version <- if (dataset$representation$decoder %in% c("npy", "hdf5")) {
+    2L
+  } else {
+    1L
+  }
+  records <- require_array(expect$verification, "verification records")
 
   for (index in rev(seq_along(records))) {
-    record <- .require_object(records[[index]], "verification record")
-    is_revoked <- any(vapply(revoked, .json_equal, logical(1), record))
+    record <- require_object(records[[index]], "verification record")
+    is_revoked <- any(vapply(revoked, json_equal, logical(1), record))
 
     if (
       identical(record$canonical_form, version) &&
@@ -398,74 +410,73 @@ list_data <- function(
     }
   }
 
-  .abort_category(
+  abort_category(
     "unsupported-decoder",
     "no supported decoded-verification record"
   )
 }
 
-#' Retrieve or Inspect Registered Data
+#' Fetch or Inspect a Dataset
 #'
-#' Resolve a dataset within one strongly selected registry. Artifact size and
-#' SHA-256 verification cannot be disabled. Decoded verification is enabled by
-#' default and may be disabled only explicitly.
+#' Use `fetch_data()` to download a dataset and read it into R. To get the
+#' verified source file, use `fetch_artifact()`. The functions `data_info()` and
+#' `list_data()` read the registry without fetching the data.
 #'
-#' @param name A dataset reference in `source:name` or `source:name@version`
-#'   form. You can drop the `datamonger:` prefix for curated datasets.
-#' @param source An explicit dataset source. Supply it with a bare dataset name.
-#' @param version An exact version. Omit it when the reference embeds a version,
-#'   even if the values would agree. If neither form supplies a version, resolve
-#'   the registry default.
-#' @param artifact An artifact name. It may be omitted for a single-artifact
-#'   dataset.
-#' @param registry A strong selector, or `NULL` for the active selector.
-#' @param cache_dir An explicit cache path, or `NULL` for the platform default.
-#' @param store_dir A portable artifact store to check before the cache.
-#'   Defaults to the value of `DATAMONGER_STORE` when set.
-#' @param offline Whether to forbid all network access.
-#' @param verify_decoded Whether to verify expected shape and canonical digest.
-#' @param return_info Whether to return reproducibility metadata with the data.
+#' @param name a dataset reference such as `"uci:iris"` or `"uci:iris@1"`. For
+#'   Datamonger-curated datasets, you can leave out the `datamonger:` prefix.
+#' @param source dataset source. Supply this when you give a bare dataset name
+#'   from a source other than Datamonger.
+#' @param version dataset version. Supply it here or in `name`. If you omit it,
+#'   Datamonger uses the registry's default version of the dataset.
+#' @param artifact name of the artifact to fetch. You can omit it for datasets
+#'   with one artifact.
+#' @param registry registry selector. `NULL` uses [active_registry()].
+#' @param cache_dir path to the cache. `NULL` uses [datamonger_cache_dir()].
+#' @param store_dir path to an artifact store to check before the cache. `NULL`
+#'   uses the `DATAMONGER_STORE` environment variable if it is set.
+#' @param offline if `TRUE`, use local files only.
+#' @param verify_decoded if `TRUE`, check the shape and checksum of the decoded
+#'   data. Datamonger always checks the size and SHA-256 of the source files.
+#' @param return_info if `TRUE`, return the data together with retrieval
+#'   metadata.
+#'
 #' @details
-#' Named splits use manifest schema 4. Access them with `data[["validation"]]`.
-#' Each value is a table or sparse dataset, and a feature-only test table has no
-#' response column. Split names and row membership are preserved exactly.
+#' For datasets with predefined splits, the result is a named list in the
+#' provider's split order. For example, use `data[["validation"]]` to get the
+#' validation split. A split with features only has no response column.
 #'
-#' Multilabel results have sparse `features` and `response` matrices and a
+#' Multilabel results include sparse `features` and `response` matrices and a
 #' `label_index_base`. Source label `k` maps to column
-#' `k - label_index_base + 1`.
+#' `k - label_index_base + 1`. Sparse label joins return train and test splits
+#' with a `document_id` for each row and `label_codes` in response column order.
+#' Ranking datasets have class `datamonger_ranking_sparse_dataset` and contain
+#' sparse `features`, a relevance vector `response`, and an exact 64-bit
+#' `query_id` for each row.
 #'
-#' Sparse label joins return named train and test splits. Each split also
-#' contains the row-aligned `document_id` vector and the `label_codes` vector
-#' in response column order.
-#'
-#' Ranking results have class `datamonger_ranking_sparse_dataset` and contain
-#' sparse `features`, a relevance vector `response`, and a row-aligned int64
-#' vector `query_id`.
-#'
-#' Metadata records expose `preprocessing` when recorded in a version 3
-#' registry. Upstream processing and Datamonger preparation have separate
-#' stages, with status `unknown`, `none`, or `documented`. Known steps retain
-#' their order, string parameters, and evidence references. Missing history is
-#' `NULL`. These records describe the registered artifacts; fetching does not
-#' apply the transformations.
-#'
-#' Graphs return a `datamonger_graph_dataset` with `directed`, `nodes`, and
-#' `edges`. A `datamonger_hypergraph_dataset` has `directed`, `nodes`,
-#' `hyperedges`, and `incidences`. Each topology table is a data frame.
+#' If the registry records preprocessing, `data_info()` and `list_data()`
+#' include it under `preprocessing`. This field describes separately what the
+#' source did and what Datamonger did to prepare the files. Each stage has a
+#' status of `"unknown"`, `"none"`, or `"documented"`. Recorded steps retain
+#' their order, parameters, and references. The field is `NULL` if the registry
+#' has no history. Fetching the data reads the prepared files as they are.
 #'
 #' @returns
-#' `fetch_data()` returns a graph, hypergraph, data frame, Datamonger sparse
-#' result, or `datamonger_dataset_splits` named list in provider split order.
-#' An RDS recipe with the `arrays` layout returns a named list of
-#' vectors and matrices.
-#' NumPy and HDF5 recipes return a named list of native arrays or vectors.
-#' Byte arrays use raw values, and signed 64-bit arrays use the exact
-#' `datamonger_int64` type. With `return_info = TRUE`, the function returns a
-#' `datamonger_fetch_result`.
-#' `fetch_artifact()` returns the path to the verified artifact. Metadata
-#' functions return one or a list of `datamonger_data_info` records. Sparse
-#' features use a row-compressed `Matrix` or an exact `datamonger_csr_matrix`
-#' when a declared dimension exceeds the `Matrix` integer limit.
+#' `fetch_data()` returns an R object whose form depends on the dataset. Tables
+#' are data frames. Sparse features use a row-compressed `Matrix` or a
+#' [datamonger_csr_matrix] if a dimension exceeds the integer limit of `Matrix`.
+#' Graphs return a `datamonger_graph_dataset` with `directed`, `nodes`, and
+#' `edges`. Hypergraphs return a `datamonger_hypergraph_dataset` with
+#' `directed`, `nodes`, `hyperedges`, and `incidences`. The topology tables are
+#' data frames.
+#'
+#' An RDS dataset with the `arrays` layout returns a named list of vectors and
+#' matrices. NumPy and HDF5 datasets return named lists of R arrays or vectors.
+#' Byte arrays use raw values, and signed 64-bit arrays use [datamonger_int64].
+#'
+#' With `return_info = TRUE`, `fetch_data()` returns a `datamonger_fetch_result`
+#' with `data` and `info` elements. `fetch_artifact()` returns the path to the
+#' verified source file. `data_info()` returns a `datamonger_data_info` record,
+#' and `list_data()` returns a list of these records.
 #'
 #' @examples
 #' cache <- tempfile("datamonger-cache-")
@@ -495,45 +506,48 @@ fetch_data <- function(
   return_info = FALSE,
   store_dir = NULL
 ) {
-  reference <- .parse_dataset_reference(name, source, version)
+  reference <- parse_dataset_reference(name, source, version)
   source <- reference$source
   name <- reference$name
   version <- reference$version
 
   for (argument in c("offline", "verify_decoded", "return_info")) {
     value <- get(argument, inherits = FALSE)
-    if (!.is_scalar_logical(value)) {
+
+    if (!is_scalar_logical(value)) {
       stop(paste0(argument, " must be TRUE or FALSE"), call. = FALSE)
     }
   }
 
-  registry <- .selected_registry(registry)
-  store_root <- .selected_store(store_dir)
-  index <- .load_registry(registry, cache_dir, offline, store_root)
-  dataset <- .resolve_dataset(index, source, name, version)
-  citation_metadata <- .citation_metadata(dataset)
-  preprocessing <- .preprocessing_metadata(dataset)
-  setup <- .prepare_representation(dataset)
+  registry <- selected_registry(registry)
+  store_root <- selected_store(store_dir)
+  index <- load_registry(registry, cache_dir, offline, store_root)
+  dataset <- resolve_dataset(index, source, name, version)
+
+  citation_info <- citation_metadata(dataset)
+  preprocessing <- preprocessing_metadata(dataset)
+  setup <- prepare_representation(dataset)
 
   leased <- list()
 
   on.exit(
     {
       for (object in leased) {
-        .release_lock(object$lease)
+        release_lock(object$lease)
       }
     },
     add = TRUE
   )
 
   for (artifact in setup$artifacts) {
-    leased[[length(leased) + 1L]] <- .retrieve_artifact(
+    leased[[length(leased) + 1L]] <- retrieve_artifact(
       artifact,
       cache_dir,
       offline,
       store_root
     )
   }
+
   paths <- vapply(leased, `[[`, character(1), "path")
   decoded <- setup$decode(setup, paths, verify_decoded)
 
@@ -542,19 +556,19 @@ fetch_data <- function(
   canonical_digest <- NULL
 
   if (isTRUE(verify_decoded)) {
-    expect <- .require_object(
+    expect <- require_object(
       setup$representation$expect,
       "representation expectation"
     )
 
-    .validate_components(decoded$components, expect$components)
-    record <- .verification_record(index, dataset, expect)
+    validate_components(decoded$components, expect$components)
+    record <- verification_record(index, dataset, expect)
     canonical_form <- record$canonical_form
-    expected_digest <- .require_string(record$digest, "canonical digest")
+    expected_digest <- require_string(record$digest, "canonical digest")
     canonical_digest <- decoded$canonical_digest
 
     if (!identical(canonical_digest, expected_digest)) {
-      .abort_category(
+      abort_category(
         "decoded-integrity",
         paste0(
           "decoded SHA-256 mismatch: expected ",
@@ -564,6 +578,7 @@ fetch_data <- function(
         )
       )
     }
+
     verification <- "decoded"
   }
 
@@ -579,8 +594,8 @@ fetch_data <- function(
       verification = verification,
       canonical_form = canonical_form,
       canonical_digest = canonical_digest,
-      citations = citation_metadata$citations,
-      citation_instructions = citation_metadata$citation_instructions,
+      citations = citation_info$citations,
+      citation_instructions = citation_info$citation_instructions,
       preprocessing = preprocessing
     ),
     class = "datamonger_fetch_info"
@@ -592,35 +607,52 @@ fetch_data <- function(
       class = "datamonger_fetch_result"
     ))
   }
+
   decoded$data
 }
 
-
-.artifact_coding <- function(artifact, schema) {
+artifact_coding <- function(artifact, schema) {
   coding <- artifact$compression
   member <- artifact[["member"]]
+
   if (identical(coding, "zip")) {
-    if (schema >= 11L && .is_scalar_character(member) && nzchar(member)) {
+    if (schema >= 11L && is_scalar_character(member) && nzchar(member)) {
       return(paste0("zip:", member))
     }
-  } else if (.is_scalar_character(coding) && coding %in% c("tar.xz", "tar.bz2")) {
-    if (schema >= 13L && .is_scalar_character(member) && nzchar(member)) {
+  } else if (
+    is_scalar_character(coding) && coding %in% c("tar.xz", "tar.bz2")
+  ) {
+    if (schema >= 13L && is_scalar_character(member) && nzchar(member)) {
       if (!dm_supports_tar_members()) {
-        .abort_category("unsupported-decoder", "TAR members require an updated native core")
+        abort_category(
+          "unsupported-decoder",
+          "TAR members require an updated native core"
+        )
       }
+
       return(paste0(coding, ":", member))
     }
   } else if (identical(coding, "xz")) {
     if (schema >= 13L && !("member" %in% names(artifact))) {
       if (!dm_supports_xz_artifacts()) {
-        .abort_category("unsupported-decoder", "XZ artifacts require an updated native core")
+        abort_category(
+          "unsupported-decoder",
+          "XZ artifacts require an updated native core"
+        )
       }
+
       return(coding)
     }
-  } else if (.is_scalar_character(coding) &&
-             coding %in% c("none", "gzip", "bzip2") &&
-             !("member" %in% names(artifact))) {
+  } else if (
+    is_scalar_character(coding) &&
+      coding %in% c("none", "gzip", "bzip2") &&
+      !("member" %in% names(artifact))
+  ) {
     return(coding)
   }
-  .abort_category("unsupported-decoder", "invalid artifact compression or archive member")
+
+  abort_category(
+    "unsupported-decoder",
+    "invalid artifact compression or archive member"
+  )
 }

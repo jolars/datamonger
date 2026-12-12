@@ -37,11 +37,11 @@ test_that("cache inventory verifies entries and manual cleaning is selective", {
 test_that("cleaners skip objects held by a reader or publisher", {
   cache_dir <- tempfile("datamonger-cache-")
   object <- cache_object(cache_dir, "objects", charToRaw("active"))
-  lease <- dm_internal(".acquire_lock")(
-    dm_internal(".lease_path")(cache_dir, "objects", object$digest),
+  lease <- dm_internal("acquire_lock")(
+    dm_internal("lease_path")(cache_dir, "objects", object$digest),
     exclusive = FALSE
   )
-  on.exit(dm_internal(".release_lock")(lease), add = TRUE)
+  on.exit(dm_internal("release_lock")(lease), add = TRUE)
 
   result <- cache_clean(cache_dir = cache_dir)
 
@@ -75,7 +75,7 @@ test_that("HTTP downloads identify Datamonger and tolerate slow transfers", {
   path <- tempfile()
   on.exit(unlink(path))
 
-  dm_internal(".download_url_to_file")("https://example.com/data", path)
+  dm_internal("download_url_to_file")("https://example.com/data", path)
 
   expect_identical(readBin(path, "raw", n = 8L), charToRaw("artifact"))
 })
@@ -88,7 +88,7 @@ test_that(
     digest <- digest::digest(expected, algo = "sha256", serialize = FALSE)
     requested <- character()
     testthat::local_mocked_bindings(
-      .download_url_to_file = function(url, path, require_https = FALSE) {
+      download_url_to_file = function(url, path, require_https = FALSE) {
         requested <<- c(requested, url)
         writeBin(if (endsWith(url, "bad")) charToRaw("bad") else expected, path)
         invisible(path)
@@ -96,7 +96,7 @@ test_that(
       .package = "datamonger"
     )
 
-    leased <- dm_internal(".retrieve_cached_object")(
+    leased <- dm_internal("retrieve_cached_object")(
       cache_dir,
       "objects",
       digest,
@@ -107,7 +107,7 @@ test_that(
       "datamonger_artifact_offline",
       "datamonger_retrieval_exhausted"
     )
-    on.exit(dm_internal(".release_lock")(leased$lease), add = TRUE)
+    on.exit(dm_internal("release_lock")(leased$lease), add = TRUE)
 
     expect_identical(
       requested,
@@ -121,7 +121,7 @@ test_that("complete mismatched downloads end as artifact-integrity failures", {
   cache_dir <- tempfile("datamonger-cache-")
   digest <- paste(rep("a", 64), collapse = "")
   testthat::local_mocked_bindings(
-    .download_url_to_file = function(url, path, require_https = FALSE) {
+    download_url_to_file = function(url, path, require_https = FALSE) {
       writeBin(charToRaw("wrong"), path)
       invisible(path)
     },
@@ -129,7 +129,7 @@ test_that("complete mismatched downloads end as artifact-integrity failures", {
   )
 
   expect_error(
-    dm_internal(".retrieve_cached_object")(
+    dm_internal("retrieve_cached_object")(
       cache_dir,
       "objects",
       digest,
@@ -149,7 +149,7 @@ test_that("offline and exhausted retrieval have distinct semantic classes", {
   cache_dir <- tempfile("datamonger-cache-")
   digest <- paste(rep("a", 64), collapse = "")
   expect_error(
-    dm_internal(".retrieve_cached_object")(
+    dm_internal("retrieve_cached_object")(
       cache_dir,
       "objects",
       digest,
@@ -164,8 +164,8 @@ test_that("offline and exhausted retrieval have distinct semantic classes", {
   )
 
   testthat::local_mocked_bindings(
-    .download_url_to_file = function(...) {
-      dm_internal(".dm_abort")(
+    download_url_to_file = function(...) {
+      dm_internal("dm_abort")(
         "datamonger_retrieval_exhausted",
         "transport failed"
       )
@@ -173,7 +173,7 @@ test_that("offline and exhausted retrieval have distinct semantic classes", {
     .package = "datamonger"
   )
   expect_error(
-    dm_internal(".retrieve_cached_object")(
+    dm_internal("retrieve_cached_object")(
       cache_dir,
       "objects",
       digest,
@@ -193,7 +193,7 @@ test_that("HTTP gzip decoding rejects concatenated content", {
   second <- compress_fixture(write_text("second"), "gzip")
   first_bytes <- readBin(first, "raw", n = file.info(first)$size)
   expect_identical(
-    dm_internal(".decode_http_gzip")(first_bytes, "https://example.com/data"),
+    dm_internal("decode_http_gzip")(first_bytes, "https://example.com/data"),
     charToRaw("first")
   )
   concatenated <- c(
@@ -201,12 +201,12 @@ test_that("HTTP gzip decoding rejects concatenated content", {
     readBin(second, "raw", n = file.info(second)$size)
   )
   expect_error(
-    dm_internal(".decode_http_gzip")(concatenated, "https://example.com/data"),
+    dm_internal("decode_http_gzip")(concatenated, "https://example.com/data"),
     class = "datamonger_retrieval_exhausted"
   )
   identical_members <- c(first_bytes, first_bytes)
   expect_error(
-    dm_internal(".decode_http_gzip")(
+    dm_internal("decode_http_gzip")(
       identical_members,
       "https://example.com/data"
     ),
@@ -214,11 +214,11 @@ test_that("HTTP gzip decoding rejects concatenated content", {
   )
   trailing <- c(first_bytes, as.raw(0))
   expect_error(
-    dm_internal(".decode_http_gzip")(trailing, "https://example.com/data"),
+    dm_internal("decode_http_gzip")(trailing, "https://example.com/data"),
     class = "datamonger_retrieval_exhausted"
   )
   expect_error(
-    dm_internal(".decode_http_gzip")(
+    dm_internal("decode_http_gzip")(
       head(first_bytes, -1L),
       "https://example.com/data"
     ),

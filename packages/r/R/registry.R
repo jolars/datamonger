@@ -1,4 +1,4 @@
-.bundled_registry <- .new_registry(
+.bundled_registry <- new_registry(
   release = "1.12.0",
   index_sha256 = "fdfc328626032b818ae51d7aaaeaa8e45f1c46a6172bbe086aedf8f97697bfaf",
   index_url = paste0(
@@ -16,61 +16,68 @@
 
 .session_state$registry <- NULL
 
-.validate_registry <- function(registry) {
+validate_registry <- function(registry) {
   if (!inherits(registry, "datamonger_registry")) {
-    .dm_abort("datamonger_registry", "registry must be a registry selector")
+    dm_abort("datamonger_registry", "registry must be a registry selector")
   }
 
   if (!identical(registry$schema_version, 1L)) {
-    .abort_category(
+    abort_category(
       "unsupported-registry",
       paste0("unsupported registry selector schema ", registry$schema_version)
     )
   }
 
   if (
-    !.is_scalar_character(registry$release) ||
+    !is_scalar_character(registry$release) ||
       !grepl(.release_pattern, registry$release, perl = TRUE)
   ) {
-    .dm_abort("datamonger_registry", "registry release identifier is invalid")
+    dm_abort("datamonger_registry", "registry release identifier is invalid")
   }
 
   if (
-    !.is_scalar_character(registry$index_sha256) ||
+    !is_scalar_character(registry$index_sha256) ||
       !grepl(.sha256_pattern, registry$index_sha256, perl = TRUE)
   ) {
-    .dm_abort(
+    dm_abort(
       "datamonger_registry_integrity",
       "registry SHA-256 must contain 64 lowercase hexadecimal digits"
     )
   }
 
-  if (!.is_http_url(registry$index_url)) {
-    .dm_abort("datamonger_registry", "registry index URL must be HTTP or HTTPS")
+  if (!is_http_url(registry$index_url)) {
+    dm_abort("datamonger_registry", "registry index URL must be HTTP or HTTPS")
   }
 
   invisible(registry)
 }
 
-#' Select an Immutable Registry Release
+#' Select a Registry Release
 #'
-#' Construct, discover, set, or inspect a strong registry selector. A catalog
-#' lookup is TLS-trusted discovery; recording and reusing its returned release
-#' and digest creates the reproducible selector.
+#' A registry lists datasets, their versions, and the files needed to read them.
+#' Use `resolve_registry()` to look up a release in the catalog or
+#' `registry_selector()` if you already have its release, checksum, and URL.
+#' Save the resulting selector with your analysis to use the same registry
+#' again.
 #'
-#' @param release A registry release identifier.
-#' @param index_sha256 The lowercase SHA-256 of the exact index bytes.
-#' @param index_url An absolute HTTP or HTTPS retrieval URL.
-#' @param schema_version The selector schema version.
-#' @param catalog_url An HTTPS catalog URL. The package default is used when
-#'   this is `NULL`.
-#' @param registry A strong registry selector, or `NULL` to clear the session
-#'   setting.
-#' @param project_dir The directory from which to search upward for a project
-#'   selector.
+#' @param release registry release identifier.
+#' @param index_sha256 lowercase SHA-256 checksum of the registry index.
+#' @param index_url absolute HTTP or HTTPS URL of the index.
+#' @param schema_version version of the selector format.
+#' @param catalog_url HTTPS URL of the release catalog. `NULL` uses the package
+#'   default.
+#' @param registry registry selector. Use `NULL` to clear the session setting.
+#' @param project_dir directory from which to search up for a project selector
+#'   in `.datamonger/selector.json`.
+#'
+#' @details
+#' `set_registry()` selects a registry for the current R session.
+#' `active_registry()` uses that setting if present. Otherwise, it looks for a
+#' project selector and falls back to the registry bundled with the package.
+#'
 #' @returns
 #' `registry_selector()`, `resolve_registry()`, and `active_registry()` return a
-#' `datamonger_registry`. The setter returns `NULL` invisibly.
+#' `datamonger_registry` object. `set_registry()` returns `NULL` invisibly.
 #'
 #' @examples
 #' registry <- active_registry(project_dir = tempdir())
@@ -97,18 +104,18 @@ registry_selector <- function(
   index_url,
   schema_version = 1L
 ) {
-  selected <- .new_registry(
+  selected <- new_registry(
     release = release,
     index_sha256 = index_sha256,
     index_url = index_url,
     schema_version = schema_version
   )
-  .validate_registry(selected)
+  validate_registry(selected)
   selected
 }
 
-.selector_from_list <- function(value, description = "registry selector") {
-  .require_exact_fields(
+selector_from_list <- function(value, description = "registry selector") {
+  require_exact_fields(
     value,
     c("schema_version", "release", "index_sha256", "index_url"),
     description,
@@ -116,11 +123,11 @@ registry_selector <- function(
   )
 
   if (
-    !.is_scalar_character(value$release) ||
-      !.is_scalar_character(value$index_sha256) ||
-      !.is_scalar_character(value$index_url)
+    !is_scalar_character(value$release) ||
+      !is_scalar_character(value$index_sha256) ||
+      !is_scalar_character(value$index_url)
   ) {
-    .dm_abort(
+    dm_abort(
       "datamonger_registry",
       paste0(description, " string fields must be strings")
     )
@@ -138,24 +145,24 @@ registry_selector <- function(
 #' @export
 resolve_registry <- function(release, catalog_url = NULL) {
   if (
-    !.is_scalar_character(release) ||
+    !is_scalar_character(release) ||
       !grepl(.release_pattern, release, perl = TRUE)
   ) {
-    .dm_abort("datamonger_registry", "registry release identifier is invalid")
+    dm_abort("datamonger_registry", "registry release identifier is invalid")
   }
 
   if (is.null(catalog_url)) {
     catalog_url <- .default_catalog_url
   }
 
-  if (!.is_http_url(catalog_url, https_only = TRUE)) {
-    .dm_abort("datamonger_registry", "registry catalog URL must be HTTPS")
+  if (!is_http_url(catalog_url, https_only = TRUE)) {
+    dm_abort("datamonger_registry", "registry catalog URL must be HTTPS")
   }
 
-  contents <- .retrieve_url_raw(catalog_url, require_https = TRUE)
-  catalog <- .parse_json_raw(contents, "registry catalog")
+  contents <- retrieve_url_raw(catalog_url, require_https = TRUE)
+  catalog <- parse_json_raw(contents, "registry catalog")
 
-  .require_exact_fields(
+  require_exact_fields(
     catalog,
     c("schema_version", "releases"),
     "registry catalog",
@@ -163,13 +170,13 @@ resolve_registry <- function(release, catalog_url = NULL) {
   )
 
   if (!identical(catalog$schema_version, 1L)) {
-    .abort_category(
+    abort_category(
       "unsupported-registry",
       paste0("unsupported registry catalog schema ", catalog$schema_version)
     )
   }
 
-  releases <- .require_array(
+  releases <- require_array(
     catalog$releases,
     "registry catalog releases",
     "datamonger_registry"
@@ -177,18 +184,20 @@ resolve_registry <- function(release, catalog_url = NULL) {
 
   selectors <- lapply(
     releases,
-    .selector_from_list,
+    selector_from_list,
     description = "registry catalog selector"
   )
 
   identifiers <- vapply(selectors, `[[`, character(1), "release")
+
   if (anyDuplicated(identifiers)) {
-    .dm_abort("datamonger_registry", "registry catalog releases must be unique")
+    dm_abort("datamonger_registry", "registry catalog releases must be unique")
   }
+
   match <- which(identifiers == release)
 
   if (length(match) != 1L) {
-    .dm_abort(
+    dm_abort(
       "datamonger_registry",
       paste0("unknown registry release '", release, "'")
     )
@@ -201,7 +210,7 @@ resolve_registry <- function(release, catalog_url = NULL) {
 #' @export
 set_registry <- function(registry) {
   if (!is.null(registry)) {
-    .validate_registry(registry)
+    validate_registry(registry)
   }
 
   .session_state$registry <- registry
@@ -209,17 +218,20 @@ set_registry <- function(registry) {
   invisible(NULL)
 }
 
-.project_selector_path <- function(start) {
+project_selector_path <- function(start) {
   directory <- normalizePath(start, mustWork = TRUE)
+
   repeat {
     candidate <- file.path(directory, ".datamonger", "selector.json")
+
     if (file.exists(candidate)) {
       if (isTRUE(file.info(candidate)$isdir)) {
-        .dm_abort(
+        dm_abort(
           "datamonger_registry",
           paste0("project selector ", candidate, " must be a file")
         )
       }
+
       return(candidate)
     }
 
@@ -233,13 +245,14 @@ set_registry <- function(registry) {
   }
 }
 
-.read_project_registry <- function(path) {
-  selector <- .parse_json_raw(
-    .read_raw(path, "datamonger_registry"),
+read_project_registry <- function(path) {
+  selector <- parse_json_raw(
+    read_raw(path, "datamonger_registry"),
     paste0("project selector ", path),
     "datamonger_registry"
   )
-  .selector_from_list(selector, paste0("project selector ", path))
+
+  selector_from_list(selector, paste0("project selector ", path))
 }
 
 #' @rdname registry
@@ -248,25 +261,30 @@ active_registry <- function(project_dir = getwd()) {
   if (!is.null(.session_state$registry)) {
     return(.session_state$registry)
   }
-  path <- .project_selector_path(project_dir)
+
+  path <- project_selector_path(project_dir)
+
   if (!is.null(path)) {
-    return(.read_project_registry(path))
+    return(read_project_registry(path))
   }
+
   .bundled_registry
 }
 
-.bundled_registry_bytes <- function() {
+bundled_registry_bytes <- function() {
   path <- system.file("extdata", "index.json.gz", package = "datamonger")
+
   if (!nzchar(path)) {
-    .dm_abort(
+    dm_abort(
       "datamonger_registry_retrieval",
       "cannot locate the bundled registry index"
     )
   }
+
   tryCatch(
-    memDecompress(.read_raw(path, "datamonger_registry_retrieval"), "gzip"),
+    memDecompress(read_raw(path, "datamonger_registry_retrieval"), "gzip"),
     error = function(error) {
-      .dm_abort(
+      dm_abort(
         "datamonger_registry_retrieval",
         paste0(
           "cannot decompress the bundled registry index: ",
@@ -277,29 +295,32 @@ active_registry <- function(project_dir = getwd()) {
   )
 }
 
-.is_bundled_registry <- function(registry) {
+is_bundled_registry <- function(registry) {
   identical(registry$release, .bundled_registry$release) &&
     identical(registry$index_sha256, .bundled_registry$index_sha256)
 }
 
-.registry_bytes <- function(registry, cache_dir, offline, store_root) {
-  .validate_registry(registry)
-  stored <- .store_index(store_root, registry$index_sha256)
+registry_bytes <- function(registry, cache_dir, offline, store_root) {
+  validate_registry(registry)
+  stored <- store_index(store_root, registry$index_sha256)
+
   if (!is.null(stored$value)) {
     return(stored$value)
   }
-  .store_fallback(
+
+  store_fallback(
     stored$reason,
-    .local_or_remote_registry_bytes(registry, cache_dir, offline)
+    local_or_remote_registry_bytes(registry, cache_dir, offline)
   )
 }
 
-.local_or_remote_registry_bytes <- function(registry, cache_dir, offline) {
-  if (.is_bundled_registry(registry)) {
-    contents <- .bundled_registry_bytes()
-    actual <- .sha256_raw(contents)
+local_or_remote_registry_bytes <- function(registry, cache_dir, offline) {
+  if (is_bundled_registry(registry)) {
+    contents <- bundled_registry_bytes()
+    actual <- sha256_raw(contents)
+
     if (!identical(actual, registry$index_sha256)) {
-      .dm_abort(
+      dm_abort(
         "datamonger_registry_integrity",
         paste0(
           "bundled registry SHA-256 mismatch: expected ",
@@ -310,7 +331,7 @@ active_registry <- function(project_dir = getwd()) {
       )
     }
   } else {
-    leased <- .retrieve_cached_object(
+    leased <- retrieve_cached_object(
       cache_dir = cache_dir,
       namespace = "registries",
       digest = registry$index_sha256,
@@ -321,41 +342,50 @@ active_registry <- function(project_dir = getwd()) {
       offline_class = "datamonger_registry_offline",
       retrieval_class = "datamonger_registry_retrieval"
     )
-    on.exit(.release_lock(leased$lease), add = TRUE)
-    contents <- .read_raw(leased$path, "datamonger_registry")
+    on.exit(release_lock(leased$lease), add = TRUE)
+    contents <- read_raw(leased$path, "datamonger_registry")
   }
 
   contents
 }
 
-.load_registry <- function(registry, cache_dir, offline = FALSE, store_root = NULL) {
-  .parse_registry_index(
-    .registry_bytes(registry, cache_dir, offline, store_root),
+load_registry <- function(
+  registry,
+  cache_dir,
+  offline = FALSE,
+  store_root = NULL
+) {
+  parse_registry_index(
+    registry_bytes(registry, cache_dir, offline, store_root),
     registry
   )
 }
 
 .max_index_schema_version <- 15L
 
-.is_schema_version <- function(version, maximum = .max_index_schema_version) {
-  is.integer(version) && length(version) == 1L && !is.na(version) &&
-    version >= 1L && version <= maximum
+is_schema_version <- function(version, maximum = .max_index_schema_version) {
+  is.integer(version) &&
+    length(version) == 1L &&
+    !is.na(version) &&
+    version >= 1L &&
+    version <= maximum
 }
 
-.parse_registry_index <- function(contents, registry) {
-  index <- .parse_json_raw(contents, "verified registry index")
-  .require_object(index, "registry index")
+parse_registry_index <- function(contents, registry) {
+  index <- parse_json_raw(contents, "verified registry index")
+  require_object(index, "registry index")
 
   schema <- index[["schema_version"]]
-  if (!.is_schema_version(schema)) {
-    .abort_category(
+
+  if (!is_schema_version(schema)) {
+    abort_category(
       "unsupported-registry",
       paste0("unsupported registry schema ", schema)
     )
   }
 
   if (!identical(index$release, registry$release)) {
-    .dm_abort(
+    dm_abort(
       "datamonger_registry_release",
       paste0(
         "selected release '",
@@ -366,15 +396,16 @@ active_registry <- function(project_dir = getwd()) {
       )
     )
   }
-  .require_array(index$datasets, "registry datasets")
-  .require_array(index$defaults, "registry defaults")
+
+  require_array(index$datasets, "registry datasets")
+  require_array(index$defaults, "registry defaults")
 
   index
 }
 
-.parse_dataset_reference <- function(name, source, version) {
-  if (!.is_scalar_character(name)) {
-    .abort_category("unknown-dataset", "invalid dataset reference")
+parse_dataset_reference <- function(name, source, version) {
+  if (!is_scalar_character(name)) {
+    abort_category("unknown-dataset", "invalid dataset reference")
   }
 
   if (!grepl(":", name, fixed = TRUE)) {
@@ -392,7 +423,7 @@ active_registry <- function(project_dir = getwd()) {
   matched <- regmatches(name, regexec(pattern, name, perl = TRUE))[[1]]
 
   if (length(matched) == 0L) {
-    .abort_category("unknown-dataset", "invalid dataset reference")
+    abort_category("unknown-dataset", "invalid dataset reference")
   }
 
   if (!is.null(source)) {
@@ -403,6 +434,7 @@ active_registry <- function(project_dir = getwd()) {
   }
 
   embedded_version <- if (nzchar(matched[[4]])) matched[[4]] else NULL
+
   if (!is.null(embedded_version) && !is.null(version)) {
     stop(
       "version must be omitted when the reference includes it",
@@ -417,13 +449,13 @@ active_registry <- function(project_dir = getwd()) {
   )
 }
 
-.resolve_dataset <- function(index, source, name, version = NULL) {
-  valid <- .is_scalar_character(source) &&
+resolve_dataset <- function(index, source, name, version = NULL) {
+  valid <- is_scalar_character(source) &&
     grepl(.identifier_pattern, source, perl = TRUE) &&
-    .is_scalar_character(name) &&
+    is_scalar_character(name) &&
     grepl(.identifier_pattern, name, perl = TRUE) &&
     (is.null(version) ||
-      (.is_scalar_character(version) &&
+      (is_scalar_character(version) &&
         grepl(.version_pattern, version, perl = TRUE)))
 
   requested <- paste0(
@@ -434,7 +466,7 @@ active_registry <- function(project_dir = getwd()) {
   )
 
   if (!valid) {
-    .abort_category(
+    abort_category(
       "unknown-dataset",
       paste0("invalid or unknown dataset ", requested)
     )
@@ -445,14 +477,14 @@ active_registry <- function(project_dir = getwd()) {
   if (is.null(resolved_version)) {
     matches <- Filter(
       function(default) {
-        .require_object(default, "registry default")
+        require_object(default, "registry default")
         identical(default$source, source) && identical(default$name, name)
       },
       index$defaults
     )
 
-    if (length(matches) != 1L || !.is_scalar_character(matches[[1]]$version)) {
-      .abort_category("unknown-dataset", paste0("unknown dataset ", requested))
+    if (length(matches) != 1L || !is_scalar_character(matches[[1]]$version)) {
+      abort_category("unknown-dataset", paste0("unknown dataset ", requested))
     }
 
     resolved_version <- matches[[1]]$version
@@ -460,7 +492,7 @@ active_registry <- function(project_dir = getwd()) {
 
   matches <- Filter(
     function(dataset) {
-      .require_object(dataset, "registry dataset")
+      require_object(dataset, "registry dataset")
       identical(dataset$source, source) &&
         identical(dataset$name, name) &&
         identical(dataset$version, resolved_version)
@@ -469,7 +501,7 @@ active_registry <- function(project_dir = getwd()) {
   )
 
   if (length(matches) != 1L) {
-    .abort_category(
+    abort_category(
       "unknown-dataset",
       paste0("unknown dataset ", source, ":", name, "@", resolved_version)
     )
@@ -478,8 +510,9 @@ active_registry <- function(project_dir = getwd()) {
   dataset <- matches[[1]]
 
   schema <- dataset[["schema_version"]]
-  if (!.is_schema_version(schema, maximum = index$schema_version)) {
-    .abort_category(
+
+  if (!is_schema_version(schema, maximum = index$schema_version)) {
+    abort_category(
       "unsupported-registry",
       paste0("unsupported dataset schema ", schema)
     )

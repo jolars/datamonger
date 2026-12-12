@@ -10,7 +10,7 @@
 \alias{print.datamonger_fetch_info}
 \alias{print.datamonger_data_info}
 \alias{print.datamonger_cache_info}
-\title{Display Registry, Fetch, Dataset, and Cache Metadata}
+\title{Print Datamonger Metadata}
 \usage{
 \method{print}{datamonger_registry}(x, ...)
 
@@ -21,33 +21,24 @@
 \method{print}{datamonger_cache_info}(x, ...)
 }
 \arguments{
-\item{x}{A Datamonger registry selector, fetch metadata record, dataset
-metadata record, or cache inventory matching the method's class.}
+\item{x}{a Datamonger metadata object of the class handled by the method.}
 
-\item{...}{Additional arguments, ignored by these print methods.}
+\item{...}{ignored.}
 }
 \value{
 Each print method returns \code{x} invisibly.
 }
 \description{
-Print compact summaries of Datamonger metadata objects. The methods read the
-object's fields without retrieving data or inspecting the cache again.
+These methods give a short summary of a registry selector, dataset, fetch
+result, or cache inventory using the fields in the object.
 }
 \details{
-Registry selectors returned by \code{registry_selector()}, \code{resolve_registry()},
-or \code{active_registry()} display the release, index SHA-256, and index URL.
-
-The \code{info} member returned by \code{fetch_data(return_info = TRUE)} displays the
-resolved dataset identifier, registry release, and completed verification
-level.
-
-Dataset records returned by \code{data_info()} or in the list returned by
-\code{list_data()} display the resolved dataset identifier, title, and registry
-release.
-
-Cache inventories returned by \code{cache_info()} display the cache location,
-entry count, and total size in bytes. These summaries describe the inventory
-at the time it was collected.
+A registry selector shows the release, index checksum, and URL. The \code{info}
+element from \code{fetch_data(return_info = TRUE)} shows which dataset version was
+fetched, the registry release, and how the data was verified. Dataset
+metadata from \code{\link[=data_info]{data_info()}} shows the identifier, title, and release. The
+result of \code{\link[=cache_info]{cache_info()}} shows the path, number of entries, and total size
+when the cache was inspected.
 }
 \seealso{
 \code{\link[=registry_selector]{registry_selector()}}, \code{\link[=fetch_data]{fetch_data()}}, \code{\link[=data_info]{data_info()}}, \code{\link[=cache_info]{cache_info()}}

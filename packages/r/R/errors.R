@@ -11,15 +11,17 @@
   "decode" = "datamonger_decode"
 )
 
-.condition_class <- function(category) {
+condition_class <- function(category) {
   class <- unname(.error_classes[[category]])
+
   if (is.null(class)) {
     stop("unknown Datamonger error category", call. = FALSE)
   }
+
   class
 }
 
-.condition_parents <- function(class) {
+condition_parents <- function(class) {
   switch(
     class,
     datamonger_registry_integrity = "datamonger_registry",
@@ -39,18 +41,19 @@
   )
 }
 
-.dm_abort <- function(class, message, ..., call = NULL) {
+dm_abort <- function(class, message, ..., call = NULL) {
   condition <- c(list(message = message, call = call), list(...))
   class(condition) <- unique(c(
     class,
-    .condition_parents(class),
+    condition_parents(class),
     "datamonger_error",
     "error",
     "condition"
   ))
+
   stop(condition)
 }
 
-.abort_category <- function(category, message, ...) {
-  .dm_abort(.condition_class(category), message, category = category, ...)
+abort_category <- function(category, message, ...) {
+  dm_abort(condition_class(category), message, category = category, ...)
 }

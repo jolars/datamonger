@@ -1,17 +1,20 @@
-#' Select and Manage the Private R Cache
+#' Manage the Download Cache
 #'
-#' Datamonger uses the cache returned by `tools::R_user_dir()` by default. An
-#' explicit path can select another persistent or temporary location. Eviction
-#' is manual, and active objects are skipped.
+#' Datamonger keeps downloaded files so that later calls can reuse them. Use
+#' `datamonger_cache_dir()` to find the cache, `cache_info()` to see what it
+#' contains, and `cache_clean()` to remove files you no longer need. The default
+#' location comes from [tools::R_user_dir()].
 #'
-#' @param cache_dir An explicit cache path, or `NULL` for the platform default.
-#' @param dataset A canonical `source:name@version` filter.
-#' @param older_than A nonnegative `difftime` or number of seconds.
+#' @param cache_dir path to the cache. Use `NULL` for the default location.
+#' @param dataset dataset to clean, given as `source:name@version`.
+#' @param older_than minimum age of files to remove, as a nonnegative `difftime`
+#'   or a number of seconds.
 #'
 #' @returns
-#' `datamonger_cache_dir()` returns a path without creating it. `cache_info()`
-#' returns a cache inventory. `cache_clean()` reports removed and skipped
-#' objects and the number of bytes removed.
+#' `datamonger_cache_dir()` returns the path without creating the directory.
+#' `cache_info()` returns the files in the cache and their total size.
+#' `cache_clean()` returns the files it removed or skipped and the number of
+#' bytes freed. Files that are in use are skipped.
 #'
 #' @examples
 #' cache <- datamonger_cache_dir(tempfile("datamonger-cache-"))

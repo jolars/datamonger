@@ -4,7 +4,7 @@
 \alias{datamonger_cache_dir}
 \alias{cache_info}
 \alias{cache_clean}
-\title{Select and Manage the Private R Cache}
+\title{Manage the Download Cache}
 \usage{
 datamonger_cache_dir(cache_dir = NULL)
 
@@ -13,21 +13,24 @@ cache_info(cache_dir = NULL)
 cache_clean(dataset = NULL, older_than = NULL, cache_dir = NULL)
 }
 \arguments{
-\item{cache_dir}{An explicit cache path, or \code{NULL} for the platform default.}
+\item{cache_dir}{path to the cache. Use \code{NULL} for the default location.}
 
-\item{dataset}{A canonical \code{source:name@version} filter.}
+\item{dataset}{dataset to clean, given as \code{source:name@version}.}
 
-\item{older_than}{A nonnegative \code{difftime} or number of seconds.}
+\item{older_than}{minimum age of files to remove, as a nonnegative \code{difftime}
+or a number of seconds.}
 }
 \value{
-\code{datamonger_cache_dir()} returns a path without creating it. \code{cache_info()}
-returns a cache inventory. \code{cache_clean()} reports removed and skipped
-objects and the number of bytes removed.
+\code{datamonger_cache_dir()} returns the path without creating the directory.
+\code{cache_info()} returns the files in the cache and their total size.
+\code{cache_clean()} returns the files it removed or skipped and the number of
+bytes freed. Files that are in use are skipped.
 }
 \description{
-Datamonger uses the cache returned by \code{tools::R_user_dir()} by default. An
-explicit path can select another persistent or temporary location. Eviction
-is manual, and active objects are skipped.
+Datamonger keeps downloaded files so that later calls can reuse them. Use
+\code{datamonger_cache_dir()} to find the cache, \code{cache_info()} to see what it
+contains, and \code{cache_clean()} to remove files you no longer need. The default
+location comes from \code{\link[tools:R_user_dir]{tools::R_user_dir()}}.
 }
 \examples{
 cache <- datamonger_cache_dir(tempfile("datamonger-cache-"))

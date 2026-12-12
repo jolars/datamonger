@@ -6,9 +6,11 @@
 \alias{datamonger-package}
 \title{Reproducible Retrieval and Decoding of Public Research Data}
 \description{
-Datamonger retrieves public research datasets through immutable registry
-selectors, verifies exact artifact bytes, and verifies decoded logical values
-against a cross-language canonical digest. The package performs no telemetry.
+Use \code{\link[=fetch_data]{fetch_data()}} to read public research datasets into R and \code{\link[=data_info]{data_info()}}
+to inspect their sources and versions. Datamonger checks both the source
+files and, by default, the decoded values against the registry. Save a
+\code{\link[=registry_selector]{registry_selector()}} with an analysis to use the same registry again. The
+package performs no telemetry.
 }
 \seealso{
 Useful links:

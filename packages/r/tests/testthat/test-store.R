@@ -12,7 +12,7 @@ test_that("R stages exact registry bytes and decodes from a relocated store", {
   expect_equal(staged$artifacts_added, 1)
   expect_equal(staged$artifacts_reused, 0)
   index <- file.path(into, "store-v1", "indexes", "sha256", registry$index_sha256)
-  expect_identical(dm_internal(".sha256_file")(index), registry$index_sha256)
+  expect_identical(dm_internal("sha256_file")(index), registry$index_sha256)
 
   relocated <- file.path(directory, "relocated")
   staged <- stage_data(
@@ -57,7 +57,7 @@ test_that("R stages exact registry bytes and decodes from a relocated store", {
         finally = if (.Platform$OS.type == "unix") Sys.chmod(relocated, "0700")
       )
     },
-    .selected_cache_dir = function(...) stop("store hit resolved the default cache"),
+    selected_cache_dir = function(...) stop("store hit resolved the default cache"),
     .package = "datamonger"
   )
   expect_false(dir.exists(cache))
@@ -126,7 +126,7 @@ test_that("staging writes the exact bundled index even on an offline artifact mi
     class = "datamonger_artifact_offline"
   )
   index <- file.path(into, "store-v1", "indexes", "sha256", registry$index_sha256)
-  expect_identical(dm_internal(".sha256_file")(index), registry$index_sha256)
+  expect_identical(dm_internal("sha256_file")(index), registry$index_sha256)
 })
 
 

@@ -5,7 +5,7 @@
 \alias{fetch_artifact}
 \alias{data_info}
 \alias{list_data}
-\title{Retrieve or Inspect Registered Data}
+\title{Fetch or Inspect a Dataset}
 \usage{
 fetch_data(
   name,
@@ -43,77 +43,75 @@ data_info(
 list_data(registry = NULL, cache_dir = NULL, offline = FALSE, store_dir = NULL)
 }
 \arguments{
-\item{name}{A dataset reference in \code{source:name} or \code{source:name@version}
-form. You can drop the \verb{datamonger:} prefix for curated datasets.}
+\item{name}{a dataset reference such as \code{"uci:iris"} or \code{"uci:iris@1"}. For
+Datamonger-curated datasets, you can leave out the \verb{datamonger:} prefix.}
 
-\item{source}{An explicit dataset source. Supply it with a bare dataset name.}
+\item{source}{dataset source. Supply this when you give a bare dataset name
+from a source other than Datamonger.}
 
-\item{version}{An exact version. Omit it when the reference embeds a version,
-even if the values would agree. If neither form supplies a version, resolve
-the registry default.}
+\item{version}{dataset version. Supply it here or in \code{name}. If you omit it,
+Datamonger uses the registry's default version of the dataset.}
 
-\item{registry}{A strong selector, or \code{NULL} for the active selector.}
+\item{registry}{registry selector. \code{NULL} uses \code{\link[=active_registry]{active_registry()}}.}
 
-\item{cache_dir}{An explicit cache path, or \code{NULL} for the platform default.}
+\item{cache_dir}{path to the cache. \code{NULL} uses \code{\link[=datamonger_cache_dir]{datamonger_cache_dir()}}.}
 
-\item{offline}{Whether to forbid all network access.}
+\item{offline}{if \code{TRUE}, use local files only.}
 
-\item{verify_decoded}{Whether to verify expected shape and canonical digest.}
+\item{verify_decoded}{if \code{TRUE}, check the shape and checksum of the decoded
+data. Datamonger always checks the size and SHA-256 of the source files.}
 
-\item{return_info}{Whether to return reproducibility metadata with the data.}
+\item{return_info}{if \code{TRUE}, return the data together with retrieval
+metadata.}
 
-\item{store_dir}{A portable artifact store to check before the cache.
-Defaults to the value of \code{DATAMONGER_STORE} when set.}
+\item{store_dir}{path to an artifact store to check before the cache. \code{NULL}
+uses the \code{DATAMONGER_STORE} environment variable if it is set.}
 
-\item{artifact}{An artifact name. It may be omitted for a single-artifact
-dataset.}
+\item{artifact}{name of the artifact to fetch. You can omit it for datasets
+with one artifact.}
 }
 \value{
-\code{fetch_data()} returns a graph, hypergraph, data frame, Datamonger sparse
-result, or \code{datamonger_dataset_splits} named list in provider split order.
-An RDS recipe with the \code{arrays} layout returns a named list of
-vectors and matrices.
-NumPy and HDF5 recipes return a named list of native arrays or vectors.
-Byte arrays use raw values, and signed 64-bit arrays use the exact
-\code{datamonger_int64} type. With \code{return_info = TRUE}, the function returns a
-\code{datamonger_fetch_result}.
-\code{fetch_artifact()} returns the path to the verified artifact. Metadata
-functions return one or a list of \code{datamonger_data_info} records. Sparse
-features use a row-compressed \code{Matrix} or an exact \code{datamonger_csr_matrix}
-when a declared dimension exceeds the \code{Matrix} integer limit.
+\code{fetch_data()} returns an R object whose form depends on the dataset. Tables
+are data frames. Sparse features use a row-compressed \code{Matrix} or a
+\link{datamonger_csr_matrix} if a dimension exceeds the integer limit of \code{Matrix}.
+Graphs return a \code{datamonger_graph_dataset} with \code{directed}, \code{nodes}, and
+\code{edges}. Hypergraphs return a \code{datamonger_hypergraph_dataset} with
+\code{directed}, \code{nodes}, \code{hyperedges}, and \code{incidences}. The topology tables are
+data frames.
+
+An RDS dataset with the \code{arrays} layout returns a named list of vectors and
+matrices. NumPy and HDF5 datasets return named lists of R arrays or vectors.
+Byte arrays use raw values, and signed 64-bit arrays use \link{datamonger_int64}.
+
+With \code{return_info = TRUE}, \code{fetch_data()} returns a \code{datamonger_fetch_result}
+with \code{data} and \code{info} elements. \code{fetch_artifact()} returns the path to the
+verified source file. \code{data_info()} returns a \code{datamonger_data_info} record,
+and \code{list_data()} returns a list of these records.
 }
 \description{
-Resolve a dataset within one strongly selected registry. Artifact size and
-SHA-256 verification cannot be disabled. Decoded verification is enabled by
-default and may be disabled only explicitly.
+Use \code{fetch_data()} to download a dataset and read it into R. To get the
+verified source file, use \code{fetch_artifact()}. The functions \code{data_info()} and
+\code{list_data()} read the registry without fetching the data.
 }
 \details{
-Named splits use manifest schema 4. Access them with \code{data[["validation"]]}.
-Each value is a table or sparse dataset, and a feature-only test table has no
-response column. Split names and row membership are preserved exactly.
+For datasets with predefined splits, the result is a named list in the
+provider's split order. For example, use \code{data[["validation"]]} to get the
+validation split. A split with features only has no response column.
 
-Multilabel results have sparse \code{features} and \code{response} matrices and a
+Multilabel results include sparse \code{features} and \code{response} matrices and a
 \code{label_index_base}. Source label \code{k} maps to column
-\code{k - label_index_base + 1}.
+\code{k - label_index_base + 1}. Sparse label joins return train and test splits
+with a \code{document_id} for each row and \code{label_codes} in response column order.
+Ranking datasets have class \code{datamonger_ranking_sparse_dataset} and contain
+sparse \code{features}, a relevance vector \code{response}, and an exact 64-bit
+\code{query_id} for each row.
 
-Sparse label joins return named train and test splits. Each split also
-contains the row-aligned \code{document_id} vector and the \code{label_codes} vector
-in response column order.
-
-Ranking results have class \code{datamonger_ranking_sparse_dataset} and contain
-sparse \code{features}, a relevance vector \code{response}, and a row-aligned int64
-vector \code{query_id}.
-
-Metadata records expose \code{preprocessing} when recorded in a version 3
-registry. Upstream processing and Datamonger preparation have separate
-stages, with status \code{unknown}, \code{none}, or \code{documented}. Known steps retain
-their order, string parameters, and evidence references. Missing history is
-\code{NULL}. These records describe the registered artifacts; fetching does not
-apply the transformations.
-
-Graphs return a \code{datamonger_graph_dataset} with \code{directed}, \code{nodes}, and
-\code{edges}. A \code{datamonger_hypergraph_dataset} has \code{directed}, \code{nodes},
-\code{hyperedges}, and \code{incidences}. Each topology table is a data frame.
+If the registry records preprocessing, \code{data_info()} and \code{list_data()}
+include it under \code{preprocessing}. This field describes separately what the
+source did and what Datamonger did to prepare the files. Each stage has a
+status of \code{"unknown"}, \code{"none"}, or \code{"documented"}. Recorded steps retain
+their order, parameters, and references. The field is \code{NULL} if the registry
+has no history. Fetching the data reads the prepared files as they are.
 }
 \examples{
 cache <- tempfile("datamonger-cache-")

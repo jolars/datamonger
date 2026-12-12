@@ -34,7 +34,7 @@ VignetteBuilder:
     knitr
 Config/rextendr/version: 0.5.0
 Config/roxygen2/markdown: TRUE
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.1
 Config/testthat/edition: 3
 Encoding: UTF-8
 SystemRequirements: Cargo >= 1.82.0, rustc >= 1.82.0, xz

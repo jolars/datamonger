@@ -7,21 +7,21 @@ test_that("all delimited and LIBSVM cases match shared golden digests", {
     recipe <- case$recipe
     decoded <- switch(
       case$decoder,
-      `delimited-text` = dm_internal(".decode_delimited")(
+      `delimited-text` = dm_internal("decode_delimited")(
         fixture_path("conformance", case$input),
         recipe
       ),
-      libsvm = dm_internal(".decode_libsvm")(
+      libsvm = dm_internal("decode_libsvm")(
         fixture_path("conformance", case$input),
         recipe
       ),
-      `libsvm-split` = dm_internal(".decode_libsvm_split")(
+      `libsvm-split` = dm_internal("decode_libsvm_split")(
         fixture_path("conformance", case$input$train),
         fixture_path("conformance", case$input$test),
         recipe
       )
     )
-    actual <- dm_internal(".canonical_sha256")(decoded$components)
+    actual <- dm_internal("canonical_sha256")(decoded$components)
     expect_identical(actual, case$expected_sha256, info = case$id)
   }
 })
@@ -30,8 +30,8 @@ test_that("canonical value cases have exact bytes", {
   document <- read_fixture_json("conformance", "canonical", "cases.json")
 
   for (case in document$cases) {
-    component <- dm_internal(".component_from_descriptor")(case$component)
-    actual <- dm_internal(".canonical_bytes")(list(component))
+    component <- dm_internal("component_from_descriptor")(case$component)
+    actual <- dm_internal("canonical_bytes")(list(component))
     expect_identical(
       paste(format(actual), collapse = ""),
       case$expected_hex,
@@ -46,15 +46,15 @@ test_that("shared malformed and fuzz cases are decode errors", {
     run <- function() {
       switch(
         case$decoder,
-        `delimited-text` = dm_internal(".decode_delimited")(
+        `delimited-text` = dm_internal("decode_delimited")(
           fixture_path("conformance", case$input),
           case$recipe
         ),
-        libsvm = dm_internal(".decode_libsvm")(
+        libsvm = dm_internal("decode_libsvm")(
           fixture_path("conformance", case$input),
           case$recipe
         ),
-        `libsvm-split` = dm_internal(".decode_libsvm_split")(
+        `libsvm-split` = dm_internal("decode_libsvm_split")(
           fixture_path("conformance", case$input$train),
           fixture_path("conformance", case$input$test),
           case$recipe
@@ -70,12 +70,12 @@ test_that("shared malformed and fuzz cases are decode errors", {
   svm_recipe <- read_fixture_json("conformance", "cases.json")$cases[[3]]$recipe
   for (case in fuzz) {
     path <- tempfile()
-    writeBin(dm_internal(".hex_to_raw")(case$input_hex), path)
+    writeBin(dm_internal("hex_to_raw")(case$input_hex), path)
     on.exit(unlink(path), add = TRUE)
     run <- if (case$decoder == "delimited-text") {
-      function() dm_internal(".decode_delimited")(path, csv_recipe)
+      function() dm_internal("decode_delimited")(path, csv_recipe)
     } else {
-      function() dm_internal(".decode_libsvm")(path, svm_recipe)
+      function() dm_internal("decode_libsvm")(path, svm_recipe)
     }
     expect_error(run(), class = "datamonger_decode", info = case$id)
   }

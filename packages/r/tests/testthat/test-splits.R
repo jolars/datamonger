@@ -121,7 +121,7 @@ test_that(
             }
           }
         }
-        setup <- dm_internal(".prepare_representation")(case$manifest)
+        setup <- dm_internal("prepare_representation")(case$manifest)
         paths <- vapply(
           case$manifest$artifacts,
           function(artifact) {
@@ -131,7 +131,7 @@ test_that(
         )
         decoded <- setup$decode(setup, paths, FALSE)
         expect_identical(
-          dm_internal(".canonical_bytes")(decoded$components),
+          dm_internal("canonical_bytes")(decoded$components),
           expected_bytes
         )
       }

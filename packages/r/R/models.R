@@ -1,4 +1,4 @@
-.new_registry <- function(
+new_registry <- function(
   release,
   index_sha256,
   index_url,
@@ -15,29 +15,21 @@
   )
 }
 
-#' Display Registry, Fetch, Dataset, and Cache Metadata
+#' Print Datamonger Metadata
 #'
-#' Print compact summaries of Datamonger metadata objects. The methods read the
-#' object's fields without retrieving data or inspecting the cache again.
+#' These methods give a short summary of a registry selector, dataset, fetch
+#' result, or cache inventory using the fields in the object.
 #'
-#' @param x A Datamonger registry selector, fetch metadata record, dataset
-#'   metadata record, or cache inventory matching the method's class.
-#' @param ... Additional arguments, ignored by these print methods.
+#' @param x a Datamonger metadata object of the class handled by the method.
+#' @param ... ignored.
+#'
 #' @details
-#' Registry selectors returned by `registry_selector()`, `resolve_registry()`,
-#' or `active_registry()` display the release, index SHA-256, and index URL.
-#'
-#' The `info` member returned by `fetch_data(return_info = TRUE)` displays the
-#' resolved dataset identifier, registry release, and completed verification
-#' level.
-#'
-#' Dataset records returned by `data_info()` or in the list returned by
-#' `list_data()` display the resolved dataset identifier, title, and registry
-#' release.
-#'
-#' Cache inventories returned by `cache_info()` display the cache location,
-#' entry count, and total size in bytes. These summaries describe the inventory
-#' at the time it was collected.
+#' A registry selector shows the release, index checksum, and URL. The `info`
+#' element from `fetch_data(return_info = TRUE)` shows which dataset version was
+#' fetched, the registry release, and how the data was verified. Dataset
+#' metadata from [data_info()] shows the identifier, title, and release. The
+#' result of [cache_info()] shows the path, number of entries, and total size
+#' when the cache was inspected.
 #'
 #' @returns Each print method returns `x` invisibly.
 #'
@@ -63,6 +55,7 @@ print.datamonger_registry <- function(x, ...) {
     "\n",
     sep = ""
   )
+
   invisible(x)
 }
 
@@ -81,6 +74,7 @@ print.datamonger_fetch_info <- function(x, ...) {
     "\n",
     sep = ""
   )
+
   invisible(x)
 }
 
@@ -99,6 +93,7 @@ print.datamonger_data_info <- function(x, ...) {
     "\n",
     sep = ""
   )
+
   invisible(x)
 }
 
@@ -118,5 +113,6 @@ print.datamonger_cache_info <- function(x, ...) {
     " bytes\n",
     sep = ""
   )
+
   invisible(x)
 }

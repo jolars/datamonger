@@ -5,7 +5,7 @@
 \alias{resolve_registry}
 \alias{set_registry}
 \alias{active_registry}
-\title{Select an Immutable Registry Release}
+\title{Select a Registry Release}
 \usage{
 registry_selector(release, index_sha256, index_url, schema_version = 1L)
 
@@ -16,31 +16,37 @@ set_registry(registry)
 active_registry(project_dir = getwd())
 }
 \arguments{
-\item{release}{A registry release identifier.}
+\item{release}{registry release identifier.}
 
-\item{index_sha256}{The lowercase SHA-256 of the exact index bytes.}
+\item{index_sha256}{lowercase SHA-256 checksum of the registry index.}
 
-\item{index_url}{An absolute HTTP or HTTPS retrieval URL.}
+\item{index_url}{absolute HTTP or HTTPS URL of the index.}
 
-\item{schema_version}{The selector schema version.}
+\item{schema_version}{version of the selector format.}
 
-\item{catalog_url}{An HTTPS catalog URL. The package default is used when
-this is \code{NULL}.}
+\item{catalog_url}{HTTPS URL of the release catalog. \code{NULL} uses the package
+default.}
 
-\item{registry}{A strong registry selector, or \code{NULL} to clear the session
-setting.}
+\item{registry}{registry selector. Use \code{NULL} to clear the session setting.}
 
-\item{project_dir}{The directory from which to search upward for a project
-selector.}
+\item{project_dir}{directory from which to search up for a project selector
+in \code{.datamonger/selector.json}.}
 }
 \value{
 \code{registry_selector()}, \code{resolve_registry()}, and \code{active_registry()} return a
-\code{datamonger_registry}. The setter returns \code{NULL} invisibly.
+\code{datamonger_registry} object. \code{set_registry()} returns \code{NULL} invisibly.
 }
 \description{
-Construct, discover, set, or inspect a strong registry selector. A catalog
-lookup is TLS-trusted discovery; recording and reusing its returned release
-and digest creates the reproducible selector.
+A registry lists datasets, their versions, and the files needed to read them.
+Use \code{resolve_registry()} to look up a release in the catalog or
+\code{registry_selector()} if you already have its release, checksum, and URL.
+Save the resulting selector with your analysis to use the same registry
+again.
+}
+\details{
+\code{set_registry()} selects a registry for the current R session.
+\code{active_registry()} uses that setting if present. Otherwise, it looks for a
+project selector and falls back to the registry bundled with the package.
 }
 \examples{
 registry <- active_registry(project_dir = tempdir())

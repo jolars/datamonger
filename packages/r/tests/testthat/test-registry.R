@@ -90,8 +90,8 @@ test_that("the bundled registry is a verified offline trust root", {
 })
 
 test_that("registry loading and cache inspection agree on supported index schemas", {
-  parse_index <- dm_internal(".parse_registry_index")
-  references <- dm_internal(".registry_references")
+  parse_index <- dm_internal("parse_registry_index")
+  references <- dm_internal("registry_references")
   maximum <- dm_internal(".max_index_schema_version")
   release <- "schema-test"
   index_bytes <- function(schema_field) {
@@ -151,7 +151,7 @@ test_that("bundled registry verification checks the decompressed bytes", {
       list_data(registry = registry, cache_dir = tempfile(), offline = TRUE),
       class = "datamonger_registry_integrity"
     ),
-    .bundled_registry_bytes = function() altered,
+    bundled_registry_bytes = function() altered,
     .package = "datamonger"
   )
 })

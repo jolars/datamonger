@@ -8,10 +8,9 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-Datamonger brings public research datasets into your R analysis. It downloads
-the registered files, checks their contents, and returns R objects you can work
-with directly. You can also inspect where the data came from, find citations,
-and record which version you used.
+In this vignette, we will fetch the Iris dataset, look up its references, and
+record which version we used. Datamonger reads datasets into R and checks both
+the source files and the decoded data against a registry.
 
 ```{r}
 #| label: setup
@@ -20,10 +19,10 @@ and record which version you used.
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
 ```
 
-## Fetch your first dataset
+## Fetching a dataset
 
-Load the package and fetch the Iris dataset from the UCI Machine Learning
-Repository:
+We begin with Iris from the UCI Machine Learning Repository. The dataset
+contains four measurements and a species label for each of 150 flowers.
 
 ```{r}
 #| label: load-package
@@ -40,15 +39,11 @@ head(flowers)
 ```
 
 The reference `"uci:iris"` combines the source (`uci`) and dataset name
-(`iris`). You can also write `fetch_data("iris", source = "uci")`.
+(`iris`). You can also write `fetch_data("iris", source = "uci")`. The first
+call needs an internet connection and caches the files for later use.
 
-The first call downloads the data and stores a local copy for later use.
-Downloading requires an internet connection. Download examples in this vignette
-are shown without running them during the build.
-
-Iris is returned as a data frame with 150 rows, four measurements, and a species
-label. Datamonger preserves the registered column names, including spaces. Use
-`[[` to select a column by name:
+The result is a data frame. Let's plot petal width against petal length.
+The column names contain spaces, so here we select them with `[[`.
 
 ```{r}
 #| label: plot-iris
@@ -63,16 +58,15 @@ plot(
 )
 ```
 
-Datamonger checks both the downloaded files and the decoded values before
-returning the data. These checks help you detect a changed upstream file or an
-unexpected interpretation of its contents.
+The registry records checksums for both the source files and the decoded
+data. This lets Datamonger detect when a file has changed or when reading
+it produces different values.
 
-## Find and inspect datasets
+## Looking up datasets
 
-`list_data()` lists the datasets in the current registry, Datamonger's catalog
-of dataset versions and their metadata. The package includes a registry, so you
-can browse it without downloading anything. Here are the available dataset
-references:
+A registry lists datasets, their versions, and the files needed to read them.
+Datamonger comes with a registry, which we can browse offline. Here are the
+dataset references in it.
 
 ```{r}
 #| label: browse-datasets
@@ -81,8 +75,8 @@ available <- list_data(offline = TRUE)
 vapply(available, function(dataset) dataset$dataset_id, character(1))
 ```
 
-Use `data_info()` to inspect a dataset before fetching it. Adding `@1` selects
-version 1 explicitly:
+We can use `data_info()` to look up the license for Iris before fetching it.
+The suffix `@1` selects version 1.
 
 ```{r}
 #| label: inspect-iris
@@ -92,18 +86,18 @@ info
 info$license
 ```
 
-Check each dataset's license and provenance before using it. `info$provenance`
-describes its source, and `info$preprocessing` records known preparation steps.
-Missing preprocessing metadata means that the history is not recorded. Fetching
-the data does not apply the listed transformations again.
+`info$provenance` describes where the files came from. If the registry
+records how the files were prepared, you can find that in `info$preprocessing`.
+This describes work that has already been done. If it is `NULL`, the registry
+has no record of that work.
 
-The `offline = TRUE` argument forbids network access. It works here because the
-metadata is bundled with the package. You can omit it during normal use.
+We use `offline = TRUE` here to work with local files only. You can omit it
+when a network connection is available.
 
-## Cite the data
+## Citing a dataset
 
-`cite_data()` retrieves citation text from the registry without downloading the
-dataset:
+To get the references for version 1 of Iris, use `cite_data()`. Like
+`data_info()`, it only needs the registry.
 
 ```{r}
 #| label: cite-iris
@@ -116,11 +110,11 @@ default. Use `include_all = TRUE` to see every recorded reference, or
 `format = "records"` to work with the citation fields in R. Any upstream
 citation instructions are included in the text output.
 
-## Make an analysis reproducible
+## Recording the dataset version
 
-An unversioned reference such as `"uci:iris"` selects the registry's default
-version. Once you choose data for an analysis, use an explicit version and
-request the retrieval metadata:
+A reference without a version, such as `"uci:iris"`, uses the registry's
+default. For an analysis we want to reproduce, we can give a version and
+save the retrieval metadata alongside the registry selector.
 
 ```{r}
 #| label: record-provenance
@@ -148,10 +142,10 @@ provenance <- readRDS("iris-provenance.rds")
 flowers <- fetch_data("uci:iris@1", registry = provenance$registry)
 ```
 
-## Reuse downloaded data
+## Working offline
 
-Datamonger keeps downloaded files in a cache. Later fetches check and reuse
-those files. After downloading Iris, you can fetch it without network access:
+Later calls check and reuse downloaded files. Once we have fetched Iris,
+we can read it from the cache with the following call.
 
 ```{r}
 #| label: fetch-offline
@@ -180,11 +174,10 @@ example, `cache_clean(dataset = "uci:iris@1", cache_dir = "data-cache")` removes
 cached files associated with Iris from that cache. A later fetch can download
 them again.
 
-## Work with sparse data and splits
+## Sparse data and splits
 
-The return type follows the dataset's structure. CSV and TSV datasets become
-data frames. LIBSVM and SVMLight datasets return a list with a sparse feature
-matrix and a response vector:
+A dataset can also contain a sparse feature matrix. For example, the LIBSVM
+version of the heart disease dataset returns features and a response in a list.
 
 ```{r}
 #| label: fetch-sparse
@@ -200,10 +193,9 @@ Datamonger's own sparse matrix class. Exact 64-bit integers use the
 `datamonger_int64` class, which stores decimal strings to avoid losing
 precision.
 
-Datasets with predefined splits keep those splits separate. Access a split by
-its name, such as `data[["train"]]` or `data[["test"]]`. Datamonger preserves
-the provider's row membership; you decide how to prepare the data for your
-analysis.
+Some datasets already have train and test splits. In that case, the rows
+stay in their original splits, which you can access with `data[["train"]]`
+and `data[["test"]]`.
 
 For more detail, see the help pages for `fetch_data()`, `data_info()`,
 `cite_data()`, and `registry_selector()`.

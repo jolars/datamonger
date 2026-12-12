@@ -2,7 +2,7 @@
 % Please edit documentation in R/store.R
 \name{stage_data}
 \alias{stage_data}
-\title{Stage Registered Data into an Artifact Store}
+\title{Prepare an Artifact Store}
 \usage{
 stage_data(
   refs,
@@ -15,29 +15,32 @@ stage_data(
 )
 }
 \arguments{
-\item{refs}{A character vector of dataset references with explicit versions.}
+\item{refs}{character vector of dataset references with explicit versions.}
 
-\item{into}{The destination directory for the store.}
+\item{into}{destination directory for the store.}
 
-\item{store_dir}{An optional source store. Defaults to \code{DATAMONGER_STORE}.}
+\item{store_dir}{path to a source store to reuse. \code{NULL} uses
+\code{DATAMONGER_STORE} if it is set.}
 
-\item{registry}{A strong selector, or \code{NULL} for the active selector.}
+\item{registry}{registry selector. \code{NULL} uses \code{\link[=active_registry]{active_registry()}}.}
 
-\item{cache_dir}{An explicit cache path, or \code{NULL} for the platform default.}
+\item{cache_dir}{path to the cache. \code{NULL} uses \code{\link[=datamonger_cache_dir]{datamonger_cache_dir()}}.}
 
-\item{offline}{Whether to forbid network access.}
+\item{offline}{if \code{TRUE}, use local files only.}
 
-\item{artifacts}{Raw artifact names to stage in place of the decoder inputs.
-Supply a single dataset reference when using this argument.}
+\item{artifacts}{names of the source files to copy. Use this with one dataset
+reference. By default, Datamonger copies the inputs needed to decode each
+dataset.}
 }
 \value{
 Invisibly, a list with \code{destination}, \code{registry}, \code{dataset_ids},
 \code{artifacts_added}, and \code{artifacts_reused}.
 }
 \description{
-Save the exact registry index and the raw artifacts needed to decode
-the requested dataset versions. Stage again to add inputs to the same
-directory or prepare a smaller copy from a shared store.
+Use \code{stage_data()} to gather the registry index and source files for the
+datasets you plan to use. You can then point \code{\link[=fetch_data]{fetch_data()}} at this directory
+on another machine or when working offline. Run \code{stage_data()} again to add
+datasets to the same store.
 }
 \seealso{
 \code{\link[=fetch_data]{fetch_data()}}, \code{\link[=registry_selector]{registry_selector()}}

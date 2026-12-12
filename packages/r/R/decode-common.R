@@ -1,64 +1,66 @@
-.prepare_representation <- function(dataset) {
-  representation <- .require_object(dataset$representation, "dataset representation")
+prepare_representation <- function(dataset) {
+  representation <- require_object(
+    dataset$representation,
+    "dataset representation"
+  )
   decoder <- representation[["decoder"]]
-  prepare <- if (.is_scalar_character(decoder)) {
+  prepare <- if (is_scalar_character(decoder)) {
     switch(
       decoder,
       npy = ,
-      hdf5 = .array_setup,
+      hdf5 = array_setup,
       xlsx = ,
       parquet = ,
       `geo-table` = ,
-      `sparse-arff` = .file_table_setup,
+      `sparse-arff` = file_table_setup,
       rds = ,
-      rdata = .rds_setup,
+      rdata = rds_setup,
       `graph-tables` = ,
       hif = ,
-      ahorn = .graph_setup,
-      `dense-text-splits` = .dense_text_setup,
-      `sparse-label-join` = .sparse_label_setup,
-      `named-splits` = .named_splits_setup,
-      `delimited-text` = .delimited_setup,
+      ahorn = graph_setup,
+      `dense-text-splits` = dense_text_setup,
+      `sparse-label-join` = sparse_label_setup,
+      `named-splits` = named_splits_setup,
+      `delimited-text` = delimited_setup,
       libsvm = ,
       `libsvm-split` = ,
       `libsvm-multilabel` = ,
-      `svmlight-ranking` = .libsvm_setup
+      `svmlight-ranking` = libsvm_setup
     )
   }
+
   if (is.null(prepare)) {
-    .abort_category("unsupported-decoder", "unsupported decoder or version")
+    abort_category("unsupported-decoder", "unsupported decoder or version")
   }
+
   prepare(dataset, representation)
 }
 
-.new_int64 <- function(values, valid = !is.na(values)) {
+new_int64 <- function(values, valid = !is.na(values)) {
   values[!valid] <- NA_character_
   structure(values, class = c("datamonger_int64", "character"))
 }
 
-.parse_binary64 <- function(value) {
+parse_binary64 <- function(value) {
   result <- dm_parse_binary64(value)
+
   if (is.null(result$category)) result$value else NULL
 }
 
-#' Display Exact 64-bit Integer Values
+#' Display 64-bit Integers
 #'
-#' Datamonger stores signed 64-bit integers as decimal character strings so that
-#' values outside R's exact numeric range retain all their digits. These methods
-#' display those strings without converting them to floating-point numbers.
+#' Datamonger uses the `datamonger_int64` class for signed 64-bit integers. The
+#' values are stored as decimal strings to preserve all their digits, including
+#' for integers outside the exact range of R's double type.
 #'
-#' @param x A `datamonger_int64` vector returned in decoded data.
-#' @param ... For `print()`, additional arguments passed to the character vector
-#'   print method, except `quote`, which is fixed to `FALSE`. The format method
-#'   ignores these arguments.
-#' @details
-#' Missing values are stored as `NA_character_`. The format method removes the
-#' Datamonger class and retains the underlying strings and missing values. The
-#' print method displays the formatted vector without quotation marks.
+#' @param x a `datamonger_int64` vector returned in decoded data.
+#' @param ... arguments passed to the default print method. The method sets
+#'   `quote = FALSE`. The format method ignores these arguments.
 #'
 #' @returns
-#' `format()` returns the underlying character vector. `print()` returns `x`
-#' invisibly.
+#' `format()` returns the underlying character vector, with missing values
+#' represented by `NA_character_`. `print()` displays the values without
+#' quotation marks and returns `x` invisibly.
 #'
 #' @seealso [fetch_data()]
 #'
@@ -76,7 +78,7 @@ print.datamonger_int64 <- function(x, ...) {
   invisible(x)
 }
 
-.vector_component <- function(name, type, values, valid) {
+vector_component <- function(name, type, values, valid) {
   structure(
     list(
       name = name,
@@ -89,7 +91,7 @@ print.datamonger_int64 <- function(x, ...) {
   )
 }
 
-.sparse_component <- function(
+sparse_component <- function(
   name,
   rows,
   columns,
@@ -112,7 +114,7 @@ print.datamonger_int64 <- function(x, ...) {
   )
 }
 
-.native_sparse_matrix <- function(
+native_sparse_matrix <- function(
   rows,
   columns,
   row_offsets,
@@ -133,6 +135,7 @@ print.datamonger_int64 <- function(x, ...) {
       repr = "R"
     ))
   }
+
   structure(
     list(
       rows = rows,
@@ -145,24 +148,23 @@ print.datamonger_int64 <- function(x, ...) {
   )
 }
 
-#' Inspect a Sparse Matrix with Large Dimensions
+#' Inspect a Large Sparse Matrix
 #'
-#' Datamonger normally returns sparse features as a row-compressed `Matrix`.
-#' When a declared dimension exceeds the `Matrix` integer limit, it returns a
-#' `datamonger_csr_matrix` that retains the exact dimensions and CSR arrays.
-#' These methods report its dimensions and a compact summary without allocating
-#' a dense matrix.
+#' Datamonger usually returns sparse features as a row-compressed `Matrix`. If a
+#' dimension exceeds the integer limit of `Matrix`, it returns a
+#' `datamonger_csr_matrix`. Use `dim()` to get its dimensions or `print()` for a
+#' short summary. Neither operation constructs a dense matrix.
 #'
-#' @param x A `datamonger_csr_matrix` returned as sparse dataset features.
-#' @param ... Additional arguments, ignored by the print method.
+#' @param x a `datamonger_csr_matrix` returned as sparse dataset features.
+#' @param ... ignored by the print method.
+#'
 #' @details
-#' The object contains `rows` and `columns`, zero-based `row_offsets` and
-#' `column_indices`, and float64 `values`. The print method reports the
-#' dimensions and the number of stored values.
+#' The object contains `rows`, `columns`, zero-based `row_offsets` and
+#' `column_indices`, and double-precision `values`.
 #'
 #' @returns
-#' `dim()` returns a numeric vector containing the row and column counts, in
-#' that order. `print()` returns `x` invisibly.
+#' `dim()` returns the number of rows and columns as a numeric vector. `print()`
+#' reports the dimensions and number of stored values and returns `x` invisibly.
 #'
 #' @seealso [fetch_data()]
 #'
@@ -186,5 +188,6 @@ print.datamonger_csr_matrix <- function(x, ...) {
     " stored values\n",
     sep = ""
   )
+
   invisible(x)
 }

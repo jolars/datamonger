@@ -27,8 +27,8 @@ test_that("fetch_data verifies native results without serializing them in R", {
         expect_null(unverified$info$canonical_digest)
       }
     },
-    .canonical_bytes = function(...) stop("Production must hash in Rust"),
-    .canonical_sha256 = function(...) {
+    canonical_bytes = function(...) stop("Production must hash in Rust"),
+    canonical_sha256 = function(...) {
       stop("Production must hash before conversion")
     },
     .package = "datamonger"
@@ -44,21 +44,21 @@ test_that("native gzip failures retain retrieval error classes", {
     1L
   ))
   expect_error(
-    dm_internal(".decode_http_gzip")(contents, "https://example.com/data"),
+    dm_internal("decode_http_gzip")(contents, "https://example.com/data"),
     class = "datamonger_retrieval_exhausted"
   )
 })
 
 test_that("inaccessible artifact files retain the cache error class", {
   expect_error(
-    dm_internal(".decode_libsvm")(tempfile(), conformance_recipe(3)),
+    dm_internal("decode_libsvm")(tempfile(), conformance_recipe(3)),
     class = "datamonger_cache"
   )
 })
 
 test_that("native cancellation becomes an interrupt after returning to R", {
   condition <- tryCatch(
-    dm_internal(".native_result")(list(
+    dm_internal("native_result")(list(
       category = "interrupted",
       message = "interrupted"
     )),
@@ -74,7 +74,7 @@ test_that("R rejects strings that its runtime cannot represent", {
   path <- write_bytes(as.raw(c(0x78, 0x0a, 0x61, 0x00, 0x62, 0x0a)))
   on.exit(unlink(path), add = TRUE)
   expect_error(
-    dm_internal(".decode_delimited")(path, recipe),
+    dm_internal("decode_delimited")(path, recipe),
     class = "datamonger_decode"
   )
 })
