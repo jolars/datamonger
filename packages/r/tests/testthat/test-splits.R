@@ -332,6 +332,30 @@ test_that("named row ranges select from one verified ZIP member", {
   )
 })
 
+test_that("named row ranges from one LIBSVM file preserve sparse data", {
+  case <- read_fixture_json("conformance", "sparse-row-range-splits.json")
+  cache_dir <- tempfile("datamonger-sparse-row-ranges-")
+  registry <- seed_decoder_case(case, cache_dir)
+  result <- fetch_data(
+    "conformance:sparse-row-range-splits@1",
+    registry = registry,
+    cache_dir = cache_dir,
+    offline = TRUE,
+    return_info = TRUE
+  )
+  expect_identical(names(result$data), c("test/~", "train", "empty"))
+  expect_equal(
+    as.matrix(result$data$train$features),
+    rbind(c(1.5, 0, 0, -2), c(0, 3, 0, 0))
+  )
+  expect_identical(as.numeric(result$data[["test/~"]]$response), -1)
+  expect_identical(dim(result$data$empty$features), c(0L, 4L))
+  expect_identical(
+    result$info$canonical_digest,
+    case$manifest$representation$expect$verification[[1]]$digest
+  )
+})
+
 test_that("RDS fetch verifies tables and named arrays", {
   cases <- c(
     read_fixture_json("conformance", "rds.json")$cases,

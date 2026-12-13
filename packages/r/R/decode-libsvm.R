@@ -207,6 +207,20 @@ decode_libsvm <- function(
   hash = FALSE,
   decoder_version = 1L
 ) {
+  decoded <- decode_libsvm_components(
+    path, options, compression, hash, decoder_version
+  )
+  decoded$data <- sparse_data(decoded$components)
+  decoded
+}
+
+decode_libsvm_components <- function(
+  path,
+  options,
+  compression,
+  hash,
+  decoder_version
+) {
   if (
     !(identical(decoder_version, 1L) ||
       identical(decoder_version, 2L) ||
@@ -221,9 +235,7 @@ decode_libsvm <- function(
   } else {
     c("libsvm", "libsvm-v2", "libsvm-v3")[[decoder_version]]
   }
-  decoded <- native_result(dm_decode(decoder, path, compression, options, hash))
-  decoded$data <- sparse_data(decoded$components)
-  decoded
+  native_result(dm_decode(decoder, path, compression, options, hash))
 }
 
 decode_libsvm_split <- function(

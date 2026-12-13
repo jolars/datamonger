@@ -7,17 +7,25 @@ split_component_name <- function(split, component) {
 }
 
 named_splits_setup <- function(dataset, representation) {
-  if (identical(representation$decoder_version, 2L)) {
+  if (
+    identical(representation$decoder_version, 2L) ||
+      identical(representation$decoder_version, 3L)
+  ) {
     recipe <- row_split_recipe(representation, dataset$schema_version)
     child <- dataset
-    child$representation <- recipe$table
-    table <- prepare_representation(child)
-    validate_delimited_options(table$options, recipe$table$decoder_version)
+    child$representation <- recipe$source
+    source <- prepare_representation(child)
+    version <- recipe$source$decoder_version
+    if (identical(recipe$source$decoder, "libsvm")) {
+      validate_libsvm_options(source$options, version)
+    } else {
+      validate_delimited_options(source$options, version)
+    }
     return(list(
       representation = representation,
       ranges = recipe$ranges,
-      table = table,
-      artifacts = table$artifacts,
+      source = source,
+      artifacts = source$artifacts,
       decode = decode_row_splits
     ))
   }
@@ -152,24 +160,31 @@ row_split_recipe <- function(representation, schema_version) {
     abort_category("unsupported-decoder", message)
   }
 
-  if (schema_version < 12L) {
-    fail("named-splits version 2 requires manifest schema 12")
+  version <- representation$decoder_version
+  if (identical(version, 2L) && schema_version >= 12L) {
+    role <- "table"
+    decoder <- "delimited-text"
+  } else if (identical(version, 3L) && identical(schema_version, 15L)) {
+    role <- "sparse"
+    decoder <- "libsvm"
+  } else {
+    fail("unsupported named-splits version for this manifest schema")
   }
 
   options <- representation$options
 
-  if (!is.list(options) || !setequal(names(options), c("table", "splits"))) {
-    fail("named-splits version 2 requires table and splits options")
+  if (!is.list(options) || !setequal(names(options), c(role, "splits"))) {
+    fail(paste("named-splits requires", role, "and splits options"))
   }
 
-  table <- options$table
+  source <- options[[role]]
 
   if (
-    !is.list(table) ||
-      !setequal(names(table), c("decoder", "decoder_version", "options")) ||
-      !identical(table$decoder, "delimited-text")
+    !is.list(source) ||
+      !setequal(names(source), c("decoder", "decoder_version", "options")) ||
+      !identical(source$decoder, decoder)
   ) {
-    fail("named-splits version 2 requires a delimited-text table recipe")
+    fail(paste("named-splits requires a", decoder, "recipe"))
   }
 
   ranges <- options$splits
@@ -206,26 +221,48 @@ row_split_recipe <- function(representation, schema_version) {
     split_names <- c(split_names, split$name)
   }
 
-  table$inputs <- representation$inputs
-  list(table = table, ranges = ranges)
+  source$inputs <- representation$inputs
+  list(source = source, ranges = ranges)
+}
+
+slice_split_rows <- function(component, start, stop) {
+  rows <- start + seq_len(stop - start)
+  if (identical(component$kind, "sparse_matrix")) {
+    offsets <- component$row_offsets[(start + 1):(stop + 1)]
+    first <- offsets[[1]]
+    entries <- first + seq_len(offsets[[length(offsets)]] - first)
+    component$rows <- stop - start
+    component$row_offsets <- offsets - first
+    component$column_indices <- component$column_indices[entries]
+    component$values <- component$values[entries]
+  } else {
+    component$values <- component$values[rows]
+    component$valid <- component$valid[rows]
+  }
+  component
 }
 
 decode_row_splits <- function(setup, paths, hash) {
-  table <- setup$table
-  columns <- decode_delimited_components(
-    paths[[1]],
-    table$options,
-    table$compression,
-    FALSE,
-    table$representation$decoder_version
-  )$components
-  row_count <- length(columns[[1]]$valid)
+  source <- setup$source
+  version <- source$representation$decoder_version
+  sparse <- identical(source$representation$decoder, "libsvm")
+  if (sparse) {
+    columns <- decode_libsvm_components(
+      paths[[1]], source$options, source$compressions[[1]], FALSE, version
+    )$components
+    row_count <- columns[[1]]$rows
+  } else {
+    columns <- decode_delimited_components(
+      paths[[1]], source$options, source$compression, FALSE, version
+    )$components
+    row_count <- length(columns[[1]]$valid)
+  }
 
   for (split in setup$ranges) {
     if (split$stop > row_count) {
       abort_category(
         "decode",
-        paste("row range exceeds table for split", split$name)
+        paste("row range exceeds source for split", split$name)
       )
     }
   }
@@ -234,13 +271,8 @@ decode_row_splits <- function(setup, paths, hash) {
   components <- list()
 
   for (split in setup$ranges) {
-    rows <- split$start + seq_len(split$stop - split$start)
-    selected <- lapply(columns, function(column) {
-      column$values <- column$values[rows]
-      column$valid <- column$valid[rows]
-      column
-    })
-    data[[split$name]] <- delimited_frame(selected)
+    selected <- lapply(columns, slice_split_rows, split$start, split$stop)
+    data[[split$name]] <- if (sparse) sparse_data(selected) else delimited_frame(selected)
 
     for (component in selected) {
       component$name <- split_component_name(split$name, component$name)
