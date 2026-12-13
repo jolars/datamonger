@@ -97,10 +97,10 @@ logical values against the registered canonical digest for each increment.
   only. Cover Avazu and Criteo Kaggle test data.
   [Binary catalog](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html),
   [Criteo conversion code](https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/criteo_tb_trans.zip)
-- [ ] Select row ranges from sparse artifacts. Expose the published HIGGS and
-  SUSY splits, each with the last 500,000 rows as test data. Recover validation
-  from combined LexGLUE TF-IDF training files only where the source confirms
-  the boundary and row order.
+- [x] Select named row ranges from one LIBSVM artifact. HIGGS and SUSY use
+  the last 500,000 rows as test data.
+- [ ] Recover validation from combined LexGLUE TF-IDF training files only where
+  the source confirms the boundary and row order.
 - [ ] Concatenate ordered sparse shards into one logical split. Cover the
   four test shards for each of the full RCV1 industry and region datasets.
 - [ ] Allow Parquet tables in named splits. Preserve the published
@@ -171,7 +171,7 @@ Register these catalog entries under the `libsvm` source. See the
 - [x] `fourclass` (`libsvm:fourclass@1`).
 - [x] `german.numer` (`libsvm:german-numer@1`).
 - [x] `gisette` (`libsvm:gisette@1`).
-- [ ] `HIGGS`
+- [x] `HIGGS` (`libsvm:higgs@1`).
 - [ ] `Hyperpartisan News Detection`
 - [x] `ijcnn1` (`libsvm:ijcnn1@1`).
 - [ ] `imdb-sentiment`
