@@ -181,7 +181,7 @@ Register these catalog entries under the `libsvm` source. See the
 - [ ] `kdd2010 raw version (bridge to algebra)`
 - [ ] `kdd2012`
 - [x] `leukemia`
-- [ ] `liver-disorders`
+- [x] `liver-disorders` (`libsvm:liver-disorders@1`).
 - [ ] `phishing`
 - [ ] `skin_nonskin`
 - [ ] `splice`
