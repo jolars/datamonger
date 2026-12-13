@@ -1130,6 +1130,7 @@ fn decoded_exports_round_trip_registered_values() {
         ("named-splits", 0),
         ("named-splits", 1),
         ("row-range-splits", 0),
+        ("sparse-row-range-splits", 0),
         ("zip-members", 0),
         ("tar-members", 0),
         ("tar-members", 2),

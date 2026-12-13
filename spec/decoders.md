@@ -441,6 +441,26 @@ roles, and canonical form as version 1. Component lengths must equal
 `stop - start` for their split. The artifact digest covers the full input, and
 the canonical digest covers the selected splits in recipe order.
 
+## Named splits version 3
+
+Manifest schema 15 adds named row ranges from one LIBSVM or SVMLight artifact.
+Set `inputs.data` to the artifact. Under `options.sparse`, declare a complete
+`libsvm` recipe with `decoder_version` 1, 2, or 3. Use the same ordered
+`options.splits` array and zero-based, half-open ranges as version 2.
+
+Clients decode and validate the entire artifact once. Each split selects the
+same rows from the sparse matrix and the target vector, and from the metadata
+vector when the Sector layout supplies one. The matrix retains its declared
+column count and stores row offsets relative to the start of the split. Empty
+ranges produce a matrix with zero rows and empty vectors. Overlapping ranges
+repeat the selected rows in each split. A range that extends past the source
+row count fails as `decode`, even when decoded verification is disabled.
+
+Component names, task roles, and canonical form follow version 1. The row count
+of each matrix and the length of each vector equal `stop - start`. Artifact
+verification covers the entire input, and canonical verification covers the
+selected components in recipe order.
+
 ## Graph tables and HIF version 1
 
 Manifest and index schema 8 add `graph-tables` and `hif` decoder version 1. An

@@ -1,0 +1,144 @@
+{
+  "manifest": {
+    "schema_version": 15,
+    "source": "conformance",
+    "name": "sparse-row-range-splits",
+    "version": "1",
+    "title": "LIBSVM named row ranges",
+    "description": "One LIBSVM artifact with overlapping named row ranges and an empty split.",
+    "modality": "tabular",
+    "provenance": {
+      "provider": "Datamonger",
+      "upstream_name": "small.libsvm",
+      "landing_page": "https://example.invalid/datamonger/conformance",
+      "retrieved_at": "2026-08-29"
+    },
+    "license": {
+      "status": "known",
+      "identifier": "CC0-1.0"
+    },
+    "artifacts": [
+      {
+        "name": "data",
+        "format": "libsvm",
+        "compression": "none",
+        "size": 21,
+        "sha256": "621fd6e613189956bfea3db00e1413608c793b42001b5d75d55c87382acd4ba6",
+        "distribution": "upstream-only",
+        "downloads": [
+          {
+            "kind": "upstream",
+            "url": "https://example.invalid/datamonger/conformance/small.libsvm"
+          }
+        ]
+      }
+    ],
+    "representation": {
+      "decoder": "named-splits",
+      "decoder_version": 3,
+      "inputs": {
+        "data": "data"
+      },
+      "options": {
+        "sparse": {
+          "decoder": "libsvm",
+          "decoder_version": 1,
+          "options": {
+            "index_base": 1,
+            "feature_count": 4,
+            "duplicate_features": "error",
+            "label_type": "int64",
+            "row_order": "source",
+            "target_name": "response"
+          }
+        },
+        "splits": [
+          {
+            "name": "test/~",
+            "start": 1,
+            "stop": 2
+          },
+          {
+            "name": "train",
+            "start": 0,
+            "stop": 2
+          },
+          {
+            "name": "empty",
+            "start": 2,
+            "stop": 2
+          }
+        ]
+      },
+      "expect": {
+        "components": [
+          {
+            "name": "test~1~0/features",
+            "kind": "sparse_matrix",
+            "type": "float64",
+            "rows": 1,
+            "columns": 4
+          },
+          {
+            "name": "test~1~0/response",
+            "kind": "vector",
+            "type": "int64",
+            "length": 1
+          },
+          {
+            "name": "train/features",
+            "kind": "sparse_matrix",
+            "type": "float64",
+            "rows": 2,
+            "columns": 4
+          },
+          {
+            "name": "train/response",
+            "kind": "vector",
+            "type": "int64",
+            "length": 2
+          },
+          {
+            "name": "empty/features",
+            "kind": "sparse_matrix",
+            "type": "float64",
+            "rows": 0,
+            "columns": 4
+          },
+          {
+            "name": "empty/response",
+            "kind": "vector",
+            "type": "int64",
+            "length": 0
+          }
+        ],
+        "verification": [
+          {
+            "canonical_form": 1,
+            "algorithm": "sha256",
+            "digest": "c770de0673c11f7cb98925448ae294fa45e6f7356425deb1f316ff0c0e82619c"
+          }
+        ]
+      }
+    },
+    "tasks": [
+      {
+        "name": "default",
+        "type": "classification",
+        "splits": {
+          "train": {
+            "features": "train/features",
+            "target": "train/response"
+          },
+          "test/~": {
+            "features": "test~1~0/features",
+            "target": "test~1~0/response"
+          }
+        }
+      }
+    ]
+  },
+  "artifact_paths": {
+    "data": "artifacts/small.libsvm"
+  }
+}

@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs::File;
 use std::io::BufRead;
 use std::ops::Range;
@@ -249,6 +249,20 @@ pub(crate) fn check_recipe(representation: &Value) -> Result<()> {
             let (decoder, version) = identity(&options["table"]);
             check_leaf(decoder, version)
         }
+        ("named-splits", 3) => {
+            let mut names = HashSet::new();
+            for split in options["splits"].as_array().expect("validated splits") {
+                if !names.insert(string(split, "name")?) {
+                    return Err(unsupported("duplicate split name"));
+                }
+                let range = row_range(split)?;
+                if range.start > range.end {
+                    return Err(unsupported("reversed row range"));
+                }
+            }
+            let (decoder, version) = identity(&options["sparse"]);
+            check_leaf(decoder, version)
+        }
         _ => check_leaf(decoder, version),
     }
 }
@@ -452,25 +466,68 @@ fn leaf(decoder: &str, version: u64, options: &Value, input: &Input<'_>) -> Resu
     .map_err(core_error)
 }
 
-fn slice_columns(table: &[Component], range: Range<usize>) -> Result<Vec<Component>> {
-    table
+fn row_range(split: &Value) -> Result<Range<usize>> {
+    let position = |name| {
+        // The schema bounds these exact integers to the safe binary64 range.
+        let bound = split[name].as_f64().expect("validated row bound") as u64;
+        usize::try_from(bound)
+            .map_err(|_| Error::new("decode", "split row exceeds platform limits"))
+    };
+    Ok(position("start")?..position("stop")?)
+}
+
+fn slice_rows(components: &[Component], range: Range<usize>) -> Result<Vec<Component>> {
+    components
         .iter()
-        .map(|column| {
-            if range.start > range.end || range.end > column.values.len() {
-                return Err(Error::new("decode", "split range exceeds table rows"));
-            }
-            let values = match &column.values {
-                Values::Float64(v) => Values::Float64(v[range.clone()].to_vec()),
-                Values::Int64(v) => Values::Int64(v[range.clone()].to_vec()),
-                Values::String(v) => Values::String(v[range.clone()].to_vec()),
-                Values::Bool(v) => Values::Bool(v[range.clone()].to_vec()),
-                Values::UInt8(v) => Values::UInt8(v[range.clone()].to_vec()),
+        .map(|component| {
+            let exceeds_rows = || Error::new("decode", "split range exceeds source rows");
+            let (shape, values, valid) = match &component.shape {
+                Shape::Vector => {
+                    let valid = component
+                        .valid
+                        .get(range.clone())
+                        .ok_or_else(exceeds_rows)?;
+                    (Shape::Vector, range.clone(), valid.to_vec())
+                }
+                Shape::Sparse {
+                    columns,
+                    row_offsets,
+                    column_indices,
+                    ..
+                } => {
+                    let offsets = row_offsets
+                        .get(range.start..=range.end)
+                        .filter(|offsets| !offsets.is_empty())
+                        .ok_or_else(exceeds_rows)?;
+                    let first = offsets[0];
+                    let last = offsets[offsets.len() - 1];
+                    let values = first as usize..last as usize;
+                    let shape = Shape::Sparse {
+                        rows: range.len() as u64,
+                        columns: *columns,
+                        row_offsets: offsets.iter().map(|offset| offset - first).collect(),
+                        column_indices: column_indices[values.clone()].to_vec(),
+                    };
+                    (shape, values, Vec::new())
+                }
+                _ => {
+                    return Err(unsupported(
+                        "row splits require vector or sparse matrix components",
+                    ));
+                }
+            };
+            let values = match &component.values {
+                Values::Float64(v) => Values::Float64(v[values].to_vec()),
+                Values::Int64(v) => Values::Int64(v[values].to_vec()),
+                Values::String(v) => Values::String(v[values].to_vec()),
+                Values::Bool(v) => Values::Bool(v[values].to_vec()),
+                Values::UInt8(v) => Values::UInt8(v[values].to_vec()),
             };
             Ok(Component {
-                name: column.name.clone(),
+                name: component.name.clone(),
                 values,
-                shape: Shape::Vector,
-                valid: column.valid[range.clone()].to_vec(),
+                shape,
+                valid,
             })
         })
         .collect()
@@ -701,21 +758,18 @@ pub(crate) fn dataset(
                 );
             }
         }
-        ("named-splits", 2) => {
-            let recipe = &options["table"];
+        ("named-splits", 2 | 3) => {
+            let role = if version == 2 { "table" } else { "sparse" };
+            let recipe = &options[role];
             let (decoder, version) = identity(recipe);
-            let table = leaf(
+            let source = leaf(
                 decoder,
                 version,
                 &recipe["options"],
                 input(&inputs, "data")?,
             )?;
             for split in options["splits"].as_array().expect("validated splits") {
-                let position = |name| {
-                    usize::try_from(integer(split, name)?)
-                        .map_err(|_| Error::new("decode", "split row exceeds platform limits"))
-                };
-                let components = slice_columns(&table, position("start")?..position("stop")?)?;
+                let components = slice_rows(&source, row_range(split)?)?;
                 decoded.add(
                     Some(string(split, "name")?),
                     Names::Split,
