@@ -151,6 +151,8 @@ datasets:
       versions: ["1"]
     heart_scale:
       versions: ["1"]
+    higgs:
+      versions: ["1"]
     housing:
       versions: ["1"]
     ijcnn1:

@@ -1,0 +1,111 @@
+schema_version: 15
+source: libsvm
+name: higgs
+version: '1'
+title: HIGGS
+description: Simulated particle collisions for distinguishing a process that produces Higgs
+  bosons from a background process. The 28 predictors include 21 kinematic measurements and
+  seven derived features. The response is 1 for signal and 0 for background.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://archive.ics.uci.edu/dataset/280/higgs
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#HIGGS
+    steps:
+    - kind: feature-engineering
+      description: Derive seven high-level features from the 21 low-level kinematic features.
+    - kind: split-selection
+      description: Use the first 10,500,000 rows for training and the last 500,000 rows for
+        testing.
+    notes: LIBSVM distributes the data in sparse text format in one file.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#named-splits-version-3
+    notes: The decoder exposes the published train and test ranges in source order.
+provenance:
+  provider: LIBSVM
+  upstream_name: HIGGS
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#HIGGS
+  authors:
+  - Daniel Whiteson
+  citations:
+  - role: dataset
+    citation: Whiteson, D. (2014). HIGGS [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5V312.
+  - role: paper
+    citation: Baldi, P., Sadowski, P., and Whiteson, D. (2014). Searching for exotic particles
+      in high-energy physics with deep learning. Nature Communications, 5, 4308. https://doi.org/10.1038/ncomms5308.
+  retrieved_at: '2026-12-13'
+license:
+  status: unknown
+  evidence: UCI lists the original dataset under CC BY 4.0 (https://archive.ics.uci.edu/dataset/280/higgs).
+    The LIBSVM catalog identifies UCI as the source but gives no terms for the converted file.
+artifacts:
+- name: data
+  format: libsvm
+  compression: xz
+  size: 1369767436
+  sha256: ec9ed1649a59cc0a557f8268e0236769499eabf4e0b57412d5b1510e21fe475e
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/HIGGS.xz
+representation:
+  decoder: named-splits
+  decoder_version: 3
+  inputs:
+    data: data
+  options:
+    sparse:
+      decoder: libsvm
+      decoder_version: 2
+      options:
+        index_base: 1
+        feature_count: 28
+        duplicate_features: error
+        label_type: int64
+        row_order: source
+        target_name: response
+    splits:
+    - name: train
+      start: 0
+      stop: 10500000
+    - name: test
+      start: 10500000
+      stop: 11000000
+  expect:
+    components:
+    - name: train/features
+      kind: sparse_matrix
+      type: float64
+      rows: 10500000
+      columns: 28
+    - name: train/response
+      kind: vector
+      type: int64
+      length: 10500000
+    - name: test/features
+      kind: sparse_matrix
+      type: float64
+      rows: 500000
+      columns: 28
+    - name: test/response
+      kind: vector
+      type: int64
+      length: 500000
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 7166a78af2bb115029c86ab6a1ddb4af9a55bb070b132d70b9e895318e0f37e6
+tasks:
+- name: default
+  type: classification
+  splits:
+    train:
+      features: train/features
+      target: train/response
+    test:
+      features: test/features
+      target: test/response
