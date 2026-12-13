@@ -1,0 +1,87 @@
+schema_version: 5
+source: libsvm
+name: phishing
+version: '1'
+title: Phishing Websites
+description: Binary classification dataset derived from the UCI Phishing Websites dataset.
+  LIBSVM distributes 68 encoded features describing website characteristics and a label identifying
+  phishing or legitimate websites.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#phishing
+    steps:
+    - kind: feature-encoding
+      description: LIBSVM encodes the categorical features as binary indicators.
+    - kind: normalization
+      description: LIBSVM scales each encoded row to unit Euclidean norm.
+    - kind: label-encoding
+      description: LIBSVM maps the UCI label -1 to 0 and retains label 1.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: phishing
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#phishing
+  authors:
+  - Rami Mohammad
+  - Lee McCluskey
+  citations:
+  - citation: Mohammad, R., and McCluskey, L. (2012). Phishing Websites [Dataset]. UCI Machine
+      Learning Repository. https://doi.org/10.24432/C51W2X.
+    role: dataset
+  - citation: Juan, Y., Zhuang, Y., Chin, W.-S., and Lin, C.-J. (2016). Field-aware factorization
+      machines for CTR prediction. Proceedings of the ACM Conference on Recommender Systems.
+    role: paper
+  retrieved_at: '2026-12-13'
+license:
+  status: unknown
+  evidence: UCI lists CC BY 4.0 for the original Phishing Websites dataset at https://doi.org/10.24432/C51W2X.
+    LIBSVM documents its encoding and normalization and provides no license terms for the
+    converted file.
+artifacts:
+- name: data
+  format: libsvm
+  compression: none
+  size: 3620168
+  sha256: 0cf66ef36604c393da9359b2e5d894a2df8aee31fd184633cefa138add2ef08a
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/phishing
+representation:
+  decoder: libsvm
+  decoder_version: 2
+  inputs:
+    data: data
+  options:
+    index_base: 1
+    feature_count: 68
+    duplicate_features: error
+    label_type: int64
+    row_order: source
+    target_name: response
+  expect:
+    components:
+    - name: features
+      kind: sparse_matrix
+      type: float64
+      rows: 11055
+      columns: 68
+    - name: response
+      kind: vector
+      type: int64
+      length: 11055
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 95adf97762ddf519156c36b7b0e5caa3fe71ccc5d9c8d3753d637fcb3fb2c514
+tasks:
+- name: default
+  type: classification
+  features: features
+  target: response
