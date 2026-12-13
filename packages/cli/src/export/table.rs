@@ -26,13 +26,7 @@ pub(super) fn write_parquet(
                 DataType::Int64 => (Type::INT64, None),
                 DataType::String => (Type::BYTE_ARRAY, Some(LogicalType::String)),
                 DataType::Bool => (Type::BOOLEAN, None),
-                DataType::UInt8 => (
-                    Type::INT32,
-                    Some(LogicalType::Integer {
-                        bit_width: 8,
-                        is_signed: false,
-                    }),
-                ),
+                DataType::UInt8 => (Type::INT32, Some(LogicalType::integer(8, false))),
             };
             Ok(Arc::new(
                 Schema::primitive_type_builder(name, physical)

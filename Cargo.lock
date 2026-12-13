@@ -693,7 +693,7 @@ dependencies = [
  "hex",
  "indicatif",
  "jsonschema",
- "parquet",
+ "parquet 59.3.3",
  "reqwest",
  "serde",
  "serde_json",
@@ -714,7 +714,7 @@ dependencies = [
  "jiff",
  "liblzma",
  "memchr",
- "parquet",
+ "parquet 55.2.0",
  "quick-xml",
  "rawzip",
  "serde_json",
@@ -1511,7 +1511,7 @@ dependencies = [
  "jsonschema-graph",
  "jsonschema-regex",
  "jsonschema-value",
- "num-bigint",
+ "num-bigint 0.4.8",
  "num-integer",
  "num-traits",
  "percent-encoding",
@@ -1770,6 +1770,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "num-bigint"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "93e7820bc0a80a0238e650327316f929ba18d5be054b647490a3a6a339f3e7c0"
+dependencies = [
+ "num-integer",
+ "num-traits",
+]
+
+[[package]]
 name = "num-complex"
 version = "0.4.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1927,11 +1937,30 @@ dependencies = [
  "hashbrown 0.15.5",
  "lz4_flex",
  "num",
- "num-bigint",
+ "num-bigint 0.4.8",
  "paste",
  "seq-macro",
  "snap",
  "thrift",
+ "twox-hash",
+ "zstd",
+]
+
+[[package]]
+name = "parquet"
+version = "59.3.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "20033034bc38d6bbb14518717e115cceed4bce3f2425232034a6f6be91877425"
+dependencies = [
+ "ahash",
+ "bytes",
+ "chrono",
+ "half",
+ "hashbrown 0.17.1",
+ "num-bigint 0.5.1",
+ "num-integer",
+ "num-traits",
+ "seq-macro",
  "twox-hash",
  "zstd",
 ]
