@@ -58,6 +58,49 @@ jobs:
       - name: Test crate
         run: cargo test --locked
 
+      - name: Wait for the core crate on crates.io
+        timeout-minutes: 6
+        run: |
+          python - <<'PY'
+          import json
+          import time
+          import tomllib
+          from http.client import HTTPException
+          from pathlib import Path
+          from urllib.request import urlopen
+
+          lockfile = tomllib.loads(Path("../../Cargo.lock").read_text())
+          (core,) = (
+              package
+              for package in lockfile["package"]
+              if package["name"] == "datamonger-core" and "source" not in package
+          )
+          version = core["version"]
+          index_url = "https://index.crates.io/da/ta/datamonger-core"
+          print(
+              f"Waiting up to five minutes for datamonger-core {version} on crates.io",
+              flush=True,
+          )
+
+          deadline = time.monotonic() + 300
+          while (remaining := deadline - time.monotonic()) > 0:
+              try:
+                  with urlopen(index_url, timeout=min(10, remaining)) as response:
+                      if any(
+                          entry["vers"] == version and not entry["yanked"]
+                          for entry in map(json.loads, response)
+                      ):
+                          print(f"datamonger-core {version} is available on crates.io")
+                          break
+              except (OSError, HTTPException) as error:
+                  print(f"Could not read the crates.io index: {error}", flush=True)
+              time.sleep(max(0, min(10, deadline - time.monotonic())))
+          else:
+              raise SystemExit(
+                  f"datamonger-core {version} was unavailable on crates.io after five minutes"
+              )
+          PY
+
       - name: Verify crate publication
         run: cargo publish --locked --dry-run
 
