@@ -182,7 +182,7 @@ Register these catalog entries under the `libsvm` source. See the
 - [ ] `kdd2012`
 - [x] `leukemia`
 - [x] `liver-disorders` (`libsvm:liver-disorders@1`).
-- [ ] `phishing`
+- [x] `phishing` (`libsvm:phishing@1`).
 - [ ] `skin_nonskin`
 - [ ] `splice`
 - [ ] `splice-site`
