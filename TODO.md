@@ -9,7 +9,7 @@ logical values against the registered canonical digest for each increment.
   retrieval to `fetch-artifacts`.
 - [x] Export dense matrices and multidimensional arrays from dense-text, NumPy,
   and HDF5 recipes. Preserve dimensions, axis order, types, and validity.
-- [ ] Export graphs and hypergraphs with directedness, node and edge IDs,
+- [x] Export graphs and hypergraphs with directedness, node and edge IDs,
   attributes, and incidence relationships.
 - [ ] Export RDS and R workspaces with matrices, labels, and annotation tables.
   Preserve the alignment between each matrix axis and its annotations.
