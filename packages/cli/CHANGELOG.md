@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.16.0](https://github.com/jolars/datamonger/compare/datamonger-v0.15.0...datamonger-v0.16.0) (2026-12-13)
+
+### Breaking changes
+
+- export decoded datasets from `fetch` ([`6a26196`](https://github.com/jolars/datamonger/commit/6a261967ba63991f293a5284de8ee86da54b3c6e))
+
+### Features
+
+- specify and export sparse LIBSVM row splits ([`39349fe`](https://github.com/jolars/datamonger/commit/39349fe8b331bff394f8ef999aecb20349b022ef))
+- export graphs and hypergraphs from `fetch` ([`7e0bb1b`](https://github.com/jolars/datamonger/commit/7e0bb1b058a756af2cdab2ce59ade293caf6b8ae))
+- export dense datasets as NumPy arrays ([`6a60164`](https://github.com/jolars/datamonger/commit/6a601643f5351a1d14baeb3b5f2cd82a5591c9c5))
+- export decoded datasets from `fetch` ([`6a26196`](https://github.com/jolars/datamonger/commit/6a261967ba63991f293a5284de8ee86da54b3c6e))
+- accept dense text splits in registry schema 15 ([`ac1f650`](https://github.com/jolars/datamonger/commit/ac1f6507caa56652047cc49232760711d3ec782b))
+- accept registry schema 15 in the CLI ([`ac492c9`](https://github.com/jolars/datamonger/commit/ac492c937e95c538279f6e529237a71d88527d42))
+
+### Bug Fixes
+
+- upgrade the CLI to Parquet 59 ([`5cdd270`](https://github.com/jolars/datamonger/commit/5cdd270a046907f831a65f806b30c2ffd011a6e7)), refs [#130](https://github.com/jolars/datamonger/issues/130)
+- **deps:** update rust crate jsonschema to 0.66 (#140) ([`629979a`](https://github.com/jolars/datamonger/commit/629979ab0d64addd61ac8bf9ee931d56ce8a65f2))
+
+### Dependencies
+
+- updated crates/datamonger-core to v0.9.0
+
 ## [0.15.0](https://github.com/jolars/datamonger/compare/datamonger-v0.14.0...datamonger-v0.15.0) (2026-12-11)
 
 ### Features
