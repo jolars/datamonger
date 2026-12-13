@@ -50,6 +50,7 @@ pub(crate) enum Command {
         #[arg(long)]
         output_dir: PathBuf,
         /// Output format. Auto uses Parquet, Matrix Market, or NumPy according to the dataset.
+        /// Graph and hypergraph exports support auto and parquet. CSV is for table datasets.
         #[arg(long, value_enum, default_value_t = ExportFormat::Auto)]
         format: ExportFormat,
     },

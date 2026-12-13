@@ -33,6 +33,17 @@ directories. Use `--format csv` for table datasets when you need text files. CSV
 readers infer column types and interpret empty fields according to their own
 settings.
 
+Graphs use `nodes.parquet` and `edges.parquet`. Hypergraphs use
+`nodes.parquet`, `hyperedges.parquet`, and `incidences.parquet`. The tables
+preserve IDs, attributes, and the order of nodes, edges, and incidences.
+Incidences in directed hypergraphs include a `direction` column. Use
+`--format auto` or `--format parquet` for either layout.
+
+The top-level `directed` boolean in `dataset.json` and the JSON report gives
+the graph's directedness. To reconstruct the canonical components, start with
+a length-one boolean vector named `directed`, then read the table columns in
+the order listed in `dataset.json` using their canonical component names.
+
 Dense-text, NumPy, and HDF5 datasets use one `.npy` file per component,
 including vectors. The files retain the decoded type and shape in row-major
 order. Use the component names in `dataset.json` to find their files. When a
@@ -43,7 +54,7 @@ the field is absent, every element is valid.
 Each export includes `dataset.json` with the dataset version, registry and
 canonical digests, task roles, and the paths and columns for decoded components.
 Use `fetch-artifacts` to retrieve files for datasets outside the CLI's decoded
-coverage, including graphs and R workspaces.
+coverage, including R workspaces.
 
 `fetch-artifacts` retrieves every registered file by default. Select one with
 `--artifact`. Use `--output-dir` to copy verified bytes under

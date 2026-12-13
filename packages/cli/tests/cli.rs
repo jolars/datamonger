@@ -1047,10 +1047,19 @@ fn exported_digest(root: &Path, metadata: &Value) -> String {
     use std::collections::BTreeMap;
 
     use datamonger_core::{
-        ParquetOptions, Values, canonical_sha256_version, decode_npy_v1, decode_parquet_v1,
+        Component, ParquetOptions, Shape, Values, canonical_sha256_version, decode_npy_v1,
+        decode_parquet_v1,
     };
 
     let mut components = Vec::new();
+    if let Some(directed) = metadata.get("directed") {
+        components.push(Component {
+            name: "directed".into(),
+            shape: Shape::Vector,
+            values: Values::Bool(vec![directed.as_bool().unwrap()]),
+            valid: vec![true],
+        });
+    }
     for part in metadata["parts"].as_array().unwrap() {
         let entries = part["components"].as_array().unwrap();
         let mut files = BTreeMap::new();
@@ -1163,6 +1172,162 @@ fn decoded_exports_round_trip_registered_values() {
             metadata["canonical_digest"],
             "{fixture}[{position}]"
         );
+    }
+}
+
+#[test]
+fn graph_exports_round_trip_registered_values() {
+    for (position, directed, files) in [
+        (0, false, &["edges.parquet", "nodes.parquet"][..]),
+        (
+            1,
+            false,
+            &["hyperedges.parquet", "incidences.parquet", "nodes.parquet"],
+        ),
+        (
+            2,
+            true,
+            &["hyperedges.parquet", "incidences.parquet", "nodes.parquet"],
+        ),
+        (
+            3,
+            false,
+            &["hyperedges.parquet", "incidences.parquet", "nodes.parquet"],
+        ),
+    ] {
+        let dir = TempDir::new().unwrap();
+        let case = conformance_case("graphs", position);
+        let (selector, id) = local_fixture(&dir, &case);
+        let mut previous = None;
+        for format in ["auto", "parquet"] {
+            let result = report(offline_command(
+                &dir,
+                &selector,
+                &["fetch", &id, "--format", format, "--output-dir", format],
+            ));
+            let root = dir.path().join(format);
+            let metadata: Value =
+                serde_json::from_slice(&fs::read(root.join("dataset.json")).unwrap()).unwrap();
+            let mut reported = result.as_object().unwrap().clone();
+            assert_eq!(reported.remove("destination"), Some(json!(format)));
+            assert_eq!(metadata, json!(reported));
+            assert_eq!(metadata["directed"], directed);
+            assert_eq!(metadata["canonical_form"], 1);
+            assert_eq!(metadata["verification"], "decoded");
+            let digest = &case["manifest"]["representation"]["expect"]["verification"][0]["digest"];
+            assert_eq!(metadata["canonical_digest"], *digest);
+            assert_eq!(exported_digest(&root, &metadata), digest.as_str().unwrap());
+            let mut actual_files: Vec<_> = fs::read_dir(&root)
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+                .filter(|file| file != "dataset.json")
+                .collect();
+            actual_files.sort();
+            assert_eq!(actual_files, files);
+            let parts = metadata["parts"].as_array().unwrap();
+            assert_eq!(parts.len(), 1);
+            assert!(parts[0]["split"].is_null());
+            for entry in parts[0]["components"].as_array().unwrap() {
+                let (table, column) = entry["name"].as_str().unwrap().split_once('/').unwrap();
+                assert_eq!(entry["file"], format!("{table}.parquet"));
+                assert_eq!(entry["column"], column);
+            }
+            if let Some(previous) = previous {
+                assert_eq!(metadata, previous);
+            }
+            previous = Some(metadata);
+        }
+    }
+}
+
+#[test]
+fn graph_exports_preserve_optional_edge_columns_with_or_without_rows() {
+    use datamonger_core::{Component, Shape, Values, canonical_sha256_version};
+
+    for rows in [0, 1] {
+        let dir = TempDir::new().unwrap();
+        let mut case = conformance_case("graphs", 0);
+        let manifest = &mut case["manifest"];
+        let mut edges = b"source,target,id,edge/label\n".to_vec();
+        if rows != 0 {
+            edges.extend_from_slice(b"7,9007199254740993,edge-1,NA\n");
+        }
+        let artifact = manifest["artifacts"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|artifact| artifact["name"] == "edges")
+            .unwrap();
+        artifact["sha256"] = json!(sha256(&edges));
+        artifact["size"] = json!(edges.len());
+        let representation = &mut manifest["representation"];
+        representation["options"]["edges"]["missing_values"] = json!(["NA"]);
+        representation["options"]["edges"]["columns"]
+            .as_array_mut()
+            .unwrap()
+            .extend([
+                json!({"name": "id", "type": "string"}),
+                json!({"name": "edge/label", "type": "string"}),
+            ]);
+        let mut components = vec![
+            ("directed", Values::Bool(vec![false]), vec![true]),
+            (
+                "nodes/id",
+                Values::Int64(vec![9007199254740993, 7]),
+                vec![true; 2],
+            ),
+            (
+                "edges/source",
+                Values::Int64(vec![7; rows]),
+                vec![true; rows],
+            ),
+            (
+                "edges/target",
+                Values::Int64(vec![9007199254740993; rows]),
+                vec![true; rows],
+            ),
+            (
+                "edges/id",
+                Values::String(vec!["edge-1".into(); rows]),
+                vec![true; rows],
+            ),
+            (
+                "edges/edge/label",
+                Values::String(vec![String::new(); rows]),
+                vec![false; rows],
+            ),
+        ]
+        .into_iter()
+        .map(|(name, values, valid)| Component {
+            name: name.into(),
+            shape: Shape::Vector,
+            values,
+            valid,
+        })
+        .collect::<Vec<_>>();
+        let digest = hex::encode(canonical_sha256_version(&components, 1, &mut || Ok(())).unwrap());
+        let expect = &mut representation["expect"];
+        expect["verification"][0]["digest"] = json!(digest);
+        let expected = expect["components"].as_array_mut().unwrap();
+        for component in &mut expected[2..] {
+            component["length"] = json!(rows);
+        }
+        expected.extend(components.drain(4..).map(|component| {
+            json!({"name": component.name, "kind": "vector", "type": "string", "length": rows})
+        }));
+        case["artifact_paths"]
+            .as_object_mut()
+            .unwrap()
+            .remove("edges");
+        seed(dir.path(), "objects", &edges);
+        let (selector, id) = local_fixture(&dir, &case);
+        let result = report(offline_command(
+            &dir,
+            &selector,
+            &["fetch", &id, "--output-dir", "out"],
+        ));
+        assert_eq!(result["parts"][0]["components"][4]["column"], "edge/label");
+        assert_eq!(exported_digest(&dir.path().join("out"), &result), digest);
     }
 }
 
@@ -1345,16 +1510,47 @@ fn decoded_fetch_checks_artifact_integrity_and_rejects_unsupported_exports() {
     task.join().unwrap();
     assert!(!dir.path().join("out").exists());
 
-    let index = graph_index("https://example.invalid");
-    let selector = fixture_selector(&dir, &index, "https://example.invalid");
-    seed(dir.path(), "registries", &index);
+    let (selector, id) = local_fixture(&dir, &conformance_case("rdata", 1));
     assert_eq!(
         error_category(offline_command(
             &dir,
             &selector,
-            &["fetch", "conformance:graph@1", "--output-dir", "out"]
+            &["fetch", &id, "--output-dir", "out"]
         )),
         "unsupported-decoder"
     );
+    assert!(!dir.path().join("out").exists());
+}
+
+#[test]
+fn graph_fetch_rejects_csv_and_invalid_topology_before_export() {
+    let dir = TempDir::new().unwrap();
+    let mut case = conformance_case("graphs", 0);
+    let bytes = b"source,target\n7,8\n";
+    let artifact = case["manifest"]["artifacts"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|artifact| artifact["name"] == "edges")
+        .unwrap();
+    artifact["sha256"] = json!(sha256(bytes));
+    artifact["size"] = json!(bytes.len());
+    case["artifact_paths"]
+        .as_object_mut()
+        .unwrap()
+        .remove("edges");
+    let (selector, id) = local_fixture(&dir, &case);
+    let output = offline_command(
+        &dir,
+        &selector,
+        &["fetch", &id, "--format", "csv", "--output-dir", "out"],
+    );
+    assert_eq!(error_category(output), "output");
+    assert!(!dir.path().join("out").exists());
+
+    seed(dir.path(), "objects", bytes);
+    let output = offline_command(&dir, &selector, &["fetch", &id, "--output-dir", "out"]);
+    assert!(String::from_utf8_lossy(&output.stderr).contains("unknown entity ID"));
+    assert_eq!(error_category(output), "decode");
     assert!(!dir.path().join("out").exists());
 }

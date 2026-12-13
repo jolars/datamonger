@@ -5,10 +5,11 @@ use std::ops::Range;
 
 use datamonger_core::{
     Column, Component, Compression, DataType, DelimitedLayout, DelimitedOptions, DenseTextOptions,
-    ErrorKind, GeoTableOptions, Hdf5Options, LabelType, LibsvmMultilabelOptions, LibsvmOptions,
-    NpyOptions, ParquetOptions, Shape, SparseArffOptions, Values, XlsxOptions, artifact_reader,
-    canonical_sha256_version, decode_delimited_with_layout, decode_dense_text_splits,
-    decode_geo_table_v1, decode_hdf5_v1, decode_libsvm_multilabel_with_control,
+    ErrorKind, GeoTableOptions, Hdf5Options, HifColumns, HifOptions, LabelType,
+    LibsvmMultilabelOptions, LibsvmOptions, NpyOptions, ParquetOptions, Shape, SparseArffOptions,
+    Values, XlsxOptions, artifact_reader, assemble_graph, canonical_sha256_version,
+    decode_ahorn_v1, decode_delimited_with_layout, decode_dense_text_splits, decode_geo_table_v1,
+    decode_hdf5_v1, decode_hif, decode_libsvm_multilabel_with_control,
     decode_libsvm_version_with_control, decode_literal_tsv_with_control, decode_npy_v1,
     decode_parquet_v1, decode_sector, decode_sparse_arff_v1, decode_sparse_label_join,
     decode_svmlight_ranking_with_control, decode_xlsx_v1, tar_member_reader, zip_member_reader,
@@ -232,7 +233,11 @@ pub(crate) fn check_recipe(representation: &Value) -> Result<()> {
     let options = &representation["options"];
     match (decoder, version) {
         ("libsvm-split", 1..=3)
-        | ("sparse-label-join" | "dense-text-splits" | "npy" | "hdf5", 1) => Ok(()),
+        | (
+            "sparse-label-join" | "dense-text-splits" | "npy" | "hdf5" | "graph-tables" | "hif"
+            | "ahorn",
+            1,
+        ) => Ok(()),
         ("named-splits", 1) => {
             for split in options["splits"].as_array().expect("validated splits") {
                 let (decoder, version) = identity(split);
@@ -273,6 +278,16 @@ fn libsvm_options(options: &Value) -> Result<LibsvmOptions> {
     })
 }
 
+fn scalar_type(name: &str) -> Result<DataType> {
+    match name {
+        "int64" => Ok(DataType::Int64),
+        "float64" => Ok(DataType::Float64),
+        "string" => Ok(DataType::String),
+        "bool" => Ok(DataType::Bool),
+        _ => Err(unsupported("invalid column type")),
+    }
+}
+
 fn delimited(input: &Input<'_>, options: &Value, version: u64) -> Result<Vec<Component>> {
     let delimiter = match (
         input.artifact["format"].as_str(),
@@ -288,16 +303,9 @@ fn delimited(input: &Input<'_>, options: &Value, version: u64) -> Result<Vec<Com
         .ok_or_else(|| unsupported("invalid columns"))?
         .iter()
         .map(|column| {
-            let data_type = match string(column, "type")? {
-                "int64" => DataType::Int64,
-                "float64" => DataType::Float64,
-                "string" => DataType::String,
-                "bool" => DataType::Bool,
-                _ => return Err(unsupported("invalid column type")),
-            };
             Ok(Column {
                 name: string(column, "name")?.to_owned(),
-                data_type,
+                data_type: scalar_type(string(column, "type")?)?,
             })
         })
         .collect::<Result<Vec<_>>>()?;
@@ -321,6 +329,62 @@ fn delimited(input: &Input<'_>, options: &Value, version: u64) -> Result<Vec<Com
         decode_literal_tsv_with_control(reader, &table, layout, Default::default(), &mut || Ok(()))
     } else {
         decode_delimited_with_layout(reader, &table, layout, Default::default())
+    }
+    .map_err(core_error)
+}
+
+fn hypergraph_columns(options: &Value, reserved: &[&str]) -> Result<HifColumns> {
+    let weight = options["weight"]
+        .as_bool()
+        .expect("validated weight option");
+    let mut names: std::collections::HashSet<_> = reserved.iter().copied().collect();
+    if weight {
+        names.insert("weight");
+    }
+    let attributes = options["attributes"]
+        .as_array()
+        .expect("validated attributes")
+        .iter()
+        .map(|column| {
+            let name = string(column, "name")?;
+            if !names.insert(name) {
+                return Err(unsupported(format!(
+                    "invalid or duplicate hypergraph attribute {name:?}"
+                )));
+            }
+            Ok((name.to_owned(), scalar_type(string(column, "type")?)?))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(HifColumns { attributes, weight })
+}
+
+fn graph(decoder: &str, options: &Value, inputs: &Inputs<'_>) -> Result<Vec<Component>> {
+    let directed = || {
+        options["directed"]
+            .as_bool()
+            .expect("validated directed option")
+    };
+    if decoder == "graph-tables" {
+        let nodes = delimited(input(inputs, "nodes")?, &options["nodes"], 1)?;
+        let edges = delimited(input(inputs, "edges")?, &options["edges"], 1)?;
+        return assemble_graph(directed(), nodes, edges).map_err(core_error);
+    }
+    let node_id = scalar_type(string(options, "node_id")?)?;
+    let nodes = hypergraph_columns(&options["nodes"], &["id"])?;
+    let hyperedges = hypergraph_columns(&options["hyperedges"], &["id"])?;
+    let reader = input(inputs, "data")?.reader(&[decoder])?;
+    if decoder == "ahorn" {
+        decode_ahorn_v1(reader, node_id, &nodes, &hyperedges, &mut || Ok(()))
+    } else {
+        let recipe = HifOptions {
+            directed: directed(),
+            node_id,
+            edge_id: scalar_type(string(options, "edge_id")?)?,
+            nodes,
+            hyperedges,
+            incidences: hypergraph_columns(&options["incidences"], &["node", "edge", "direction"])?,
+        };
+        decode_hif(reader, &recipe)
     }
     .map_err(core_error)
 }
@@ -681,6 +745,10 @@ pub(crate) fn dataset(
             input.check_standalone("hdf5")?;
             let components =
                 decode_hdf5_v1(&input.object.path, &recipe, &mut || Ok(())).map_err(core_error)?;
+            decoded.add(None, Names::Plain, components, None, false);
+        }
+        ("graph-tables" | "hif" | "ahorn", 1) => {
+            let components = graph(decoder, options, &inputs)?;
             decoded.add(None, Names::Plain, components, None, false);
         }
         _ => {

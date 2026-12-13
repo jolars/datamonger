@@ -31,6 +31,8 @@ pub(crate) struct DatasetReport<'a> {
     canonical_form: u16,
     canonical_digest: String,
     tasks: &'a Value,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    directed: Option<bool>,
     parts: Vec<PartReport>,
 }
 
@@ -80,7 +82,19 @@ pub(crate) fn fetch<'a>(
     let representation = &entry["representation"];
     decode::check_recipe(representation)?;
     let numpy = decode::uses_numpy(representation);
-    if format != ExportFormat::Auto
+    let graph_tables: &[&str] = match entry["modality"].as_str() {
+        Some("graph") => &["nodes", "edges"],
+        Some("hypergraph") => &["nodes", "hyperedges", "incidences"],
+        _ => &[],
+    };
+    if !graph_tables.is_empty() && format == ExportFormat::Csv {
+        return Err(Error::new(
+            "output",
+            "graph and hypergraph exports require --format auto or parquet",
+        ));
+    }
+    if graph_tables.is_empty()
+        && format != ExportFormat::Auto
         && (numpy
             || representation["expect"]["components"]
                 .as_array()
@@ -94,6 +108,14 @@ pub(crate) fn fetch<'a>(
         ));
     }
     let decoded = decode::dataset(index, entry, retrieval)?;
+    let directed = if graph_tables.is_empty() {
+        None
+    } else {
+        let Values::Bool(values) = &decoded.components[0].values else {
+            unreachable!("graph decoders emit directedness as the first component");
+        };
+        Some(values[0])
+    };
     let parent = destination
         .parent()
         .filter(|path| !path.as_os_str().is_empty())
@@ -115,7 +137,9 @@ pub(crate) fn fetch<'a>(
                 "train" | "test" | "validation" => split.to_owned(),
                 _ => format!("split-{}", position + 1),
             });
-            let components = if numpy {
+            let components = if directed.is_some() {
+                write_graph_tables(staging.path(), graph_tables, &components[1..])?
+            } else if numpy {
                 write_arrays(staging.path(), path.as_deref(), part, components)?
             } else {
                 write_part(staging.path(), path.as_deref(), part, components, format)?
@@ -136,6 +160,7 @@ pub(crate) fn fetch<'a>(
         canonical_form: decoded.canonical_form,
         canonical_digest: decoded.digest,
         tasks: &entry["tasks"],
+        directed,
         parts,
     };
     let metadata = staging.path().join("dataset.json");
@@ -152,6 +177,42 @@ pub(crate) fn fetch<'a>(
         destination,
         dataset,
     })
+}
+
+fn write_graph_tables(
+    root: &Path,
+    roles: &[&str],
+    components: &[Component],
+) -> Result<Vec<ComponentReport>> {
+    let mut reports = Vec::with_capacity(components.len());
+    for role in roles {
+        let prefix = format!("{role}/");
+        let columns: Vec<_> = components
+            .iter()
+            .filter_map(|component| Some((component.name.strip_prefix(&prefix)?, component)))
+            .collect();
+        let rows = columns[0].1.values.len();
+        let file = format!("{role}.parquet");
+        write_parquet(&root.join(&file), &columns, rows)?;
+        reports.extend(
+            columns
+                .into_iter()
+                .map(|(column, component)| ComponentReport {
+                    name: component.name.clone(),
+                    data_type: decode::data_type(component.values.data_type()),
+                    shape: vec![rows as u64],
+                    file: file.clone(),
+                    column: Some(column.to_owned()),
+                    validity_file: None,
+                }),
+        );
+    }
+    Ok(reports)
+}
+
+fn write_parquet(path: &Path, columns: &[(&str, &Component)], rows: usize) -> Result<()> {
+    let file = File::create(path).map_err(|error| output_error(path, error))?;
+    table::write_parquet(file, columns, rows).map_err(|error| output_error(path, error))
 }
 
 fn publish(staging: &Path, destination: &Path) -> io::Result<()> {
@@ -261,9 +322,7 @@ fn write_part(
         if format == ExportFormat::Csv {
             table::write_csv(&path, &vectors, rows).map_err(|error| output_error(&path, error))?;
         } else {
-            let file = File::create(&path).map_err(|error| output_error(&path, error))?;
-            table::write_parquet(file, &vectors, rows)
-                .map_err(|error| output_error(&path, error))?;
+            write_parquet(&path, &vectors, rows)?;
         }
     }
     Ok(files)
