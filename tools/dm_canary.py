@@ -309,8 +309,8 @@ def _decode_dataset(
     representation = _mapping(dataset.get("representation"), "dataset representation")
     decoder = representation.get("decoder")
     decoded: Decoded
-    if decoder == "named-splits" and representation.get("decoder_version") == 2:
-        artifacts, options, compression, version, ranges = _prepare_row_splits(
+    if decoder == "named-splits" and representation.get("decoder_version") in (2, 3):
+        (leaf, artifacts, options, compressions), version, ranges = _prepare_row_splits(
             dataset, representation
         )
         try:
@@ -319,7 +319,9 @@ def _decode_dataset(
             raise DecodedIntegrityError(
                 "no verified bytes for split artifact"
             ) from error
-        decoded = decode_row_splits(path, options, compression, version, ranges)
+        decoded = decode_row_splits(
+            path, options, compressions[0], version, ranges, decoder=leaf
+        )
     elif decoder == "named-splits":
         if dataset.get("schema_version") not in range(4, 16):
             raise UnsupportedDecoderError("named-splits requires manifest schema 4")

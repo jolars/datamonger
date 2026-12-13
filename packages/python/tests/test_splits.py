@@ -779,6 +779,50 @@ def test_row_range_registry_and_public_fetch(tmp_path: Path) -> None:
     )
 
 
+def test_sparse_row_ranges(tmp_path: Path) -> None:
+    case = json.loads((CORPUS / "sparse-row-range-splits.json").read_bytes())
+    dataset = case["manifest"]
+    dm_index.validate_manifest(dataset)
+    result = fetch_data(
+        "conformance:sparse-row-range-splits@1",
+        registry=seed(case, tmp_path),
+        cache_dir=tmp_path,
+        offline=True,
+        return_info=True,
+    )
+    assert isinstance(result.data, DatasetSplits)
+    assert list(result.data) == ["test/~", "train", "empty"]
+    train, test, empty = (result.data[name] for name in ("train", "test/~", "empty"))
+    assert isinstance(train, SparseDataset)
+    assert isinstance(test, SparseDataset)
+    assert isinstance(empty, SparseDataset)
+    assert train.features.toarray().tolist() == [[1.5, 0, 0, -2], [0, 3, 0, 0]]
+    assert test.features.toarray().tolist() == [[0, 3, 0, 0]]
+    assert test.response.tolist() == [-1]
+    assert empty.features.shape == (0, 4)
+    representation = dataset["representation"]
+    assert (
+        result.info.canonical_digest
+        == representation["expect"]["verification"][0]["digest"]
+    )
+
+    # Bounds are checked even when declared output shapes match the recipe.
+    representation["options"]["splits"][-1].update(start=3, stop=3)
+    dm_index.validate_manifest(dataset)
+    with pytest.raises(DecodeError, match="exceeds"):
+        fetch_data(
+            "conformance:sparse-row-range-splits@1",
+            registry=seed(case, tmp_path),
+            cache_dir=tmp_path,
+            offline=True,
+            verify_decoded=False,
+        )
+
+    representation["expect"]["components"][0]["rows"] = 2
+    with pytest.raises(ValueError, match="row range"):
+        dm_index.validate_manifest(dataset)
+
+
 @pytest.mark.parametrize("bad_start", [-1, 1.5, True, 2**53, 6])
 def test_invalid_row_range_fails_before_retrieval(
     tmp_path: Path, bad_start: object

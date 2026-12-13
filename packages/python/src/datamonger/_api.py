@@ -31,7 +31,7 @@ from datamonger._decode_libsvm import (
     decode_sparse_arff,
     decode_svmlight_ranking,
 )
-from datamonger._decoder_options import delimited_options
+from datamonger._decoder_options import delimited_options, libsvm_options
 from datamonger._dense_text import decode_dense_text_splits
 from datamonger._dense_text import input_roles as dense_text_input_roles
 from datamonger._errors import (
@@ -934,13 +934,18 @@ def _prepare_representation(
 def _prepare_row_splits(
     dataset: Mapping[str, Any], representation: Mapping[str, Any]
 ) -> tuple[
-    tuple[Mapping[str, Any], ...], Mapping[str, Any], str, int, tuple[RowSplit, ...]
+    tuple[str, tuple[Mapping[str, Any], ...], Mapping[str, Any], tuple[str, ...]],
+    int,
+    tuple[RowSplit, ...],
 ]:
-    table, ranges = row_split_recipe(representation, dataset.get("schema_version"))
-    _, artifacts, options, compressions = _prepare_representation(dataset, table)
-    version = _integer(table["decoder_version"], "decoder version")
-    delimited_options(options, version)
-    return artifacts, options, compressions[0], version, ranges
+    recipe, ranges = row_split_recipe(representation, dataset.get("schema_version"))
+    setup = _prepare_representation(dataset, recipe)
+    version = _integer(recipe["decoder_version"], "decoder version")
+    if setup[0] == "libsvm":
+        libsvm_options(setup[2], version)
+    else:
+        delimited_options(setup[2], version)
+    return setup, version, ranges
 
 
 def _decode_leaf(
@@ -1111,13 +1116,11 @@ def fetch_data(
         ...,
     ]
     ranges: tuple[RowSplit, ...] = ()
-    table_version = 0
+    row_source_version = 0
     decoder = representation.get("decoder")
-    if decoder == "named-splits" and representation.get("decoder_version") == 2:
-        table_artifacts, table_options, compression, table_version, ranges = (
-            _prepare_row_splits(dataset, representation)
-        )
-        setups = (("delimited-text", table_artifacts, table_options, (compression,)),)
+    if decoder == "named-splits" and representation.get("decoder_version") in (2, 3):
+        setup, row_source_version, ranges = _prepare_row_splits(dataset, representation)
+        setups = (setup,)
     elif decoder == "named-splits":
         if dataset.get("schema_version") not in range(4, 16):
             raise UnsupportedDecoderError("named-splits requires manifest schema 4")
@@ -1166,7 +1169,12 @@ def fetch_data(
             if ranges:
                 children.append(
                     decode_row_splits(
-                        paths[0], options, compressions[0], table_version, ranges
+                        paths[0],
+                        options,
+                        compressions[0],
+                        row_source_version,
+                        ranges,
+                        decoder=decoder,
                     )
                 )
                 continue

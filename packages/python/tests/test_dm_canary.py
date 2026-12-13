@@ -469,13 +469,16 @@ def test_upstream_verification_workflow_is_scheduled_and_opens_issues() -> None:
     assert "gh issue comment" in workflow
 
 
-@pytest.mark.parametrize("schema_version", [4, 10, 12])
+@pytest.mark.parametrize("schema_version", [4, 10, 12, 15])
 def test_canary_verifies_named_splits_from_shared_fixture(
     tmp_path: Path, local_server: tuple[str, ServerState], schema_version: int
 ) -> None:
     corpus = ROOT / "tests/conformance"
-    if schema_version == 12:
-        case = json.loads((corpus / "row-range-splits.json").read_bytes())
+    if schema_version in (12, 15):
+        fixture = (
+            "row-range-splits" if schema_version == 12 else "sparse-row-range-splits"
+        )
+        case = json.loads((corpus / f"{fixture}.json").read_bytes())
     else:
         case = json.loads((corpus / "named-splits.json").read_bytes())["cases"][0]
     dataset = case["manifest"]

@@ -40,6 +40,24 @@ def decode_libsvm(
 ) -> DecodedSparseDataset:
     """Decode a LIBSVM or SVMLight representation using the declared version."""
 
+    components, digest = decode_libsvm_components(
+        path, options, compression, decoder_version, compute_digest=compute_digest
+    )
+    return DecodedSparseDataset(_sparse_dataset(*components), components, digest)
+
+
+def decode_libsvm_components(
+    path: Pathish,
+    options: Mapping[str, object],
+    compression: str,
+    decoder_version: int,
+    *,
+    compute_digest: bool = False,
+) -> tuple[
+    tuple[LogicalSparseMatrix, LogicalComponent]
+    | tuple[LogicalSparseMatrix, LogicalComponent, LogicalComponent],
+    str | None,
+]:
     recipe = libsvm_options(options, decoder_version)
     components, digest = _native.decode_libsvm(
         (Path(path), compression),
@@ -48,16 +66,11 @@ def decode_libsvm(
         decoder_version,
         compute_digest,
     )
-    if recipe[3]:
-        with_metadata = cast(
-            tuple[LogicalSparseMatrix, LogicalComponent, LogicalComponent],
-            tuple(components),
-        )
-        return DecodedSparseDataset(
-            _sparse_dataset(*with_metadata), with_metadata, digest
-        )
-    pair = cast(tuple[LogicalSparseMatrix, LogicalComponent], tuple(components))
-    return DecodedSparseDataset(_sparse_dataset(*pair), pair, digest)
+    return cast(
+        tuple[LogicalSparseMatrix, LogicalComponent]
+        | tuple[LogicalSparseMatrix, LogicalComponent, LogicalComponent],
+        tuple(components),
+    ), digest
 
 
 def decode_sparse_arff(

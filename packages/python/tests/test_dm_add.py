@@ -512,7 +512,9 @@ def test_cli_force_replaces_output_atomically(
     assert yaml.safe_load(output_path.read_text(encoding="utf-8"))["name"] == "mixed"
 
 
-@pytest.mark.parametrize("fixture", ["named-splits", "row-range-splits", "hdf5"])
+@pytest.mark.parametrize(
+    "fixture", ["named-splits", "row-range-splits", "sparse-row-range-splits", "hdf5"]
+)
 def test_author_manifest_from_shared_fixture(
     tmp_path: Path, local_server: tuple[str, ServerState], fixture: str
 ) -> None:

@@ -201,7 +201,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         supported_versions = (1, 2, 3, 4)
     elif decoder in ("npy", "hdf5", "sparse-arff", "dense-text-splits"):
         supported_versions = (1,)
-    elif decoder in ("libsvm", "libsvm-split"):
+    elif decoder in ("libsvm", "libsvm-split", "named-splits"):
         supported_versions = (1, 2, 3)
     if (
         decoder not in _SUPPORTED_DECODERS
@@ -225,7 +225,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
     ):
         raise ValueError(
             "dm-add supports delimited-text versions 1 through 4, libsvm and "
-            "libsvm-split versions 1 through 3, named-splits versions 1 and 2, "
+            "libsvm-split versions 1 through 3, named-splits versions 1 through 3, "
             "and version 1 of "
             "libsvm-multilabel, svmlight-ranking, graph-tables, hif, ahorn, "
             "sparse-label-join, rds, rdata, xlsx, parquet, geo-table, npy, hdf5, "
@@ -233,7 +233,7 @@ def _prepare_draft(source: Mapping[str, Any], retrieved_at: date) -> dict[str, A
         )
     inputs = _mapping(representation["inputs"], "representation.inputs")
     roles = {"train", "test"} if decoder == "libsvm-split" else {"data"}
-    if decoder == "named-splits" and representation["decoder_version"] == 2:
+    if decoder == "named-splits" and representation["decoder_version"] in (2, 3):
         _prepare_row_splits(manifest, representation)
     elif decoder == "named-splits":
         if manifest["schema_version"] not in range(4, 16):
@@ -462,12 +462,17 @@ def _decode(
             compute_digest=leaf in ("npy", "hdf5"),
         )
 
-    if decoder == "named-splits" and representation["decoder_version"] == 2:
-        selected, options, compression, version, ranges = _prepare_row_splits(
+    if decoder == "named-splits" and representation["decoder_version"] in (2, 3):
+        (leaf, selected, options, compressions), version, ranges = _prepare_row_splits(
             manifest, representation
         )
         return decode_row_splits(
-            artifacts[selected[0]["name"]].path, options, compression, version, ranges
+            artifacts[selected[0]["name"]].path,
+            options,
+            compressions[0],
+            version,
+            ranges,
+            decoder=leaf,
         )
     if decoder == "named-splits":
         recipes = split_recipes(representation)

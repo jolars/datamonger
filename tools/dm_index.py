@@ -769,10 +769,10 @@ def _validate_named_splits(dataset: Mapping[str, Any]) -> None:
     inputs = representation["inputs"]
     splits = representation["options"]["splits"]
     names = [split["name"] for split in splits]
-    ranges = representation["decoder_version"] == 2
+    range_role = {2: "table", 3: "sparse"}.get(representation["decoder_version"])
     if len(names) != len(set(names)):
         raise ValueError("split names must be unique")
-    if not ranges and set(names) != set(inputs):
+    if range_role is None and set(names) != set(inputs):
         raise ValueError("input names must match declared split names")
     components = representation["expect"]["components"]
     expected_order = []
@@ -789,11 +789,12 @@ def _validate_named_splits(dataset: Mapping[str, Any]) -> None:
             for component in components
             if component["name"].startswith(prefix)
         ]
-        recipe = representation["options"]["table"] if ranges else split
-        if ranges and (
+        recipe = representation["options"][range_role] if range_role else split
+        if range_role and (
             split["start"] > split["stop"]
             or any(
-                c.get("length") != split["stop"] - split["start"]
+                c.get("rows" if c["kind"] == "sparse_matrix" else "length")
+                != split["stop"] - split["start"]
                 for c in child_components
             )
         ):
@@ -806,7 +807,7 @@ def _validate_named_splits(dataset: Mapping[str, Any]) -> None:
             "representation": {
                 "decoder": recipe["decoder"],
                 "decoder_version": recipe["decoder_version"],
-                "inputs": inputs if ranges else {"data": inputs[split["name"]]},
+                "inputs": inputs if range_role else {"data": inputs[split["name"]]},
                 "options": recipe["options"],
                 "expect": {
                     "components": child_components,

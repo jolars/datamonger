@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from copy import copy
 from dataclasses import dataclass, replace
 from typing import Any
 
 from datamonger._decode import _make_dataframe, decode_delimited_components
+from datamonger._decode_libsvm import _sparse_dataset, decode_libsvm_components
 from datamonger._errors import DecodeError, UnsupportedDecoderError
 from datamonger._models import (
     DatasetSplits,
@@ -97,21 +99,27 @@ def row_split_recipe(
     representation: Mapping[str, Any], schema_version: object
 ) -> tuple[Mapping[str, Any], tuple[RowSplit, ...]]:
     fail = UnsupportedDecoderError
-    if (
-        schema_version not in (12, 13, 14, 15)
-        or type(representation.get("decoder_version")) is not int
-    ):
-        raise fail("named-splits version 2 requires manifest schema 12")
+    version = representation.get("decoder_version")
+    if type(version) is not int:
+        raise fail("invalid named-splits version")
+    if version == 2 and schema_version in (12, 13, 14, 15):
+        role, decoder = "table", "delimited-text"
+    elif version == 3 and schema_version == 15:
+        role, decoder = "sparse", "libsvm"
+    else:
+        raise fail(
+            f"unsupported named-splits version {version} for this manifest schema"
+        )
     options = representation.get("options")
-    if not isinstance(options, Mapping) or set(options) != {"table", "splits"}:
-        raise fail("named-splits version 2 requires table and splits options")
-    table = options["table"]
+    if not isinstance(options, Mapping) or set(options) != {role, "splits"}:
+        raise fail(f"named-splits version {version} requires {role} and splits options")
+    recipe = options[role]
     if (
-        not isinstance(table, Mapping)
-        or set(table) != {"decoder", "decoder_version", "options"}
-        or table["decoder"] != "delimited-text"
+        not isinstance(recipe, Mapping)
+        or set(recipe) != {"decoder", "decoder_version", "options"}
+        or recipe["decoder"] != decoder
     ):
-        raise fail("named-splits version 2 requires a delimited-text table recipe")
+        raise fail(f"named-splits version {version} requires a {decoder} recipe")
     splits = options["splits"]
     if not isinstance(splits, list) or not splits:
         raise fail("splits must be a nonempty array")
@@ -135,7 +143,7 @@ def row_split_recipe(
             raise fail(f"invalid row range for split {name!r}")
         names.add(name)
         ranges.append(RowSplit(name, int(start), int(stop)))
-    return {**table, "inputs": representation.get("inputs")}, tuple(ranges)
+    return {**recipe, "inputs": representation.get("inputs")}, tuple(ranges)
 
 
 def decode_row_splits(
@@ -144,20 +152,57 @@ def decode_row_splits(
     compression: str,
     decoder_version: int,
     ranges: Sequence[RowSplit],
+    *,
+    decoder: str,
 ) -> DecodedSplits:
-    columns = decode_delimited_components(path, options, compression, decoder_version)
+    if decoder == "libsvm":
+        (matrix, response, *metadata), _ = decode_libsvm_components(
+            path, options, compression, decoder_version
+        )
+        columns = (response, *metadata)
+    else:
+        matrix = None
+        columns = decode_delimited_components(
+            path, options, compression, decoder_version
+        )
     row_count = len(columns[0].valid)
     for split in ranges:
         if split.stop > row_count:
             raise DecodeError(
                 f"row range for split {split.name!r} exceeds {row_count} rows"
             )
-    children = []
+    children: list[DecodedTable | DecodedSparseDataset] = []
     for split in ranges:
         rows = slice(split.start, split.stop)
         components = tuple(
             replace(column, values=column.values[rows], valid=column.valid[rows])
             for column in columns
         )
-        children.append(DecodedTable(_make_dataframe(components), components))
+        if matrix is None:
+            children.append(DecodedTable(_make_dataframe(components), components))
+            continue
+        first = int(matrix.row_offsets[split.start])
+        last = int(matrix.row_offsets[split.stop])
+        features = replace(
+            matrix,
+            rows=split.stop - split.start,
+            row_offsets=matrix.row_offsets[split.start : split.stop + 1] - first,
+            column_indices=matrix.column_indices[first:last].copy(),
+            values=matrix.values[first:last].copy(),
+        )
+        target = replace(components[0], values=copy(components[0].values))
+        if metadata:
+            bookkeeping = replace(components[1], values=copy(components[1].values))
+            children.append(
+                DecodedSparseDataset(
+                    _sparse_dataset(features, target, bookkeeping),
+                    (features, target, bookkeeping),
+                )
+            )
+        else:
+            children.append(
+                DecodedSparseDataset(
+                    _sparse_dataset(features, target), (features, target)
+                )
+            )
     return assemble_splits([{"name": split.name} for split in ranges], children)
