@@ -72,6 +72,13 @@
       "matchFileNames": ["crates/datamonger-core/Cargo.toml"],
       "matchPackageNames": ["parquet"],
       "allowedVersions": "<56.0.0"
+    },
+    {
+      "description": "Keep CLI Parquet exports readable by the core's Parquet 55 decoder",
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["packages/cli/Cargo.toml"],
+      "matchPackageNames": ["parquet"],
+      "allowedVersions": "<60.0.0"
     }
   ]
 }
