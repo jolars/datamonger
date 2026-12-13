@@ -159,6 +159,8 @@ datasets:
       versions: ["1"]
     leukemia:
       versions: ["1"]
+    liver-disorders:
+      versions: ["1"]
     madelon:
       versions: ["1"]
     mushrooms:

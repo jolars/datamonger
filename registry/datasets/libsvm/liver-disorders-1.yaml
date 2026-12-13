@@ -1,0 +1,112 @@
+schema_version: 5
+source: libsvm
+name: liver-disorders
+version: '1'
+title: BUPA Liver Disorders
+description: Binary classification benchmark derived from BUPA Medical Research Ltd. data.
+  Five unscaled blood test measurements predict whether reported daily alcohol consumption
+  exceeds three half-pint equivalents. The files preserve the original training and test assignments.
+modality: tabular
+preprocessing:
+  upstream:
+    status: documented
+    evidence:
+    - https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#liver-disorders
+    - https://archive.ics.uci.edu/dataset/60/liver+disorders
+    steps:
+    - kind: feature-selection
+      description: LIBSVM retains mcv, alkphos, sgpt, sgot, and gammagt in their original
+        order.
+    - kind: label-encoding
+      description: LIBSVM assigns label 1 if drinks exceeds 3 and label 0 otherwise.
+    - kind: split-selection
+      description: LIBSVM uses selector value 1 for training and value 2 for testing.
+  datamonger:
+    status: none
+    evidence:
+    - spec/decoders.md#libsvm-and-svmlight-version-2
+provenance:
+  provider: LIBSVM
+  upstream_name: liver-disorders
+  landing_page: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#liver-disorders
+  authors:
+  - BUPA Medical Research Ltd.
+  citations:
+  - citation: Liver Disorders [Dataset]. (2016). UCI Machine Learning Repository. https://doi.org/10.24432/C54G67.
+    role: dataset
+    note: Richard S. Forsyth donated the original BUPA data to UCI.
+  - citation: McDermott, J., and Forsyth, R. S. (2016). Diagnosing a disorder in a classification
+      benchmark. Pattern Recognition Letters, 73, 41–43.
+    role: paper
+  retrieved_at: '2026-12-13'
+license:
+  status: unknown
+  evidence: UCI lists CC BY 4.0 for the original BUPA dataset at https://doi.org/10.24432/C54G67.
+    The LIBSVM listing documents the conversion and provides no license terms for its converted
+    files.
+artifacts:
+- name: train
+  format: libsvm
+  compression: none
+  size: 9140
+  sha256: f1363865009cc3d589414da6a59d6eb0f9cedb370380bbcea2a3dd14b18b71d6
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/liver-disorders
+- name: test
+  format: libsvm
+  compression: none
+  size: 12628
+  sha256: d7d16269824a87218479b645f3f453b3a443e0014677e60b52b2f1d62a9e4289
+  distribution: upstream-only
+  downloads:
+  - kind: upstream
+    url: https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/liver-disorders.t
+representation:
+  decoder: libsvm-split
+  decoder_version: 2
+  inputs:
+    train: train
+    test: test
+  options:
+    index_base: 1
+    feature_count: 5
+    duplicate_features: error
+    label_type: int64
+    row_order: source
+    target_name: response
+  expect:
+    components:
+    - name: train_features
+      kind: sparse_matrix
+      type: float64
+      rows: 145
+      columns: 5
+    - name: train_response
+      kind: vector
+      type: int64
+      length: 145
+    - name: test_features
+      kind: sparse_matrix
+      type: float64
+      rows: 200
+      columns: 5
+    - name: test_response
+      kind: vector
+      type: int64
+      length: 200
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: bbd3d7849a5006aaa8cca3a4a017169f1f987929c3c790b8194e81d72d8ff2ba
+tasks:
+- name: default
+  type: classification
+  splits:
+    train:
+      features: train_features
+      target: train_response
+    test:
+      features: test_features
+      target: test_response
