@@ -1,6 +1,6 @@
 [package]
 name = "datamonger"
-version = "0.15.0"
+version = "0.16.0"
 edition = "2024"
 rust-version = "1.89"
 description = "Standalone Datamonger dataset client"
@@ -21,7 +21,7 @@ indicatif = "0.18"
 clap = { version = "4", features = ["derive"] }
 comfy-table = { version = "8", default-features = false, features = ["custom_styling"] }
 csv = "1"
-datamonger-core = { version = "0.8.0", path = "../../crates/datamonger-core" }
+datamonger-core = { version = "0.9.0", path = "../../crates/datamonger-core" }
 dirs = "7"
 flate2 = "1"
 hex = "0.4"
