@@ -151,6 +151,11 @@ _sparse_dataset(features, response, metadata=nothing) =
 
 function decode_libsvm(path, options::AbstractDict;
                        compression="none", prefix="", decoder_version=1)
+    components = _decode_libsvm_components(path, options; compression, prefix, decoder_version)
+    return Decoded(_sparse_dataset(components...), components)
+end
+
+function _decode_libsvm_components(path, options; compression, prefix="", decoder_version)
     typeof(decoder_version) === Int && decoder_version in (1, 2, 3) ||
         throw(UnsupportedDecoderError("unsupported LIBSVM version"))
     decoder_version == 3 && !_supports_libsvm_v3() &&
@@ -167,8 +172,7 @@ function decode_libsvm(path, options::AbstractDict;
                  (:dm_decode_libsvm, :dm_decode_libsvm_v2, :dm_decode_libsvm_v3)[decoder_version]
         result = ccall(_native_symbol(symbol), Ptr{Cvoid},
             (_NativeArtifact, _NativeLibsvmOptions, _NativeBytes), artifact, recipe, _NativeBytes(prefix))
-        components = _with_native_result(_native_components, result)
-        return Decoded(_sparse_dataset(components...), components)
+        return _with_native_result(_native_components, result)
     end
 end
 

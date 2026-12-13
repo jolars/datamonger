@@ -230,6 +230,21 @@ end
     end
 end
 
+@testset "Named row ranges from one LIBSVM file" begin
+    case = read_json("conformance", "sparse-row-range-splits.json")
+    mktempdir() do cache_dir
+        registry = seed_split_case(case, cache_dir)
+        reference = "conformance:sparse-row-range-splits@1"
+        result = fetch_data(reference; registry, cache_dir, offline=true, return_info=true)
+        @test collect(keys(result.data)) == ["test/~", "train", "empty"]
+        @test Matrix(result.data["train"].features) == [1.5 0 0 -2; 0 3 0 0]
+        @test result.data["test/~"].response == [-1]
+        @test size(result.data["empty"].features) == (0, 4)
+        representation = case["manifest"]["representation"]
+        @test result.info.canonical_digest == only(representation["expect"]["verification"])["digest"]
+    end
+end
+
 @testset "RDS fetch verifies tables and named arrays" begin
     for decoder in ("rds", "rdata"), case in read_json("conformance", "$decoder.json")["cases"]
         mktempdir() do cache_dir

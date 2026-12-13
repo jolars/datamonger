@@ -232,14 +232,18 @@ function _validate_representation(dataset)
     decoder in ("rds", "rdata") && return _rds_setup(dataset, representation)
     schema_version = get(dataset, "schema_version", nothing)
     if decoder == "named-splits"
-        if get(representation, "decoder_version", nothing) === 2
-            table_recipe, ranges = _row_split_recipe(representation, schema_version)
+        if get(representation, "decoder_version", nothing) in (2, 3)
+            recipe, ranges = _row_split_recipe(representation, schema_version)
             child = copy(dataset)
-            child["representation"] = table_recipe
-            table = _validate_representation(child)
-            _validate_delimited_options(table.options, table_recipe["decoder_version"])
+            child["representation"] = recipe
+            source = _validate_representation(child)
+            if source.decoder == "libsvm"
+                _validate_libsvm_options(source.options, recipe["decoder_version"])
+            else
+                _validate_delimited_options(source.options, recipe["decoder_version"])
+            end
             return (representation=representation, decoder=decoder, ranges=ranges,
-                    table=table, artifacts=table.artifacts)
+                    source=source, artifacts=source.artifacts)
         end
         schema_version in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15) ||
             throw(UnsupportedDecoderError("named-splits requires manifest schema 4"))

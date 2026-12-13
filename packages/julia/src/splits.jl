@@ -72,14 +72,21 @@ end
 
 function _row_split_recipe(representation, schema_version)
     fail(message) = throw(UnsupportedDecoderError(message))
-    schema_version in (12, 13, 14, 15) || fail("named-splits version 2 requires manifest schema 12")
+    version = get(representation, "decoder_version", nothing)
+    role, decoder = if version === 2 && schema_version in (12, 13, 14, 15)
+        ("table", "delimited-text")
+    elseif version === 3 && schema_version === 15
+        ("sparse", "libsvm")
+    else
+        fail("unsupported named-splits version for this manifest schema")
+    end
     options = get(representation, "options", nothing)
-    options isa AbstractDict && Set(keys(options)) == Set(["table", "splits"]) ||
-        fail("named-splits version 2 requires table and splits options")
-    table = options["table"]
-    table isa AbstractDict && Set(keys(table)) == Set(["decoder", "decoder_version", "options"]) &&
-        table["decoder"] == "delimited-text" ||
-        fail("named-splits version 2 requires a delimited-text table recipe")
+    options isa AbstractDict && Set(keys(options)) == Set([role, "splits"]) ||
+        fail("named-splits version $version requires $role and splits options")
+    recipe = options[role]
+    recipe isa AbstractDict && Set(keys(recipe)) == Set(["decoder", "decoder_version", "options"]) &&
+        recipe["decoder"] == decoder ||
+        fail("named-splits version $version requires a $decoder recipe")
     ranges = options["splits"]
     ranges isa AbstractVector && !isempty(ranges) || fail("splits must be a nonempty array")
     names = Set{String}()
@@ -94,17 +101,36 @@ function _row_split_recipe(representation, schema_version)
             start <= stop || fail("invalid row range for split '$name'")
         push!(names, name)
     end
-    return merge(table, Dict("inputs" => get(representation, "inputs", nothing))), ranges
+    return merge(recipe, Dict("inputs" => get(representation, "inputs", nothing))), ranges
+end
+
+function _slice_sparse_rows(column::LogicalVector, rows)
+    return LogicalVector(column.name, column.logical_type, column.values[rows],
+                         column.valid[rows])
+end
+
+function _slice_sparse_rows(matrix::LogicalSparseMatrix, rows)
+    offsets = @view matrix.row_offsets[first(rows):last(rows)+1]
+    first_entry, last_entry = first(offsets), last(offsets)
+    entries = (first_entry + 1):last_entry
+    return LogicalSparseMatrix(matrix.name, length(rows), matrix.columns, offsets .- first_entry,
+                               matrix.column_indices[entries], matrix.values[entries])
 end
 
 function _decode_row_splits(setup, path)
-    table = setup.table
-    columns = _decode_delimited_components(
-        path, table.options, table.compressions[1], table.representation["decoder_version"])
-    row_count = length(columns[1].valid)
+    source = setup.source
+    version = source.representation["decoder_version"]
+    compression = source.compressions[1]
+    sparse = source.decoder == "libsvm"
+    columns = if sparse
+        _decode_libsvm_components(path, source.options; compression, decoder_version=version)
+    else
+        _decode_delimited_components(path, source.options, compression, version)
+    end
+    row_count = sparse ? columns[1].rows : length(columns[1].valid)
     for split in setup.ranges
         split["stop"] <= row_count ||
-            throw(DecodeError("row range exceeds table for split '$(split["name"])'"))
+            throw(DecodeError("row range exceeds source for split '$(split["name"])'"))
     end
     names = String[]
     data = Dict{String,SplitData}()
@@ -112,12 +138,17 @@ function _decode_row_splits(setup, path)
     for split in setup.ranges
         name = split["name"]
         rows = (Int(split["start"]) + 1):Int(split["stop"])
-        selected = map(columns) do column
-            LogicalVector(column.name, column.logical_type, view(column.values, rows),
-                          view(column.valid, rows))
-        end
         push!(names, name)
-        data[name] = _decoded_dataframe(selected)
+        if sparse
+            selected = map(column -> _slice_sparse_rows(column, rows), columns)
+            data[name] = _sparse_dataset(selected...)
+        else
+            selected = map(columns) do column
+                LogicalVector(column.name, column.logical_type, view(column.values, rows),
+                              view(column.valid, rows))
+            end
+            data[name] = _decoded_dataframe(selected)
+        end
         append!(components, [_rename_component(c, _split_component_name(name, c.name)) for c in selected])
     end
     return Decoded(DatasetSplits(names, data), Tuple(components))
