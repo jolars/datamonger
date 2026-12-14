@@ -1,3 +1,8 @@
+## Extra patch release
+
+The patch release 0.3.0 I submitted earlier today contained a problem with UTF-8
+encoding on ASCII systems. This has now been fixed.
+
 ## Patch release
 
 This is a patch release in response to build failures on fedora and the M1mac
