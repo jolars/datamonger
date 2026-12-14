@@ -423,6 +423,7 @@ jobs:
         with:
           working-directory: packages/r
           extra-packages: |
+            any::callr
             any::rcmdcheck
           needs: check
       - name: Check shared fixture copies
@@ -469,11 +470,10 @@ jobs:
           python ../../tools/dm_r_local.py -e '
             lib <- tempfile("datamonger-r-")
             dir.create(lib)
-            status <- system2(
-              Sys.which("R"),
-              c("CMD", "INSTALL", "--preclean", "-l", shQuote(lib), ".")
+            callr::rcmd(
+              "INSTALL", c("--preclean", "-l", lib, "."),
+              show = TRUE, fail_on_status = TRUE
             )
-            if (status != 0L) quit(status = status)
             .libPaths(c(lib, .libPaths()))
             testthat::test_local(".", load_package = "installed")
           '
