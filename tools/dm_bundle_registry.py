@@ -27,7 +27,13 @@ BUNDLE_FILES = (
 
 def fetch_index(url: str) -> bytes:
     """Retrieve the public release asset without depending on a local gh login."""
-    request = urllib.request.Request(url, headers={"Accept-Encoding": "identity"})
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Accept-Encoding": "identity",
+            "User-Agent": "datamonger-bundle-registry (+https://datamonger.dev)",
+        },
+    )
     with urllib.request.urlopen(request, timeout=60) as response:
         if not response.geturl().startswith("https://"):
             raise ValueError("published index redirected away from HTTPS")

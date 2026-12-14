@@ -5,7 +5,9 @@ import hashlib
 import importlib.util
 import json
 import shutil
+from io import BytesIO
 from pathlib import Path
+from urllib.request import Request
 
 import pytest
 from jsonschema import ValidationError
@@ -73,6 +75,25 @@ def snapshot(root: Path) -> dict[Path, bytes]:
         for path in root.rglob("*")
         if path.is_file()
     }
+
+
+def test_fetch_index_identifies_bundle_tool(monkeypatch: pytest.MonkeyPatch) -> None:
+    url = "https://registry.datamonger.dev/releases/1.14.0/index.json"
+
+    class Response(BytesIO):
+        def geturl(self) -> str:
+            return url
+
+    def urlopen(request: Request, *, timeout: int) -> Response:
+        assert request.full_url == url
+        assert request.get_header("User-agent") == (
+            "datamonger-bundle-registry (+https://datamonger.dev)"
+        )
+        assert request.get_header("Accept-encoding") == "identity"
+        return Response(b"index")
+
+    monkeypatch.setattr(dm_bundle_registry.urllib.request, "urlopen", urlopen)
+    assert dm_bundle_registry.fetch_index(url) == b"index"
 
 
 @pytest.mark.parametrize("schema_version", [1, 2, 3, 4, 8])
