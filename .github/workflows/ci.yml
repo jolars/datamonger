@@ -466,17 +466,7 @@ jobs:
           DM_CORE_CARGO="$(rustup which --toolchain stable cargo)"
           DM_CORE_RUSTC="$(rustup which rustc)"
           export DM_CORE_CARGO DM_CORE_RUSTC
-          # Load the installed DLL through R so the tests use R's native routine registration.
-          python ../../tools/dm_r_local.py -e '
-            lib <- tempfile("datamonger-r-")
-            dir.create(lib)
-            callr::rcmd(
-              "INSTALL", c("--preclean", "-l", lib, "."),
-              show = TRUE, fail_on_status = TRUE
-            )
-            .libPaths(c(lib, .libPaths()))
-            testthat::test_local(".", load_package = "installed")
-          '
+          python ../../tools/dm_r_local.py ../../tools/dm_r_local_test.R
 
   julia-distributions:
     needs: [ci-policy, python-distribution-changes]
