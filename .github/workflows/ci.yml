@@ -292,6 +292,23 @@ jobs:
             done
           done
 
+  cli-msrv:
+    name: CLI MSRV
+    needs: ci-policy
+    if: ${{ !cancelled() && needs.ci-policy.outputs.run_checks != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select the CLI minimum Rust toolchain
+        run: |
+          msrv=$(python3 -c 'import tomllib; print(tomllib.load(open("packages/cli/Cargo.toml", "rb"))["package"]["rust-version"])')
+          rustup toolchain install "$msrv" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$msrv" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: cli-msrv
+      - run: cargo check --locked --bin datamonger -p datamonger
+
   quality:
     needs: ci-policy
     if: ${{ !cancelled() && needs.ci-policy.outputs.run_checks != 'false' }}
@@ -480,6 +497,7 @@ jobs:
         "python-distributions-status",
         "core-quality",
         "cli-quality",
+        "cli-msrv",
         "quality",
         "registry-quality",
         "r-quality",
