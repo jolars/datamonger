@@ -23,15 +23,15 @@ See the [Python API reference](../package-pages/python/index.md).
 
 ## R
 
-Install from GitHub with pak. The source build requires Cargo, Rust 1.82 or
-newer, and xz. See the [R package
-guide](https://github.com/jolars/datamonger/blob/main/packages/r/README.md) for
-platform requirements.
+Install from CRAN.
 
 ```r
-# install.packages("pak")
-pak::pak("jolars/datamonger/packages/r")
+install.packages("datamonger")
 ```
+
+Installing from source requires Cargo, Rust 1.82 or newer, and xz. See the [R
+package guide](https://github.com/jolars/datamonger/blob/main/packages/r/README.md)
+for platform requirements.
 
 ```r
 library(datamonger)

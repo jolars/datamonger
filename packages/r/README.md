@@ -1,22 +1,23 @@
 # Datamonger
 
+[![CRAN](https://img.shields.io/cran/v/datamonger)](https://cran.r-project.org/package=datamonger)
+
 Datamonger is an R interface for public research datasets. You can look up a
 dataset, fetch a particular version, and get the references to cite. Datamonger
 checks the files it downloads and keeps a local copy for later use.
 
 ## Installation
 
-Datamonger is under development and is not yet on CRAN. Install the development
-version from GitHub with pak:
+Install from CRAN.
 
 ```r
-# install.packages("pak")
-pak::pak("jolars/datamonger/packages/r")
+install.packages("datamonger")
 ```
 
-Installation requires Rust, Cargo, and xz. On Windows, install the Rtools build
-for your R installation. Run `rustup target add x86_64-pc-windows-gnu` for x64 R
-or `rustup target add aarch64-pc-windows-gnullvm` for ARM64 R.
+Installing from source requires Rust, Cargo, and xz. On Windows, install the
+Rtools build for your R installation. Run
+`rustup target add x86_64-pc-windows-gnu` for x64 R or
+`rustup target add aarch64-pc-windows-gnullvm` for ARM64 R.
 
 ## Getting started
 

@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/jolars/datamonger/actions/workflows/ci.yml/badge.svg)](https://github.com/jolars/datamonger/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/datamonger.svg?logo=python)](https://pypi.org/project/datamonger/)
+[![CRAN](https://img.shields.io/cran/v/datamonger)](https://cran.r-project.org/package=datamonger)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23692468-blue)](https://doi.org/10.5281/zenodo.23692468)
 
 Datamonger retrieves public research datasets in Python, R, and Julia. It
@@ -27,11 +28,10 @@ python -m pip install datamonger
 
 ### R
 
-Install the source package with pak:
+Install from CRAN.
 
 ```r
-# install.packages("pak")
-pak::pak("jolars/datamonger/packages/r")
+install.packages("datamonger")
 ```
 
 Source installation requires Cargo, Rust 1.82 or newer, and xz. See the [R
