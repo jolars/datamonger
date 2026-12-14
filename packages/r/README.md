@@ -31,9 +31,9 @@ flowers <- fetch_data("uci:iris")
 head(flowers)
 ```
 
-In `"uci:iris"`, `uci` is the source and `iris` is the dataset name. Another
-way to write the same call is `fetch_data("iris", source = "uci")`.
-For datasets curated by Datamonger, the source is optional. For example,
+In `"uci:iris"`, `uci` is the source and `iris` is the dataset name. Another way
+to write the same call is `fetch_data("iris", source = "uci")`. For datasets
+curated by Datamonger, the source is optional. For example,
 `fetch_data("kohavi1996")` uses the `datamonger` source.
 
 Iris is a data frame. For a sparse dataset such as `libsvm:heart_scale`,
@@ -45,13 +45,13 @@ dim(heart$features)
 head(heart$response)
 ```
 
-If the source provides separate train and test splits, you can get them
-with `data[["train"]]` and `data[["test"]]`.
+If the source provides separate train and test splits, you can get them with
+`data[["train"]]` and `data[["test"]]`.
 
 ## Find datasets
 
-Use `list_data()` to see which datasets are available. For example, we can
-use `data_info()` to check the license and source for Iris.
+Use `list_data()` to see which datasets are available. For example, we can use
+`data_info()` to check the license and source for Iris.
 
 ```r
 list_data()
@@ -63,9 +63,9 @@ info$provenance
 ```
 
 These calls only read the registry, which is Datamonger's catalog of dataset
-versions. The package comes with a registry, so you can browse it offline.
-When the registry describes preprocessing, the description refers to the
-work already done to prepare the files.
+versions. The package comes with a registry, so you can browse it offline. When
+the registry describes preprocessing, the description refers to the work already
+done to prepare the files.
 
 Use `cite_data()` to get the references recorded for Iris.
 
@@ -80,8 +80,8 @@ reference.
 ## Reproducible analyses
 
 Here we select version 1 of Iris and save the retrieval metadata with the
-registry selector. This gives us both the dataset version and the exact
-registry we used to find it.
+registry selector. This gives us both the dataset version and the exact registry
+we used to find it.
 
 ```r
 registry <- active_registry()
@@ -92,8 +92,8 @@ result$info
 saveRDS(list(registry = registry, info = result$info), "iris-provenance.rds")
 ```
 
-The retrieval metadata also contains the checksums used to verify the data.
-To use the same registry in another session, read back the saved selector.
+The retrieval metadata also contains the checksums used to verify the data. To
+use the same registry in another session, read back the saved selector.
 
 ```r
 provenance <- readRDS("iris-provenance.rds")
@@ -108,9 +108,9 @@ Once you have downloaded Iris, you can read the cached copy offline.
 flowers <- fetch_data("uci:iris@1", offline = TRUE)
 ```
 
-An offline fetch raises an error if it cannot find a required file locally.
-Use `cache_info()` to see what is in the cache and `cache_clean()` to remove
-files. For a project with its own cache, pass the same `cache_dir` to each call.
+An offline fetch raises an error if it cannot find a required file locally. Use
+`cache_info()` to see what is in the cache and `cache_clean()` to remove files.
+For a project with its own cache, pass the same `cache_dir` to each call.
 
 ```r
 flowers <- fetch_data("uci:iris@1", cache_dir = "data-cache")
@@ -119,9 +119,9 @@ cache_info(cache_dir = "data-cache")
 
 ## Portable artifact stores
 
-If you need to run an experiment on another machine, put the registry
-selector in `.datamonger/selector.json` and gather the inputs with
-`stage_data()`. Here we stage two dataset versions on a connected machine.
+If you need to run an experiment on another machine, put the registry selector
+in `.datamonger/selector.json` and gather the inputs with `stage_data()`. Here
+we stage two dataset versions on a connected machine.
 
 ```r
 stage_data(
