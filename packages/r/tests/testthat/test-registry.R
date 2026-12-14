@@ -1,3 +1,13 @@
+test_that("registry JSON preserves UTF-8 under an ASCII locale", {
+  previous <- Sys.getlocale("LC_CTYPE")
+  on.exit(Sys.setlocale("LC_CTYPE", previous), add = TRUE)
+  Sys.setlocale("LC_CTYPE", "C")
+
+  contents <- charToRaw('{"\u03b1":"Test / \u03b1~"}')
+  parsed <- dm_internal("parse_json_raw")(contents, "test registry")
+  expect_identical(parsed, setNames(list("Test / \u03b1~"), "\u03b1"))
+})
+
 test_that("registry selectors validate their strong identity", {
   selected <- registry_selector(
     release = "candidate-0002",

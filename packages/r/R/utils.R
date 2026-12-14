@@ -222,6 +222,7 @@ parse_json_raw <- function(
   if (is.na(iconv(text, from = "UTF-8", to = "UTF-8", sub = NA_character_))) {
     dm_abort(class, paste0(description, " is not valid UTF-8 JSON"))
   }
+  Encoding(text) <- "UTF-8"
 
   tryCatch(
     jsonlite::fromJSON(text, simplifyVector = FALSE, bigint_as_char = TRUE),
