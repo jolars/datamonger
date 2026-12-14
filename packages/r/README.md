@@ -70,7 +70,7 @@ done to prepare the files.
 Use `cite_data()` to get the references recorded for Iris.
 
 ```r
-cat(cite_data("uci:iris"))
+cite_data("uci:iris")
 ```
 
 `cite_data()` includes upstream citation instructions and selects recommended
