@@ -1,3 +1,9 @@
+# datamonger 0.3.1
+
+## Bug fixes
+
+- preserve UTF-8 in R registry JSON ([`9284c4a`](https://github.com/jolars/datamonger/commit/9284c4a4da8c7b6adf1f20db5214d8543e1ce4ff))
+
 # datamonger 0.3.0
 
 ## Features
