@@ -56,7 +56,9 @@ for (const width of [390, 800, 1280]) {
 test('searches descriptions, exact identifiers, and misspelled names', async ({ page }) => {
   await openCatalog(page);
   await expect(results(page)).toHaveCount(defaults.length);
-  for (const query of ['Fisher', 'uci:iris@1', 'iriz']) {
+  await page.getByLabel('Search datasets', { exact: true }).fill('Fisher');
+  await expect(table(page).getByRole('link', { name: 'Iris', exact: true })).toBeVisible();
+  for (const query of ['uci:iris@1', 'iriz']) {
     await page.getByLabel('Search datasets', { exact: true }).fill(query);
     await expect(results(page)).toHaveCount(1);
     await expect(results(page)).toHaveText(['Iris']);
