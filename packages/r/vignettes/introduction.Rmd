@@ -42,8 +42,8 @@ The reference `"uci:iris"` combines the source (`uci`) and dataset name
 (`iris`). You can also write `fetch_data("iris", source = "uci")`. The first
 call needs an internet connection and caches the files for later use.
 
-The result is a data frame. Let's plot petal width against petal length.
-The column names contain spaces, so here we select them with `[[`.
+The result is a data frame. Let's plot petal width against petal length. The
+column names contain spaces, so here we select them with `[[`.
 
 ```{r}
 #| label: plot-iris
@@ -58,9 +58,9 @@ plot(
 )
 ```
 
-The registry records checksums for both the source files and the decoded
-data. This lets Datamonger detect when a file has changed or when reading
-it produces different values.
+The registry records checksums for both the source files and the decoded data.
+This lets Datamonger detect when a file has changed or when reading it produces
+different values.
 
 ## Looking up datasets
 
@@ -75,8 +75,8 @@ available <- list_data(offline = TRUE)
 vapply(available, function(dataset) dataset$dataset_id, character(1))
 ```
 
-We can use `data_info()` to look up the license for Iris before fetching it.
-The suffix `@1` selects version 1.
+We can use `data_info()` to look up the license for Iris before fetching it. The
+suffix `@1` selects version 1.
 
 ```{r}
 #| label: inspect-iris
@@ -86,13 +86,13 @@ info
 info$license
 ```
 
-`info$provenance` describes where the files came from. If the registry
-records how the files were prepared, you can find that in `info$preprocessing`.
-This describes work that has already been done. If it is `NULL`, the registry
-has no record of that work.
+`info$provenance` describes where the files came from. If the registry records
+how the files were prepared, you can find that in `info$preprocessing`. This
+describes work that has already been done. If it is `NULL`, the registry has no
+record of that work.
 
-We use `offline = TRUE` here to work with local files only. You can omit it
-when a network connection is available.
+We use `offline = TRUE` here to work with local files only. You can omit it when
+a network connection is available.
 
 ## Citing a dataset
 
@@ -113,8 +113,8 @@ citation instructions are included in the text output.
 ## Recording the dataset version
 
 A reference without a version, such as `"uci:iris"`, uses the registry's
-default. For an analysis we want to reproduce, we can give a version and
-save the retrieval metadata alongside the registry selector.
+default. For an analysis we want to reproduce, we can give a version and save
+the retrieval metadata alongside the registry selector.
 
 ```{r}
 #| label: record-provenance
@@ -144,8 +144,8 @@ flowers <- fetch_data("uci:iris@1", registry = provenance$registry)
 
 ## Working offline
 
-Later calls check and reuse downloaded files. Once we have fetched Iris,
-we can read it from the cache with the following call.
+Later calls check and reuse downloaded files. Once we have fetched Iris, we can
+read it from the cache with the following call.
 
 ```{r}
 #| label: fetch-offline
@@ -193,9 +193,9 @@ Datamonger's own sparse matrix class. Exact 64-bit integers use the
 `datamonger_int64` class, which stores decimal strings to avoid losing
 precision.
 
-Some datasets already have train and test splits. In that case, the rows
-stay in their original splits, which you can access with `data[["train"]]`
-and `data[["test"]]`.
+Some datasets already have train and test splits. In that case, the rows stay in
+their original splits, which you can access with `data[["train"]]` and
+`data[["test"]]`.
 
 For more detail, see the help pages for `fetch_data()`, `data_info()`,
 `cite_data()`, and `registry_selector()`.
