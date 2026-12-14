@@ -150,19 +150,6 @@ Set `DATAMONGER_STORE` to use the same directory across calls. An explicit
 come from the private cache or, when networking is enabled, the usual download
 locations.
 
-For an [Apptainer image](../cli/README.md#apptainer), stage just the
-experiment's inputs into a fresh directory, then include it and the project
-selector in the image.
-
-```r
-stage_data(
-  "uci:iris@1",
-  into = "image-data",
-  store_dir = "/project/benchmark-data",
-  offline = TRUE
-)
-```
-
 ## Learn more
 
 See the [getting started vignette](vignettes/introduction.Rmd) for more
