@@ -4,6 +4,7 @@
 ^README\.Rmd$
 ^revdep$
 ^tests_live$
+^tools/document\.R$
 ^src/.*\.(o|so|dll)$
 ^src/\.cargo$
 ^src/vendor$

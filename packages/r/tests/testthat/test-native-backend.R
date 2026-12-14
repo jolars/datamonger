@@ -1,3 +1,21 @@
+test_that("bundled wrappers match the native adapter", {
+  path <- test_path("..", "..", "R", "extendr-wrappers.R")
+  skip_if_not(
+    file.exists(path),
+    "Bundled wrappers are tested from the source tree."
+  )
+  wrappers <- .Call(
+    "wrap__make_datamonger_wrappers",
+    TRUE,
+    "datamonger",
+    PACKAGE = "datamonger"
+  )
+  expect_identical(
+    parse(path, keep.source = FALSE),
+    parse(text = c("NULL", wrappers), keep.source = FALSE)
+  )
+})
+
 test_that("fetch_data verifies native results without serializing them in R", {
   cache_dir <- tempfile("datamonger-native-")
   on.exit(unlink(cache_dir, recursive = TRUE), add = TRUE)
