@@ -1,6 +1,5 @@
 test_that("the introduction renders metadata without downloads", {
-  root <- getNamespaceInfo(asNamespace("datamonger"), "path")
-  article <- file.path(root, "vignettes", "introduction.Rmd")
+  article <- test_path("..", "..", "vignettes", "introduction.Rmd")
   if (!file.exists(article)) {
     article <- system.file(
       "doc",
@@ -9,6 +8,7 @@ test_that("the introduction renders metadata without downloads", {
       mustWork = TRUE
     )
   }
+  article <- normalizePath(article, mustWork = TRUE)
   stage <- tempfile("datamonger-introduction-")
   dir.create(stage)
   previous <- setwd(stage)

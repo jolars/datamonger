@@ -407,7 +407,6 @@ jobs:
           working-directory: packages/r
           extra-packages: |
             any::rcmdcheck
-            any::pkgbuild
           needs: check
       - name: Check shared fixture copies
         run: diff -r ../../tests/conformance tests/testthat/fixtures/conformance
@@ -449,7 +448,18 @@ jobs:
           DM_CORE_CARGO="$(rustup which --toolchain stable cargo)"
           DM_CORE_RUSTC="$(rustup which rustc)"
           export DM_CORE_CARGO DM_CORE_RUSTC
-          python ../../tools/dm_r_local.py -e 'pkgbuild::compile_dll(".", debug = TRUE, force = TRUE); testthat::test_local(".")'
+          # Load the installed DLL through R so the tests use R's native routine registration.
+          python ../../tools/dm_r_local.py -e '
+            lib <- tempfile("datamonger-r-")
+            dir.create(lib)
+            status <- system2(
+              file.path(R.home("bin"), "R"),
+              c("CMD", "INSTALL", "--preclean", "-l", shQuote(lib), ".")
+            )
+            if (status != 0L) quit(status = status)
+            .libPaths(c(lib, .libPaths()))
+            testthat::test_local(".", load_package = "installed")
+          '
 
   julia-distributions:
     needs: [ci-policy, python-distribution-changes]
