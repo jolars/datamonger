@@ -66,7 +66,7 @@ rust_target <- if (windows) {
 }
 target_dir <- "rust/target"
 if (windows && !debug) {
-  # MinGW cannot link the document helper when object paths exceed MAX_PATH.
+  # Keep object paths short enough for MinGW's MAX_PATH limit.
   # Use the session's parent so this directory survives configure's Rscript.
   target_dir <- tempfile(
     "dm-",
