@@ -113,14 +113,17 @@ def bundle(
     url_base, release_path, filename = url.rsplit("/", 2)
     url_prefix = f"{url_base}/"
     url_suffix = f"{release_path}/{filename}"
+    python_url = f'    index_url="{url}",\n'
+    if len(python_url.rstrip()) > 88:
+        python_url = (
+            f'    index_url=(\n        "{url_prefix}"\n        "{url_suffix}"\n    ),\n'
+        )
     declarations = {
         Path("packages/python/src/datamonger/_registry.py"): (
             r"BUNDLED_REGISTRY = Registry\(.*?\n\)",
             f'BUNDLED_REGISTRY = Registry(\n    release="{release}",\n'
             f'    index_sha256="{digest}",\n'
-            "    index_url=(\n"
-            f'        "{url_prefix}"\n'
-            f'        "{url_suffix}"\n    ),\n)',
+            f"{python_url})",
         ),
         Path("packages/r/R/registry.R"): (
             r"\.bundled_registry <- new_registry\(.*?\n\)",
