@@ -453,7 +453,7 @@ jobs:
             lib <- tempfile("datamonger-r-")
             dir.create(lib)
             status <- system2(
-              file.path(R.home("bin"), "R"),
+              Sys.which("R"),
               c("CMD", "INSTALL", "--preclean", "-l", shQuote(lib), ".")
             )
             if (status != 0L) quit(status = status)
