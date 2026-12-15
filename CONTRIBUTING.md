@@ -222,8 +222,15 @@ cargo test --locked
 The CLI publishes to crates.io as `datamonger`. Its package includes the source,
 bundled registry assets, README, and license. Integration tests use repository
 fixtures and run before publication. To verify the packaged crate locally, run
-`cargo publish --locked --dry-run` from `packages/cli` (add `--allow-dirty` when
-testing uncommitted changes).
+`cargo publish --locked --dry-run` from `packages/cli`. Add `--allow-dirty`
+when testing staged package data or other uncommitted changes.
+
+When preparing release distributions for a registry that includes the Seeds
+example, run `python tools/dm_stage_example.py <client>` before building the
+Python, R, or CLI package. Use `python`, `r`, or `cli` for `<client>`. The
+script verifies the bytes against the client's bundled index. Pass `--source`
+with a verified `seeds.csv.gz` to stage it without network access. Julia installs
+its offline store through `Artifacts.toml` alongside its other dependencies.
 
 The documentation build generates the CLI reference from
 `packages/cli/src/cli.rs` with clapdown. To inspect the Markdown directly, run

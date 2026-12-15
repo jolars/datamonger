@@ -332,11 +332,16 @@ own selector and use the usual release and index digest resolution.
 
 An explicit store directory takes precedence over `DATAMONGER_STORE`. An empty
 environment variable selects no store. Check the store before the matching
-bundled index, if applicable, the private cache, and the registered locations.
+bundled index or artifact, the private cache, and the registered locations.
 Verify the exact index bytes before parsing, and verify artifact size and
 digest. A missing, unreadable, or invalid stored object permits fallback for the
 same identity. Preserve the store path and failure reason if retrieval fails.
 Offline retrieval permits only local sources.
+
+A client may ship a subset of registered artifact objects. Look up a bundled
+object by its registered SHA-256 and verify its size and digest before use. A
+missing or invalid bundled object permits fallback for the same identity.
+The selected registry continues to determine dataset identity and decoding.
 
 Store readers use regular files and acquire no leases. Published objects must
 remain immutable while readers use them. Cache management applies to private

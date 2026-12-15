@@ -26,6 +26,13 @@ datamonger info uci:iris
 datamonger registry show
 ```
 
+Releases that bundle Seeds can export the table on the first fetch with
+`datamonger fetch datamonger:charytanowicz2010@1 --output-dir ./seeds --offline`.
+The bundled CSV contains the UCI Seeds measurements from Charytanowicz et al.
+(2010). Datamonger added a CSV header and preserved every value and row. The
+data retain their [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
+[UCI Seeds citation](https://doi.org/10.24432/C5H30K)
+
 `fetch` writes the decoded dataset to a new directory. Tables use Parquet by
 default. Sparse matrices use Matrix Market (`.mtx`) and their response vectors
 and other row-aligned fields use Parquet. Named splits have separate

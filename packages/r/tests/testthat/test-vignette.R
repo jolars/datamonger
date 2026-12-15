@@ -1,4 +1,4 @@
-test_that("the introduction renders metadata without downloads", {
+test_that("the introduction shows the Seeds example without downloads", {
   article <- test_path("..", "..", "vignettes", "introduction.Rmd")
   if (!file.exists(article)) {
     article <- system.file(
@@ -28,8 +28,11 @@ test_that("the introduction renders metadata without downloads", {
     },
     .package = "datamonger"
   )
-  expect_true(length(env$available) > 0L)
-  expect_identical(env$info$dataset_id, "uci:iris@1")
-  expect_false(exists("flowers", envir = env, inherits = FALSE))
+  expect_true(any(grepl(
+    'seeds <- fetch_data("datamonger:charytanowicz2010")',
+    readLines("article.md"),
+    fixed = TRUE
+  )))
+  expect_false(exists("seeds", envir = env, inherits = FALSE))
   expect_setequal(list.files(stage), c("introduction.Rmd", "article.md"))
 })

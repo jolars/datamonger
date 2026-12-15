@@ -8,7 +8,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-In this vignette, we will fetch the Iris dataset, look up its references, and
+In this vignette, we will fetch the Seeds dataset, look up its references, and
 record which version we used. Datamonger reads datasets into R and checks both
 the source files and the decoded data against a registry.
 
@@ -21,39 +21,34 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
 
 ## Fetching a dataset
 
-We begin with Iris from the UCI Machine Learning Repository. The dataset
-contains four measurements and a species label for each of 150 flowers.
+We begin with Seeds from the UCI Machine Learning Repository. The dataset
+contains seven measurements and a variety code for each of 210 wheat kernels.
 
 ```{r}
-#| label: load-package
-
-library(datamonger)
-```
-
-```{r}
-#| label: fetch-iris
+#| label: fetch-seeds
 #| eval: false
 
-flowers <- fetch_data("uci:iris")
-head(flowers)
+library(datamonger)
+
+seeds <- fetch_data("datamonger:charytanowicz2010")
+head(seeds)
 ```
 
-The reference `"uci:iris"` combines the source (`uci`) and dataset name
-(`iris`). You can also write `fetch_data("iris", source = "uci")`. The first
-call needs an internet connection and caches the files for later use.
+Seeds is a bundled example. The first fetch works offline with an empty cache.
 
-The result is a data frame. Let's plot petal width against petal length. The
-column names contain spaces, so here we select them with `[[`.
+The result is a data frame. Let's plot kernel width against kernel length, using
+color to distinguish the three variety codes.
 
 ```{r}
-#| label: plot-iris
+#| label: plot-seeds
 #| eval: false
 
 plot(
-  flowers[["petal length"]],
-  flowers[["petal width"]],
-  xlab = "Petal length (cm)",
-  ylab = "Petal width (cm)",
+  seeds$kernel_length,
+  seeds$kernel_width,
+  xlab = "Kernel length",
+  ylab = "Kernel width",
+  col = as.integer(factor(seeds$variety_code)),
   pch = 19
 )
 ```
@@ -70,18 +65,20 @@ dataset references in it.
 
 ```{r}
 #| label: browse-datasets
+#| eval: false
 
 available <- list_data(offline = TRUE)
 vapply(available, function(dataset) dataset$dataset_id, character(1))
 ```
 
-We can use `data_info()` to look up the license for Iris before fetching it. The
-suffix `@1` selects version 1.
+We can use `data_info()` to look up the license for Seeds before fetching it.
+The suffix `@1` selects version 1.
 
 ```{r}
-#| label: inspect-iris
+#| label: inspect-seeds
+#| eval: false
 
-info <- data_info("uci:iris@1", offline = TRUE)
+info <- data_info("datamonger:charytanowicz2010@1", offline = TRUE)
 info
 info$license
 ```
@@ -96,13 +93,14 @@ a network connection is available.
 
 ## Citing a dataset
 
-To get the references for version 1 of Iris, use `cite_data()`. Like
+To get the references for version 1 of Seeds, use `cite_data()`. Like
 `data_info()`, it only needs the registry.
 
 ```{r}
-#| label: cite-iris
+#| label: cite-seeds
+#| eval: false
 
-cat(cite_data("uci:iris@1", offline = TRUE))
+cat(cite_data("datamonger:charytanowicz2010@1", offline = TRUE))
 ```
 
 When the source recommends particular references, Datamonger selects them by
@@ -112,20 +110,25 @@ citation instructions are included in the text output.
 
 ## Recording the dataset version
 
-A reference without a version, such as `"uci:iris"`, uses the registry's
-default. For an analysis we want to reproduce, we can give a version and save
-the retrieval metadata alongside the registry selector.
+A reference without a version, such as `"datamonger:charytanowicz2010"`, uses
+the registry's default. For an analysis we want to reproduce, we can give a
+version and save the retrieval metadata alongside the registry selector.
 
 ```{r}
 #| label: record-provenance
 #| eval: false
 
 registry <- active_registry()
-result <- fetch_data("uci:iris@1", registry = registry, return_info = TRUE)
-flowers <- result$data
+result <- fetch_data(
+  "datamonger:charytanowicz2010@1",
+  registry = registry,
+  offline = TRUE,
+  return_info = TRUE
+)
+seeds <- result$data
 result$info
 
-saveRDS(list(registry = registry, info = result$info), "iris-provenance.rds")
+saveRDS(list(registry = registry, info = result$info), "seeds-provenance.rds")
 ```
 
 The result separates the data from its metadata. `result$info` records the
@@ -138,24 +141,30 @@ later session:
 #| label: reuse-registry
 #| eval: false
 
-provenance <- readRDS("iris-provenance.rds")
-flowers <- fetch_data("uci:iris@1", registry = provenance$registry)
+provenance <- readRDS("seeds-provenance.rds")
+seeds <- fetch_data(
+  "datamonger:charytanowicz2010@1",
+  registry = provenance$registry,
+  offline = TRUE
+)
 ```
 
 ## Working offline
 
-Later calls check and reuse downloaded files. Once we have fetched Iris, we can
-read it from the cache with the following call.
+Datamonger can also use its download cache offline. Once we have fetched a
+dataset such as UCI Wine Quality, we can read it from the cache with the
+following call.
 
 ```{r}
 #| label: fetch-offline
 #| eval: false
 
-flowers <- fetch_data("uci:iris@1", offline = TRUE)
+wine <- fetch_data("uci:wine-quality-red@1", offline = TRUE)
 ```
 
-If a required file is missing from the cache, an offline fetch raises an error.
-Download the datasets you need before disconnecting from the network.
+An offline fetch needs all the dataset's files in the package, an artifact
+store, or the cache. Download other datasets before disconnecting from the
+network.
 
 Use `datamonger_cache_dir()` to find the default cache and `cache_info()` to
 inspect its contents. To keep a separate cache for a project, pass the same
@@ -165,14 +174,14 @@ inspect its contents. To keep a separate cache for a project, pass the same
 #| label: project-cache
 #| eval: false
 
-flowers <- fetch_data("uci:iris@1", cache_dir = "data-cache")
+wine <- fetch_data("uci:wine-quality-red@1", cache_dir = "data-cache")
 cache_info(cache_dir = "data-cache")
 ```
 
 `cache_clean()` removes cached downloads when you no longer need them. For
-example, `cache_clean(dataset = "uci:iris@1", cache_dir = "data-cache")` removes
-cached files associated with Iris from that cache. A later fetch can download
-them again.
+example,
+`cache_clean(dataset = "uci:wine-quality-red@1", cache_dir = "data-cache")`
+removes the cached Wine Quality files. A later fetch can download them again.
 
 ## Sparse data and splits
 
