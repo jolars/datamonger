@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/jolars/datamonger/compare/datamonger-v0.17.0...datamonger-v0.18.0) (2026-12-15)
+
+### Features
+
+- bundle registry 1.15.0 (#151) ([`85b1a89`](https://github.com/jolars/datamonger/commit/85b1a89586199025d9c19517ca715cf805eecd42))
+- support bundled artifacts in the CLI ([`31a6fca`](https://github.com/jolars/datamonger/commit/31a6fca310d69655b8422a349871f742ea6d5a51))
+
 ## [0.17.0](https://github.com/jolars/datamonger/compare/datamonger-v0.16.0...datamonger-v0.17.0) (2026-12-14)
 
 ### Features
