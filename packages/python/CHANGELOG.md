@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/jolars/datamonger/compare/datamonger-python-v0.9.0...datamonger-python-v0.10.0) (2026-12-15)
+
+### Features
+
+- bundle registry 1.15.0 (#151) ([`85b1a89`](https://github.com/jolars/datamonger/commit/85b1a89586199025d9c19517ca715cf805eecd42))
+- support bundled artifacts in Python ([`9d972c8`](https://github.com/jolars/datamonger/commit/9d972c84b54d139cc71855224867305c3e45f99d))
+
 ## [0.9.0](https://github.com/jolars/datamonger/compare/datamonger-python-v0.8.0...datamonger-python-v0.9.0) (2026-12-14)
 
 ### Features
