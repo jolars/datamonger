@@ -25,12 +25,21 @@ store_path <- function(root, namespace, digest) {
   file.path(root, "store-v1", namespace, "sha256", digest)
 }
 
+bundled_store <- function() {
+  root <- system.file("extdata", "objects", package = "datamonger")
+
+  if (nzchar(root)) root else NULL
+}
+
 probe_store <- function(root, namespace, digest, verify) {
   if (is.null(root)) {
     return(list(value = NULL, reason = NULL, missing = TRUE))
   }
 
-  path <- store_path(root, namespace, digest)
+  probe_store_file(store_path(root, namespace, digest), verify)
+}
+
+probe_store_file <- function(path, verify) {
   status <- dm_store_file_status(enc2utf8(path))
 
   if (status != "file") {

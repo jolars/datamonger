@@ -71,6 +71,50 @@ test_that("R stages exact registry bytes and decodes from a relocated store", {
   expect_error(fetch_artifact(name, registry = registry, offline = TRUE), "cannot access artifact store")
 })
 
+test_that("bundled artifacts are checked between the store and cache", {
+  directory <- tempfile()
+  dir.create(directory)
+  on.exit(unlink(directory, recursive = TRUE), add = TRUE)
+  name <- "conformance:mixed_csv@1"
+  seed_cache <- file.path(directory, "seed-cache")
+  registry <- seed_conformance_cache(seed_cache)$selector
+  store <- file.path(directory, "store")
+  stage_data(name, store, registry = registry, cache_dir = seed_cache, offline = TRUE)
+  digest <- data_info(name, registry = registry, store_dir = store, offline = TRUE)$artifacts[[1]]$sha256
+  stored <- file.path(store, "store-v1", "artifacts", "sha256", digest)
+  bundled <- file.path(directory, "bundled")
+  bundled_path <- file.path(bundled, digest)
+  dir.create(dirname(bundled_path), recursive = TRUE)
+  file.copy(stored, bundled_path)
+  cache <- file.path(directory, "cache")
+
+  with_mocked_bindings(
+    {
+      fetch <- function() {
+        fetch_artifact(name, registry = registry, cache_dir = cache, store_dir = store, offline = TRUE)
+      }
+      expect_identical(fetch(), stored)
+      unlink(stored)
+      expect_identical(fetch(), bundled_path)
+      result <- fetch_data(
+        name, registry = registry, cache_dir = cache,
+        store_dir = store, offline = TRUE, return_info = TRUE
+      )
+      expect_identical(dim(result$data), c(5L, 4L))
+      expect_identical(result$info$verification, "decoded")
+      expect_false(dir.exists(cache))
+
+      cached <- file.path(cache, "objects", "sha256", digest)
+      dir.create(dirname(cached), recursive = TRUE)
+      file.copy(bundled_path, cached)
+      writeBin(charToRaw("corrupt"), bundled_path)
+      expect_identical(fetch(), cached)
+    },
+    bundled_store = function() bundled,
+    .package = "datamonger"
+  )
+})
+
 test_that("staging selects representation inputs or explicitly named raw files", {
   directory <- tempfile()
   dir.create(directory)

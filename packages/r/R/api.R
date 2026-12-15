@@ -170,6 +170,18 @@ retrieve_artifact_object <- function(request, cache_dir, offline, store_root) {
     return(list(path = stored$value, lease = NULL))
   }
 
+  bundled_root <- bundled_store()
+
+  if (!is.null(bundled_root)) {
+    bundled <- probe_store_file(file.path(bundled_root, request$digest), function(path) {
+      if (matches_cache_object(path, request$digest, request$size)) path else NULL
+    })
+
+    if (!is.null(bundled$value)) {
+      return(list(path = bundled$value, lease = NULL))
+    }
+  }
+
   store_fallback(
     stored$reason,
     retrieve_cached_object(
