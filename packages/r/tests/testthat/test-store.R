@@ -93,7 +93,7 @@ test_that("bundled artifacts are checked between the store and cache", {
       fetch <- function() {
         fetch_artifact(name, registry = registry, cache_dir = cache, store_dir = store, offline = TRUE)
       }
-      expect_identical(fetch(), stored)
+      expect_identical(fetch(), normalizePath(stored, winslash = "/", mustWork = TRUE))
       unlink(stored)
       expect_identical(fetch(), bundled_path)
       result <- fetch_data(
