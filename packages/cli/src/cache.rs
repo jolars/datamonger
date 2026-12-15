@@ -188,7 +188,7 @@ where
         .map_err(|error| Error::new("cache", error.to_string()))?;
     let (actual, actual_size) = digest_file(
         temporary.path(),
-        Some(&terminal.stage("Verifying download of", subject, size)),
+        Some(&terminal.stage("Verifying content for", subject, size)),
     )?;
     if actual != digest || size.is_some_and(|expected| actual_size != expected) {
         return Err(Error::new(

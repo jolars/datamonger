@@ -1,5 +1,5 @@
 use std::cell::OnceCell;
-use std::io::{Seek, SeekFrom};
+use std::io::{Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -10,6 +10,9 @@ use crate::http::HttpClient;
 use crate::registry::{self, Index, Selector, parse_index};
 use crate::store::{self, StoreObject};
 use crate::terminal::Terminal;
+
+const BUNDLED_ARTIFACTS: &[(&str, &[u8])] =
+    include!(concat!(env!("OUT_DIR"), "/bundled_artifacts.rs"));
 
 pub(crate) struct Retrieval<'a> {
     cache_root: Option<&'a Path>,
@@ -103,7 +106,7 @@ impl<'a> Retrieval<'a> {
     }
 
     pub(crate) fn artifact(&self, request: &ArtifactRequest<'_>) -> Result<ObjectFile> {
-        let retrieve = || self.cached_artifact(request);
+        let retrieve = || self.cached_artifact(request, BUNDLED_ARTIFACTS);
         match self.store_root()? {
             Some(root) => {
                 let store = StoreObject::artifact(root, request.digest, request.size);
@@ -118,21 +121,34 @@ impl<'a> Retrieval<'a> {
         }
     }
 
-    fn cached_artifact(&self, request: &ArtifactRequest<'_>) -> Result<ObjectFile> {
+    fn cached_artifact(
+        &self,
+        request: &ArtifactRequest<'_>,
+        bundled_artifacts: &[(&str, &[u8])],
+    ) -> Result<ObjectFile> {
         let ArtifactRequest {
             name,
             digest,
             size,
             urls,
         } = request;
+        let bundled = bundled_artifacts.iter().find_map(|(key, bytes)| {
+            (*key == *digest && bytes.len() as u64 == *size && registry::sha256(bytes) == *digest)
+                .then_some(*bytes)
+        });
         cache::get_or_fetch(
             &self.cache_root()?,
             "objects",
             (digest, Some(*size)),
             "artifact-integrity",
-            self.offline,
+            self.offline && bundled.is_none(),
             (self.terminal, name),
             |temporary| {
+                if let Some(bytes) = bundled {
+                    return temporary
+                        .write_all(bytes)
+                        .map_err(|error| Error::new("cache", error.to_string()));
+                }
                 let client = self.client()?;
                 let mut failures = Vec::new();
                 let mut integrity_failure = false;
@@ -206,5 +222,34 @@ impl<'a> ArtifactRequest<'a> {
                 .map(|download| download["url"].as_str().expect("validated URL"))
                 .collect(),
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn completes_offline_from_a_verified_bundled_artifact() {
+        let cache = tempfile::tempdir().unwrap();
+        let terminal = Terminal::new(true);
+        let retrieval = Retrieval::new(Some(cache.path()), None, true, &terminal);
+        let bytes = b"example";
+        let digest = registry::sha256(bytes);
+        let request = ArtifactRequest {
+            name: "data",
+            digest: &digest,
+            size: bytes.len() as u64,
+            urls: vec!["https://example.invalid/data"],
+        };
+
+        let failed = retrieval.cached_artifact(&request, &[(&digest, b"corrupt")]);
+        assert!(matches!(failed, Err(error) if error.category == "artifact-offline"));
+        let object = retrieval
+            .cached_artifact(&request, &[(&digest, bytes)])
+            .unwrap();
+        let path = object.path.clone();
+        drop(object);
+        assert_eq!(std::fs::read(path).unwrap(), bytes);
     }
 }
