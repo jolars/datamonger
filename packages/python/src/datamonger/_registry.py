@@ -48,9 +48,9 @@ _DEFAULT_CATALOG_URL = (
 )
 
 BUNDLED_REGISTRY = Registry(
-    release="1.14.0",
-    index_sha256="932d216fcff11de7b29b798e968d02bfc9875d9024f7344ce2cd73389cdf7513",
-    index_url="https://registry.datamonger.dev/releases/1.14.0/index.json",
+    release="1.15.0",
+    index_sha256="15714a002a589d115cc1eb1f61b0d9b9d5eacc477057b3aa9736b8b2da10b644",
+    index_url="https://registry.datamonger.dev/releases/1.15.0/index.json",
 )
 """Strong selector for the immutable registry index shipped with the Python package.
 
