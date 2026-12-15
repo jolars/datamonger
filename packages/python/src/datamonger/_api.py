@@ -98,6 +98,8 @@ from datamonger._validate import (
     require_string,
 )
 
+_BUNDLED_STORE = Path(__file__).with_name("_data")
+
 
 def _object(value: object, field: str) -> Mapping[str, Any]:
     return require_mapping(value, field, UnsupportedRegistryError)
@@ -257,14 +259,19 @@ def _retrieve_artifact_lease(
         raise UnsupportedRegistryError("artifact declares no download locations")
     digest = _string(artifact.get("sha256"), "artifact SHA-256")
     size = _integer(artifact.get("size"), "artifact size")
-    if store_root is not None:
-        _validate_object_identity(digest, size, ArtifactIntegrityError)
+    _validate_object_identity(digest, size, ArtifactIntegrityError)
+
+    def verified(candidate: Path) -> Path | None:
+        return candidate if _matches(candidate, digest, size) else None
+
     path, reason = probe_store(
         store_root,
         "artifacts",
         digest,
-        lambda candidate: candidate if _matches(candidate, digest, size) else None,
+        verified,
     )
+    if path is None:
+        path, _ = probe_store(_BUNDLED_STORE, "artifacts", digest, verified)
     if path is not None:
         yield path
         return

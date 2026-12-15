@@ -109,3 +109,40 @@ def test_corrupt_store_objects_fall_back_locally_and_report_failure(
     with pytest.raises(RegistryOfflineError, match=r"store object .*SHA-256"):
         data_info(name, **options)
     assert artifact.read_bytes() == index.read_bytes() == b"corrupt"
+
+
+def test_bundled_artifact_is_checked_between_store_and_cache(
+    staged_store: tuple[Path, Registry, Path, Path],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    store, registry, _, artifact = staged_store
+    bundled = tmp_path / "bundled"
+    bundled_artifact = bundled / artifact.relative_to(store)
+    bundled_artifact.parent.mkdir(parents=True)
+    shutil.copyfile(artifact, bundled_artifact)
+    monkeypatch.setattr("datamonger._api._BUNDLED_STORE", bundled)
+    cache = tmp_path / "cache"
+    name = "conformance:mixed_csv@1"
+    options = dict(registry=registry, cache_dir=cache, store_dir=store, offline=True)
+
+    assert fetch_artifact(name, **options) == artifact
+    artifact.unlink()
+    assert fetch_artifact(name, **options) == bundled_artifact
+    result = fetch_data(
+        name,
+        registry=registry,
+        cache_dir=cache,
+        store_dir=store,
+        offline=True,
+        return_info=True,
+    )
+    assert result.info.verification == "decoded"
+    assert result.data.shape == (5, 4)
+    assert not cache.exists()
+
+    cached = cache / "objects" / "sha256" / artifact.name
+    cached.parent.mkdir(parents=True)
+    shutil.copyfile(bundled_artifact, cached)
+    bundled_artifact.write_bytes(b"corrupt")
+    assert fetch_artifact(name, **options) == cached

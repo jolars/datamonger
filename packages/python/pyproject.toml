@@ -57,6 +57,7 @@ dev = [
 [tool.maturin]
 module-name = "datamonger._native"
 python-source = "src"
+include = ["datamonger/_data/store-v1/**/*"]
 # Source builds must prune the shared lockfile after Maturin trims the workspace.
 # Release wheel builds enforce --locked explicitly.
 
@@ -85,6 +86,7 @@ files = [
   "../../tools/dm_index.py",
   "../../tools/dm_registry_release.py",
   "../../tools/dm_bundle_registry.py",
+  "../../tools/dm_stage_example.py",
   "../../tools/dm_rust_sources.py",
   "../../tools/dm_ffi_licenses.py",
   "../../tools/dm_catalog.py",
