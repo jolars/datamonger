@@ -127,6 +127,12 @@ jobs:
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
             echo "$HOME/.cargo/bin" >> $GITHUB_PATH
           fi
+      - name: "Set up Python for the offline example"
+        uses: "actions/setup-python@v7"
+        with:
+          "python-version": "3.15"
+      - name: "Stage offline example data"
+        run: "python tools/dm_stage_example.py cli"
       - name: Install dist
         run: ${{ matrix.install_dist.run }}
       # Get the dist-manifest

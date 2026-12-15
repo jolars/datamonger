@@ -68,7 +68,9 @@ jobs:
 
       - name: Build source package
         working-directory: packages/r
-        run: R CMD build .
+        run: |
+          python ../../tools/dm_stage_example.py r
+          R CMD build .
 
       - name: Run CRAN-style checks
         working-directory: packages/r
