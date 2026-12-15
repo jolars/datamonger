@@ -1,0 +1,157 @@
+schema_version: 3
+source: datamonger
+name: charytanowicz2010
+version: '1'
+title: 'Seeds: UCI wheat kernel measurements'
+description: Seven geometric measurements for 210 wheat kernels from three varieties, with
+  70 observations per variety.
+modality: tabular
+provenance:
+  provider: Datamonger; derived from UCI Machine Learning Repository
+  upstream_name: Seeds
+  upstream_id: '236'
+  landing_page: https://archive.ics.uci.edu/dataset/236/seeds
+  upstream_version: sha256:1f3f83c0d8485ae9148061389d19628607e3f5660e3d6f40ec9102fb398bb12f
+  authors:
+  - Małgorzata Charytanowicz
+  - Jerzy Niewczas
+  - Piotr Kulczycki
+  - Piotr Kowalski
+  - Szymon Łukasik
+  citations:
+  - role: dataset
+    recommended: true
+    citation: Charytanowicz, M., Niewczas, J., Kulczycki, P., Kowalski, P., and Łukasik, S.
+      (2010). Seeds [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5H30K.
+  - role: dataset
+    citation: 'Seeds: UCI wheat kernel measurements in CSV (Datamonger representation, version
+      1). https://doi.org/10.5281/zenodo.25229582.'
+  - role: paper
+    citation: Charytanowicz et al. (2010). Complete Gradient Clustering Algorithm for Features
+      Analysis of X-Ray Images. https://doi.org/10.1007/978-3-642-13105-9_2.
+  retrieved_at: '2026-12-15'
+preprocessing:
+  upstream:
+    status: documented
+    notes: The authors used the GRAINS package to extract geometric measurements from soft
+      X-ray images.
+    evidence:
+    - https://archive.ics.uci.edu/dataset/236/seeds
+    steps:
+    - kind: feature-extraction
+      description: Measure kernel geometry from soft X-ray images using GRAINS.
+  datamonger:
+    status: documented
+    evidence:
+    - curation/charytanowicz2010/1/prepare.py
+    steps:
+    - kind: format-conversion
+      description: Convert the UCI tab-delimited text to CSV with column headers, preserving
+        all values, class codes, and row order.
+license:
+  status: known
+  identifier: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+  evidence: The UCI Seeds dataset page (https://archive.ics.uci.edu/dataset/236/seeds) states
+    that the dataset is licensed under CC BY 4.0. The CSV retains that license and records
+    the format conversion. The versioned Zenodo deposit (https://doi.org/10.5281/zenodo.25229582)
+    retains CC BY 4.0.
+  reviewed_by: Codex (automated source review)
+  reviewed_at: '2026-12-15'
+artifacts:
+- name: data
+  format: csv
+  compression: gzip
+  size: 3675
+  sha256: a6f0b5ec241ec3e45c003af54a594d8a65372fbdf75a65ced376e562f4fc494b
+  distribution: mirror
+  downloads:
+  - kind: mirror
+    url: https://zenodo.org/records/25229582/files/seeds.csv.gz?download=1
+  preservation:
+    status: durable
+    deposit: https://doi.org/10.5281/zenodo.25229582
+    evidence: The published versioned Zenodo deposit serves all three files anonymously. All
+      three SHA-256 digests match the staged files. See curation/charytanowicz2010/1/zenodo-record.json.
+    reviewed_by: Codex (automated deposit verification)
+    reviewed_at: '2026-12-15'
+representation:
+  decoder: delimited-text
+  decoder_version: 1
+  inputs:
+    data: data
+  options:
+    encoding: utf-8
+    delimiter: ','
+    header: true
+    quote: '"'
+    escape: double
+    row_order: source
+    missing_values: []
+    columns:
+    - name: area
+      type: float64
+    - name: perimeter
+      type: float64
+    - name: compactness
+      type: float64
+    - name: kernel_length
+      type: float64
+    - name: kernel_width
+      type: float64
+    - name: asymmetry_coefficient
+      type: float64
+    - name: kernel_groove_length
+      type: float64
+    - name: variety_code
+      type: int64
+  expect:
+    components:
+    - name: area
+      kind: vector
+      type: float64
+      length: 210
+    - name: perimeter
+      kind: vector
+      type: float64
+      length: 210
+    - name: compactness
+      kind: vector
+      type: float64
+      length: 210
+    - name: kernel_length
+      kind: vector
+      type: float64
+      length: 210
+    - name: kernel_width
+      kind: vector
+      type: float64
+      length: 210
+    - name: asymmetry_coefficient
+      kind: vector
+      type: float64
+      length: 210
+    - name: kernel_groove_length
+      kind: vector
+      type: float64
+      length: 210
+    - name: variety_code
+      kind: vector
+      type: int64
+      length: 210
+    verification:
+    - canonical_form: 1
+      algorithm: sha256
+      digest: 3ed44786d9731347a661b0ef0af669489122aa50f5cc039bfa73b8496a9c3c0c
+tasks:
+- name: default
+  type: classification
+  target: variety_code
+  features:
+  - area
+  - perimeter
+  - compactness
+  - kernel_length
+  - kernel_width
+  - asymmetry_coefficient
+  - kernel_groove_length

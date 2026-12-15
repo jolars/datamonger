@@ -14,6 +14,8 @@ datasets:
       versions: ["1"]
     brca1:
       versions: ["1"]
+    charytanowicz2010:
+      versions: ["1"]
     godlewski2023:
       versions: ["1"]
     guyon2004-gisette:
