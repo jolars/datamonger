@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.15.0](https://github.com/jolars/datamonger/compare/registry-v1.14.0...registry-v1.15.0) (2026-12-15)
+
+### Features
+
+- **registry:** add UCI Seeds ([`78a1db4`](https://github.com/jolars/datamonger/commit/78a1db4f622ed4788898f3ad07a82d023bbc19fe))
+
 ## [1.14.0](https://github.com/jolars/datamonger/compare/registry-v1.13.0...registry-v1.14.0) (2026-12-13)
 
 ### Features
