@@ -78,6 +78,14 @@ function _artifact_locations(artifact)
     return urls
 end
 
+function _bundled_store()
+    config = joinpath(@__DIR__, "..", "Artifacts.toml")
+    isfile(config) || return nothing
+    hash = artifact_hash("offline_store", config)
+    hash === nothing && return nothing
+    return artifact_exists(hash) ? artifact_path(hash) : nothing
+end
+
 function _retrieve_artifact(artifact, cache_dir, offline; lease=nothing, store_root=nothing)
     urls = _artifact_locations(artifact)
     digest = _require_string(get(artifact, "sha256", nothing), "artifact SHA-256")
@@ -85,8 +93,10 @@ function _retrieve_artifact(artifact, cache_dir, offline; lease=nothing, store_r
         throw(UnsupportedRegistryError("artifact SHA-256 is invalid"))
     size = _require_integer(get(artifact, "size", nothing), "artifact size")
     root = lease === nothing ? store_root : nothing
-    path, reason = _probe_store(root, "artifacts", digest) do candidate
-        _object_matches(candidate, digest, size) ? candidate : nothing
+    verified(candidate) = _object_matches(candidate, digest, size) ? candidate : nothing
+    path, reason = _probe_store(verified, root, "artifacts", digest)
+    if path === nothing && lease === nothing
+        path, _ = _probe_store(verified, _bundled_store(), "artifacts", digest)
     end
     path === nothing || return CachedObject(path, nothing)
     return _store_fallback(reason) do

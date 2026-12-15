@@ -1,0 +1,6 @@
+[offline_store]
+git-tree-sha1 = "3bf15332912816d0ec5d38c85172e755b6d63748"
+
+    [[offline_store.download]]
+    url = "https://zenodo.org/records/25229582/files/offline-store.tar.gz?download=1"
+    sha256 = "0204abaac416101eff5ed06a37f32a1d8f4b329f4e633bea99beaa3816d09822"
