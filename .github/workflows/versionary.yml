@@ -125,14 +125,6 @@ jobs:
               retry: process.env.RETRY_REGISTRATION === 'true',
             });
 
-      - name: Install minimum Rust toolchain
-        id: r-rust
-        if: steps.versionary.outputs.review_requests != '' && steps.versionary.outputs.review_requests != '[]'
-        run: |
-          msrv=$(sed -n 's/^channel = "\([^"]*\)"/\1/p' rust-toolchain-msrv.toml)
-          rustup toolchain install "$msrv" --profile minimal
-          echo "toolchain=$msrv" >> "$GITHUB_OUTPUT"
-
       - uses: r-lib/actions/setup-r@v2
         if: steps.versionary.outputs.review_requests != '' && steps.versionary.outputs.review_requests != '[]'
         with:
@@ -147,7 +139,7 @@ jobs:
         if: steps.versionary.outputs.review_requests != '' && steps.versionary.outputs.review_requests != '[]'
         env:
           REVIEW_REQUESTS: ${{ steps.versionary.outputs.review_requests }}
-          RUSTUP_TOOLCHAIN: ${{ steps.r-rust.outputs.toolchain }}
+          RUSTUP_TOOLCHAIN: stable
         run: |
           while IFS= read -r branch; do
             git check-ref-format "refs/heads/$branch"

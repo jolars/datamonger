@@ -31,12 +31,10 @@ jobs:
             echo "current=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install minimum Rust toolchain
+      - name: Install stable Rust for vendoring
+        # Cargo 1.82 omits rawzip's README, which the crate includes at compile time.
         if: steps.vendor.outputs.current != 'true'
-        run: |
-          msrv=$(sed -n 's/^channel = "\([^"]*\)"/\1/p' rust-toolchain-msrv.toml)
-          rustup toolchain install "$msrv" --profile minimal
-          echo "RUSTUP_TOOLCHAIN=$msrv" >> "$GITHUB_ENV"
+        run: rustup toolchain install stable --profile minimal
 
       - uses: r-lib/actions/setup-r@v2
         if: steps.vendor.outputs.current != 'true'
@@ -50,6 +48,8 @@ jobs:
 
       - name: Refresh vendored dependencies
         if: steps.vendor.outputs.current != 'true'
+        env:
+          RUSTUP_TOOLCHAIN: stable
         run: |
           Rscript -e 'rextendr::vendor_crates("packages/r", overwrite = TRUE, clean = TRUE)'
           python tools/dm_rust_sources.py --record-vendor
