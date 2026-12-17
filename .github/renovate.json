@@ -32,6 +32,11 @@
     },
     {
       "matchManagers": ["cargo"],
+      "matchPackageNames": ["datamonger-core"],
+      "groupName": "Datamonger core dependency"
+    },
+    {
+      "matchManagers": ["cargo"],
       "matchFileNames": ["packages/r/src/rust/Cargo.toml"],
       "groupName": "R Cargo dependencies"
     },

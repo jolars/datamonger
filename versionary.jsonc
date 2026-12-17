@@ -5,6 +5,7 @@
   "release-pr-checks": "skip",
   "release-type": "simple",
   "monorepo-mode": "independent",
+  "rust-dependency-updates": "path-only",
   "allow-stable-major": false,
   "separate-release-prs": true,
   "bootstrap-sha": "ff064bc725ed4795b164315fa74ae0178a9f91d5",
