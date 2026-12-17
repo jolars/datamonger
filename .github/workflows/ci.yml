@@ -233,7 +233,9 @@ jobs:
           cargo test --locked
       - name: Check libraries with the minimum Rust compiler
         if: matrix.rust != 'stable'
-        run: cargo check --locked --lib -p datamonger-core -p datamonger-ffi
+        run: |
+          cargo check --locked --lib
+          cargo check --locked --lib --manifest-path ../datamonger-ffi/Cargo.toml
       - run: cargo doc --locked --no-deps
         env:
           RUSTDOCFLAGS: -D warnings
