@@ -425,6 +425,11 @@ jobs:
           r-version: ${{ matrix.config.r }}
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
+      - name: Set macOS deployment target for R builds
+        if: runner.os == 'macOS'
+        shell: bash
+        # Match the CRAN Apple Silicon R build for native Cargo dependencies.
+        run: echo "MACOSX_DEPLOYMENT_TARGET=14.0" >> "$GITHUB_ENV"
       - name: Verify ARM64 R
         if: matrix.config.os == 'windows-11-arm'
         run: Rscript -e 'stopifnot(R.version[["arch"]] == "aarch64")'
