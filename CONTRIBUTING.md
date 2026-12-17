@@ -67,18 +67,17 @@ The Python oracle is test-only. Keep its parsing and canonical encoding
 independent of the native backend. The differential tests compare native and
 Python results against the shared conformance corpus, compressed inputs,
 malformed artifacts, and generated inputs before a backend change can ship. CI
-builds portable wheels for all supported platforms when the Python client,
-shared Rust core, packaging configuration, or shared conformance fixtures
-change. It tests installed wheels with Python 3.14 and 3.15 on all five
-platforms, and with Python 3.11 on Linux x86-64. Versionary release PRs skip the
-broad build and test matrices and the documentation build. They still check
-release versions, lockfiles, vendored Rust sources, and client bundles. Registry
-release PRs validate their pending snapshots, and release PRs run one Linux R
-check when the Rust adapter or vendor files change. Ordinary PRs and pushes to
-`main` run the Linux Python quality checks. Publishing tests installed wheels on
-all five platforms with all three Python versions. Run `Python distributions`
-manually to check the full matrix on a selected branch, commit, or tag before a
-release.
+builds portable wheels for all supported platforms when Python distribution
+inputs change, including the Cargo lockfile and shared conformance fixtures. It
+tests installed wheels with Python 3.14 and 3.15 across the platform matrix,
+plus Python 3.11 on Linux x86-64. Versionary release PRs skip the broad build
+and test matrices and the documentation build. They still check release
+versions, lockfiles, vendored Rust sources, and client bundles. Registry release
+PRs validate their pending snapshots, and release PRs run one Linux R check when
+the Rust adapter or vendor files change. Ordinary PRs and pushes to `main` run
+the Linux Python quality checks. Publishing tests the full matrix across all
+three Python versions. Run `Python distributions` manually to check the full
+matrix on a selected branch, commit, or tag before a release.
 
 Focused commands from `packages/r` are:
 
@@ -110,7 +109,7 @@ dm-core-cargo check --locked --lib --manifest-path crates/datamonger-ffi/Cargo.t
 dm-core-cargo doc --locked --no-deps --manifest-path crates/datamonger-core/Cargo.toml
 ```
 
-The R adapter depends on a published `datamonger-core` version from crates.io.
+CI checks the R source package against its vendored `datamonger-core` release.
 Use `dm-test-r` to test it against unpublished core edits. For other development
 scripts, use `dm-local-r` in place of `Rscript`; it sets `DM_R_CORE_PATH` and
 enables a local Cargo patch. These commands temporarily match the dependency pin
