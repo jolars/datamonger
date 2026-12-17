@@ -1,8 +1,8 @@
 use std::{fmt::Write, hint::black_box};
 
-use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
+use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
 use datamonger_core::{
-    decode_delimited, parse_binary64, Column, Component, DataType, DelimitedOptions, Shape, Values,
+    Column, Component, DataType, DelimitedOptions, Shape, Values, decode_delimited, parse_binary64,
 };
 
 fn numeric_csv(rows: usize, columns: &[Column]) -> String {
