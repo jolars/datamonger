@@ -7,10 +7,10 @@ let
 in
 {
   packages = [
-    inputs.diplodocus.packages.${pkgs.stdenv.hostPlatform.system}.default
     pkgs.go-task
     pkgs.jq
     pkgs.julia
+    pkgs.nodejs
     pkgs.pandoc
     pkgs.ruff
     pkgs.cargo-msrv

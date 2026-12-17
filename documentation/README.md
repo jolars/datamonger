@@ -10,13 +10,9 @@ reference](https://datamonger.dev/cli-reference).
 
 ## Local preview
 
-Enter Datamonger's `devenv shell` for the locked Diplodocus CLI, Python, R,
-Julia, and the package dependencies. Run `devenv update diplodocus` to refresh
-the local input. To test a neighboring checkout instead, enter:
-
-```sh
-devenv --override-input diplodocus path:../diplodocus shell
-```
+Enter Datamonger's `devenv shell` for Node.js, Python, R, Julia, and the package
+dependencies. Installing the website dependencies also installs the pinned
+Diplodocus CLI.
 
 The shell prepares the Python environment. Install Sphinx in that environment,
 instantiate the Julia project, and compile the R client's native extension
@@ -30,7 +26,7 @@ julia --project=packages/julia -e 'using Pkg; Pkg.instantiate()'
 R CMD INSTALL --library=/tmp/datamonger-docs-library packages/r
 npm ci --ignore-scripts --prefix documentation
 python tools/dm_catalog.py
-diplodocus serve
+./documentation/node_modules/.bin/diplodocus serve
 ```
 
 Open <http://127.0.0.1:8000/>. Pass `--port 8002` to choose another port.
@@ -42,7 +38,8 @@ deployed Cloudflare Worker.
 `build` and `serve` validate sources, complete Julia's generated error types
 through the prepared runtime, execute Python and Julia API doctests, and use
 native R for package documents and examples. Run
-`diplodocus build --output documentation/site` to write the deployment files.
+`./documentation/node_modules/.bin/diplodocus build --output documentation/site`
+to write the deployment files.
 
 The R [getting started vignette](../packages/r/vignettes/introduction.Rmd)
 introduces dataset discovery, retrieval, citations, reproducibility, and
@@ -121,8 +118,8 @@ Worker package and deploying the site.
 
 ## Publishing
 
-The [Documentation workflow](../.github/workflows/documentation.yml) builds with
-a pinned setup action and CLI release and checks the Cloudflare package on pull
+The [Documentation workflow](../.github/workflows/documentation.yml) installs the
+pinned CLI from the npm lockfile and checks the Cloudflare package on pull
 requests. Each push to `main` deploys the generated files as Worker static
 assets to `datamonger.dev`. A manual workflow dispatch from `main` can retry a
 failed deployment. The site requires no running Datamonger client or dataset

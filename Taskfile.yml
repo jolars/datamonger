@@ -168,4 +168,4 @@ tasks:
     env:
       DM_DOCS_PORT: "{{.PORT}}"
     cmds:
-      - diplodocus serve --port "$DM_DOCS_PORT"
+      - ./documentation/node_modules/.bin/diplodocus serve --port "$DM_DOCS_PORT"

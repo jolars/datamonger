@@ -34,10 +34,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Install Diplodocus
-        uses: jolars/setup-diplodocus@v1
-        with:
-          version: latest
       - name: Install stable Rust
         run: rustup toolchain install stable --profile minimal
       - name: Install uv
@@ -82,7 +78,7 @@ jobs:
       - name: Generate dataset catalog
         run: uv run --no-sync --project packages/python python tools/dm_catalog.py
       - name: Build documentation site
-        run: uv run --no-sync --project packages/python diplodocus build --output documentation/site
+        run: uv run --no-sync --project packages/python ./documentation/node_modules/.bin/diplodocus build --output documentation/site
       - name: Install test browser
         working-directory: documentation
         run: npx --no-install playwright install --with-deps chromium

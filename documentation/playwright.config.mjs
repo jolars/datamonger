@@ -14,7 +14,7 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.DM_CHROMIUM_PATH },
   },
   webServer: process.env.DM_DOCS_TEST_URL ? undefined : {
-    command: 'diplodocus serve --no-watch --port 8787',
+    command: './documentation/node_modules/.bin/diplodocus serve --no-watch --port 8787',
     cwd: fileURLToPath(new URL('../', import.meta.url)),
     url: baseURL,
     reuseExistingServer: !process.env.CI,
