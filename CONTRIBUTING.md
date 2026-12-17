@@ -99,8 +99,10 @@ They share `Cargo.lock` and `target/`, but retain independent versions,
 editions, and minimum Rust versions. From the repository root, run
 `cargo fmt --all --check` and `cargo test --locked --workspace`, or select
 packages with `cargo test --locked -p datamonger-core -p datamonger-ffi`.
-Renovate updates the workspace as one dependency graph. The R adapter is
-excluded because it resolves and vendors a published core independently.
+Renovate updates the workspace as one dependency graph and updates the R
+adapter separately. A workflow refreshes the vendor archive on R dependency
+PRs. The R adapter's `datamonger-core` requirement follows the core release
+process below.
 
 Workspace commands use current stable Cargo to read the CLI's edition 2024
 manifest. The core and C ABI still support Rust 1.82. The minimum toolchain is

@@ -8,16 +8,31 @@
     "crates/*/Cargo.toml",
     "packages/cli/Cargo.toml",
     "packages/python/Cargo.toml",
+    "packages/r/src/rust/Cargo.toml",
     "documentation/package.json",
     "packages/python/pyproject.toml"
   ],
   "ignorePaths": [".github/workflows/datamonger-v-release.yml"],
+  "gitIgnoredAuthors": [
+    "/^41898282\\+github-actions\\[bot\\]@users\\.noreply\\.github\\.com$/"
+  ],
   "packageRules": [
     {
       "matchManagers": ["cargo"],
       "matchUpdateTypes": ["minor", "patch"],
       "matchIsBreaking": false,
       "groupName": "Cargo dependencies"
+    },
+    {
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["packages/r/src/rust/Cargo.toml"],
+      "groupName": "R Cargo dependencies"
+    },
+    {
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["packages/r/src/rust/Cargo.toml"],
+      "matchPackageNames": ["datamonger-core"],
+      "enabled": false
     },
     {
       "matchManagers": ["npm"],
