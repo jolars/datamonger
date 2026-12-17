@@ -374,6 +374,7 @@ def browser_page(entries: Sequence[Entry], selector: Mapping[str, Any]) -> str:
                 ]
             ),
             _size(entry["download_bytes"]),
+            "Unknown",
             _text(entry["license"]),
         ]
         for entry in entries
@@ -403,7 +404,8 @@ def browser_page(entries: Sequence[Entry], selector: Mapping[str, Any]) -> str:
                     if tabular_only
                     else ["Structure"]
                 ),
-                "Download",
+                "Size",
+                "Availability",
                 "License",
             ],
             rows,

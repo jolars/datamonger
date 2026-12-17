@@ -123,6 +123,46 @@ def test_report_reuses_shared_locations(monkeypatch: pytest.MonkeyPatch) -> None
     assert probe.call_args.args[0] == url
 
 
+def test_history_counts_each_version_across_registry_releases() -> None:
+    current = {
+        "checked_at": "2026-04-01T04:00:00+00:00",
+        "datasets": {
+            "fixture:data@2": "unknown",
+            "fixture:metadata@1": "metadata-only",
+        },
+        "index_sha256": "current",
+    }
+    previous = [
+        {
+            "checked_at": "2026-03-02T03:59:59+00:00",
+            "datasets": {
+                "fixture:data@1": "reachable",
+                "fixture:data@2": "unavailable",
+            },
+        },
+        {
+            "checked_at": "2026-03-02T04:00:00+00:00",
+            "datasets": {
+                "fixture:data@2": "degraded",
+                "fixture:metadata@1": "reachable",
+            },
+            "index_sha256": "previous",
+        },
+        {
+            "checked_at": "2026-03-15T04:00:00+00:00",
+            "datasets": {"fixture:data@2": "metadata-only"},
+        },
+    ]
+
+    assert dm_availability.summarize_history(current, previous) == {
+        "fixture:data@2": {
+            "first_checked_on": "2026-03-02",
+            "all_time": {"reachable": 1, "unavailable": 1, "unknown": 1},
+            "last_30_days": {"reachable": 1, "unavailable": 0, "unknown": 1},
+        }
+    }
+
+
 def test_long_cooldown_defers_other_urls_on_the_same_host(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

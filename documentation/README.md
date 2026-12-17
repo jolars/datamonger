@@ -98,10 +98,12 @@ The [dataset availability
 workflow](../.github/workflows/dataset-availability.yml) probes the catalog's
 bundled snapshot daily at 03:17 UTC and when the bundle changes. It requests one
 byte from each distinct location and publishes the results at
-`/datasets/availability.json`. The catalog and dataset pages show results from
-the matching snapshot for up to 48 hours after the check. Reachability indicates
-that the registered locations responded. Clients verify full files when they
-download them.
+`/datasets/availability.json`. The catalog shows all-time availability for each
+listed version. Dataset pages also show availability over the 30 days ending
+at the last check. A check succeeds if every artifact has a reachable download
+location. Scores use conclusive checks across registry releases for the same
+dataset version. The latest status is shown for up to 48 hours after the check.
+Clients verify full files when they download them.
 
 Generator regression tests run as part of `devenv test`. After generating the
 catalog, run the browser tests with:
@@ -126,9 +128,10 @@ assets to `datamonger.dev`. A manual workflow dispatch from `main` can retry a
 failed deployment. The site requires no running Datamonger client or dataset
 source.
 
-The availability workflow writes its latest report to
-`automation/dataset-availability`. The Worker serves the report independently of
-site deploys. Run **Dataset availability** from `main` to refresh it manually.
+The availability workflow commits each report to
+`automation/dataset-availability` and uses that branch's history to summarize
+previous checks. The Worker serves the latest report independently of site
+deploys. Run **Dataset availability** from `main` to refresh it manually.
 The [weekly canary](../.github/workflows/upstream-verification.yml) continues to
 verify artifact digests and decoded values.
 

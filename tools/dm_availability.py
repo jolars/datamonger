@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import argparse
 import json
-from collections.abc import Mapping, Sequence
-from datetime import UTC, datetime
+import subprocess
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from datetime import UTC, datetime, timedelta
 from http.client import HTTPException
+from itertools import chain
 from typing import Any, Literal, NamedTuple, TypedDict
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -18,6 +21,23 @@ LocationStatus = Literal["reachable", "missing", "unknown"]
 DatasetStatus = Literal[
     "reachable", "degraded", "unavailable", "unknown", "metadata-only"
 ]
+
+
+class Observation(TypedDict):
+    checked_at: str
+    datasets: dict[str, DatasetStatus]
+
+
+class Counts(TypedDict):
+    reachable: int
+    unavailable: int
+    unknown: int
+
+
+class AvailabilitySummary(TypedDict):
+    first_checked_on: str
+    all_time: Counts
+    last_30_days: Counts
 
 
 class ProbeFailure(TypedDict):
@@ -128,19 +148,75 @@ def check_datasets(
     return datasets_by_status, failures
 
 
+def historical_reports(ref: str) -> Iterator[Observation]:
+    """Read each previously published observation from the report branch."""
+    commits = subprocess.check_output(
+        ["git", "log", "--format=%H", ref, "--", "availability.json"],
+        cwd=ROOT,
+        text=True,
+    )
+    for commit in commits.splitlines():
+        yield json.loads(
+            subprocess.check_output(
+                ["git", "show", f"{commit}:availability.json"], cwd=ROOT
+            )
+        )
+
+
+def summarize_history(
+    current: Observation, history: Iterable[Observation]
+) -> dict[str, AvailabilitySummary]:
+    """Count observations for the same dataset version across registry releases."""
+    end = datetime.fromisoformat(current["checked_at"])
+    cutoff = end - timedelta(days=30)
+    summaries: dict[str, AvailabilitySummary] = {
+        dataset: {
+            "first_checked_on": end.date().isoformat(),
+            "all_time": {"reachable": 0, "unavailable": 0, "unknown": 0},
+            "last_30_days": {"reachable": 0, "unavailable": 0, "unknown": 0},
+        }
+        for dataset, status in current["datasets"].items()
+        if status != "metadata-only"
+    }
+
+    for report in chain((current,), history):
+        checked_at = datetime.fromisoformat(report["checked_at"]).astimezone(UTC)
+        if checked_at > end:
+            continue
+        checked_on = checked_at.date().isoformat()
+        for dataset, status in report["datasets"].items():
+            if status == "metadata-only" or dataset not in summaries:
+                continue
+            summary = summaries[dataset]
+            summary["first_checked_on"] = min(summary["first_checked_on"], checked_on)
+            outcome = "reachable" if status == "degraded" else status
+            summary["all_time"][outcome] += 1
+            if checked_at >= cutoff:
+                summary["last_30_days"][outcome] += 1
+
+    return summaries
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--history-ref", help="Git ref with previous availability reports"
+    )
+    args = parser.parse_args()
     selector, index = load_snapshot(ROOT, DEFAULT_SELECTOR)
     checked_at = datetime.now(UTC).isoformat(timespec="seconds")
     datasets, location_failures = check_datasets(index["datasets"])
+    current: Observation = {"checked_at": checked_at, "datasets": datasets}
+    previous = historical_reports(args.history_ref) if args.history_ref else ()
     print(
         json.dumps(
             {
                 "schema_version": 1,
                 "registry_release": selector["release"],
                 "index_sha256": selector["index_sha256"],
-                "checked_at": checked_at,
-                "datasets": datasets,
+                **current,
                 "location_failures": location_failures,
+                "history": summarize_history(current, previous),
             },
             sort_keys=True,
         )

@@ -163,7 +163,7 @@ test('filters and sorts structure within each data type', async ({ page }) => {
   await expect(sort).toHaveValue('relevance');
   await expect(sort.locator('option[value^="predictors-"]')).toHaveCount(0);
   await expect(table(page).getByRole('columnheader')).toHaveText([
-    'Dataset', 'Source', 'Task', 'Rows', 'Columns', 'Download', 'License',
+    'Dataset', 'Source', 'Task', 'Rows', 'Columns', 'Size', 'Availability', 'License',
   ]);
   await expect(page.getByLabel('Minimum feature columns', { exact: true })).toHaveCount(0);
   await expect(results(page)).toHaveText(['Iris']);
@@ -267,35 +267,50 @@ test('keeps the static table available if search metadata fails to load', async 
   await expect(page.locator('main table').getByRole('link')).toHaveCount(defaults.length);
 });
 
-test('shows recently checked download status in the catalog and detail', async ({ page }) => {
+const irisHistory = {
+  first_checked_on: '2026-10-01',
+  all_time: { reachable: 24, unavailable: 1, unknown: 2 },
+  last_30_days: { reachable: 3, unavailable: 1, unknown: 1 },
+};
+
+test('shows all-time availability in its own column and recent availability on the detail page', async ({ page }) => {
   await page.route('**/datasets/availability.json', route => route.fulfill({
     json: {
       schema_version: 1,
       index_sha256: catalog.registry.index_sha256,
       checked_at: new Date().toISOString(),
       datasets: { 'uci:iris@1': 'degraded' },
+      history: { 'uci:iris@1': irisHistory },
     },
   }));
   await openCatalog(page, '/datasets/?q=iris');
-  await expect(page.locator('.catalog-availability[data-availability-id="uci:iris@1"]')).toHaveText('Reachable with link issues');
+  await expect(table(page).getByRole('columnheader', { name: 'Size', exact: true })).toBeVisible();
+  await expect(table(page).getByRole('columnheader', { name: 'Availability', exact: true })).toBeVisible();
+  await expect(table(page).getByRole('cell', { name: '96% all time', exact: true })).toBeVisible();
   await expect(page.getByText(/Download locations checked .+ UTC/)).toBeVisible();
   await table(page).getByRole('link', { name: 'Iris', exact: true }).click();
+  await expect(page.getByText('96% all-time availability')).toBeVisible();
+  await expect(page.getByText(/24 of 25 conclusive checks succeeded since Oct 1, 2026/)).toBeVisible();
+  await expect(page.getByText(/75% over the 30 days ending at the last check/)).toBeVisible();
+  await expect(page.getByText(/2 inconclusive checks overall/)).toBeVisible();
   await expect(page.getByText(/Download status.*Reachable with link issues\. Checked .+ UTC/)).toBeVisible();
 });
 
 for (const reason of ['stale report', 'different snapshot']) {
-  test(`shows unknown availability with a ${reason}`, async ({ page }) => {
+  test(`shows unknown latest status with a ${reason}`, async ({ page }) => {
     await page.route('**/datasets/availability.json', route => route.fulfill({
       json: {
         schema_version: 1,
         index_sha256: reason === 'different snapshot' ? 'different' : catalog.registry.index_sha256,
         checked_at: reason === 'stale report' ? '2000-01-01T00:00:00Z' : new Date().toISOString(),
         datasets: { 'uci:iris@1': 'reachable' },
+        history: { 'uci:iris@1': irisHistory },
       },
     }));
     await openCatalog(page, '/datasets/?q=iris');
-    await expect(page.getByText('Download availability is unknown for this registry.')).toBeVisible();
-    await expect(page.locator('.catalog-availability[data-availability-id="uci:iris@1"]')).toHaveText('Unknown');
+    await expect(page.getByText('Latest download status is unknown for this registry.')).toBeVisible();
+    await expect(table(page).locator('[data-availability-id="uci:iris@1"]'))
+      .toHaveText(reason === 'stale report' ? '96% all time' : 'Unknown');
   });
 }
 

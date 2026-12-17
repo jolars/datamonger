@@ -5,6 +5,10 @@ export const { mount, mountAvailability } = (() => {
   const checkDate = new Intl.DateTimeFormat('en-US', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC',
   });
+  const checkDay = new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium', timeZone: 'UTC',
+  });
+  const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 });
   const availabilityLabels = new Map([
     ['reachable', 'Reachable'],
     ['degraded', 'Reachable with link issues'],
@@ -71,11 +75,20 @@ export const { mount, mountAvailability } = (() => {
     const report = await availabilityPromise;
     if (report?.schema_version !== 1 || report.index_sha256 !== indexDigest ||
         !report.datasets || typeof report.datasets !== 'object' || Array.isArray(report.datasets)) return null;
-    const age = Date.now() - Date.parse(report.checked_at);
-    return age >= 0 && age <= maxReportAge ? report : null;
+    return Date.parse(report.checked_at) <= Date.now() ? report : null;
   };
+  const isRecent = report => report && Date.now() - Date.parse(report.checked_at) <= maxReportAge;
   const availabilityLabel = (report, id) =>
-    availabilityLabels.get(report?.datasets?.[id]) ?? 'Unknown';
+    (isRecent(report) && availabilityLabels.get(report.datasets[id])) || 'Unknown';
+  const availabilityScore = counts => {
+    if (!counts) return null;
+    const conclusive = counts.reachable + counts.unavailable;
+    return conclusive > 0 ? percent.format(counts.reachable / conclusive) : null;
+  };
+  const catalogAvailability = (report, id) => {
+    const score = availabilityScore(report?.history?.[id]?.all_time);
+    return score ? `${score} all time` : availabilityLabel(report, id);
+  };
   const checkedAt = report => `${checkDate.format(Date.parse(report.checked_at))} UTC`;
   const countRange = (dimensions, field) => {
     const values = dimensions.map(dimension => dimension[field]).filter(value => value != null);
@@ -100,9 +113,29 @@ export const { mount, mountAvailability } = (() => {
   async function mountAvailability(content, { signal, props: { datasetId, indexDigest } }) {
     const report = await loadAvailability(indexDigest);
     if (signal.aborted) return;
-    const status = report
+    const summary = report?.history?.[datasetId];
+    const allTime = availabilityScore(summary?.all_time);
+    const unknown = summary?.all_time?.unknown ?? 0;
+    const inconclusive = unknown
+      ? `${formatNumber.format(unknown)} inconclusive ${unknown === 1 ? 'check' : 'checks'} overall.`
+      : '';
+    if (allTime) {
+      const { reachable, unavailable } = summary.all_time;
+      const firstCheck = checkDay.format(Date.parse(summary.first_checked_on));
+      const counts = `${formatNumber.format(reachable)} of ${formatNumber.format(reachable + unavailable)} conclusive checks succeeded since ${firstCheck}.`;
+      const headline = element('p');
+      headline.append(element('strong', `${allTime} all-time availability`), `. ${counts}`);
+      content.append(headline);
+      const recent = availabilityScore(summary.last_30_days);
+      const recentSummary = recent ? `${recent} over the 30 days ending at the last check.` : '';
+      const context = [recentSummary, inconclusive].filter(Boolean).join(' ');
+      if (context) content.append(element('p', context, 'catalog-status'));
+    } else if (unknown) {
+      content.append(element('p', `No conclusive availability checks yet. ${inconclusive}`, 'catalog-status'));
+    }
+    const status = isRecent(report)
       ? `Download status — ${availabilityLabel(report, datasetId)}. Checked ${checkedAt(report)}.`
-      : 'Download availability is unknown for this registry.';
+      : 'Latest download status is unknown for this registry.';
     content.append(element('p', status, 'catalog-status'));
   }
 
@@ -177,7 +210,7 @@ export const { mount, mountAvailability } = (() => {
         [`${field}-asc`, `${dimensionLabels[field]}: low to high`],
         [`${field}-desc`, `${dimensionLabels[field]}: high to low`],
       ]),
-      ['size-asc', 'Download: small to large'], ['size-desc', 'Download: large to small'],
+      ['size-asc', 'Size: small to large'], ['size-desc', 'Size: large to small'],
     ], categories);
     const advanced = element('details', undefined, 'catalog-dimensions');
     advanced.append(element('summary', 'Filter by dimensions'));
@@ -331,7 +364,7 @@ export const { mount, mountAvailability } = (() => {
       const headers = [
         'Dataset', 'Source', 'Task',
         ...(fields.length ? fields.map(field => dimensionLabels[field]) : ['Structure']),
-        'Download', 'License',
+        'Size', 'Availability', 'License',
       ];
       for (const title of headers) {
         const cell = element('th', title);
@@ -357,11 +390,9 @@ export const { mount, mountAvailability } = (() => {
             ).join(' · '),
           ]),
         ]) row.append(element('td', text));
-        const download = element('td', size(entry.download_bytes));
-        const badge = element('span', availabilityLabel(availability, entry.id), 'catalog-availability');
-        badge.dataset.availabilityId = entry.id;
-        download.append(badge);
-        row.append(download, element('td', entry.license));
+        const availabilityCell = element('td', catalogAvailability(availability, entry.id));
+        availabilityCell.dataset.availabilityId = entry.id;
+        row.append(element('td', size(entry.download_bytes)), availabilityCell, element('td', entry.license));
         body.append(row);
       }
       if (!matches.length) {
@@ -384,11 +415,11 @@ export const { mount, mountAvailability } = (() => {
     loadAvailability(indexDigest).then(report => {
       if (signal.aborted) return;
       availability = report;
-      availabilityNote.textContent = availability
+      availabilityNote.textContent = isRecent(availability)
         ? `Download locations checked ${checkedAt(availability)}. Datamonger verifies the files when you fetch them.`
-        : 'Download availability is unknown for this registry.';
-      for (const badge of table.querySelectorAll('[data-availability-id]')) {
-        badge.textContent = availabilityLabel(availability, badge.dataset.availabilityId);
+        : 'Latest download status is unknown for this registry.';
+      for (const cell of table.querySelectorAll('[data-availability-id]')) {
+        cell.textContent = catalogAvailability(availability, cell.dataset.availabilityId);
       }
     });
   }

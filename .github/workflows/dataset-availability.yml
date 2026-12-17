@@ -31,8 +31,17 @@ jobs:
           python-version: "3.11"
       - name: Check catalog download locations
         run: |
+          branch="refs/heads/automation/dataset-availability"
+          tracking="refs/remotes/origin/automation/dataset-availability"
+          history=()
+          remote="$(git ls-remote --heads origin "$branch")"
+          if [[ -n "$remote" ]]; then
+            git fetch origin "$branch:$tracking"
+            history=(--history-ref "$tracking")
+          fi
           uv sync --locked --no-install-project --project packages/python
           uv run --no-sync --project packages/python python tools/dm_availability.py \
+            "${history[@]}" \
             > "$RUNNER_TEMP/availability.json"
           jq -r '.datasets | to_entries | group_by(.value)[] | "- \(.[0].value): \(length)"' \
             "$RUNNER_TEMP/availability.json" >> "$GITHUB_STEP_SUMMARY"
@@ -42,11 +51,10 @@ jobs:
       - name: Publish the report
         run: |
           branch="refs/heads/automation/dataset-availability"
+          tracking="refs/remotes/origin/automation/dataset-availability"
           checkout="$RUNNER_TEMP/availability-report"
-          remote="$(git ls-remote --heads origin "$branch")"
-          if [[ -n "$remote" ]]; then
-            git fetch --depth=1 origin "$branch"
-            git worktree add --detach "$checkout" FETCH_HEAD
+          if git show-ref --verify --quiet "$tracking"; then
+            git worktree add --detach "$checkout" "$tracking"
           else
             git worktree add --orphan -b dataset-availability "$checkout"
           fi
