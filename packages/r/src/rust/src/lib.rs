@@ -136,7 +136,7 @@ fn reader(path: &str, coding: &str) -> core::Result<Box<dyn std::io::BufRead>> {
             "ZIP members require an updated native library",
         ));
     }
-    #[cfg(local_core_v2)]
+    #[cfg(core_v7)]
     if let Some((archive, member)) = coding.split_once(':') {
         let coding = match archive {
             "tar.xz" => core::Compression::Xz,
@@ -609,14 +609,14 @@ fn dm_decode(
                 &libsvm_options(&options)?,
                 &mut control,
             )?,
-            #[cfg(local_core_v2)]
+            #[cfg(core_v7)]
             "svmlight-ranking" => core::decode_svmlight_ranking_with_control(
                 reader(&paths[0], &compressions[0])?,
                 &libsvm_options(&options)?,
                 dimension(&options, "index_base")?,
                 &mut control,
             )?,
-            #[cfg(local_core_v2)]
+            #[cfg(core_v7)]
             "libsvm-multilabel" => {
                 let options = core::LibsvmMultilabelOptions {
                     feature_count: dimension(&options, "feature_count")?,
@@ -630,14 +630,14 @@ fn dm_decode(
                     &mut control,
                 )?
             }
-            #[cfg(local_core_v2)]
+            #[cfg(core_v7)]
             "sector" => core::decode_sector(
                 reader(&paths[0], &compressions[0])?,
                 &libsvm_options(&options)?,
                 core::DecodeOptions::default(),
                 &mut control,
             )?,
-            #[cfg(local_core_v2)]
+            #[cfg(core_v7)]
             "sector-split" if paths.len() == 2 => core::decode_sector_split(
                 reader(&paths[0], &compressions[0])?,
                 reader(&paths[1], &compressions[1])?,
@@ -645,14 +645,14 @@ fn dm_decode(
                 core::DecodeOptions::default(),
                 &mut control,
             )?,
-            #[cfg(local_core_v2)]
+            #[cfg(core_v7)]
             "libsvm-v2" | "libsvm-v3" => core::decode_libsvm_version_with_control(
                 reader(&paths[0], &compressions[0])?,
                 &libsvm_options(&options)?,
                 if decoder == "libsvm-v3" { 3 } else { 2 },
                 &mut control,
             )?,
-            #[cfg(local_core_v2)]
+            #[cfg(core_v7)]
             "libsvm-split-v2" | "libsvm-split-v3" if paths.len() == 2 => {
                 core::decode_libsvm_split_version_with_control(
                     reader(&paths[0], &compressions[0])?,
@@ -755,12 +755,12 @@ fn dm_parse_binary64(value: &str) -> List {
 // Report whether this build includes the updated core decoder API.
 #[extendr]
 fn dm_supports_libsvm_v2() -> bool {
-    cfg!(local_core_v2)
+    cfg!(core_v7)
 }
 
 #[extendr]
 fn dm_supports_libsvm_v3() -> bool {
-    cfg!(local_core_v2)
+    cfg!(core_v7)
 }
 
 #[extendr]
@@ -771,13 +771,13 @@ fn dm_supports_delimited_v4() -> bool {
 // Report whether this build includes the multilabel decoder.
 #[extendr]
 fn dm_supports_libsvm_multilabel() -> bool {
-    cfg!(local_core_v2)
+    cfg!(core_v7)
 }
 
 // Report whether this build includes the SVMLight ranking decoder.
 #[extendr]
 fn dm_supports_svmlight_ranking() -> bool {
-    cfg!(local_core_v2)
+    cfg!(core_v7)
 }
 
 // Report whether the linked core exposes the dense text splits decoder.
@@ -799,7 +799,7 @@ fn dm_supports_zip_members() -> bool {
 
 #[extendr]
 fn dm_supports_tar_members() -> bool {
-    cfg!(local_core_v2)
+    cfg!(core_v7)
 }
 
 #[extendr]

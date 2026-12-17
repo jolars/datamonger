@@ -1,5 +1,5 @@
 fn main() {
-    println!("cargo:rustc-check-cfg=cfg(local_core_v2)");
+    println!("cargo:rustc-check-cfg=cfg(core_v7)");
     println!("cargo:rustc-check-cfg=cfg(sparse_label_join)");
     println!("cargo:rustc-check-cfg=cfg(zip_members)");
     println!("cargo:rustc-check-cfg=cfg(xz_artifacts)");
@@ -16,13 +16,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(dense_text_splits)");
     println!("cargo:rerun-if-changed=Cargo.lock");
     println!("cargo:rerun-if-env-changed=DM_R_CORE_PATH");
-    // The published vendor archive predates v2; local core tests exercise the new API.
     let local_core = std::env::var_os("DM_R_CORE_PATH").is_some();
-    if local_core {
-        println!("cargo:rustc-cfg=local_core_v2");
-        println!("cargo:rustc-cfg=sparse_label_join");
-    }
-    // ZIP support first ships in the next minor core release.
     let lockfile = std::fs::read_to_string("Cargo.lock").expect("read R adapter Cargo.lock");
     let core_package = lockfile
         .split("[[package]]")
@@ -66,6 +60,7 @@ fn main() {
         })
     };
     if local_core || published_support(7) {
+        println!("cargo:rustc-cfg=core_v7");
         println!("cargo:rustc-cfg=npy");
         println!("cargo:rustc-cfg=ahorn");
         println!("cargo:rustc-cfg=delimited_v4");
@@ -83,5 +78,8 @@ fn main() {
     }
     if local_core || published_support(6) {
         println!("cargo:rustc-cfg=zip_members");
+    }
+    if local_core || published_support(5) {
+        println!("cargo:rustc-cfg=sparse_label_join");
     }
 }
