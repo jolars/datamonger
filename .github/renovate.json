@@ -42,15 +42,9 @@
     },
     {
       "matchManagers": ["npm"],
-      "matchPackageNames": ["!diplodocus"],
       "matchUpdateTypes": ["minor", "patch"],
       "matchIsBreaking": false,
       "groupName": "npm dependencies"
-    },
-    {
-      "matchManagers": ["npm"],
-      "matchPackageNames": ["diplodocus"],
-      "platformAutomerge": false
     },
     {
       "matchManagers": ["pep621"],
