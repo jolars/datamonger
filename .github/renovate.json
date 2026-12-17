@@ -1,12 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>jolars/renovate-config"],
-  "enabledManagers": ["cargo", "github-actions", "npm", "pep621"],
+  "enabledManagers": ["cargo", "github-actions", "julia", "npm", "pep621"],
   "includePaths": [
     ".github/**",
     "Cargo.toml",
     "crates/*/Cargo.toml",
     "packages/cli/Cargo.toml",
+    "packages/julia/Project.toml",
     "packages/python/Cargo.toml",
     "packages/r/src/rust/Cargo.toml",
     "documentation/package.json",
@@ -17,6 +18,12 @@
     "/^41898282\\+github-actions\\[bot\\]@users\\.noreply\\.github\\.com$/"
   ],
   "packageRules": [
+    {
+      "description": "Update Datamonger_jll compatibility with the native release",
+      "matchManagers": ["julia"],
+      "matchPackageNames": ["Datamonger_jll"],
+      "enabled": false
+    },
     {
       "matchManagers": ["cargo"],
       "matchUpdateTypes": ["minor", "patch"],
