@@ -24,9 +24,7 @@ def test_local_core_version_and_release_files_are_restored(
     core = tmp_path / "crates/datamonger-core"
     core.mkdir(parents=True)
     (core / "Cargo.toml").write_text('[package]\nversion = "0.2.0"\n')
-    original = (
-        b'datamonger_core = { package = "datamonger-core", version = "0.1" }' + newline
-    )
+    original = b"[dependencies]" + newline + b'datamonger-core = "0.1"' + newline
     (rust / "Cargo.toml").write_bytes(original)
     (rust / "Cargo.lock").write_bytes(b"release lock\n")
     monkeypatch.setattr(dm_r_local, "ROOT", tmp_path)
@@ -49,7 +47,7 @@ def test_local_core_version_and_release_files_are_restored(
         assert (rust / "Cargo.toml").read_bytes().endswith(newline)
         assert b"\r\r\n" not in (rust / "Cargo.toml").read_bytes()
         dependency = tomllib.loads((rust / "Cargo.toml").read_text())
-        assert dependency["datamonger_core"]["version"] == "=0.2.0"
+        assert dependency["dependencies"]["datamonger-core"] == "=0.2.0"
         (rust / "Cargo.lock").write_bytes(b"local lock\n")
         if fails:
             raise OSError("Rscript failed")
