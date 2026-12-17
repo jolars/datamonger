@@ -64,6 +64,8 @@ jobs:
           uv run --no-sync --project packages/python python tools/dm_bundle_registry.py --check
 
   release-automation:
+    needs: changed-paths
+    if: needs.changed-paths.outputs.documentation_npm_only != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -75,6 +77,8 @@ jobs:
       - run: node --test .github/scripts/*.test.cjs
 
   yaml-formatting:
+    needs: changed-paths
+    if: needs.changed-paths.outputs.documentation_npm_only != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -84,10 +88,11 @@ jobs:
       - name: Check YAML formatting
         run: npx --yes prettier@3.9.6 --check '.github/**/*.yml' '.github/**/*.yaml' devenv.yaml Taskfile.yml --no-error-on-unmatched-pattern
 
-  python-distribution-changes:
+  changed-paths:
     runs-on: ubuntu-latest
     outputs:
       required: ${{ steps.changes.outputs.required }}
+      documentation_npm_only: ${{ steps.changes.outputs.documentation_npm_only }}
       julia_release_changed: ${{ steps.changes.outputs.julia_release_changed }}
       r_vendor_changed: ${{ steps.changes.outputs.r_vendor_changed }}
     steps:
@@ -103,7 +108,8 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          # New branches and unavailable history need distribution checks.
+          # New branches and unavailable history need the full checks.
+          documentation_npm_only=false
           required=true
           julia_release_changed=true
           r_vendor_changed=true
@@ -112,6 +118,13 @@ jobs:
               comparison="$BASE_SHA...$HEAD_SHA"
             else
               comparison="$BASE_SHA..$HEAD_SHA"
+            fi
+            if changed_files=$(git diff --name-only --no-renames "$comparison" --); then
+              case "$changed_files" in
+                documentation/package.json|documentation/package-lock.json|$'documentation/package-lock.json\ndocumentation/package.json')
+                  documentation_npm_only=true
+                  ;;
+              esac
             fi
             # Treat moves out of the selected paths as deletions.
             if git diff --quiet --no-renames "$comparison" -- \
@@ -133,13 +146,14 @@ jobs:
           echo "Python distribution matrix required: $required"
           {
             echo "required=$required"
+            echo "documentation_npm_only=$documentation_npm_only"
             echo "julia_release_changed=$julia_release_changed"
             echo "r_vendor_changed=$r_vendor_changed"
           } >> "$GITHUB_OUTPUT"
 
   python-distributions:
-    needs: [ci-policy, python-distribution-changes]
-    if: ${{ !cancelled() && needs.ci-policy.outputs.run_checks != 'false' && needs.python-distribution-changes.outputs.required == 'true' }}
+    needs: [ci-policy, changed-paths]
+    if: ${{ !cancelled() && needs.ci-policy.outputs.run_checks != 'false' && needs.changed-paths.outputs.required == 'true' }}
     uses: ./.github/workflows/python-wheels.yml
     with:
       minimum-version-linux-only: true
@@ -147,13 +161,13 @@ jobs:
   python-distributions-status:
     name: Python distributions
     if: always()
-    needs: [ci-policy, python-distribution-changes, python-distributions]
+    needs: [ci-policy, changed-paths, python-distributions]
     runs-on: ubuntu-latest
     steps:
       - name: Check distribution result
         env:
-          CHANGES_RESULT: ${{ needs.python-distribution-changes.result }}
-          DISTRIBUTIONS_REQUIRED: ${{ needs.python-distribution-changes.outputs.required }}
+          CHANGES_RESULT: ${{ needs.changed-paths.result }}
+          DISTRIBUTIONS_REQUIRED: ${{ needs.changed-paths.outputs.required }}
           DISTRIBUTIONS_RESULT: ${{ needs.python-distributions.result }}
           POLICY_RESULT: ${{ needs.ci-policy.result }}
           RUN_CHECKS: ${{ needs.ci-policy.outputs.run_checks }}
@@ -178,8 +192,8 @@ jobs:
           esac
 
   core-quality:
-    needs: ci-policy
-    if: ${{ !cancelled() && needs.ci-policy.outputs.run_checks != 'false' }}
+    needs: [ci-policy, changed-paths]
+    if: ${{ !cancelled() && needs.changed-paths.outputs.documentation_npm_only != 'true' && needs.ci-policy.outputs.run_checks != 'false' }}
     runs-on: ${{ matrix.os }}
     env:
       RUSTUP_TOOLCHAIN: stable
@@ -245,8 +259,8 @@ jobs:
             --manifest-path "$stage/datamonger-core-$version/Cargo.toml"
 
   cli-quality:
-    needs: ci-policy
-    if: ${{ !cancelled() && needs.ci-policy.outputs.run_checks != 'false' }}
+    needs: [ci-policy, changed-paths]
+    if: ${{ !cancelled() && needs.changed-paths.outputs.documentation_npm_only != 'true' && needs.ci-policy.outputs.run_checks != 'false' }}
     strategy:
       fail-fast: false
       matrix:
@@ -289,8 +303,8 @@ jobs:
 
   cli-msrv:
     name: CLI MSRV
-    needs: ci-policy
-    if: ${{ !cancelled() && needs.ci-policy.outputs.run_checks != 'false' }}
+    needs: [ci-policy, changed-paths]
+    if: ${{ !cancelled() && needs.changed-paths.outputs.documentation_npm_only != 'true' && needs.ci-policy.outputs.run_checks != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -305,8 +319,8 @@ jobs:
       - run: cargo check --locked --bin datamonger -p datamonger
 
   quality:
-    needs: ci-policy
-    if: ${{ !cancelled() && needs.ci-policy.outputs.run_checks != 'false' }}
+    needs: [ci-policy, changed-paths]
+    if: ${{ !cancelled() && needs.changed-paths.outputs.documentation_npm_only != 'true' && needs.ci-policy.outputs.run_checks != 'false' }}
     name: Python quality (${{ matrix.python }})
     runs-on: ubuntu-latest
     strategy:
@@ -345,8 +359,8 @@ jobs:
         run: uv build
 
   registry-quality:
-    needs: ci-policy
-    if: ${{ !cancelled() && needs.ci-policy.outputs.run_checks != 'false' }}
+    needs: [ci-policy, changed-paths]
+    if: ${{ !cancelled() && needs.changed-paths.outputs.documentation_npm_only != 'true' && needs.ci-policy.outputs.run_checks != 'false' }}
     name: Registry quality
     runs-on: ubuntu-latest
     env:
@@ -379,8 +393,8 @@ jobs:
         run: uv run --no-sync --project packages/python python tools/dm_bundle_registry.py --check
 
   r-quality:
-    needs: [ci-policy, python-distribution-changes]
-    if: ${{ !cancelled() && (needs.ci-policy.outputs.run_checks != 'false' || needs.python-distribution-changes.outputs.r_vendor_changed != 'false') }}
+    needs: [ci-policy, changed-paths]
+    if: ${{ !cancelled() && needs.changed-paths.outputs.documentation_npm_only != 'true' && (needs.ci-policy.outputs.run_checks != 'false' || needs.changed-paths.outputs.r_vendor_changed != 'false') }}
     name: R quality (${{ matrix.config.os }}, ${{ matrix.config.r }})
     runs-on: ${{ matrix.config.os }}
     strategy:
@@ -465,8 +479,8 @@ jobs:
           cargo clippy --manifest-path src/rust/Cargo.toml --locked --all-targets -- -D warnings
 
   julia-distributions:
-    needs: [ci-policy, python-distribution-changes]
-    if: ${{ !cancelled() && (needs.ci-policy.outputs.run_checks != 'false' || needs.python-distribution-changes.outputs.julia_release_changed != 'false') }}
+    needs: [ci-policy, changed-paths]
+    if: ${{ !cancelled() && needs.changed-paths.outputs.documentation_npm_only != 'true' && (needs.ci-policy.outputs.run_checks != 'false' || needs.changed-paths.outputs.julia_release_changed != 'false') }}
     uses: ./.github/workflows/julia-native.yml
 
   required-ci:
@@ -478,7 +492,7 @@ jobs:
         "release-integrity",
         "release-automation",
         "yaml-formatting",
-        "python-distribution-changes",
+        "changed-paths",
         "python-distributions",
         "python-distributions-status",
         "core-quality",
