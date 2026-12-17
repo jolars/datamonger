@@ -47,18 +47,12 @@ uv run python ../../tools/dm_index.py check
 uv build
 ```
 
-Python uses Maturin to build the private PyO3 extension. `uv sync` builds it
-against the local `crates/datamonger-core` path dependency, and `uv build`
-bundles that core in the source distribution and builds a wheel from it. After
-editing Rust code, run `uv sync --reinstall-package datamonger` before Python
-tests to rebuild the extension. The binding uses the repository's stable Rust
-toolchain; the core and R adapter retain their separate MSRV checks. Python
-source releases include the local core, so they do not require an earlier
-crates.io publication. Maturin includes the shared Cargo lockfile and trims
-unrelated workspace members from source distributions. Source builds allow Cargo
-to prune that lockfile; release wheel builds pass `--locked` explicitly. When
-changing the core's version, update the Python and C ABI bindings' Cargo
-requirements and the workspace lockfile in the same change.
+Python uses Maturin to build the private PyO3 extension against the published
+`datamonger-core` crate. After editing the bindings, run
+`uv sync --reinstall-package datamonger` before Python tests to rebuild the
+extension. Maturin includes the shared Cargo lockfile and trims unrelated
+workspace members from source distributions. Source builds allow Cargo to prune
+that lockfile. Release wheel builds pass `--locked` explicitly.
 
 From `packages/python`, check the bindings and compare them with the independent
 Python implementation retained under `tests/reference`:
@@ -157,9 +151,11 @@ That workflow verifies the tag and crate versions, runs tests on stable Rust,
 checks and packages the library with Rust 1.82, and publishes to crates.io
 through trusted publishing.
 
-Release the core before publishing CLI changes that use a new decoder API.
-Update the CLI's minimum `datamonger-core` dependency to the published version
-that provides the API, then verify the CLI with `cargo package --locked`.
+Publish core changes to crates.io before updating the CLI, Python, R, or C ABI
+consumer. Renovate can propose updates to the published crate. When adopting a
+new API, set the consumer's minimum `datamonger-core` version to the published
+version that provides it and update its Cargo lockfile. Verify the CLI with
+`cargo package --locked`.
 
 Renovate can update the R adapter once the crate is published on crates.io.
 For a manual refresh, update the adapter's version requirement if needed, then
@@ -173,9 +169,9 @@ task r:vendor
 The R release continues to use its committed dependency version until this
 refresh is reviewed and merged.
 
-Julia installs the published C ABI through `Datamonger_jll`. To test edits to
-the core or C ABI in this checkout, build a local library with Rust 1.82 or
-newer from the repository root:
+Julia installs the published C ABI through `Datamonger_jll`. To test C ABI
+edits in this checkout, build a local library with Rust 1.82 or newer from the
+repository root:
 
 ```sh
 julia tools/dm_julia_core.jl
@@ -382,8 +378,9 @@ reviewed mirror locations and the digests of the bytes served there.
 6. Commit the registry change with `feat(registry): ...` or
    `fix(registry): ...`. Versionary prepares the release PR and its generated
    snapshot. Review and independently verify the new records before merging that
-   PR. The publisher checks the public index against its selector. The scheduled
-   checks monitor upstream downloads independently.
+   PR. After verifying the published index, the publisher opens a separate PR
+   to update the clients' bundled registry. The scheduled checks monitor
+   upstream downloads independently.
 
 A release-scoped metadata improvement may retain a dataset version only when it
 obeys the [release evolution
