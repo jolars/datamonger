@@ -8,7 +8,9 @@ import hashlib
 import json
 import re
 import sys
+import time
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,10 +64,19 @@ def stage(root: Path, client: str, source: Path | None = None) -> Path | None:
                 "User-Agent": "datamonger-stage-example (+https://datamonger.dev)",
             },
         )
-        with urlopen(request, timeout=60) as response:
-            if not response.geturl().startswith("https://"):
-                raise ValueError("Seeds mirror redirected away from HTTPS")
-            contents = response.read(size + 1)
+        for delay in (2, 4, 0):
+            try:
+                with urlopen(request, timeout=60) as response:
+                    if not response.geturl().startswith("https://"):
+                        raise ValueError("Seeds mirror redirected away from HTTPS")
+                    contents = response.read(size + 1)
+                break
+            except (URLError, TimeoutError, ConnectionError) as error:
+                if not delay or (
+                    isinstance(error, HTTPError) and not 500 <= error.code < 600
+                ):
+                    raise
+                time.sleep(delay)
     else:
         contents = source.read_bytes()
     if len(contents) != size or hashlib.sha256(contents).hexdigest() != digest:
