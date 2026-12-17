@@ -169,8 +169,8 @@ task r:vendor
 The R release continues to use its committed dependency version until this
 refresh is reviewed and merged.
 
-Julia installs the published C ABI through `Datamonger_jll`. To test C ABI
-edits in this checkout, build a local library with Rust 1.82 or newer from the
+Julia installs the published C ABI through `Datamonger_jll`. To test C ABI edits
+in this checkout, build a local library with Rust 1.82 or newer from the
 repository root:
 
 ```sh
@@ -378,9 +378,9 @@ reviewed mirror locations and the digests of the bytes served there.
 6. Commit the registry change with `feat(registry): ...` or
    `fix(registry): ...`. Versionary prepares the release PR and its generated
    snapshot. Review and independently verify the new records before merging that
-   PR. After verifying the published index, the publisher opens a separate PR
-   to update the clients' bundled registry. The scheduled checks monitor
-   upstream downloads independently.
+   PR. After verifying the published index, the publisher opens a separate PR to
+   update the clients' bundled registry. The scheduled checks monitor upstream
+   downloads independently.
 
 A release-scoped metadata improvement may retain a dataset version only when it
 obeys the [release evolution
