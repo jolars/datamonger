@@ -21,7 +21,7 @@ indicatif = "0.18"
 clap = { version = "4", features = ["derive"] }
 comfy-table = { version = "8", default-features = false, features = ["custom_styling"] }
 csv = "1"
-datamonger-core = { version = "0.9.0", path = "../../crates/datamonger-core" }
+datamonger-core = "0.9"
 dirs = "7"
 flate2 = "1"
 hex = "0.4"

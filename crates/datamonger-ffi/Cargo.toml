@@ -11,7 +11,7 @@ description = "C ABI for Datamonger decoding and canonical verification"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-datamonger-core = { version = "0.9.0", path = "../datamonger-core" }
+datamonger-core = "0.9"
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

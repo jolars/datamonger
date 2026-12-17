@@ -687,7 +687,7 @@ dependencies = [
  "clapdown",
  "comfy-table",
  "csv",
- "datamonger-core",
+ "datamonger-core 0.9.0 (registry+https://github.com/rust-lang/crates.io-index)",
  "dirs",
  "flate2",
  "hex",
@@ -722,26 +722,48 @@ dependencies = [
 ]
 
 [[package]]
+name = "datamonger-core"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "39abb90880c521a3444f5cd92271594713329cac36c83df2906ea311a193cd2c"
+dependencies = [
+ "bzip2",
+ "codepage-437",
+ "crc32fast",
+ "encoding_rs_io",
+ "flate2",
+ "hdf5-reader",
+ "jiff",
+ "liblzma",
+ "memchr",
+ "parquet 55.2.0",
+ "quick-xml",
+ "rawzip",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "datamonger-dev"
 version = "0.0.0"
 dependencies = [
  "criterion",
  "csv",
- "datamonger-core",
+ "datamonger-core 0.9.0",
 ]
 
 [[package]]
 name = "datamonger-ffi"
 version = "0.9.0"
 dependencies = [
- "datamonger-core",
+ "datamonger-core 0.9.0 (registry+https://github.com/rust-lang/crates.io-index)",
 ]
 
 [[package]]
 name = "datamonger-python"
 version = "0.2.0"
 dependencies = [
- "datamonger-core",
+ "datamonger-core 0.9.0 (registry+https://github.com/rust-lang/crates.io-index)",
  "numpy",
  "pyo3",
 ]
