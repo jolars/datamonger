@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
 DETECT = next(
     step["run"]
-    for step in WORKFLOW["jobs"]["python-distribution-changes"]["steps"]
+    for step in WORKFLOW["jobs"]["changed-paths"]["steps"]
     if step.get("name") == "Check changed paths"
 )
 STATUS = WORKFLOW["jobs"]["python-distributions-status"]["steps"][0]["run"]
@@ -79,7 +79,12 @@ def detect_outputs(directory: Path, event: str, base: str, head: str) -> dict[st
     )
     assert result.returncode == 0, result.stderr
     decisions = dict(line.split("=", 1) for line in output.read_text().splitlines())
-    assert set(decisions) == {"required", "julia_release_changed", "r_vendor_changed"}
+    assert set(decisions) == {
+        "required",
+        "documentation_npm_only",
+        "julia_release_changed",
+        "r_vendor_changed",
+    }
     assert set(decisions.values()) <= {"true", "false"}
     return decisions
 
@@ -136,6 +141,30 @@ def test_push_checks_every_commit_in_the_push(repository: Path) -> None:
     assert not detect(repository, "push", native, head)
 
 
+@pytest.mark.parametrize(
+    ("paths", "npm_only"),
+    [
+        (("documentation/package.json",), "true"),
+        (("documentation/package-lock.json",), "true"),
+        (("documentation/package.json", "documentation/package-lock.json"), "true"),
+        (
+            ("documentation/package-lock.json", "packages/python/pyproject.toml"),
+            "false",
+        ),
+        (("documentation/pages/index.md",), "false"),
+    ],
+)
+def test_detects_documentation_npm_only_changes(
+    repository: Path, paths: tuple[str, ...], npm_only: str
+) -> None:
+    base = git(repository, "rev-parse", "HEAD")
+    head = base
+    for path in paths:
+        head = commit(repository, path)
+    decisions = detect_outputs(repository, "push", base, head)
+    assert decisions["documentation_npm_only"] == npm_only
+
+
 @pytest.mark.parametrize("operation", ["delete", "move"])
 def test_removing_distribution_inputs_still_runs_wheels(
     repository: Path, operation: str
@@ -187,6 +216,7 @@ def test_unknown_history_requires_distribution_checks(
     decisions = detect_outputs(repository, "push", base, head)
     assert decisions == {
         "required": "true",
+        "documentation_npm_only": "false",
         "julia_release_changed": "true",
         "r_vendor_changed": "true",
     }
