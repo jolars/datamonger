@@ -43,9 +43,8 @@ jobs:
               raise SystemExit(f"Expected release tag {expected}")
           PY
 
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: stable
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal
 
       - name: Test crate
         run: cargo test --locked
@@ -53,9 +52,10 @@ jobs:
       - name: Select minimum Rust compiler
         shell: bash
         run: |
-          rustup toolchain install 1.82.0 --profile minimal
-          echo "RUSTC=$(rustup which --toolchain 1.82.0 rustc)" >> "$GITHUB_ENV"
-          echo "RUSTDOC=$(rustup which --toolchain 1.82.0 rustdoc)" >> "$GITHUB_ENV"
+          msrv=$(sed -n 's/^channel = "\([^"]*\)"/\1/p' ../../rust-toolchain-msrv.toml)
+          rustup toolchain install "$msrv" --profile minimal
+          echo "RUSTC=$(rustup which --toolchain "$msrv" rustc)" >> "$GITHUB_ENV"
+          echo "RUSTDOC=$(rustup which --toolchain "$msrv" rustdoc)" >> "$GITHUB_ENV"
 
       - name: Check library with the minimum Rust compiler
         run: cargo check --locked --lib

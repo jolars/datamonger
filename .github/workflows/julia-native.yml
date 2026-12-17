@@ -47,10 +47,9 @@ jobs:
           cp -R packages/julia "$RUNNER_TEMP/Datamonger"
           cd "$RUNNER_TEMP"
           julia --project=Datamonger -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
-      - uses: dtolnay/rust-toolchain@master
+      - name: Install stable Rust
         if: matrix.os == 'ubuntu-latest' && matrix.julia == '1'
-        with:
-          toolchain: stable
+        run: rustup toolchain install stable --profile minimal
       - name: Test the checkout's C ABI and Julia bindings
         env:
           DM_REQUIRE_SPARSE_LABEL_JOIN: "true"

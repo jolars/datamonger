@@ -53,7 +53,8 @@ jobs:
               raise SystemExit(f"Expected release tag {expected} for crate datamonger")
           PY
 
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal
 
       - name: Stage offline example data
         run: |

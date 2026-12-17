@@ -23,7 +23,6 @@ jobs:
       R_KEEP_PKG_SOURCE: "yes"
       _R_CHECK_CRAN_INCOMING_REMOTE_: "false"
       CARGO_NET_OFFLINE: "true"
-      RUSTUP_TOOLCHAIN: "1.82.0"
     steps:
       - name: Validate draft release
         run: |
@@ -40,9 +39,11 @@ jobs:
         with:
           ref: ${{ inputs.release_tag }}
 
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: "1.100.1"
+      - name: Install minimum Rust toolchain
+        run: |
+          msrv=$(sed -n 's/^channel = "\([^"]*\)"/\1/p' rust-toolchain-msrv.toml)
+          rustup toolchain install "$msrv" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$msrv" >> "$GITHUB_ENV"
 
       - name: Check vendored Rust sources
         run: python tools/dm_rust_sources.py --check

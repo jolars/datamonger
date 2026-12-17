@@ -63,9 +63,18 @@ jobs:
         run: |
           git -C checkout archive HEAD:packages/r | tar -xf -
           rm -rf checkout
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: stable
+      - name: Install stable Rust
+        shell: bash
+        run: |
+          if ! command -v rustup >/dev/null; then
+            curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs |
+              sh -s -- -y --default-toolchain none --no-modify-path
+            cargo_bin="${CARGO_HOME:-$HOME/.cargo}/bin"
+            export PATH="$cargo_bin:$PATH"
+            echo "$cargo_bin" >> "$GITHUB_PATH"
+          fi
+          rustup toolchain install stable --profile minimal
+          rustup default stable
       - uses: r-hub/actions/platform-info@v1
         with:
           token: ${{ secrets.RHUB_TOKEN }}
@@ -120,10 +129,14 @@ jobs:
         run: |
           git -C checkout archive HEAD:packages/r | tar -xf -
           rm -rf checkout
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: stable
-          targets: ${{ runner.os == 'Windows' && 'x86_64-pc-windows-gnu' || '' }}
+      - name: Install stable Rust
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            rustup target add --toolchain stable x86_64-pc-windows-gnu
+          fi
       - uses: r-hub/actions/setup-r@v1
         with:
           job-config: ${{ matrix.config.job-config }}
