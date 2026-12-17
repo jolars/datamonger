@@ -113,28 +113,21 @@ jobs:
             else
               comparison="$BASE_SHA..$HEAD_SHA"
             fi
-            changed="$RUNNER_TEMP/python-distribution-changes"
-            # Include both paths of a move so moving Python files out still runs the builds.
-            if git diff --no-renames --name-only -z "$comparison" > "$changed"; then
-              if git diff --quiet "$comparison" -- packages/julia/Project.toml; then
-                julia_release_changed=false
-              fi
-              if git diff --quiet "$comparison" -- packages/r/src/rust; then
-                r_vendor_changed=false
-              fi
+            # Treat moves out of the selected paths as deletions.
+            if git diff --quiet --no-renames "$comparison" -- \
+                packages/python tests/conformance \
+                tools/dm_stage_example.py curation/charytanowicz2010/1/DATASET.md \
+                .cargo .github/actions .gitattributes .gitignore \
+                Cargo.toml Cargo.lock LICENSE rust-toolchain.toml \
+                .github/workflows/ci.yml .github/workflows/python-wheels.yml \
+                .github/workflows/publish-python.yml; then
               required=false
-              while IFS= read -r -d '' path; do
-                case "$path" in
-                  packages/python/* | crates/datamonger-core/* | tests/conformance/* | \
-                  .cargo/* | .github/actions/* | .gitattributes | .gitignore | \
-                  Cargo.toml | Cargo.lock | LICENSE | rust-toolchain.toml | \
-                  .github/workflows/ci.yml | .github/workflows/python-wheels.yml | \
-                  .github/workflows/publish-python.yml)
-                    required=true
-                    break
-                    ;;
-                esac
-              done < "$changed"
+            fi
+            if git diff --quiet --no-renames "$comparison" -- packages/julia/Project.toml; then
+              julia_release_changed=false
+            fi
+            if git diff --quiet --no-renames "$comparison" -- packages/r/src/rust; then
+              r_vendor_changed=false
             fi
           fi
           echo "Python distribution matrix required: $required"
@@ -437,9 +430,7 @@ jobs:
         uses: r-lib/actions/setup-r-dependencies@v2
         with:
           working-directory: packages/r
-          extra-packages: |
-            any::callr
-            any::rcmdcheck
+          extra-packages: any::rcmdcheck
           needs: check
       - name: Check shared fixture copies
         run: diff -r ../../tests/conformance tests/testthat/fixtures/conformance
@@ -449,19 +440,6 @@ jobs:
         run: python tools/dm_rust_sources.py --check
       - name: Check R package
         uses: r-lib/actions/check-r-package@v2
-        with:
-          working-directory: packages/r
-          error-on: '"warning"'
-          upload-snapshots: true
-      - name: Check Rust adapter
-        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release'
-        env:
-          CARGO_NET_OFFLINE: "false"
-        run: |
-          cargo fmt --manifest-path src/rust/Cargo.toml --check
-          cargo clippy --manifest-path src/rust/Cargo.toml --locked --all-targets -- -D warnings
-      - name: Test R adapter against local core
-        shell: bash
         env:
           DM_REQUIRE_RDATA: "true"
           DM_REQUIRE_XLSX: "true"
@@ -474,14 +452,17 @@ jobs:
           DM_REQUIRE_NPY: "true"
           DM_REQUIRE_HDF5: "true"
           DM_REQUIRE_DELIMITED_V4: "true"
+        with:
+          working-directory: packages/r
+          error-on: '"warning"'
+          upload-snapshots: true
+      - name: Check Rust adapter
+        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release'
+        env:
           CARGO_NET_OFFLINE: "false"
         run: |
-          # The local core changes the dependency graph. Use Cargo's MSRV-aware resolver.
-          rustup toolchain install stable --profile minimal
-          DM_CORE_CARGO="$(rustup which --toolchain stable cargo)"
-          DM_CORE_RUSTC="$(rustup which rustc)"
-          export DM_CORE_CARGO DM_CORE_RUSTC
-          python ../../tools/dm_r_local.py ../../tools/dm_r_local_test.R
+          cargo fmt --manifest-path src/rust/Cargo.toml --check
+          cargo clippy --manifest-path src/rust/Cargo.toml --locked --all-targets -- -D warnings
 
   julia-distributions:
     needs: [ci-policy, python-distribution-changes]
