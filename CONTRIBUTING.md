@@ -91,8 +91,8 @@ R CMD check --as-cran datamonger_*.tar.gz
 The core, C ABI, Python bindings, and CLI belong to the root Cargo workspace.
 They share `Cargo.lock` and `target/`, but retain independent versions,
 editions, and minimum Rust versions. From the repository root, run
-`cargo fmt --all --check` and `cargo test --locked --workspace`, or select
-packages with `cargo test --locked -p datamonger-core -p datamonger-ffi`.
+`cargo fmt --all --check` and `cargo test --locked --workspace`. To test one
+crate, point `--manifest-path` at its `Cargo.toml`.
 Renovate updates the workspace as one dependency graph and updates the R
 adapter separately. A workflow refreshes the vendor archive on R dependency
 PRs, including updates to the published `datamonger-core` crate.
@@ -105,8 +105,9 @@ both libraries with Rust 1.82 and run their tests and Clippy checks on stable
 Rust. From the repository root:
 
 ```sh
-dm-core-cargo check --locked --lib -p datamonger-core -p datamonger-ffi
-dm-core-cargo doc --locked --no-deps -p datamonger-core
+dm-core-cargo check --locked --lib --manifest-path crates/datamonger-core/Cargo.toml
+dm-core-cargo check --locked --lib --manifest-path crates/datamonger-ffi/Cargo.toml
+dm-core-cargo doc --locked --no-deps --manifest-path crates/datamonger-core/Cargo.toml
 ```
 
 The R adapter depends on a published `datamonger-core` version from crates.io.

@@ -6,12 +6,13 @@ The Python client lives in `packages/python`; the R and Julia clients live in
 `packages/r` and `packages/julia`; the standalone Rust CLI lives in
 `packages/cli`. The reusable Rust decoder lives in `crates/datamonger-core`. The
 core, FFI, Python bindings, and CLI share the root Cargo workspace, lockfile,
-and target directory; the R adapter is excluded. Python binds it through PyO3
-and Maturin, and the R adapter vendors its published crates.io release and uses
-extendr bindings. Julia loads native artifacts through the C ABI in
-`crates/datamonger-ffi`; see `CONTRIBUTING.md` for local builds. Python library
-code is under `packages/python/src/datamonger`; hermetic tests are beside each
-client, and network-dependent smoke tests are isolated in each client's
+and target directory. The FFI, CLI, Python bindings, and R adapter depend on
+the published core crate from crates.io. The R adapter uses extendr, vendors
+its Rust dependencies, and builds outside the workspace. Python uses PyO3 and
+Maturin. Julia loads the C ABI from `Datamonger_jll`.
+
+Python library code is under `packages/python/src/datamonger`. Hermetic tests
+live beside each client. Network-dependent smoke tests live in each client's
 `tests_live` directory. Dataset manifests and release indexes belong in
 `registry/`; format contracts belong in `spec/`. Curated dataset recipes,
 documentation, and deposit receipts belong in `curation/<name>/<version>/`;
@@ -95,6 +96,12 @@ short and imperative. Keep commits atomic by the release areas in
 Versionary routes commit messages by changed paths, not commit scopes. Keep
 independent tooling, CI, and documentation changes separate; include required
 lockfile updates with the package change that owns them.
+
+Publish core changes to crates.io before adopting them in dependent packages.
+Adopt C ABI changes in Julia once the corresponding `Datamonger_jll` is
+published. Bundle registry updates through the PR created after publication
+and verification. See [CONTRIBUTING.md](CONTRIBUTING.md#development-environment)
+for release steps.
 
 Versionary owns package and registry release versions, changelogs, and release
 commits. TagBot creates Julia client tags after General registration; Versionary
