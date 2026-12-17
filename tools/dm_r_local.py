@@ -22,9 +22,10 @@ def main() -> int:
     version = tomllib.loads((core / "Cargo.toml").read_text())["package"]["version"]
     # Cargo ignores a path patch whose version does not satisfy the release pin.
     patched, count = re.subn(
-        r'(datamonger_core\s*=\s*\{[^\n]*\bversion\s*=\s*)"[^"]+"',
+        r'^(datamonger-core[ \t]*=[ \t]*)"[^"\n]+"',
         lambda match: f'{match[1]}"={version}"',
         original.decode(),
+        flags=re.MULTILINE,
     )
     if count != 1:
         raise ValueError("expected one R core dependency pin")

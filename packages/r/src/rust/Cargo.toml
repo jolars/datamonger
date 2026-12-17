@@ -15,7 +15,7 @@ crate-type = ["staticlib"]
 [dependencies]
 # Keep Versionary from advancing this dependency before the core is published
 # and the R package's vendor archive is refreshed.
-datamonger_core = { package = "datamonger-core", version = "0.9" }
+datamonger-core = "0.9"
 extendr-api = "0.9.0"
 
 [profile.release]
