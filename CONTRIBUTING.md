@@ -101,8 +101,7 @@ editions, and minimum Rust versions. From the repository root, run
 packages with `cargo test --locked -p datamonger-core -p datamonger-ffi`.
 Renovate updates the workspace as one dependency graph and updates the R
 adapter separately. A workflow refreshes the vendor archive on R dependency
-PRs. The R adapter's `datamonger-core` requirement follows the core release
-process below.
+PRs, including updates to the published `datamonger-core` crate.
 
 Workspace commands use current stable Cargo to read the CLI's edition 2024
 manifest. The core and C ABI still support Rust 1.82. The minimum toolchain is
@@ -162,7 +161,9 @@ Release the core before publishing CLI changes that use a new decoder API.
 Update the CLI's minimum `datamonger-core` dependency to the published version
 that provides the API, then verify the CLI with `cargo package --locked`.
 
-After the crate is published, update the R lockfile and vendor archive:
+Renovate can update the R adapter once the crate is published on crates.io.
+For a manual refresh, update the adapter's version requirement if needed, then
+update the lockfile and vendor archive:
 
 ```sh
 dm-core-cargo update --manifest-path packages/r/src/rust/Cargo.toml -p datamonger-core

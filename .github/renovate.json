@@ -29,12 +29,6 @@
       "groupName": "R Cargo dependencies"
     },
     {
-      "matchManagers": ["cargo"],
-      "matchFileNames": ["packages/r/src/rust/Cargo.toml"],
-      "matchPackageNames": ["datamonger-core"],
-      "enabled": false
-    },
-    {
       "matchManagers": ["npm"],
       "matchUpdateTypes": ["minor", "patch"],
       "matchIsBreaking": false,
