@@ -32,13 +32,15 @@
     },
     {
       "matchManagers": ["cargo"],
-      "matchPackageNames": ["datamonger-core"],
-      "groupName": "Datamonger core dependency"
+      "matchFileNames": ["packages/r/src/rust/Cargo.toml"],
+      "groupName": "R Cargo dependencies"
     },
     {
       "matchManagers": ["cargo"],
-      "matchFileNames": ["packages/r/src/rust/Cargo.toml"],
-      "groupName": "R Cargo dependencies"
+      "matchPackageNames": ["datamonger-core"],
+      "groupName": "Datamonger core dependency",
+      "automerge": false,
+      "assignees": ["jolars"]
     },
     {
       "matchManagers": ["npm"],
