@@ -7,7 +7,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
-    "diplodocus": "0.22.1",
+    "diplodocus": "0.23.0",
     "minisearch": "7.2.0",
     "wrangler": "4.175.0"
   },
