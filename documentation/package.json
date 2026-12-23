@@ -9,7 +9,7 @@
     "@playwright/test": "1.66.1",
     "diplodocus": "0.23.1",
     "minisearch": "7.2.0",
-    "wrangler": "4.176.0"
+    "wrangler": "4.176.2"
   },
   "overrides": {
     "miniflare": {
