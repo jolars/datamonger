@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.18.1](https://github.com/jolars/datamonger/compare/datamonger-v0.18.0...datamonger-v0.18.1) (2026-12-24)
+
+### Bug Fixes
+
+- **deps:** update rust crate jsonschema to 0.67 (#161) ([`c0d733f`](https://github.com/jolars/datamonger/commit/c0d733ff7535138cb83ac5380712199c87d74bf3))
+
 ## [0.18.0](https://github.com/jolars/datamonger/compare/datamonger-v0.17.0...datamonger-v0.18.0) (2026-12-15)
 
 ### Features
