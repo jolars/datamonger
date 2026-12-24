@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0](https://github.com/jolars/datamonger/compare/datamonger-julia-v0.2.0...datamonger-julia-v0.3.0) (2026-12-24)
+
+### Features
+
+- bundle registry 1.15.0 (#151) ([`85b1a89`](https://github.com/jolars/datamonger/commit/85b1a89586199025d9c19517ca715cf805eecd42))
+- support bundled artifacts in Julia ([`c1eab4c`](https://github.com/jolars/datamonger/commit/c1eab4c134ed30fac90a3a5dbc566038be1c66b8))
+- bundle registry 1.14.0 (#143) ([`876bfc1`](https://github.com/jolars/datamonger/commit/876bfc1f135ac41274c09554618e34ebf6eaa2bd))
+- decode sparse row splits in Julia ([`85582d3`](https://github.com/jolars/datamonger/commit/85582d3a5dbff26cfc871766857c374f49f769c8))
+- fetch dense text splits in Julia ([`a999b3e`](https://github.com/jolars/datamonger/commit/a999b3e6ae8ec65a4645749c3685da22d02d66e8))
+- accept registry schema 15 in Julia ([`94b4476`](https://github.com/jolars/datamonger/commit/94b44768b332d82d24e0507d563856ef3fd8f11f))
+- fetch sparse ARFF datasets in Julia ([`495f356`](https://github.com/jolars/datamonger/commit/495f356bdc73972357636760bff552b6e0ce2d56))
+- read portable artifact stores in Julia ([`34a1c3c`](https://github.com/jolars/datamonger/commit/34a1c3c80023c92a9b585d41df50df058f631118))
+
+### Bug Fixes
+
+- **julia:** identify download requests as Datamonger ([`3faa96d`](https://github.com/jolars/datamonger/commit/3faa96d16810e5bb93a19c2a9a63b0d16fab3b5f))
+
 ## [0.2.0](https://github.com/jolars/datamonger/compare/datamonger-julia-v0.1.0...datamonger-julia-v0.2.0) (2026-12-07)
 
 ### Features
