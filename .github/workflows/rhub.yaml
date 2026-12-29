@@ -148,14 +148,23 @@ jobs:
         with:
           token: ${{ secrets.RHUB_TOKEN }}
           job-config: ${{ matrix.config.job-config }}
-      - uses: r-hub/actions/setup-deps@v1
+      - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          job-config: ${{ matrix.config.job-config }}
-          token: ${{ secrets.RHUB_TOKEN }}
-      - uses: r-hub/actions/run-check@v1
-        with:
-          job-config: ${{ matrix.config.job-config }}
-          token: ${{ secrets.RHUB_TOKEN }}
+          extra-packages: any::rcmdcheck
+          needs: check
+      - uses: r-lib/actions/check-r-package@v2
+        env:
+          DM_REQUIRE_RDATA: "true"
+          DM_REQUIRE_XLSX: "true"
+          DM_REQUIRE_PARQUET: "true"
+          DM_REQUIRE_XZ: "true"
+          DM_REQUIRE_TAR_MEMBERS: "true"
+          DM_REQUIRE_LIBSVM_V3: "true"
+          DM_REQUIRE_SPARSE_ARFF: "true"
+          DM_REQUIRE_DENSE_TEXT_SPLITS: "true"
+          DM_REQUIRE_NPY: "true"
+          DM_REQUIRE_HDF5: "true"
+          DM_REQUIRE_DELIMITED_V4: "true"
       - name: Show test files and failures
         if: always()
         shell: bash
