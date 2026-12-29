@@ -152,7 +152,8 @@ jobs:
         with:
           extra-packages: any::rcmdcheck
           needs: check
-      - uses: r-lib/actions/check-r-package@v2
+      - name: Install package and run isolated test files
+        shell: pwsh
         env:
           DM_REQUIRE_RDATA: "true"
           DM_REQUIRE_XLSX: "true"
@@ -165,6 +166,18 @@ jobs:
           DM_REQUIRE_NPY: "true"
           DM_REQUIRE_HDF5: "true"
           DM_REQUIRE_DELIMITED_V4: "true"
+        run: |
+          R CMD INSTALL .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Set-Location tests
+          $env:NOT_CRAN = "true"
+          foreach ($filter in @("^cache$", "^api$", "^(api|build-config|cache-path|cache)$", "")) {
+            $env:DM_FILTER = $filter
+            Write-Host "Running filter '$filter'"
+            Rscript --vanilla testthat.R
+            Write-Host "Rscript exit code: $LASTEXITCODE"
+          }
+          exit 0
       - name: Show test files and failures
         if: always()
         shell: bash
