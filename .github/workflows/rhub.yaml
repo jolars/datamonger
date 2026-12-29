@@ -185,12 +185,32 @@ jobs:
           print(gzip[[1]][[2]])
           eval(gzip[[1]])
           '@ | Set-Content -Encoding utf8 gzip.R
+          @'
+          library(datamonger)
+          library(testthat)
+          source("testthat/helper-fixtures.R")
+          path <- tempfile()
+          seeded <- seed_conformance_cache(path)
+          for (file in list.files(path, recursive = TRUE, full.names = TRUE)) {
+            hash <- digest::digest(file = file, algo = "sha256", serialize = FALSE)
+            print(list(name = basename(file), hash = hash, size = file.size(file),
+                       valid = dm_internal("matches_cache_object")(file, basename(file))))
+          }
+          first <- compress_fixture(write_text("first"), "gzip")
+          bytes <- readBin(first, "raw", n = file.info(first)$size)
+          print(bytes)
+          print(memDecompress(bytes, "gzip"))
+          print("single member")
+          print(dm_internal("dm_http_gzip")(bytes))
+          print("double member")
+          print(dm_internal("dm_http_gzip")(c(bytes, bytes)))
+          '@ | Set-Content -Encoding utf8 detail.R
           function Probe($homeDir, $label) {
             $env:R_HOME = $homeDir
-            foreach ($case in @("gzip", "api", "cache")) {
+            foreach ($case in @("gzip", "api", "cache", "detail")) {
               Add-Content $env:DM_TEST_LOG "$label $case"
               $env:DM_FILTER = "^$case$"
-              $script = if ($case -eq "gzip") { "gzip.R" } else { "testthat.R" }
+              $script = if ($case -in @("gzip", "detail")) { "$case.R" } else { "testthat.R" }
               & "$homeDir/bin/x64/Rscript.exe" --vanilla $script
               Write-Host "RESULT $label $case $LASTEXITCODE"
               $results["$label/$case"] = $LASTEXITCODE
@@ -199,61 +219,16 @@ jobs:
           $results = @{}
           $original = Rscript --vanilla -e "cat(R.home())"
           Probe $original "stock"
-          $dest = "$env:RUNNER_TEMP/bisectR"
-          Copy-Item -Recurse $original $dest
-          $src = "$env:RUNNER_TEMP/rsrc"
-          git init -q $src
-          git -C $src -c core.autocrlf=false fetch -q --depth=20 https://github.com/wch/r-source.git 35105579dd3d014ec9a5a0e5223f590c2dba2414
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $env:PATH = "C:\rtools45\x86_64-w64-mingw32.static.posix\bin;C:\rtools45\usr\bin;" + $env:PATH
-          Get-Command gcc, make, sh | Format-Table Name,Source
-          $commits = @(git -C $src rev-list --max-count=18 FETCH_HEAD)
-          [array]::Reverse($commits)
-          function BuildAndTest($index) {
-            $rev = $commits[$index]
-            git -C $src -c core.autocrlf=false checkout --detach -q $rev
-            if ($LASTEXITCODE) { throw "checkout failed" }
-            $number = (git -C $src log -1 --format=%B | Select-String -Pattern '@(\d+)' | Select-Object -First 1).Matches[0].Groups[1].Value
-            $date = git -C $src log -1 --format=%cs
-            Write-Host "Building r$number at $rev"
-            "Revision: $number", "Last Changed Date: $date" | Set-Content -Encoding ascii "$src/SVN-REVISION"
-            Push-Location "$src/src/gnuwin32"
-            $log = "$env:RUNNER_TEMP/make.log"
-            make MkRules
-            if ($LASTEXITCODE) { throw "MkRules failed" }
-            make fixfiles
-            if ($LASTEXITCODE) { throw "fixfiles failed" }
-            make -C ../include -f Makefile.win
-            if ($LASTEXITCODE) { throw "headers failed" }
-            Select-String -Path ../include/config.h -Pattern "HAVE_DECL_SIZE_MAX"
-            make -j4 Rdll > $log 2>&1
-            if ($LASTEXITCODE) {
-              Get-Content $log -Tail 40
-              throw "Rdll failed"
-            }
+          foreach ($version in @("1.100.1", "1.101.0")) {
+            rustup toolchain install $version --profile minimal --target x86_64-pc-windows-gnu
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $env:RUSTUP_TOOLCHAIN = $version
+            rustc -Vv
+            Push-Location ..
+            R.exe CMD INSTALL --preclean .
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
             Pop-Location
-            Copy-Item -Force "$src/bin/x64/R.dll" "$dest/bin/x64/R.dll"
-            Get-FileHash "$dest/bin/x64/R.dll" | Format-List
-            Probe $dest "r$number"
-            $labels[$index] = "r$number"
-          }
-          $labels = @{}
-          BuildAndTest 0
-          BuildAndTest 17
-          foreach ($case in @("gzip", "api", "cache")) {
-            $lo = 0
-            $hi = 17
-            $bad = $results["$($labels[$hi])/$case"]
-            if ($results["$($labels[$lo])/$case"] -ne 0 -or $bad -eq 0) { continue }
-            while ($hi - $lo -gt 1) {
-              $mid = [int][Math]::Floor(($lo + $hi) / 2)
-              if (!$labels.ContainsKey($mid)) { BuildAndTest $mid }
-              $status = $results["$($labels[$mid])/$case"]
-              if ($status -eq 0) { $lo = $mid }
-              elseif ($status -eq $bad) { $hi = $mid }
-              else { throw "Unexpected exit $status for $case" }
-            }
-            Write-Host "BOUNDARY $case $($labels[$lo]) $($labels[$hi])"
+            Probe $original "rust-$version"
           }
           exit 0
       - name: Show test files and failures
