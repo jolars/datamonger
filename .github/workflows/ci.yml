@@ -403,7 +403,7 @@ jobs:
       matrix: >-
         ${{ fromJSON(needs.ci-policy.outputs.run_checks == 'false'
           && '{"config":[{"os":"ubuntu-latest","r":"release"}]}'
-          || '{"config":[{"os":"macos-latest","r":"release"},{"os":"windows-latest","r":"release","target":"x86_64-pc-windows-gnu"},{"os":"windows-latest","r":"devel","rust":"stable","target":"x86_64-pc-windows-gnu"},{"os":"windows-11-arm","r":"release","rust":"stable","target":"aarch64-pc-windows-gnullvm"},{"os":"ubuntu-latest","r":"devel","http-user-agent":"release"},{"os":"ubuntu-latest","r":"release"},{"os":"ubuntu-latest","r":"oldrel-1"}]}') }}
+          || '{"config":[{"os":"macos-latest","r":"release"},{"os":"windows-latest","r":"release","target":"x86_64-pc-windows-gnu"},{"os":"windows-latest","r":"devel","rust-toolchain":"rust-toolchain.toml","target":"x86_64-pc-windows-gnu"},{"os":"windows-11-arm","r":"release","rust":"stable","target":"aarch64-pc-windows-gnullvm"},{"os":"ubuntu-latest","r":"devel","http-user-agent":"release"},{"os":"ubuntu-latest","r":"release"},{"os":"ubuntu-latest","r":"oldrel-1"}]}') }}
     defaults:
       run:
         working-directory: packages/r
@@ -417,9 +417,10 @@ jobs:
         shell: bash
         env:
           RUST_CHANNEL: ${{ matrix.config.rust }}
+          TOOLCHAIN_FILE: ${{ matrix.config.rust-toolchain || 'rust-toolchain-msrv.toml' }}
           RUST_TARGET: ${{ matrix.config.target }}
         run: |
-          toolchain="${RUST_CHANNEL:-$(sed -n 's/^channel = "\([^"]*\)"/\1/p' ../../rust-toolchain-msrv.toml)}"
+          toolchain="${RUST_CHANNEL:-$(sed -n 's/^channel = "\([^"]*\)"/\1/p' "../../$TOOLCHAIN_FILE")}"
           args=(--profile minimal --component rustfmt --component clippy)
           if [[ -n "$RUST_TARGET" ]]; then
             args+=(--target "$RUST_TARGET")
