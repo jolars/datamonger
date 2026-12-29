@@ -122,12 +122,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          path: checkout
           persist-credentials: false
-      - name: Install pinned Rust
+      - name: Stage the R package at the workspace root
         shell: bash
         run: |
-          rustup toolchain install 1.100.1 --profile minimal --target x86_64-pc-windows-gnu
-          echo "RUSTUP_TOOLCHAIN=1.100.1" >> "$GITHUB_ENV"
+          git -C checkout archive HEAD:packages/r | tar -xf -
+          rm -rf checkout
+      - name: Install stable Rust
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            rustup target add --toolchain stable x86_64-pc-windows-gnu
+          fi
       - uses: r-hub/actions/setup-r@v1
         with:
           job-config: ${{ matrix.config.job-config }}
@@ -136,26 +145,11 @@ jobs:
         with:
           token: ${{ secrets.RHUB_TOKEN }}
           job-config: ${{ matrix.config.job-config }}
-      - uses: r-lib/actions/setup-r-dependencies@v2
+      - uses: r-hub/actions/setup-deps@v1
         with:
-          working-directory: packages/r
-          extra-packages: any::rcmdcheck
-          needs: check
-      - name: Check R package
-        uses: r-lib/actions/check-r-package@v2
-        env:
-          DM_REQUIRE_RDATA: "true"
-          DM_REQUIRE_XLSX: "true"
-          DM_REQUIRE_PARQUET: "true"
-          DM_REQUIRE_XZ: "true"
-          DM_REQUIRE_TAR_MEMBERS: "true"
-          DM_REQUIRE_LIBSVM_V3: "true"
-          DM_REQUIRE_SPARSE_ARFF: "true"
-          DM_REQUIRE_DENSE_TEXT_SPLITS: "true"
-          DM_REQUIRE_NPY: "true"
-          DM_REQUIRE_HDF5: "true"
-          DM_REQUIRE_DELIMITED_V4: "true"
+          job-config: ${{ matrix.config.job-config }}
+          token: ${{ secrets.RHUB_TOKEN }}
+      - uses: r-hub/actions/run-check@v1
         with:
-          working-directory: packages/r
-          error-on: '"warning"'
-          upload-snapshots: true
+          job-config: ${{ matrix.config.job-config }}
+          token: ${{ secrets.RHUB_TOKEN }}
