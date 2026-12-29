@@ -122,38 +122,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: checkout
           persist-credentials: false
-      - name: Stage the R package at the workspace root
+      - name: Install pinned Rust
         shell: bash
         run: |
-          git -C checkout -c core.autocrlf=false archive HEAD:packages/r | tar -xf -
-          rm -rf checkout
-      - name: Install stable Rust
-        shell: bash
-        run: |
-          rustup toolchain install stable --profile minimal
-          rustup default stable
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            rustup target add --toolchain stable x86_64-pc-windows-gnu
-          fi
+          rustup toolchain install 1.100.1 --profile minimal --target x86_64-pc-windows-gnu
+          echo "RUSTUP_TOOLCHAIN=1.100.1" >> "$GITHUB_ENV"
       - uses: r-hub/actions/setup-r@v1
         with:
           job-config: ${{ matrix.config.job-config }}
           token: ${{ secrets.RHUB_TOKEN }}
-      - name: Record test progress
-        shell: bash
-        run: echo "DM_TEST_LOG=$RUNNER_TEMP/test-files.txt" >> "$GITHUB_ENV"
       - uses: r-hub/actions/platform-info@v1
         with:
           token: ${{ secrets.RHUB_TOKEN }}
           job-config: ${{ matrix.config.job-config }}
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
+          working-directory: packages/r
           extra-packages: any::rcmdcheck
           needs: check
-      - name: Install package and run isolated test files
-        shell: pwsh
+      - name: Check R package
+        uses: r-lib/actions/check-r-package@v2
         env:
           DM_REQUIRE_RDATA: "true"
           DM_REQUIRE_XLSX: "true"
@@ -166,79 +155,7 @@ jobs:
           DM_REQUIRE_NPY: "true"
           DM_REQUIRE_HDF5: "true"
           DM_REQUIRE_DELIMITED_V4: "true"
-        run: |
-          Set-Location tests
-          $env:NOT_CRAN = "true"
-          $env:DM_TEST_LOG = "$env:RUNNER_TEMP/test-files.txt"
-          @'
-          library(testthat)
-          library(datamonger)
-          print(R.version.string)
-          print(R.home())
-          source("testthat/helper-fixtures.R")
-          tests <- as.list(parse("testthat/test-cache.R"))
-          gzip <- Filter(function(x) is.call(x) && identical(x[[1]], quote(test_that)) &&
-                           grepl("gzip.*concatenated", x[[2]]), tests)
-          stopifnot(length(gzip) == 1L)
-          print(gzip[[1]][[2]])
-          eval(gzip[[1]])
-          '@ | Set-Content -Encoding utf8 gzip.R
-          @'
-          library(datamonger)
-          library(testthat)
-          source("testthat/helper-fixtures.R")
-          fixture_path <- function(...) file.path("testthat", "fixtures", ...)
-          path <- tempfile()
-          seeded <- seed_conformance_cache(path)
-          for (file in list.files(path, recursive = TRUE, full.names = TRUE)) {
-            hash <- digest::digest(file = file, algo = "sha256", serialize = FALSE)
-            print(list(name = basename(file), hash = hash, size = file.size(file),
-                       valid = dm_internal("matches_cache_object")(file, basename(file))))
-          }
-          first <- compress_fixture(write_text("first"), "gzip")
-          bytes <- readBin(first, "raw", n = file.info(first)$size)
-          print(bytes)
-          print(memDecompress(bytes, "gzip"))
-          print("single member")
-          print(dm_internal("dm_http_gzip")(bytes))
-          print("double member")
-          print(dm_internal("dm_http_gzip")(c(bytes, bytes)))
-          '@ | Set-Content -Encoding utf8 detail.R
-          function Probe($homeDir, $label) {
-            $env:R_HOME = $homeDir
-            foreach ($case in @("gzip", "api", "cache", "detail")) {
-              Add-Content $env:DM_TEST_LOG "$label $case"
-              $env:DM_FILTER = "^$case$"
-              $script = if ($case -in @("gzip", "detail")) { "$case.R" } else { "testthat.R" }
-              & "$homeDir/bin/x64/Rscript.exe" --vanilla $script
-              Write-Host "RESULT $label $case $LASTEXITCODE"
-              $results["$label/$case"] = $LASTEXITCODE
-            }
-          }
-          $results = @{}
-          $original = Rscript --vanilla -e "cat(R.home())"
-          Get-FileHash testthat/fixtures/registry/index.json, testthat/fixtures/conformance/artifacts/mixed.csv | Format-List
-          foreach ($version in @("1.100.1", "1.101.0")) {
-            rustup toolchain install $version --profile minimal --target x86_64-pc-windows-gnu
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            $env:RUSTUP_TOOLCHAIN = $version
-            rustc -Vv
-            Push-Location ..
-            R.exe CMD INSTALL --preclean .
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            Pop-Location
-            Probe $original "rust-$version"
-            $env:DM_FILTER = ""
-            Rscript --vanilla testthat.R
-            Write-Host "SUITE $version $LASTEXITCODE"
-          }
-          $good = $results.Keys | Where-Object { $_ -like "*/gzip" -and $results[$_] -eq 0 }
-          $bad = $results.Keys | Where-Object { $_ -like "*/gzip" -and $results[$_] -eq -1073741819 }
-          if (!$good -or !$bad) { throw "No isolated transition" }
-          exit 0
-      - name: Show test files and failures
-        if: always()
-        shell: bash
-        run: |
-          if [[ -f "$DM_TEST_LOG" ]]; then cat "$DM_TEST_LOG"; fi
-          find . -name '*.Rout.fail' -exec tail -100 {} \;
+        with:
+          working-directory: packages/r
+          error-on: '"warning"'
+          upload-snapshots: true
