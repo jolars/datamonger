@@ -28,6 +28,7 @@ Imports:
     utils
 Suggests:
     knitr,
+    R6,
     rmarkdown,
     testthat (>= 3.0.0)
 VignetteBuilder:

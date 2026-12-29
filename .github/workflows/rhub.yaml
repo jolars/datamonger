@@ -141,6 +141,9 @@ jobs:
         with:
           job-config: ${{ matrix.config.job-config }}
           token: ${{ secrets.RHUB_TOKEN }}
+      - name: Record test progress
+        shell: bash
+        run: echo "DM_TEST_LOG=$RUNNER_TEMP/test-files.txt" >> "$GITHUB_ENV"
       - uses: r-hub/actions/platform-info@v1
         with:
           token: ${{ secrets.RHUB_TOKEN }}
@@ -153,3 +156,9 @@ jobs:
         with:
           job-config: ${{ matrix.config.job-config }}
           token: ${{ secrets.RHUB_TOKEN }}
+      - name: Show test files and failures
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$DM_TEST_LOG" ]]; then cat "$DM_TEST_LOG"; fi
+          find . -name '*.Rout.fail' -exec tail -100 {} \;
