@@ -400,10 +400,11 @@ jobs:
     strategy:
       fail-fast: false
       # Release PRs need one build when they change the adapter or vendor archive.
+      # Rust 1.101.0 crashes the native gzip test on Windows x64 R-devel.
       matrix: >-
         ${{ fromJSON(needs.ci-policy.outputs.run_checks == 'false'
           && '{"config":[{"os":"ubuntu-latest","r":"release"}]}'
-          || '{"config":[{"os":"macos-latest","r":"release"},{"os":"windows-latest","r":"release","target":"x86_64-pc-windows-gnu"},{"os":"windows-latest","r":"devel","rust":"stable","target":"x86_64-pc-windows-gnu"},{"os":"windows-11-arm","r":"release","rust":"stable","target":"aarch64-pc-windows-gnullvm"},{"os":"ubuntu-latest","r":"devel","http-user-agent":"release"},{"os":"ubuntu-latest","r":"release"},{"os":"ubuntu-latest","r":"oldrel-1"}]}') }}
+          || '{"config":[{"os":"macos-latest","r":"release"},{"os":"windows-latest","r":"release","target":"x86_64-pc-windows-gnu"},{"os":"windows-latest","r":"devel","rust":"1.100.1","target":"x86_64-pc-windows-gnu"},{"os":"windows-11-arm","r":"release","rust":"stable","target":"aarch64-pc-windows-gnullvm"},{"os":"ubuntu-latest","r":"devel","http-user-agent":"release"},{"os":"ubuntu-latest","r":"release"},{"os":"ubuntu-latest","r":"oldrel-1"}]}') }}
     defaults:
       run:
         working-directory: packages/r
