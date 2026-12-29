@@ -167,15 +167,56 @@ jobs:
           DM_REQUIRE_HDF5: "true"
           DM_REQUIRE_DELIMITED_V4: "true"
         run: |
-          R CMD INSTALL .
+          R.exe CMD INSTALL .
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Set-Location tests
           $env:NOT_CRAN = "true"
+          $env:DM_TEST_LOG = "$env:RUNNER_TEMP/test-files.txt"
           foreach ($filter in @("^cache$", "^api$", "^(api|build-config|cache-path|cache)$", "")) {
             $env:DM_FILTER = $filter
             Write-Host "Running filter '$filter'"
             Rscript --vanilla testthat.R
             Write-Host "Rscript exit code: $LASTEXITCODE"
+          }
+          exit 0
+      - name: Compare Windows R runtimes
+        shell: pwsh
+        run: |
+          $dest = "$env:RUNNER_TEMP/bisectR"
+          $original = Rscript --vanilla -e "cat(R.home())"
+          Copy-Item -Recurse $original $dest
+          $env:PATH = "C:\rtools45\x86_64-w64-mingw32.static.posix\bin;C:\rtools45\usr\bin;" + $env:PATH
+          Get-Command gcc, make, sh | Format-Table Name,Source
+          $src = "$env:RUNNER_TEMP/rsrc"
+          git init -q $src
+          git -C $src -c core.autocrlf=false fetch -q --depth=20 https://github.com/wch/r-source.git 35105579dd3d014ec9a5a0e5223f590c2dba2414
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:DM_TEST_LOG = "$env:RUNNER_TEMP/test-files.txt"
+          $env:NOT_CRAN = "true"
+          $env:DM_FILTER = "^(api|build-config|cache-path|cache)$"
+          $env:R_HOME = $dest
+          Set-Location tests
+          foreach ($rev in @("6a70bd8c7","35105579d","fc5bc703a","0b67caca5","6b89f18aa","f51fa4fa0","eed308340","f9af50dbe")) {
+            git -C $src -c core.autocrlf=false checkout --detach -q $rev
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $number = (git -C $src log -1 --format=%B | Select-String -Pattern '@(\d+)' | Select-Object -First 1).Matches[0].Groups[1].Value
+            Write-Host "Building r$number at $rev"
+            "Revision: $number", "Last Changed Date: 2026-12-24" | Set-Content -Encoding ascii "$src/SVN-REVISION"
+            Push-Location "$src/src/gnuwin32"
+            make MkRules
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            make -j3 Rdll > "$env:RUNNER_TEMP/make.log" 2>&1
+            if ($LASTEXITCODE) {
+              Get-Content "$env:RUNNER_TEMP/make.log" -Tail 35
+              exit 1
+            }
+            Pop-Location
+            Copy-Item -Force "$src/bin/x64/R.dll" "$dest/bin/x64/R.dll"
+            Add-Content $env:DM_TEST_LOG "Revision $number"
+            & "$dest/bin/x64/Rscript.exe" --vanilla -e "print(R.version.string); print(R.home())"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            & "$dest/bin/x64/Rscript.exe" --vanilla testthat.R
+            Write-Host "r$number exit code: $LASTEXITCODE"
           }
           exit 0
       - name: Show test files and failures
