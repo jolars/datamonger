@@ -167,8 +167,6 @@ jobs:
           DM_REQUIRE_HDF5: "true"
           DM_REQUIRE_DELIMITED_V4: "true"
         run: |
-          R.exe CMD INSTALL .
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Set-Location tests
           $env:NOT_CRAN = "true"
           $env:DM_TEST_LOG = "$env:RUNNER_TEMP/test-files.txt"
@@ -189,6 +187,7 @@ jobs:
           library(datamonger)
           library(testthat)
           source("testthat/helper-fixtures.R")
+          fixture_path <- function(...) file.path("testthat", "fixtures", ...)
           path <- tempfile()
           seeded <- seed_conformance_cache(path)
           for (file in list.files(path, recursive = TRUE, full.names = TRUE)) {
@@ -219,52 +218,23 @@ jobs:
           $results = @{}
           $original = Rscript --vanilla -e "cat(R.home())"
           Get-FileHash testthat/fixtures/registry/index.json, testthat/fixtures/conformance/artifacts/mixed.csv | Format-List
-          Probe $original "stock"
-          $dest = "$env:RUNNER_TEMP/bisectR"
-          Copy-Item -Recurse $original $dest
-          $src = "$env:RUNNER_TEMP/rsrc"
-          git init -q $src
-          git -C $src -c core.autocrlf=false fetch -q --depth=20 https://github.com/wch/r-source.git 35105579dd3d014ec9a5a0e5223f590c2dba2414
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $env:PATH = "C:\rtools45\x86_64-w64-mingw32.static.posix\bin;C:\rtools45\usr\bin;" + $env:PATH
-          Get-Command gcc, make, sh | Format-Table Name,Source
-          $commits = @(git -C $src rev-list --max-count=18 FETCH_HEAD)
-          [array]::Reverse($commits)
-          function BuildAndTest($index) {
-            $rev = $commits[$index]
-            git -C $src -c core.autocrlf=false checkout --detach -q $rev
-            if ($LASTEXITCODE) { throw "checkout failed" }
-            $number = (git -C $src log -1 --format=%B | Select-String -Pattern '@(\d+)' | Select-Object -First 1).Matches[0].Groups[1].Value
-            $date = git -C $src log -1 --format=%cs
-            Write-Host "Building r$number at $rev"
-            "Revision: $number", "Last Changed Date: $date" | Set-Content -Encoding ascii "$src/SVN-REVISION"
-            Push-Location "$src/src/gnuwin32"
-            $log = "$env:RUNNER_TEMP/make.log"
-            make MkRules
-            if ($LASTEXITCODE) { throw "MkRules failed" }
-            make fixfiles
-            if ($LASTEXITCODE) { throw "fixfiles failed" }
-            make -C ../include -f Makefile.win
-            if ($LASTEXITCODE) { throw "headers failed" }
-            Select-String -Path ../include/config.h -Pattern "HAVE_DECL_SIZE_MAX"
-            make -j4 Rdll > $log 2>&1
-            if ($LASTEXITCODE) {
-              Get-Content $log -Tail 40
-              throw "Rdll failed"
-            }
+          foreach ($version in @("1.100.1", "1.101.0")) {
+            rustup toolchain install $version --profile minimal --target x86_64-pc-windows-gnu
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $env:RUSTUP_TOOLCHAIN = $version
+            rustc -Vv
+            Push-Location ..
+            R.exe CMD INSTALL --preclean .
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
             Pop-Location
-            Copy-Item -Force "$src/bin/x64/R.dll" "$dest/bin/x64/R.dll"
-            Get-FileHash "$dest/bin/x64/R.dll" | Format-List
-            Probe $dest "r$number"
-            $labels[$index] = "r$number"
+            Probe $original "rust-$version"
+            $env:DM_FILTER = ""
+            Rscript --vanilla testthat.R
+            Write-Host "SUITE $version $LASTEXITCODE"
           }
-          $labels = @{}
-          foreach ($index in @(0, 17, 8, 9)) {
-            BuildAndTest $index
-            foreach ($trial in 2..3) {
-              Probe $dest "$($labels[$index])-repeat$trial"
-            }
-          }
+          $good = $results.Keys | Where-Object { $_ -like "*/gzip" -and $results[$_] -eq 0 }
+          $bad = $results.Keys | Where-Object { $_ -like "*/gzip" -and $results[$_] -eq -1073741819 }
+          if (!$good -or !$bad) { throw "No isolated transition" }
           exit 0
       - name: Show test files and failures
         if: always()
