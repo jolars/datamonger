@@ -1,3 +1,13 @@
+# datamonger 0.4.0
+
+## Features
+
+- bundle registry 1.15.0 (#151) ([`85b1a89`](https://github.com/jolars/datamonger/commit/85b1a89586199025d9c19517ca715cf805eecd42))
+
+## Bug fixes
+
+- vendor `datamonger-core` 0.9 for R ([`6407a80`](https://github.com/jolars/datamonger/commit/6407a80d9d6a569d78bf360ff027236093599952)), refs [#154](https://github.com/jolars/datamonger/issues/154)
+
 # datamonger 0.3.1
 
 ## Bug fixes
